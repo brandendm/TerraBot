@@ -105,6 +105,7 @@ namespace TerraBot
         /// Many short tests in one server: multi label minutes mode from-rep to-rep checkpoint,checkpoint,... [seconds]
         /// Reloads the checkpoint's world in place, so nothing is spent on starting the game again.
         /// </summary>
+        public static bool StockHunt;
         static void Multi(string[] a)
         {
             BotLog.Quiet = true; string label = a[1], outDir = Home + "/b/" + label; System.IO.Directory.CreateDirectory(outDir);
@@ -125,7 +126,12 @@ namespace TerraBot
                     foreach (var i in Main.item) i.active = false;
                     Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); BotLog.Recent.Clear(); tally.Clear();
                     double t1 = sw.Elapsed.TotalSeconds;
-                    try { Run(new[] { "from", a[2], snap, a[3] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                    StockHunt=a[3]=="paired" && (r%2==0)==(int.Parse(a[8])%2==0);
+                    string[] command=a[3]=="paired"
+                        ? new[]{"from",a[2],snap,"measure",(((r-1)/2)*17).ToString()}
+                        : new[]{"from",a[2],snap,a[3]};
+                    try { Run(command); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                    StockHunt=false;
                     BotLog.Close();
                     System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{outDir}/{snap}-{r}.log", true);
                     System.IO.File.WriteAllText($"{outDir}/{snap}-{r}.txt", $"load {t1 - t0:0.0}s run {sw.Elapsed.TotalSeconds - t1:0.0}s\n");
@@ -273,7 +279,7 @@ namespace TerraBot
                         m.Sample(p,bp);
                     }
                 }finally{HuntMeter.Active=null;}
-                Console.WriteLine($"RESULT HUNT {a[2]} settle={settle} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
+                Console.WriteLine($"RESULT HUNT {a[2]} stock={(StockHunt?1:0)} settle={settle} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
                 return;
             }
             if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))
@@ -373,6 +379,16 @@ namespace TerraBot
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (a.Contains("gift") && !gifted && bp.Job is HellRun gh && F(gh, "done").GetValue(gh) != null) { gifted = true; p.GetItem(0, new Item(ItemID.Dynamite, 32), GetItemSettings.InventoryUIToInventorySettings); BotLog.Write("test: 32 dynamite handed out, Guide " + (NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")); }
+                if (a[0]=="hell" && a.Length>=5 && a[2]=="paired" && bp.Job is HellRun trip &&
+                    F(trip,"done").GetValue(trip)!=null && !p.dead && !p.wet && p.velocity.Y==0)
+                {
+                    string label=a[3], checkpoint=label+"-bridge";
+                    Snap(p,checkpoint);
+                    BotLog.Close();
+                    System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath,"TerraBot-log.txt"),Home+"/b/"+label+"/construction.log",true);
+                    Multi(new[]{"multi",label,"20","paired","1",a[4],checkpoint,"1400",tag});
+                    return;
+                }
                 if (t % 30 == 0 && a.Contains("snap") && p.velocity.Y == 0 && !p.dead)
                 {
                     if (bp.Job is HellRun hr)
