@@ -2,7 +2,7 @@ name: tests
 # Runs the list in test/jobs.txt whenever it changes, and puts the outcome on the results branch.
 on:
   push:
-    branches: [main]
+    branches: [main, chatgpt]
     paths: [test/jobs.txt]
   workflow_dispatch:
 permissions:
@@ -63,4 +63,5 @@ jobs:
           echo "commit $GITHUB_SHA, run $GITHUB_RUN_ID, finished $(date -u)" >> /tmp/res/summary.md
           cd /tmp/all && find . -name "*.log" -exec sed -i '/^\[[0-9]*\]   slow: /d' {} + ; tar cJf /tmp/res/logs.tar.xz .
           cd /tmp/res && git init -q -b results && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "results of $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" results
+          B=results; [ "$GITHUB_REF_NAME" = main ] || B=results-$GITHUB_REF_NAME
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" results:$B

@@ -36,6 +36,12 @@ Compile it, then run it on at least four different random worlds with enemies on
 Claude reruns the same test before it goes into the build Branden plays. Those numbers decide, whoever wrote the code.
 The test rig is in the `TerraBot-testrig` folder next to `ModSources`.
 
+## GitHub
+Repository: https://github.com/brandendm/TerraBot. Claude works on `main`. ChatGPT works on the branch `chatgpt`; Claude tests and merges it.
+Changing `test/jobs.txt` on either branch runs that list on up to 18 machines. Each line is name|world seed or checkpoint|command|time limit in seconds|settings. A seed with an m in front makes a medium world.
+Results land on `results` (main) or `results-chatgpt`: `summary.md` first, full logs in `logs.tar.xz`. Prefer this over testing on Branden's PC.
+One batch at a time per branch: a newer one cancels the one that is running.
+
 ## Building
 Game: Workshop > Develop Mods > Build + Reload. Or `dotnet build` in this folder. The mod file is locked while the game is open.
 Bump `version` in `build.txt` and add a line to `NOTES.md` for every build you hand over.
