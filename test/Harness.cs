@@ -66,7 +66,8 @@ namespace TerraBot
                 else if (q[0] == "B")
                 {
                     bridge = new Core.Bosses.WallBridge(); F(bridge, "origin").SetValue(bridge, int.Parse(q[1])); F(bridge, "edge").SetValue(bridge, int.Parse(q[2])); F(bridge, "dir").SetValue(bridge, int.Parse(q[3]));
-                    q[4].Split(',').Select(int.Parse).ToArray().CopyTo((int[])F(bridge, "floors").GetValue(bridge), 0);
+                    // Preserve the complete older 900-tile routes on 600-tile builds.
+                    F(bridge,"floors").SetValue(bridge,q[4].Split(',').Select(int.Parse).ToArray());
                 }
             }
             if (bridge != null) { Trips.Hell(); var h = (HellRun)p.GetModPlayer<BotPlayer>().Job; F(h, "done").SetValue(h, bridge); F(h, "column").SetValue(h, bridge.From); }
@@ -251,6 +252,26 @@ namespace TerraBot
             if (a.Contains("ff")) { UI.FastForward.Speed = 4; try { new Terraria.Graphics.Light.TileLightScanner().GetTileLight(p.position.ToTileCoordinates().X, (int)Main.rockLayer + 50, out var lv); Console.WriteLine("min at light underground " + lv); } catch (Exception e) { Console.WriteLine("min at light " + e.Message); } }
             uint g0 = Main.GameUpdateCount;
             if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3]=="measure")
+            {
+                bool removed=HellRun.HasDoll(p);
+                if(removed)foreach(var item in p.inventory)if(item.type==ItemID.GuideVoodooDoll)item.TurnToAir();
+                Runner.ThinkTicks=1f/2600f;
+                int start=errs,frames=0,under=0,empty=0,ammo=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
+                var m=new HuntMeter();
+                HuntMeter.Active=m;
+                try {
+                    for(;frames<limit && bp.Mode==BotMode.Running && errs==start && !HellRun.HasDoll(p);frames++){
+                        Tick();
+                        if(p.dead || p.Center.Y/16<Main.UnderworldLayer)continue;
+                        under++;
+                        if(frames%60==0 && Pack.BowSlot(p)<0)empty++;
+                        m.Sample(p,bp);
+                    }
+                }finally{HuntMeter.Active=null;}
+                Console.WriteLine($"RESULT HUNT {a[2]} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
+                return;
+            }
             if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))
             {
                 var bridge=(Core.Bosses.WallBridge)F(bp.Job,"done").GetValue(bp.Job);
@@ -497,6 +518,47 @@ namespace TerraBot
         public override void OnHurt(Player.HurtInfo h)
         {
             if(h.DamageSource.SourcePlayerIndex==Player.whoAmI)Self+=h.Damage;
+        }
+    }
+}
+
+namespace TerraBot
+{
+    // Observer only. Count hostile NPC events in Hell and identifiable firing opportunities.
+    public sealed class HuntMeter : GlobalNPC
+    {
+        public static HuntMeter Active;
+        public int Spawns,Kills,Demons,Dead;
+        public HashSet<int> Seen=new(),Skip=new(),Safe=new();
+        readonly Dictionary<int,int> ids=new();
+        int serial;
+        static bool Enemy(NPC n)=>n.Center.Y/16>=Main.UnderworldLayer && !n.friendly && !n.townNPC && !n.CountsAsACritter && n.damage>0 && n.realLife<0;
+        public override void OnSpawn(NPC n,Terraria.DataStructures.IEntitySource source)
+        {
+            var m=Active;
+            if(m==null || !Enemy(n))return;
+            m.Spawns++;
+            if(n.type==NPCID.VoodooDemon){m.Demons++;m.ids[n.whoAmI]=++m.serial;}
+        }
+        public override void OnKill(NPC n)
+        {
+            if(Active==null || !Enemy(n))return;
+            Active.Kills++;
+            if(n.type==NPCID.VoodooDemon)Active.Dead++;
+        }
+        public void Sample(Player p,BotPlayer bp)
+        {
+            foreach(var n in Main.ActiveNPCs)
+            {
+                if(n.type!=NPCID.VoodooDemon)continue;
+                Vector2 d=n.Center-p.Center;
+                if(Math.Abs(d.X)>960 || Math.Abs(d.Y)>540)continue;
+                if(!ids.TryGetValue(n.whoAmI,out int id))ids[n.whoAmI]=id=++serial;
+                Seen.Add(id);
+                if(n.dontTakeDamage || d.Length()-n.width*.5f>(bp.Fighter.LongShots?760:Tune.Range) ||
+                   !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
+                if(HellRun.DollSafe(n))Safe.Add(id);else Skip.Add(id);
+            }
         }
     }
 }
