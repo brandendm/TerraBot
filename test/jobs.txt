@@ -1,64 +1,64 @@
-holdfinal310r1|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r2|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r3|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r4|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r5|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r6|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r7|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r8|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r9|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r10|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r11|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r12|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r13|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r14|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r15|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r16|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r17|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r18|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r19|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r20|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r21|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r22|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r23|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r24|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r25|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r26|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r27|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r28|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r29|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r30|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r31|310-bridge|from 20 310-bridge measure|600|
-holdfinal310r32|310-bridge|from 20 310-bridge measure|600|
-holdfinal401r1|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r2|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r3|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r4|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r5|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r6|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r7|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r8|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r9|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r10|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r11|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r12|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r13|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r14|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r15|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r16|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r17|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r18|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r19|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r20|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r21|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r22|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r23|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r24|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r25|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r26|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r27|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r28|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r29|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r30|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r31|401-bridge|from 20 401-bridge measure|600|
-holdfinal401r32|401-bridge|from 20 401-bridge measure|600|
+control310r1|310-bridge|from 20 310-bridge measure 0|600|
+control310r2|310-bridge|from 20 310-bridge measure 17|600|
+control310r3|310-bridge|from 20 310-bridge measure 34|600|
+control310r4|310-bridge|from 20 310-bridge measure 51|600|
+control310r5|310-bridge|from 20 310-bridge measure 68|600|
+control310r6|310-bridge|from 20 310-bridge measure 85|600|
+control310r7|310-bridge|from 20 310-bridge measure 102|600|
+control310r8|310-bridge|from 20 310-bridge measure 119|600|
+control310r9|310-bridge|from 20 310-bridge measure 136|600|
+control310r10|310-bridge|from 20 310-bridge measure 153|600|
+control310r11|310-bridge|from 20 310-bridge measure 170|600|
+control310r12|310-bridge|from 20 310-bridge measure 187|600|
+control310r13|310-bridge|from 20 310-bridge measure 204|600|
+control310r14|310-bridge|from 20 310-bridge measure 221|600|
+control310r15|310-bridge|from 20 310-bridge measure 238|600|
+control310r16|310-bridge|from 20 310-bridge measure 255|600|
+control310r17|310-bridge|from 20 310-bridge measure 272|600|
+control310r18|310-bridge|from 20 310-bridge measure 289|600|
+control310r19|310-bridge|from 20 310-bridge measure 306|600|
+control310r20|310-bridge|from 20 310-bridge measure 323|600|
+control310r21|310-bridge|from 20 310-bridge measure 340|600|
+control310r22|310-bridge|from 20 310-bridge measure 357|600|
+control310r23|310-bridge|from 20 310-bridge measure 374|600|
+control310r24|310-bridge|from 20 310-bridge measure 391|600|
+control310r25|310-bridge|from 20 310-bridge measure 408|600|
+control310r26|310-bridge|from 20 310-bridge measure 425|600|
+control310r27|310-bridge|from 20 310-bridge measure 442|600|
+control310r28|310-bridge|from 20 310-bridge measure 459|600|
+control310r29|310-bridge|from 20 310-bridge measure 476|600|
+control310r30|310-bridge|from 20 310-bridge measure 493|600|
+control310r31|310-bridge|from 20 310-bridge measure 510|600|
+control310r32|310-bridge|from 20 310-bridge measure 527|600|
+control401r1|401-bridge|from 20 401-bridge measure 0|600|
+control401r2|401-bridge|from 20 401-bridge measure 17|600|
+control401r3|401-bridge|from 20 401-bridge measure 34|600|
+control401r4|401-bridge|from 20 401-bridge measure 51|600|
+control401r5|401-bridge|from 20 401-bridge measure 68|600|
+control401r6|401-bridge|from 20 401-bridge measure 85|600|
+control401r7|401-bridge|from 20 401-bridge measure 102|600|
+control401r8|401-bridge|from 20 401-bridge measure 119|600|
+control401r9|401-bridge|from 20 401-bridge measure 136|600|
+control401r10|401-bridge|from 20 401-bridge measure 153|600|
+control401r11|401-bridge|from 20 401-bridge measure 170|600|
+control401r12|401-bridge|from 20 401-bridge measure 187|600|
+control401r13|401-bridge|from 20 401-bridge measure 204|600|
+control401r14|401-bridge|from 20 401-bridge measure 221|600|
+control401r15|401-bridge|from 20 401-bridge measure 238|600|
+control401r16|401-bridge|from 20 401-bridge measure 255|600|
+control401r17|401-bridge|from 20 401-bridge measure 272|600|
+control401r18|401-bridge|from 20 401-bridge measure 289|600|
+control401r19|401-bridge|from 20 401-bridge measure 306|600|
+control401r20|401-bridge|from 20 401-bridge measure 323|600|
+control401r21|401-bridge|from 20 401-bridge measure 340|600|
+control401r22|401-bridge|from 20 401-bridge measure 357|600|
+control401r23|401-bridge|from 20 401-bridge measure 374|600|
+control401r24|401-bridge|from 20 401-bridge measure 391|600|
+control401r25|401-bridge|from 20 401-bridge measure 408|600|
+control401r26|401-bridge|from 20 401-bridge measure 425|600|
+control401r27|401-bridge|from 20 401-bridge measure 442|600|
+control401r28|401-bridge|from 20 401-bridge measure 459|600|
+control401r29|401-bridge|from 20 401-bridge measure 476|600|
+control401r30|401-bridge|from 20 401-bridge measure 493|600|
+control401r31|401-bridge|from 20 401-bridge measure 510|600|
+control401r32|401-bridge|from 20 401-bridge measure 527|600|
