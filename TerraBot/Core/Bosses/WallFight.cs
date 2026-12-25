@@ -1,0 +1,155 @@
+using System;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace TerraBot.Core.Bosses
+{
+    // Begin on the outer end of the finished bridge, with lava beyond the lip.
+    public sealed class WallFight : IJob
+    {
+        public Runner Legs { get; } = new();
+        public bool AllowShelter => false;
+        public bool Finished { get; private set; }
+        public bool Won { get; private set; }
+        public string Doing { get; private set; } = "lining up doll";
+        public int Used { get; private set; }
+        public int Bank { get; private set; }
+        public int Direction { get; private set; }
+        public bool Dropped { get; private set; }
+        internal int Mouth = -1;
+        int deaths, elapsed, wait;
+        float gap;
+        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440)
+        {
+            var bot=p.GetModPlayer<BotPlayer>();
+            int x=(int)(p.Center.X/16);
+            int dir=x<Main.maxTilesX/2?1:-1;
+            int bank=bridge==null?x:dir>0?Math.Min(bridge.From,bridge.To):Math.Max(bridge.From,bridge.To);
+            bot.Start(new ColumnGoal(x,3));
+            var f=new WallFight { Bank=bank, Direction=dir, gap=spacing, deaths=bot.Runner.Deaths };
+            bot.Job=f;
+            BotLog.Write($"Wall launch {bank}, run {dir}, initial gap {spacing}",true);
+            return f;
+        }
+        internal void End(string reason,bool won=false)
+        {
+            Won=won;
+            Finished=true;
+            Doing=reason;
+            BotLog.Write("Wall "+reason,true);
+        }
+        internal NPC Observe(Player p)
+        {
+            foreach(var n in Main.ActiveNPCs)
+            {
+                if(n.type!=NPCID.WallofFlesh || Math.Abs(n.Center.X-p.Center.X)>Main.screenWidth/2+n.width/2 ||
+                   Math.Abs(n.Center.Y-p.Center.Y)>Main.screenHeight/2+n.height/2)continue;
+                Mouth=n.whoAmI;
+                return n;
+            }
+            return null;
+        }
+        internal int Move(Player p,NPC wall)
+        {
+            Used=Math.Max(Used,(int)((p.Center.X/16-Bank)*Direction));
+            if(wall==null)return Mouth<0 && Used<14?Direction:0;
+            float hp=(float)wall.life/wall.lifeMax;
+            // Start opening the gap before each leash change.
+            float target=hp>0.80f?gap:hp>0.56f?680:920;
+            float distance=(p.Center.X-wall.Center.X)*Direction;
+            return distance<target?Direction:0;
+        }
+        public Inputs Tick(Player p,in MoveStats stats,bool sync)
+        {
+            Legs.Stats=stats;
+            Legs.Synchronous=sync;
+            if(Finished)return default;
+            if(p.dead || p.GetModPlayer<BotPlayer>().Runner.Deaths!=deaths){End("died");return default;}
+            if(Dropped)
+            {
+                var wall=Observe(p);
+                if(wall!=null) { wait=0; Doing=$"Wall {wall.life}"; }
+                else if(++wait>1200){End("Wall out of sight");return default;}
+                return new Inputs { Dir=Move(p,wall) };
+            }
+            if(++elapsed>1800){End("launch timeout");return default;}
+            int slot=Pack.Slot(p,i=>i.type==ItemID.GuideVoodooDoll);
+            if(slot<0 || !NPC.AnyNPCs(NPCID.Guide)){End("need Guide and doll");return default;}
+            float mark=Bank*16+8;
+            if(Math.Abs(mark-p.Center.X)>5 || Math.Abs(p.velocity.X)>0.4f || p.velocity.Y!=0)
+                return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow) };
+            if(p.direction!=-Direction)return new Inputs { Dir=-Direction };
+            if(!Main.mouseItem.IsAir || p.itemAnimation!=0 || !Pack.Hold(p,slot))return default;
+            if(p.HeldItem.stack!=1){End("separate one doll");return default;}
+            p.DropSelectedItem();
+            Dropped=!HellRun.HasDoll(p);
+            if(Dropped)BotLog.Write($"Wall drop {Runner.Where(p)}",true);
+            return default;
+        }
+    }
+
+    // Fighter can substitute a dodge for Tick. Maintain spacing and cursor
+    // through those frames, leaving the normal healing and item timers intact.
+    public sealed class WallControls : ModPlayer
+    {
+        int mx,my;
+        bool borrowed;
+        WallFight Current => Player.whoAmI==Main.myPlayer && !Player.dead &&
+            Player.GetModPlayer<BotPlayer>() is {Mode:BotMode.Running,Job:WallFight {Dropped:true,Finished:false} f}?f:null;
+
+        public override void PostUpdateRunSpeeds()
+        {
+            var f=Current;
+            if(f==null)return;
+            var p=Player;
+            var wall=f.Observe(p);
+            int dir=f.Move(p,wall);
+            p.controlLeft=dir<0;
+            p.controlRight=dir>0;
+            if(dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)p.controlJump=true;
+            if(p.jump>0)p.controlJump=true;
+        }
+        public override bool PreItemCheck()
+        {
+            var f=Current;
+            var p=Player;
+            if(f==null || p.itemAnimation>0 || p.reuseDelay>0)return true;
+            var wall=f.Observe(p);
+            if(wall==null)return true;
+            int slot=Pack.Slot(p,i=>i.type==ItemID.Beenade);
+            if(slot<0 || !Pack.Hold(p,slot))return true;
+            // Lob toward the approaching front. The swarm seeks targets after contact.
+            mx=Main.mouseX; my=Main.mouseY; borrowed=true;
+            Main.mouseX=(int)(p.Center.X-Main.screenPosition.X-f.Direction*320);
+            Main.mouseY=(int)(p.Center.Y-Main.screenPosition.Y-115);
+            p.controlUseItem=p.releaseUseItem || p.HeldItem.autoReuse;
+            return true;
+        }
+        public override void PostItemCheck()
+        {
+            if(!borrowed)return;
+            Main.mouseX=mx; Main.mouseY=my; borrowed=false;
+        }
+    }
+    public sealed class WallDeath : GlobalNPC
+    {
+        public override void OnKill(NPC n)
+        {
+            if(n.type==NPCID.WallofFlesh && Main.netMode==NetmodeID.SinglePlayer &&
+                Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is WallFight f && f.Mouth==n.whoAmI)
+                f.End("defeated",true);
+        }
+    }
+    public sealed class WallCommand : ModCommand
+    {
+        public override string Command=>"wallfight";
+        public override CommandType Type=>CommandType.Chat;
+        public override string Description=>"Stand on the outer lip over lava with one doll and Beenades";
+        public override void Action(CommandCaller caller,string input,string[] args)
+        {
+            if(Main.netMode==NetmodeID.SinglePlayer)WallFight.Start(caller.Player);
+        }
+    }
+}
