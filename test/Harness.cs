@@ -207,6 +207,13 @@ namespace TerraBot
                 int type=Core.Bosses.WallFight.TypeFor(settings[1]);
                 int count=type switch {ItemID.Grenade=>160,ItemID.Dynamite=>32,ItemID.Bomb=>80,ItemID.Beenade=>180,_=>throw new Exception("unknown weapon")};
                 p.inventory[free]=new Item(type,count);
+                bool supplied=!HellRun.HasDoll(p), guide=NPC.AnyNPCs(NPCID.Guide);
+                if(supplied)
+                {
+                    int spare=Array.FindIndex(p.inventory,0,50,i=>i.IsAir);
+                    if(spare<0)throw new Exception("no doll slot");
+                    p.inventory[spare]=new Item(ItemID.GuideVoodooDoll);
+                }
                 WallDamage.Self=0;
                 BotLog.Write($"Guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
                 
@@ -231,7 +238,7 @@ namespace TerraBot
                         }
                 }
                 var reason=BotLog.Recent.LastOrDefault(s=>s.Contains("died at"))??fight.Doing;
-                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
+                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} guide={guide} supplied={supplied} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
                 return;
             }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
