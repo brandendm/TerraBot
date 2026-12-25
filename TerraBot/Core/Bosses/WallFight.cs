@@ -104,9 +104,10 @@ namespace TerraBot.Core.Bosses
                         int a=x+d*Direction;
                         if(!Grid.Solid(a,y))continue;
                         int i=1;
-                        for(;i<=5;i++)
+                        int span=gap<430?5:gap<450?10:gap<470?16:24;
+                        for(;i<=span;i++)
                             if(!Shaft(a-i*Direction,y))break;
-                        if(i<=5)continue;
+                        if(i<=span)continue;
                         launch=a; floor=y;
                         BotLog.Write($"Lava lip {launch},{floor}",true);
                         break;
@@ -129,6 +130,7 @@ namespace TerraBot.Core.Bosses
             if(p.HeldItem.stack!=1){End("separate one doll");return default;}
             p.DropSelectedItem();
             Dropped=!HellRun.HasDoll(p);
+            if(Dropped)BotLog.Map("drop",x,y,29,30);
             if(Dropped)BotLog.Write($"Wall drop {Runner.Where(p)}",true);
             return default;
         }
