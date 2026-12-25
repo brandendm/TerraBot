@@ -208,13 +208,15 @@ namespace TerraBot
                 int count=type switch {ItemID.Grenade=>160,ItemID.Dynamite=>32,ItemID.Bomb=>80,ItemID.Beenade=>180,_=>throw new Exception("unknown weapon")};
                 p.inventory[free]=new Item(type,count);
                 WallDamage.Self=0;
-                BotLog.Map("launch",Runner.Where(p).X,Runner.Where(p).Y,15,14);
+                BotLog.Write($"Guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
+                BotLog.Map("launch",Runner.Where(p).X,Runner.Where(p).Y,37,33);
                 int initial=Pack.Count(p,i=>i.type==type);
                 var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type);
                 int spawn=-1,left=-1,tick=0,startErr=errs;
                 for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
                 {
                     Tick();
+                    if(tick%120==0)BotLog.Write($"tick {tick} {Runner.Where(p)} {bp.Doing} guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
                     foreach(var n in Main.ActiveNPCs)
                         if(n.type==NPCID.WallofFlesh){
                             if(spawn<0)spawn=tick;
@@ -224,7 +226,7 @@ namespace TerraBot
                         }
                 }
                 var reason=BotLog.Recent.LastOrDefault(s=>s.Contains("died at"))??fight.Doing;
-                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errors={errs-startErr} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
+                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
                 return;
             }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
