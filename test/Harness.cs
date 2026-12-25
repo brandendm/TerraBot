@@ -132,8 +132,62 @@ namespace TerraBot
             Console.WriteLine("RESULT multi done");
         }
 
+        /// <summary>
+        /// arena label fights enemy:count,enemy:count... seconds checkpoint: drops the bot in random caves of that world (or hell, for h in front of
+        /// the enemy) with full life and the enemies nearby. The same fight number is the same cave and the same start every time.
+        /// </summary>
+        static void Arena(string[] a)
+        {
+            BotLog.Quiet = true; string dir = Home + "/b/" + a[1]; System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.Copy($"{Home}/checkpoints/{a[5]}/w.wld", Main.ActiveWorldFileData.Path, true);
+            foreach (string foe in a[3].Split(','))
+            {
+                var q = foe.Split(':'); bool hell = q[0].StartsWith("h_"); int type = NPCID.Search.GetId(hell ? q[0][2..] : q[0]), count = int.Parse(q[1]);
+                int dead = 0, lost = 0, kills = 0, secs = 0, n0 = 0, n = int.Parse(a[2]); var st = new int[8]; int ar0 = 0; double real = 0; var clock = Stopwatch.StartNew();
+                for (int k = 0; k < n; k++)
+                {
+                    if (k % 25 == 0) { Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false; }
+                    foreach (var e in Main.npc) if (!e.townNPC) e.active = false;
+                    foreach (var e in Main.projectile) e.active = false;
+                    foreach (var e in Main.item) e.active = false;
+                    Main.bloodMoon = false; Main.dayTime = true; Main.time = 5000; Deathbed.Clear();
+                    Player p = Make(); Restore(p, a[5]); var bp = p.GetModPlayer<BotPlayer>(); bp.Runner.Synchronous = true; Runner.ThinkTicks = 1f / 2600f;
+                    var rnd = new Random(1000 + k); int cx = 0, cy = 0;
+                    for (int tries = 0; tries < 200000; tries++)
+                    {
+                        int x = rnd.Next(400, Main.maxTilesX - 400), y = hell ? rnd.Next(Main.UnderworldLayer + 20, Main.maxTilesY - 60) : rnd.Next((int)Main.rockLayer + 20, Main.UnderworldLayer - 120), open = 0; bool ok = Grid.Solid(x, y + 1) && Grid.Solid(x + 1, y + 1);
+                        for (int h = 0; h < 5 && ok; h++) ok = !Main.tile[x, y - h].HasTile && !Main.tile[x + 1, y - h].HasTile && Main.tile[x, y - h].LiquidAmount == 0;
+                        if (!ok) continue;
+                        for (int i = -14; i <= 14; i += 2) for (int j = 1; j <= 10; j += 2) if (Grid.InBounds(x + i, y - j) && !Grid.Solid(x + i, y - j)) open++;
+                        if (open < 38) continue;
+                        cx = x; cy = y; break;
+                    }
+                    p.position = new Vector2(cx * 16 + 6, (cy + 1) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLife = p.statLifeMax; p.immuneTime = 0;
+                    Trips.Hell();
+                    for (int i = 0; i < 5; i++) Tick();
+                    int made = 0; var mine = new List<int>();
+                    for (int tries = 0; tries < 4000 && made < count; tries++)
+                    {
+                        int x = cx + rnd.Next(-26, 27), y = cy - rnd.Next(-2, 14);
+                        if (Math.Abs(x - cx) < 12 || !Grid.InBounds(x, y) || Grid.Solid(x, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y - 1) || Grid.Solid(x + 1, y - 1) || Main.tile[x, y].LiquidAmount > 0 || !Collision.CanHitLine(p.position, 20, 42, new Vector2(x * 16, y * 16), 16, 16)) continue;
+                        int id = NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(), x * 16 + 8, y * 16 + 8, type); if (id < 200) { made++; mine.Add(id); }
+                    }
+                    if (made == 0) { n0++; continue; }
+                    int t = 0, hp = p.statLife, d0 = bp.Runner.Deaths, limit = 60 * int.Parse(a[4]); double c0 = clock.Elapsed.TotalSeconds;
+                    for (; t < limit && bp.Runner.Deaths == d0; t++) { Tick(); { st[0]++; if (bp.Doing.StartsWith("dodging")) st[1]++; var near = mine.Where(i => Main.npc[i].active).Select(i => Main.npc[i]).OrderBy(e => Vector2.Distance(e.Center, p.Center)).FirstOrDefault(); if (near != null) { float nd = Vector2.Distance(near.Center, p.Center); bool see = Collision.CanHitLine(p.position, 20, 42, near.position, near.width, near.height); if (nd < 500 && see) { st[2]++; if (p.itemAnimation > 0 && p.HeldItem.useAmmo > 0) st[3]++; else if (p.itemAnimation > 0 && p.HeldItem.pick > 0) st[4]++; else if (p.itemAnimation > 0 && p.HeldItem.createTile >= 0) st[5]++; else if (p.itemAnimation > 0) st[6]++; else st[7]++; } } } if (p.statLife < hp) lost += hp - p.statLife; hp = p.statLife; if (!mine.Any(i => Main.npc[i].active)) break; }
+                    real += clock.Elapsed.TotalSeconds - c0; secs += t;
+                    if (bp.Runner.Deaths > d0) dead++;
+                    kills += mine.Count(i => !Main.npc[i].active);
+                }
+                n -= n0; string line = $"ARENA {foe} fights {n} deaths {dead} ({100.0 * dead / n:0}%) damage {lost / (double)n:0} per fight, gone {kills / (double)(n * count):0.00}, seconds {secs / 60.0 / n:0.0}, real {real:0}s";
+                line += $" | dodging {100 * st[1] / Math.Max(1, st[0])}%, in sight {100 * st[2] / Math.Max(1, st[0])}%, of that bow {100 * st[3] / Math.Max(1, st[2])}% pick {100 * st[4] / Math.Max(1, st[2])}% block {100 * st[5] / Math.Max(1, st[2])}% sword {100 * st[6] / Math.Max(1, st[2])}% idle {100 * st[7] / Math.Max(1, st[2])}%";
+                Console.WriteLine("RESULT " + line); System.IO.File.AppendAllText(dir + "/arena.txt", line + "\n");
+            }
+        }
+
         static void Run(string[] a)
         {
+            if (a[0] == "arena") { Settings(); Arena(a); return; }
             if (a[0] == "multi") { Multi(a); return; }
             Settings(); Player p = Make();
             Mobs = !a.Contains("nomobs");

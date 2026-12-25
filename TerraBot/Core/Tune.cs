@@ -14,6 +14,10 @@ namespace TerraBot.Core
         public static float Dodge = 8f, Nerve = 2f;
         /// <summary>Extra cost per step over the surface, on a normal night and under a blood moon.</summary>
         public static float Night = 6f, BloodNight = 45f;
+        /// <summary>Stop travelling and finish the fight when an enemy in plain sight is this close, in pixels. 0 is never.</summary>
+        public static float Stand = 0f, StandSeconds = 12f;
+        /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
+        public static float Swing = 0f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }

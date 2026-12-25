@@ -232,6 +232,21 @@ namespace TerraBot.Core.Bosses
                 quiet=18;
                 retreat=Math.Max(retreat,Math.Min(20,(edge-x)*dir+5));
             }
+            // Lava leaks onto the deck where the bridge cuts through rock. Plug it before anything else, from a step away.
+            if(Length>4 && !p.lavaWet && Stone(p)>=0)
+                for(int k=1;k<=5;k++)
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        int a=x+k*side, i=(a-origin)*dir;
+                        if(i<0 || i>Length)continue;
+                        for(int b=floors[i]-1;b>=floors[i]-4;b--)
+                        {
+                            if(!Grid.BadLiquid(a,b) || Main.tile[a,b].HasTile)continue;
+                            Doing=$"plugging lava {Length}";
+                            io.Dir=k<=2 && (x+side*-3-origin)*dir>=0 && (x+side*-3-origin)*dir<=Length?-side:Steer.To(p.Center.X,p.velocity.X,x*16+8,stats.Slow);
+                            return Work(p,io,Stone(p),a,b);
+                        }
+                    }
             if(quiet>0 || resting || flee>0)
             {
                 if(quiet>0)quiet--;

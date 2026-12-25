@@ -1,4 +1,4 @@
-# 0.9.2 baseline: unseen worlds, small and medium (m), plus settings on checkpoints
+# 0.9.3: bow only, lava plugs, dodge looks down. Same 80 worlds as the 0.9.2 baseline
 all-3001|3001|all 120|1000|
 all-3002|3002|all 120|1000|
 all-3003|3003|all 120|1000|
@@ -79,23 +79,15 @@ hellmed-2017|m2017|hell 60|1000|
 hellmed-2018|m2018|hell 60|1000|
 hellmed-2019|m2019|hell 60|1000|
 hellmed-2020|m2020|hell 60|1000|
-night-base|303-hell|multi night-base 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|
-night-heal140|303-hell|multi night-heal140 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|HealAt=140;HealTo=185
-night-heal80|303-hell|multi night-heal80 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|HealAt=80;HealTo=130
-night-dodge4|303-hell|multi night-dodge4 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Dodge=4
-night-dodge14|303-hell|multi night-dodge14 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Dodge=14
-night-range760|303-hell|multi night-range760 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Range=760
-night-box3|303-hell|multi night-box3 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|BoxTime=3
-night-box9|303-hell|multi night-box9 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|BoxTime=9
-night-night0|303-hell|multi night-night0 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Night=0
-night-night15|303-hell|multi night-night15 9 night 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Night=15
-blood-base|303-hell|multi blood-base 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|
-blood-heal140|303-hell|multi blood-heal140 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|HealAt=140;HealTo=185
-blood-heal80|303-hell|multi blood-heal80 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|HealAt=80;HealTo=130
-blood-dodge4|303-hell|multi blood-dodge4 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Dodge=4
-blood-dodge14|303-hell|multi blood-dodge14 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Dodge=14
-blood-range760|303-hell|multi blood-range760 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Range=760
-blood-box3|303-hell|multi blood-box3 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|BoxTime=3
-blood-box9|303-hell|multi blood-box9 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|BoxTime=9
-blood-night0|303-hell|multi blood-night0 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Night=0
-blood-night15|303-hell|multi blood-night15 9 blood 1 8 303-hell,310-hell,401-hell,402-hell,611-hell,612-hell,615-hell,616-hell|1500|Night=15
+arena-base|303-hell|arena arena-base 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|
+arena-sword|303-hell|arena arena-sword 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Swing=52
+arena-stand300|303-hell|arena arena-stand300 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Stand=300
+arena-stand450|303-hell|arena arena-stand450 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Stand=450
+arena-dodge4|303-hell|arena arena-dodge4 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Dodge=4
+arena-dodge2|303-hell|arena arena-dodge2 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Dodge=2
+arena-dodge14|303-hell|arena arena-dodge14 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Dodge=14
+arena-nerve0|303-hell|arena arena-nerve0 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Nerve=0
+arena-nerve5|303-hell|arena arena-nerve5 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Nerve=5
+arena-dodge4nerve0|303-hell|arena arena-dodge4nerve0 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Dodge=4;Nerve=0
+arena-range400|303-hell|arena arena-range400 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Range=400
+arena-range760|303-hell|arena arena-range760 300 WallCreeper:3,WalkingAntlion:2,Skeleton:2,h_Hellbat:3,h_Demon:2,Zombie:4,CaveBat:3 45 303-hell|2400|Range=760

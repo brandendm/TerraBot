@@ -156,9 +156,33 @@ namespace TerraBot.Core
             float fell = (g.Pos.Y - startY) / 16f;
             if (fell > 12f || (g.Vel.Y > 7f)) risk += 70f;
             int cx = (int)(g.Pos.X + 10f) / 16, cy = (int)(g.Bottom - 4f) / 16;
-            for (int k = 0; k < 4; k++) if (Grid.BadLiquid(cx, cy + k)) risk += 80f;
+            // Still in the air at the end of it: what is down there? Look until there is ground.
+            for (int k = 0; k < (g.Vel.Y == 0f ? 4 : 45); k++)
+            {
+                if (!Grid.InBounds(cx, cy + k) || k > 0 && Grid.Support(cx, cy + k) && Grid.Support(cx + 1, cy + k)) break;
+                if (Grid.BadLiquid(cx, cy + k) || Grid.BadLiquid(cx + 1, cy + k)) { risk += 120f; break; }
+            }
             if (Grid.HeadUnder((int)Math.Round((g.Pos.X - 6f) / 16f), cy)) risk += 8f;
             return risk - (g.Pos.X - p.position.X) * heading * 0.012f;
+        }
+
+        NPC foe; int foeLife, foeTicks;
+        /// <summary>Worth stopping for: close, in plain sight, and getting hurt by what we throw at it.</summary>
+        public bool Engaged(Player p)
+        {
+            if (Tune.Stand <= 0f || boss || Main.GameUpdateCount < Brave) return false;
+            NPC near = null; float best = Tune.Stand;
+            foreach (NPC n in Main.ActiveNPCs)
+            {
+                if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || n.realLife >= 0) continue;
+                float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
+                if (d < best && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && (n.type != Terraria.ID.NPCID.VoodooDemon || HellRun.DollSafe(n))) { best = d; near = n; }
+            }
+            if (near == null) { if (foeTicks > 0) foeTicks--; return false; }
+            if (near != foe || near.life < foeLife) { foe = near; foeLife = near.life; if (near.life < near.lifeMax) foeTicks = Math.Min(foeTicks, 120); }
+            // Not getting anywhere with this one: carry on with the trip for a while.
+            if (++foeTicks > 60 * Tune.StandSeconds) { if (foeTicks > 60 * Tune.StandSeconds + 300) foeTicks = 0; return false; }
+            return true;
         }
 
         /// <summary>Shoot or swing at the best target. Returns true if the hands are now busy with a weapon.</summary>
@@ -181,6 +205,8 @@ namespace TerraBot.Core
             float gap = Vector2.Distance(target.Center, p.Center) - target.width * 0.5f;
             int melee = Pack.MeleeSlot(p), bow = Pack.BowSlot(p);
             float reach = melee < 0 ? 0f : p.inventory[melee].useStyle == ItemUseStyleID.Rapier ? 46f : 52f;
+            // With a bow and arrows, stay out of arm's reach business: a swing locks it in place next to the enemy and hits for less.
+            if (bow >= 0) reach = Math.Min(reach, Tune.Swing);
             int slot = gap < reach && melee >= 0 ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
             if (slot < 0) return false;
             Item it = p.inventory[slot];

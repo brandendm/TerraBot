@@ -236,7 +236,7 @@ namespace TerraBot.Core
             if (HasDoll(p) && on)
             {
                 Finished = true;
-                BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}", true);
+                BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, Guide {(NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")}", true);
                 return default;
             }
             if (!on) return Return(done, p, here, 40);

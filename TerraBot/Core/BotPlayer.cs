@@ -192,6 +192,7 @@ namespace TerraBot.Core
                 // A dodge moved us off the path; that is nobody's mistake, just plan again from here.
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
+                else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
                 else if (Gear != null)
                 {
                     io = Gear.Tick(Player, seen, Runner.Synchronous);
