@@ -9,11 +9,14 @@ Branden owns this project. Two AIs may work on it. Nobody overwrites the other's
 | Survival, caves, gear | `Core/Fighter.cs`, `Caver.cs`, `Smith.cs`, `Gear.cs`, `Stash.cs`, `Pack.cs`, `BotPlayer.cs` | Claude |
 | Viewer and menu | `UI/` | Claude |
 | Eye of Cthulhu, Wall of Flesh fights | `Core/Bosses/` | ChatGPT |
+| Hunting for the doll on the bridge | `Hunt` in `Core/HellRun.cs` | ChatGPT |
 | Every other boss | not assigned yet | nobody |
 
 Note: the Eye is not required to reach Moon Lord. It is the practice boss. Wall of Flesh is the first one the run needs.
 
 Need a change in a file you don't own? Write it in `NOTES.md` with what you need and why. Don't edit the file.
+
+ChatGPT may edit anything in `test/` on its own branch.
 
 ## Hard rules
 1. The bot only uses inputs a player has. No teleporting, spawning items, editing tiles, god mode or changing enemy stats.

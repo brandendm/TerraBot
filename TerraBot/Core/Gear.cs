@@ -62,7 +62,7 @@ namespace TerraBot.Core
         public bool Finished => phase == Phase.Done;
         public Runner Legs => legs;
 
-        static bool IsWood(Item i) => i.type is ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood;
+        public static bool IsWood(Item i) => i.type is ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood;
         public static int Wood(Player p) => Core.Pack.Count(p, IsWood);
         static bool IsBench(Item i) => i.createTile == TileID.WorkBenches;
 
@@ -73,6 +73,10 @@ namespace TerraBot.Core
         static int Stones(Player p) => Core.Pack.Count(p, i => i.type is ItemID.StoneBlock or ItemID.EbonstoneBlock or ItemID.CrimstoneBlock);
 
         /// <summary>Only the arrows are missing, and the pack has what they take.</summary>
+        /// <summary>Just chop until there is this much wood.</summary>
+        public static Gear ForWood(int amount) => new() { wanted = amount, woodOnly = true };
+        int wanted = WoodWanted; bool woodOnly;
+
         public static Gear ForArrows(Player p)
         {
             if (Core.Pack.Slot(p, i => i.useAmmo == AmmoID.Arrow) < 0 || Core.Pack.Count(p, i => i.ammo == AmmoID.Arrow) > 60) return null;
@@ -103,8 +107,8 @@ namespace TerraBot.Core
             switch (phase)
             {
                 case Phase.Chop:
-                    Doing = $"getting wood ({Wood(p)}/{WoodWanted})";
-                    if (Wood(p) >= WoodWanted || ticks > MaxTicks) { Go(Phase.Stone); break; }
+                    Doing = $"getting wood ({Wood(p)}/{wanted})";
+                    if (Wood(p) >= wanted || ticks > MaxTicks) { Go(woodOnly ? Phase.Done : Phase.Stone); break; }
                     if (ground && trees.Near(here) is Point t)
                     {
                         int axe = Core.Pack.Slot(p, i => i.axe > 0);
@@ -118,7 +122,7 @@ namespace TerraBot.Core
                     if (tree != default && !TreeGoal.Trunk(tree.X, tree.Y) && ground) { Go(Phase.Collect); legs.Begin(new ColumnGoal(tree.X, 0)); break; }
                     if (legs.Want != trees || legs.Finished) legs.Begin(trees);
                     io = legs.Tick(p);
-                    if (legs.Current == null && ++empty > 900) { BotLog.Write("gear: no more trees in reach"); Go(Phase.Stone); }
+                    if (legs.Current == null && ++empty > 900) { BotLog.Write("gear: no more trees in reach"); Go(woodOnly ? Phase.Done : Phase.Stone); }
                     else if (legs.Current != null) empty = 0;
                     break;
 

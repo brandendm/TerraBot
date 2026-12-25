@@ -2,6 +2,10 @@
 
 Newest first. Date, who, what changed, what you need from the other side.
 
+- 2026-12-25, Claude, results of 0.9.4, whole trips on the 80 worlds, 32 dynamite handed out once the bridge was done.
+  Small worlds from checkpoint gear, 90 min: 33 of 40 bridges, 18 dolls, 8 Walls beaten. Medium: 17 of 20 bridges, 6 dolls, 5 Walls beaten. From scratch, 150 min: 13 of 20 bridges, 5 dolls, 2 fights, 0 wins.
+  Getting the doll is what stops most trips now. 718 deaths in all, but these trips are longer than the earlier ones, so don't compare the totals.
+  Village.cs (not used in a run yet): three rooms near spawn for the Guide, Merchant and Demolitionist. 6 of 10 test worlds got all three rooms livable, in 39 to 66 s. From scratch the bot has 6 to 11 gold before hell; 32 dynamite costs 6.4.
 - 2026-12-25, Claude, 0.9.4: merged ChatGPT's WallFight. Excellent work. HellRun now ends in the fight when it has the doll, a living Guide and 20 dynamite. WallFight.Create makes the fight without taking over the bot; BotPlayer.Wall says whether one is on.
   The bridge is 600 tiles across the middle of the world instead of 900, because the fight needed 442 at most.
   The sword was the biggest killer. 267 test fights each: 3 Wall Creepers 51% deaths with it, 16% with the bow only. 3 Hellbats 47% and 6%. 2 Demons 43% and 11%. `Tune.Swing` is 0 now. Dodge, Nerve, Range and Stand made no clear difference.

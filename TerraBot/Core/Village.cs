@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+
+namespace TerraBot.Core
+{
+    /// <summary>
+    /// Three small rooms in a row near spawn, for the Guide, the Merchant and the Demolitionist. Each is 10 by 6 with its frame,
+    /// has a workbench for a table, a chair and a torch, and platforms in the roof for a way in.
+    /// Built as one open hall first: floor, back walls, furniture, roof, and only then the walls in between.
+    /// </summary>
+    public class Village : IJob
+    {
+        public const int Rooms = 3, Step = 9, Wide = Rooms * Step + 1, High = 4;
+        public Runner Legs { get; } = new();
+        public bool Finished { get; private set; }
+        public bool Done { get; private set; }
+        public string Doing { get; private set; } = "looking for a place to build";
+        /// <summary>Left end, and the row of the floor itself.</summary>
+        public static Point Site; public static bool Standing;
+
+        enum Do { Stock, Dig, Block, Wall, Platform, Bench, Chair, Torch }
+        readonly record struct Op(Do What, int X, int Y);
+        List<Op> plan; int ticks, opTicks, at, passes, crafted, wood; Op last;
+        readonly Dictionary<Op, int> tries = new();
+
+        static bool Air(int x, int y) => !Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType];
+        static bool Has(int x, int y, int type) => Main.tile[x, y].HasTile && Main.tile[x, y].TileType == type;
+
+        /// <summary>Things still to be put up, of one kind.</summary>
+        int Left(Do w) { int n = 0; foreach (Op o in plan) if (o.What == w && !Met(o)) n++; return n; }
+        static int Held(Player p, Do w) { int s = Slot(p, w); if (s < 0) return 0; int t = p.inventory[s].createTile, u = p.inventory[s].createWall; return Pack.Count(p, i => u > 0 ? i.createWall == u : i.createTile == t); }
+        static readonly Do[] Made = { Do.Bench, Do.Wall, Do.Platform, Do.Chair, Do.Torch };
+        bool stocked;
+
+        bool Met(Op o) => o.What switch
+        {
+            Do.Stock => stocked,
+            Do.Dig => Air(o.X, o.Y) || Frame(o.X, o.Y) && (Grid.Solid(o.X, o.Y) || Grid.Platform(o.X, o.Y)) || Has(o.X, o.Y, TileID.WorkBenches) || Has(o.X, o.Y, TileID.Chairs) || Has(o.X, o.Y, TileID.Torches),
+            // Nothing stands on a slope.
+            Do.Block => Grid.Solid(o.X, o.Y) && !Grid.Platform(o.X, o.Y) && (o.Y != Site.Y || Main.tile[o.X, o.Y].Slope == 0 && !Main.tile[o.X, o.Y].IsHalfBlock),
+            Do.Wall => Main.tile[o.X, o.Y].WallType > 0,
+            Do.Platform => Has(o.X, o.Y, TileID.Platforms),
+            Do.Bench => Has(o.X, o.Y, TileID.WorkBenches),
+            Do.Chair => Has(o.X, o.Y, TileID.Chairs),
+            _ => Has(o.X, o.Y, TileID.Torches)
+        };
+
+        /// <summary>Part of the outer or inner walls or the roof: whatever solid is there may stay.</summary>
+        static bool Frame(int x, int y) => y == Site.Y - High - 1 || (x - Site.X) % Step == 0;
+
+        /// <summary>The levellest dry stretch close to spawn, without trees in the way.</summary>
+        static bool Choose(out Point site)
+        {
+            site = default; float best = float.MaxValue;
+            for (int x = Main.spawnTileX - 260; x < Main.spawnTileX + 260 - Wide; x += 1)
+            {
+                var tops = new int[Wide]; bool ok = true; int trees = 0;
+                for (int k = 0; k < Wide && ok; k++)
+                {
+                    tops[k] = Grid.SurfaceY(x + k);
+                    ok = Grid.InBounds(x + k, tops[k]) && !Grid.Wet(x + k, tops[k] - 1);
+                    if (ok && Main.tile[x + k, tops[k] - 1].HasTile && Main.tile[x + k, tops[k] - 1].TileType == TileID.Trees) trees++;
+                }
+                if (!ok) continue;
+                var sorted = (int[])tops.Clone(); Array.Sort(sorted); int f = sorted[Wide / 2], work = 0, worst = 0;
+                foreach (int t in tops) { work += Math.Abs(t - f); worst = Math.Max(worst, Math.Abs(t - f)); }
+                if (worst > 12) continue;
+                for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
+                if (!ok) continue;
+                float score = work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
+                if (score < best) { best = score; site = new Point(x, f); }
+            }
+            return best < 260f;
+        }
+
+        void Draw()
+        {
+            int x0 = Site.X, f = Site.Y; plan = new List<Op>();
+            for (int x = x0; x < x0 + Wide; x++) { for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); plan.Add(new(Do.Block, x, f)); }
+            plan.Add(new(Do.Bench, x0 + 2, f - 1)); plan.Add(new(Do.Stock, x0 + 2, f - 1));
+            for (int x = x0 + 1; x < x0 + Wide - 1; x++) for (int h = 1; h <= High; h++) plan.Add(new(Do.Wall, x, f - h));
+            for (int r = Rooms - 1; r >= 0; r--)
+            {
+                int l = x0 + r * Step;
+                if (r > 0) plan.Add(new(Do.Bench, l + 2, f - 1));
+                plan.Add(new(Do.Chair, l + 5, f - 1)); plan.Add(new(Do.Torch, l + 7, f - 3));
+            }
+            for (int h = 1; h <= High + 1; h++) plan.Add(new(Do.Block, x0, f - h));
+            for (int x = x0 + 1; x < x0 + Wide - 1; x++) { int k = (x - x0) % Step; plan.Add(new(k is 4 or 5 ? Do.Platform : Do.Block, x, f - High - 1)); }
+            for (int r = 1; r <= Rooms; r++) for (int h = High; h >= 1; h--) plan.Add(new(Do.Block, x0 + r * Step, f - h));
+            plan.Add(new(Do.Block, x0 + Rooms * Step, f - High - 1));
+        }
+
+        /// <summary>The same question a player asks with the housing button.</summary>
+        static bool Livable(int room)
+        {
+            int x = Site.X + room * Step + 4, y = Site.Y - 2;
+            return WorldGen.StartRoomCheck(x, y) && WorldGen.RoomNeeds(NPCID.Guide);
+        }
+        public static int Count() { int n = 0; if (Site != default) for (int r = 0; r < Rooms; r++) if (Livable(r)) n++; return n; }
+
+        static int Slot(Player p, Do w) => w switch
+        {
+            Do.Block => Pack.FillerSlot(p),
+            Do.Wall => Pack.Slot(p, i => i.createWall > 0),
+            Do.Platform => Pack.Slot(p, i => i.createTile == TileID.Platforms),
+            Do.Bench => Pack.Slot(p, i => i.createTile == TileID.WorkBenches),
+            Do.Chair => Pack.Slot(p, i => i.createTile == TileID.Chairs),
+            Do.Torch => Pack.Slot(p, i => i.createTile == TileID.Torches),
+            _ => Pack.BestPick(p)
+        };
+
+        /// <summary>Make whatever the next bit of work takes. False when there is nothing to make it from.</summary>
+        static bool Supply(Player p, Do w)
+        {
+            p.AdjTiles();
+            return w switch
+            {
+                Do.Wall => Gear.Make(p, r => r.createItem.createWall > 0 && r.requiredItem.Count == 1 && r.requiredItem[0].type is ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood && r.requiredItem[0].stack == 1, true),
+                Do.Platform => Gear.Make(p, r => r.createItem.createTile == TileID.Platforms && Gear.IsWood(r.requiredItem[0]), true),
+                Do.Bench => Gear.Make(p, r => r.createItem.createTile == TileID.WorkBenches && Gear.IsWood(r.requiredItem[0]), true),
+                Do.Chair => Gear.Make(p, r => r.createItem.createTile == TileID.Chairs && Gear.IsWood(r.requiredItem[0]), true),
+                Do.Torch => Gear.Make(p, r => r.createItem.type == ItemID.Torch, true),
+                _ => false
+            };
+        }
+
+        Inputs End(string why, bool ok) { Finished = true; Done = Standing = ok; BotLog.Write($"village: {why}, {Count()} of {Rooms} rooms livable, {ticks / 60}s", true); return default; }
+
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            var io = new Inputs();
+            ticks++;
+            Legs.Stats = stats; Legs.Synchronous = sync;
+            Spot here = Runner.Where(p);
+            if (plan == null)
+            {
+                if (!Choose(out Site)) return End("no level ground near spawn", false);
+                BotLog.Write($"building three rooms at {Site}", true);
+                Draw();
+            }
+            if (ticks > 60 * 60 * 9) { BotLog.Map("village out of time", Site.X + Wide / 2, Site.Y - 3, Wide / 2 + 3, 8); return End("out of time", Count() >= 2); }
+
+            while (at < plan.Count && (Met(plan[at]) || tries.GetValueOrDefault(plan[at]) >= 2)) at++;
+            if (at >= plan.Count)
+            {
+                if (Count() == Rooms) return End("finished", true);
+                if (++passes < 4) { at = 0; tries.Clear(); return io; }
+                BotLog.Write("village missing: " + string.Join(", ", plan.FindAll(q => !Met(q)).ConvertAll(q => $"{q.What} {q.X - Site.X},{Site.Y - q.Y}")), true);
+                BotLog.Map("village not livable, " + WorldGen.roomCheckFailureReason, Site.X + Wide / 2, Site.Y - 3, Wide / 2 + 3, 8);
+                return End("built, but not all of it is livable", Count() > 0);
+            }
+            Op o = plan[at];
+            if (o != last) { last = o; opTicks = 0; }
+            if (++opTicks > 60 * 14) { tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
+
+            // Stand on the floor a step or two to the side of it. Above ground the hall is open, so walking is all it takes.
+            int row = Site.Y - 1, side = o.What == Do.Block && o.Y < Site.Y && (o.X - Site.X) % Step == 0 && o.Y > Site.Y - High - 1 ? (o.X == Site.X ? 1 : o.X == Site.X + Wide - 1 ? -1 : 1) : here.X <= o.X ? -1 : 1;
+            int stand = side < 0 ? o.X - 3 : o.X + 2;
+            if (stand <= Site.X && o.What != Do.Dig && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X + 2;
+            if (stand < Site.X - 3) stand = o.X + 2;
+            if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && o.What != Do.Dig && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
+            bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3;
+            if (!near && !(o.X >= here.X - 3 && o.X <= here.X + 4 && (o.X < here.X || o.X > here.X + 1 || o.Y < here.Y - 2) && Math.Abs(here.Y - row) <= 1 && here.X > Site.X && here.X + 1 < Site.X + Wide - 1 && (o.What != Do.Block || o.Y == Site.Y - High - 1 || side * (here.X - o.X) >= 0)))
+            {
+                Doing = $"building houses ({100 * at / plan.Count}%)";
+                bool level = Math.Abs(here.Y - row) <= 3 && Math.Abs(here.X - stand) < Wide + 6;
+                if (!level) { if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
+                io.Dir = Math.Sign(stand - here.X);
+                if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+                return io;
+            }
+            Legs.Forget();
+            Doing = $"building houses ({100 * at / plan.Count}%), {o.What.ToString().ToLowerInvariant()}";
+            io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(near ? stand : here.X), stats.Slow);
+            if (o.What == Do.Stock)
+            {
+                // Everything that needs a bench gets made here, in one go.
+                if (opTicks % 4 != 0) return io;
+                foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
+                stocked = true; return io;
+            }
+            int slot = Slot(p, o.What);
+            if (slot < 0)
+            {
+                if (o.What != Do.Block && passes < 4) { passes++; stocked = false; at = 0; return io; }
+                if (opTicks % 6 == 0 && !Supply(p, o.What) && opTicks > 60) { BotLog.Write($"village: nothing to make a {o.What} from, {Gear.Wood(p)} wood", true); return End("ran out of material", Count() > 0); }
+                return io;
+            }
+            if (o.What == Do.Dig && Main.tile[o.X, o.Y].TileType is TileID.Trees or TileID.Sunflower) { int axe = Pack.Slot(p, i => i.axe > 0); if (axe >= 0) slot = axe; }
+            if (o.What is Do.Block or Do.Platform && Main.tile[o.X, o.Y].HasTile && !Main.tileCut[Main.tile[o.X, o.Y].TileType]) slot = Pack.BestPick(p);   // something else is in its place
+            if (Pack.Hold(p, slot)) { io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = true; }
+            return io;
+        }
+    }
+}

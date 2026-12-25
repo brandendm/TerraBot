@@ -329,6 +329,12 @@ namespace TerraBot
                 G(3, ItemID.DemonBow, 1); G(4, ItemID.WoodenArrow, 300); G(5, ItemID.SilverPickaxe, 1); G(6, ItemID.StoneBlock, 350); G(7, ItemID.DirtBlock, 350); G(8, ItemID.LesserHealingPotion, 4); G(10, ItemID.SilverBroadsword, 1); G(11, ItemID.Torch, 30); G(12, ItemID.WorkBench, 1); G(13, ItemID.Wood, 60);
                 Trips.Hell();
             }
+            if (a[0] == "village")
+            {
+                void V(int s, int id, int n) { p.inventory[s].SetDefaults(id); p.inventory[s].stack = n; }
+                V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 130); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
+                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); bp.Job = new Village();
+            }
             if (a[0] == "all") Trips.Everything();
             if (a[0] == "strong") Trips.Strong();
             if (a[0] == "act2") Trips.EyeAndOn();
