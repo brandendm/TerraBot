@@ -1,16 +1,40 @@
-flight0|310-bridge|from 4 310-bridge wall-grenade-420|300|
-flight1|310-bridge|from 4 310-bridge wall-grenade-440|300|
-flight2|310-bridge|from 4 310-bridge wall-grenade-460|300|
-flight3|310-bridge|from 4 310-bridge wall-grenade-480|300|
-flight4|310-bridge|from 4 310-bridge wall-bee-420|300|
-flight5|310-bridge|from 4 310-bridge wall-bee-440|300|
-flight6|310-bridge|from 4 310-bridge wall-bee-460|300|
-flight7|310-bridge|from 4 310-bridge wall-bee-480|300|
-flight8|310-bridge|from 4 310-bridge wall-bomb-420|300|
-flight9|310-bridge|from 4 310-bridge wall-bomb-440|300|
-flight10|310-bridge|from 4 310-bridge wall-bomb-460|300|
-flight11|310-bridge|from 4 310-bridge wall-bomb-480|300|
-flight12|310-bridge|from 4 310-bridge wall-dynamite-420|300|
-flight13|310-bridge|from 4 310-bridge wall-dynamite-440|300|
-flight14|310-bridge|from 4 310-bridge wall-dynamite-460|300|
-flight15|310-bridge|from 4 310-bridge wall-dynamite-480|300|
+dgrenade-440r1|303-bridge|multi dgrenade-440r1 4 wall-grenade-440 1 1 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r2|303-bridge|multi dgrenade-440r2 4 wall-grenade-440 2 2 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r3|303-bridge|multi dgrenade-440r3 4 wall-grenade-440 3 3 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r4|303-bridge|multi dgrenade-440r4 4 wall-grenade-440 4 4 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r5|303-bridge|multi dgrenade-440r5 4 wall-grenade-440 5 5 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r6|303-bridge|multi dgrenade-440r6 4 wall-grenade-440 6 6 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r7|303-bridge|multi dgrenade-440r7 4 wall-grenade-440 7 7 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r8|303-bridge|multi dgrenade-440r8 4 wall-grenade-440 8 8 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r9|303-bridge|multi dgrenade-440r9 4 wall-grenade-440 9 9 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dgrenade-440r10|303-bridge|multi dgrenade-440r10 4 wall-grenade-440 10 10 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r1|303-bridge|multi ddynamite-440r1 4 wall-dynamite-440 1 1 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r2|303-bridge|multi ddynamite-440r2 4 wall-dynamite-440 2 2 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r3|303-bridge|multi ddynamite-440r3 4 wall-dynamite-440 3 3 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r4|303-bridge|multi ddynamite-440r4 4 wall-dynamite-440 4 4 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r5|303-bridge|multi ddynamite-440r5 4 wall-dynamite-440 5 5 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r6|303-bridge|multi ddynamite-440r6 4 wall-dynamite-440 6 6 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r7|303-bridge|multi ddynamite-440r7 4 wall-dynamite-440 7 7 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r8|303-bridge|multi ddynamite-440r8 4 wall-dynamite-440 8 8 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r9|303-bridge|multi ddynamite-440r9 4 wall-dynamite-440 9 9 303-bridge,310-bridge,612-bridge,613-bridge|450|
+ddynamite-440r10|303-bridge|multi ddynamite-440r10 4 wall-dynamite-440 10 10 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r1|303-bridge|multi dbomb-440r1 4 wall-bomb-440 1 1 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r2|303-bridge|multi dbomb-440r2 4 wall-bomb-440 2 2 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r3|303-bridge|multi dbomb-440r3 4 wall-bomb-440 3 3 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r4|303-bridge|multi dbomb-440r4 4 wall-bomb-440 4 4 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r5|303-bridge|multi dbomb-440r5 4 wall-bomb-440 5 5 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r6|303-bridge|multi dbomb-440r6 4 wall-bomb-440 6 6 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r7|303-bridge|multi dbomb-440r7 4 wall-bomb-440 7 7 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r8|303-bridge|multi dbomb-440r8 4 wall-bomb-440 8 8 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r9|303-bridge|multi dbomb-440r9 4 wall-bomb-440 9 9 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbomb-440r10|303-bridge|multi dbomb-440r10 4 wall-bomb-440 10 10 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r1|303-bridge|multi dbee-440r1 4 wall-bee-440 1 1 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r2|303-bridge|multi dbee-440r2 4 wall-bee-440 2 2 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r3|303-bridge|multi dbee-440r3 4 wall-bee-440 3 3 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r4|303-bridge|multi dbee-440r4 4 wall-bee-440 4 4 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r5|303-bridge|multi dbee-440r5 4 wall-bee-440 5 5 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r6|303-bridge|multi dbee-440r6 4 wall-bee-440 6 6 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r7|303-bridge|multi dbee-440r7 4 wall-bee-440 7 7 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r8|303-bridge|multi dbee-440r8 4 wall-bee-440 8 8 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r9|303-bridge|multi dbee-440r9 4 wall-bee-440 9 9 303-bridge,310-bridge,612-bridge,613-bridge|450|
+dbee-440r10|303-bridge|multi dbee-440r10 4 wall-bee-440 10 10 303-bridge,310-bridge,612-bridge,613-bridge|450|
