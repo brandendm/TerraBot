@@ -19,3 +19,10 @@ for k, g in groups.items(): print(f"| {k} | " + " | ".join(str(g[c]) for c in co
 print("\nDeaths by cause:"); [print(f"- {n} {c}") for c, n in causes.most_common(25)]
 bad = [f for f in glob.glob(root + "/**/*.txt", recursive=True) if re.search(r"FAIL|nhandled", open(f, errors="replace").read())]
 print(f"\nTests that crashed: {len(bad)}"); [print("- " + os.path.basename(f)) for f in bad[:20]]
+
+# Include each Wall attempt, including any pre-summon failure.
+for path in sorted(glob.glob(root + "/**/*.txt", recursive=True)):
+    with open(path,errors="replace") as stream:
+        for line in stream:
+            if line.startswith(("RESULT WALL ", "FAIL ", "ERR ")):
+                print("    " + os.path.basename(path) + " " + line.rstrip())
