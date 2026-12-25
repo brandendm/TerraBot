@@ -197,6 +197,36 @@ namespace TerraBot
             if (a.Contains("ff")) { UI.FastForward.Speed = 4; try { new Terraria.Graphics.Light.TileLightScanner().GetTileLight(p.position.ToTileCoordinates().X, (int)Main.rockLayer + 50, out var lv); Console.WriteLine("min at light underground " + lv); } catch (Exception e) { Console.WriteLine("min at light " + e.Message); } }
             uint g0 = Main.GameUpdateCount;
             if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))
+            {
+                var bridge=(Core.Bosses.WallBridge)F(bp.Job,"done").GetValue(bp.Job);
+                int free=Array.FindIndex(p.inventory,0,50,i=>i.IsAir);
+                if(free<0)throw new Exception("no supply slot");
+                int ammo=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
+                var settings=a[3].Split('-');
+                int type=Core.Bosses.WallFight.TypeFor(settings[1]);
+                int count=type switch {ItemID.Grenade=>160,ItemID.Dynamite=>32,ItemID.Bomb=>80,ItemID.Beenade=>180,_=>throw new Exception("unknown weapon")};
+                p.inventory[free]=new Item(type,count);
+                WallDamage.Self=0;
+                BotLog.Map("launch",Runner.Where(p).X,Runner.Where(p).Y,15,14);
+                int initial=Pack.Count(p,i=>i.type==type);
+                var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type);
+                int spawn=-1,left=-1,tick=0,startErr=errs;
+                for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
+                {
+                    Tick();
+                    foreach(var n in Main.ActiveNPCs)
+                        if(n.type==NPCID.WallofFlesh){
+                            if(spawn<0)spawn=tick;
+                            left=n.life;
+                            if(tick%300==0)BotLog.Write($"Wall HP {left}, player {p.statLife}, gap {Math.Abs(p.Center.X-n.Center.X):0}, at {Runner.Where(p)}",true);
+                            break;
+                        }
+                }
+                var reason=BotLog.Recent.LastOrDefault(s=>s.Contains("died at"))??fight.Doing;
+                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errors={errs-startErr} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
+                return;
+            }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
             if (a[0] == "loot") Trips.Loot();
             if (a[0] is "hell")
@@ -359,3 +389,15 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
   Terraria.On_Player.SetPlayerDataToOutOfClassFields += (o, s) => { };
   Terraria.On_Main.GetAreaToLight += (Terraria.On_Main.orig_GetAreaToLight o, out int a, out int b, out int c, out int d) => { a=0;b=0;c=0;d=0; };
 } } }
+
+namespace TerraBot
+{
+    public class WallDamage : ModPlayer
+    {
+        public static int Self;
+        public override void OnHurt(Player.HurtInfo h)
+        {
+            if(h.DamageSource.SourcePlayerIndex==Player.whoAmI)Self+=h.Damage;
+        }
+    }
+}
