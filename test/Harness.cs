@@ -251,6 +251,74 @@ namespace TerraBot
             if (a.Contains("ff")) { UI.FastForward.Speed = 4; try { new Terraria.Graphics.Light.TileLightScanner().GetTileLight(p.position.ToTileCoordinates().X, (int)Main.rockLayer + 50, out var lv); Console.WriteLine("min at light underground " + lv); } catch (Exception e) { Console.WriteLine("min at light " + e.Message); } }
             uint g0 = Main.GameUpdateCount;
             if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))
+            {
+                var bridge=(Core.Bosses.WallBridge)F(bp.Job,"done").GetValue(bp.Job);
+                int free=Array.FindIndex(p.inventory,0,50,i=>i.IsAir);
+                if(free<0)throw new Exception("no supply slot");
+                int ammo=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
+                var settings=a[3].Split('-');
+                int type=Core.Bosses.WallFight.TypeFor(settings[1]);
+                int count=type switch {ItemID.Grenade=>160,ItemID.Dynamite=>32,ItemID.Bomb=>80,ItemID.Beenade=>180,_=>throw new Exception("unknown weapon")};
+                p.inventory[free]=new Item(type,count);
+                bool supplied=!HellRun.HasDoll(p), guide=NPC.AnyNPCs(NPCID.Guide);
+                if(supplied)
+                {
+                    int spare=Array.FindIndex(p.inventory,0,50,i=>i.IsAir);
+                    if(spare<0)throw new Exception("no doll slot");
+                    p.inventory[spare]=new Item(ItemID.GuideVoodooDoll);
+                }
+                WallDamage.Self=0;
+                BotLog.Write($"Guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
+                
+                int initial=Pack.Count(p,i=>i.type==type);
+                var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type,settings.Length>3?int.Parse(settings[3]):-70);
+                // Audit only. Snapshot remaining floor on spawn. No audit data reaches the job.
+                var floorTiles=new List<Point>();
+                int lostAhead=0;
+                int spawn=-1,left=-1,tick=0,startErr=errs;
+                for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
+                {
+                    Tick();
+                    if(spawn>=0)
+                    {
+                        for(int j=floorTiles.Count-1;j>=0;j--)
+                        {
+                            Point pt=floorTiles[j];
+                            if(Grid.Solid(pt.X,pt.Y))continue;
+                            if((pt.X*16+8-p.Center.X)*fight.Direction>=-10)lostAhead++;
+                            floorTiles.RemoveAt(j);
+                        }
+                    }
+                    if(fight.Dropped && tick%8==0 && spawn<0) {
+                        foreach(var it in Main.ActiveItems)
+                            if(it.type==ItemID.GuideVoodooDoll && it.velocity!=default)
+                                BotLog.Write($"flying {it.Center/16} v {it.velocity}");
+                    }
+                    if(tick%600==0)BotLog.Write($"tick {tick} {Runner.Where(p)} {bp.Doing} guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
+                    foreach(var n in Main.ActiveNPCs)
+                        if(n.type==NPCID.WallofFlesh){
+                            if(spawn<0)
+                            {
+                                spawn=tick;
+                                for(int j=0;j<=bridge.Length;j++)
+                                {
+                                    int x=fight.Bank+j*fight.Direction,y=bridge.DeckAt(x);
+                                    if(Grid.InBounds(x,y) && Grid.Solid(x,y))floorTiles.Add(new Point(x,y));
+                                }
+                            }
+                            foreach(var q in Main.ActiveProjectiles)
+                                if(q.owner==p.whoAmI && q.type==ProjectileID.Dynamite && (q.timeLeft==3 || q.timeLeft==200))
+                                    BotLog.Write($"fuse {q.timeLeft} dx={(q.Center.X-n.Center.X)*fight.Direction:0} dy={q.Center.Y-n.Center.Y:0} me={(p.Center.X-q.Center.X)*fight.Direction:0} hp={left}");
+                            left=n.life;
+                            if(tick%300==0)BotLog.Write($"Wall HP {left}, player {p.statLife}, gap {Math.Abs(p.Center.X-n.Center.X):0}, at {Runner.Where(p)}",true);
+                            break;
+                        }
+                }
+                var reason=BotLog.Recent.LastOrDefault(s=>s.Contains("died at"))??fight.Doing;
+                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} guide={guide} supplied={supplied} ahead={lostAhead} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
+                return;
+            }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
             if (a[0] == "loot") Trips.Loot();
             if (a[0] is "hell")
@@ -266,13 +334,14 @@ namespace TerraBot
             if (a[0] == "act2") Trips.EyeAndOn();
             if (a[0] == "lootshore") { bp.Start(new ColumnGoal(Grid.Shore(1))); bp.Job = new Caver(); }
             Runner.ThinkTicks = 1f / 2600f;
-            bool gaveEye = false; int stillX = 0, stillY = 0, stillT = 0, dump = 0; var sw = Stopwatch.StartNew();
+            bool gaveEye = false, gifted = false; int stillX = 0, stillY = 0, stillT = 0, dump = 0; var sw = Stopwatch.StartNew();
             int t = 0; long last = 0;
             for (; t < limit && bp.Mode == BotMode.Running; t++)
             {
                 Tick(); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 900 : 170)) { Console.WriteLine("out of real time"); break; }
+                if (a.Contains("gift") && !gifted && bp.Job is HellRun gh && F(gh, "done").GetValue(gh) != null) { gifted = true; p.GetItem(0, new Item(ItemID.Dynamite, 32), GetItemSettings.InventoryUIToInventorySettings); BotLog.Write("test: 32 dynamite handed out, Guide " + (NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")); }
                 if (t % 30 == 0 && a.Contains("snap") && p.velocity.Y == 0 && !p.dead)
                 {
                     if (bp.Job is HellRun hr)
@@ -413,3 +482,15 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
   Terraria.On_Player.SetPlayerDataToOutOfClassFields += (o, s) => { };
   Terraria.On_Main.GetAreaToLight += (Terraria.On_Main.orig_GetAreaToLight o, out int a, out int b, out int c, out int d) => { a=0;b=0;c=0;d=0; };
 } } }
+
+namespace TerraBot
+{
+    public class WallDamage : ModPlayer
+    {
+        public static int Self;
+        public override void OnHurt(Player.HurtInfo h)
+        {
+            if(h.DamageSource.SourcePlayerIndex==Player.whoAmI)Self+=h.Damage;
+        }
+    }
+}

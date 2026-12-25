@@ -81,6 +81,8 @@ namespace TerraBot.Core
         public IJob Job;
         /// <summary>The bridge it is building right now, if any.</summary>
         public Bosses.WallBridge Bridge => Job as Bosses.WallBridge ?? (Job as HellRun)?.Building;
+        /// <summary>The Wall of Flesh fight, if it is in one.</summary>
+        public Bosses.WallFight Wall => Job as Bosses.WallFight ?? (Job as HellRun)?.Fight;
         /// <summary>Jobs that come after the travelling is done, in order.</summary>
         public readonly System.Collections.Generic.Queue<IJob> Later = new();
         public string Doing = "idle";
@@ -123,7 +125,7 @@ namespace TerraBot.Core
         void Watchdog()
         {
             Spot now = Runner.Where(Player);
-            bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null || Player.dead || Doing.StartsWith("waiting");
+            bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null || Wall != null || Player.dead || Doing.StartsWith("waiting");
             // Dithering in front of something that isn't coming: after a while, just go.
             if (stillTicks == 60 * 25 && Doing.StartsWith("dodging")) Fighter.Brave = (int)Main.GameUpdateCount + 300;
             if (busy || Math.Abs(now.X - still.X) + Math.Abs(now.Y - still.Y) > 10) { still = now; stillTicks = 0; return; }
@@ -192,7 +194,7 @@ namespace TerraBot.Core
                 // A dodge moved us off the path; that is nobody's mistake, just plan again from here.
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
-                else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
+                else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
                 else if (Gear != null)
                 {
                     io = Gear.Tick(Player, seen, Runner.Synchronous);

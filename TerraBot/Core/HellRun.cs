@@ -61,16 +61,19 @@ namespace TerraBot.Core
     /// </summary>
     public class HellRun : IJob
     {
-        public const int BlocksWanted = 1200;
+        public const int BlocksWanted = 850, Sticks = 20;
         readonly Runner legs = new();
         PickUp fetch;
         /// <summary>The bridge under construction, and the finished one.</summary>
         public Bosses.WallBridge Building { get; private set; }
         Bosses.WallBridge done;
         Point bank;
+        public Bosses.WallFight Fight { get; private set; }
+        int fights;
+        static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
-        public Runner Legs => fetch?.Legs ?? Building?.Legs ?? legs;
+        public Runner Legs => fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "heading for the underworld";
         int ticks, column = -1, tries, deaths, resumes, resting, hunted, walk, moves, lastSay, quarry, tunnel, noQuarry, quarryHad, quarryGain;
@@ -101,7 +104,7 @@ namespace TerraBot.Core
             bool left = from.X < Main.maxTilesX / 2;
             // Start past whatever stopped it, as long as a whole bridge still fits. Otherwise the other half of the world.
             column = left ? hi + 90 : lo - 90;
-            if (left ? column > Main.maxTilesX / 2 - 40 : column < Main.maxTilesX / 2 + 40) column = left ? (int)(Main.maxTilesX * 0.62f) : (int)(Main.maxTilesX * 0.38f);
+            if (left ? column > Main.maxTilesX / 2 - 40 : column < Main.maxTilesX / 2 + 40) column = left ? Main.maxTilesX / 2 + 300 : Main.maxTilesX / 2 - 300;
             BotLog.Write($"trying again around column {column}", true);
         }
 
@@ -137,7 +140,7 @@ namespace TerraBot.Core
             {
                 // The bridge runs through the middle and out the other side, so there is no need to go far out,
                 // and the edges of the world are where the jungle and the dungeon are.
-                column = here.X < Main.maxTilesX / 2 ? (int)(Main.maxTilesX * 0.38f) : (int)(Main.maxTilesX * 0.62f);
+                column = here.X < Main.maxTilesX / 2 ? Main.maxTilesX / 2 - 300 : Main.maxTilesX / 2 + 300;
                 BotLog.Write($"going to the underworld around column {column} with {Pack.FillerCount(p)} blocks", true);
             }
 
@@ -174,6 +177,16 @@ namespace TerraBot.Core
                 return io;
             }
 
+            if (Fight != null)
+            {
+                var io = Fight.Tick(p, stats, sync);
+                Doing = Fight.Doing;
+                if (!Fight.Finished) return io;
+                BotLog.Write($"Wall of Flesh {(Fight.Won ? "defeated" : "not beaten: " + Fight.Doing)} after {ticks / 3600} min, fight {fights}, dynamite left {Dynamite(p)}, life {p.statLife}", true);
+                if (Fight.Won) Finished = true;
+                Fight = null; legs.Forget();
+                return default;
+            }
             if (done != null) return Hunt(p, here, stats);
 
             int have = Pack.FillerCount(p);
@@ -233,7 +246,18 @@ namespace TerraBot.Core
         {
             int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
             bool on = OnDeck(done, here);
-            if (HasDoll(p) && on)
+            if (HasDoll(p) && on && Dynamite(p) >= Sticks && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
+            {
+                // Start from an end, so all of it is runway, and in good health.
+                Doing = "getting ready for the Wall";
+                int end = here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;
+                if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
+                if (p.statLife < p.statLifeMax2 * 0.9f && ++resting < 60 * 60) return default;
+                resting = 0; fights++;
+                Fight = Bosses.WallFight.Create(p, done);
+                return default;
+            }
+            if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide) || fights >= 5))
             {
                 Finished = true;
                 BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, Guide {(NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")}", true);

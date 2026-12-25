@@ -17,7 +17,8 @@ namespace TerraBot.Core.Bosses
         public int Length => Math.Abs(edge-origin);
         public int Falls { get; private set; }
         public int Recovered { get; private set; }
-        const int Goal = 900;
+        /// <summary>The dynamite fight used 442 tiles at most.</summary>
+        const int Goal = 600;
         // Keep a record of built steps so descending the ramp is not mistaken for falling.
         readonly int[] floors=new int[Goal+1];
         int lastStep=-1, baseline;
