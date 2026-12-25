@@ -74,6 +74,7 @@ namespace TerraBot.Core
         }
 
         public readonly Fighter Fighter = new();
+        public readonly Surface Air = new();
         public readonly Shelter Shelter = new();
         public readonly Burrow Burrow = new();
         public Gear Gear;
@@ -178,6 +179,7 @@ namespace TerraBot.Core
             Fighter.Look4Threats(Player);
 
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
+            if (Tune.Air > 0f && Air.Tick(Player, seen, ref io)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
 
@@ -185,7 +187,7 @@ namespace TerraBot.Core
             Watchdog();
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
-            if (mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
+            if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
             if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
 
             if (Fighter.Dodging) Fighter.Dodge(Player, seen, ref io, heading);

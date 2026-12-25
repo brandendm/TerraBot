@@ -16,6 +16,8 @@ namespace TerraBot.Core
         public const int Step = 9, High = 4, Want = 5;
         /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
+        /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
+        public static bool Home(int x, int y) => Standing && x >= Site.X && x < Site.X + Wide && y >= Site.Y - High - 1 && y <= Site.Y + 1;
         public static string Town() { var l = new List<string>(); foreach (NPC n in Main.ActiveNPCs) if (n.townNPC) l.Add(n.TypeName + (n.homeless ? " (homeless)" : "")); return string.Join(", ", l); }
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
@@ -39,7 +41,7 @@ namespace TerraBot.Core
         bool stocked;
 
         /// <summary>The hall has been cleared from end to end. From then on the inner walls may stand.</summary>
-        bool open; int away;
+        bool open; int away, gaveUp, stuckX, stuck, proper;
         bool Met(Op o) => o.What switch
         {
             Do.Stock => stocked,
@@ -161,7 +163,7 @@ namespace TerraBot.Core
             }
             Op o = plan[at];
             if (o != last) { last = o; opTicks = away = 0; }
-            if (++opTicks > 60 * 14) { tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
+            if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
 
             // Stand on the floor a step or two to the side of it. Above ground the hall is open, so walking is all it takes.
             bool digFree = o.What == Do.Dig && (passes == 0 || o.X <= Site.X || o.X >= Site.X + Wide - 1);
@@ -176,11 +178,13 @@ namespace TerraBot.Core
             if (stand < Site.X - 3) stand = o.X + 2;
             if (passes == 0 && (o.What == Do.Dig || o.What == Do.Block && o.Y >= Site.Y)) stand = o.X - 3;   // from the side that is already level
             if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
-            bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3;
+            bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3
+                || ticks < proper && p.velocity.Y == 0f && (o.X < here.X || o.X > here.X + 1) && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple);   // can't get closer, but close enough
             if (!near && !(o.X >= here.X - 3 && o.X <= here.X + 4 && (o.X < here.X || o.X > here.X + 1 || o.Y < here.Y - 2) && Math.Abs(here.Y - row) <= 1 && here.X > Site.X && here.X + 1 < Site.X + Wide - 1 && (o.What != Do.Block || o.Y == Site.Y - High - 1 || side * (here.X - o.X) >= 0)))
             {
                 Doing = $"building houses ({100 * at / plan.Count}%)";
-                bool level = Math.Abs(here.Y - row) <= 3 && Math.Abs(here.X - stand) < Wide + 6;
+                if (here.X != stuckX) { stuckX = here.X; stuck = 0; } else if (++stuck > 60 * 3) { stuck = 0; proper = ticks + 60 * 8; }
+                bool level = Math.Abs(here.Y - row) <= 3 && here.X >= Site.X - 5 && here.X <= Site.X + Wide + 3 && ticks > proper;
                 if (!level) { if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
                 io.Dir = Math.Sign(stand - here.X);
                 if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
