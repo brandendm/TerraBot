@@ -1,0 +1,20 @@
+namespace TerraBot.Core
+{
+    /// <summary>
+    /// The numbers that are judgement calls rather than facts about the game. In one place so that a test run can try
+    /// other values and keep whichever does better.
+    /// </summary>
+    public static class Tune
+    {
+        /// <summary>Life below which it walls in to heal, and the life it leaves at.</summary>
+        public static float HealAt = 110f, HealTo = 150f;
+        /// <summary>Seconds it gives a box to close while something is around, and how long before it tries again.</summary>
+        public static float BoxTime = 5f, BoxAgain = 10f;
+        /// <summary>How bad a hit has to look before it dodges, and how much braver each dodge makes it.</summary>
+        public static float Dodge = 8f, Nerve = 2f;
+        /// <summary>Extra cost per step over the surface, on a normal night and under a blood moon.</summary>
+        public static float Night = 6f, BloodNight = 45f;
+        /// <summary>How far it shoots, in pixels.</summary>
+        public static float Range = 520f;
+    }
+}

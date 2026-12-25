@@ -1,0 +1,57 @@
+using System;
+using Terraria;
+
+namespace TerraBot.Core
+{
+    /// <summary>The things the bot can be sent to do. The menu and the chat command both use these.</summary>
+    public static class Trips
+    {
+        static BotPlayer Bot => Main.LocalPlayer.GetModPlayer<BotPlayer>();
+
+        public static void Caverns() => Bot.Start(new SpotGoal(Runner.Where(Main.LocalPlayer).X + 40, (int)Main.rockLayer + 80, 3));
+        public static void East() => Bot.Start(new ColumnGoal(Grid.Shore(1)));
+        public static void West() => Bot.Start(new ColumnGoal(Grid.Shore(-1)));
+        public static void Cross() => Bot.Start(new ColumnGoal(Grid.Shore(1)), new ColumnGoal(Grid.Shore(-1)));
+        /// <summary>The spawn point itself, up top. A column goal would be happy in the caves underneath it.</summary>
+        static Goal Spawn => new SpotGoal(Main.spawnTileX, Main.spawnTileY - 1, 4);
+        public static void Home() => Bot.Start(Spawn);
+
+        /// <summary>Down into the caves for chests, life crystals and ore, until it is properly equipped.</summary>
+        public static void Loot() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = new Caver(); }
+
+        /// <summary>The whole first act: gear up, loot the caves, come back up, wait for dark, fight.</summary>
+        public static void Eye()
+        {
+            Bot.Start(Spawn);
+            Bot.Later.Enqueue(new DirtRun());
+            Bot.Later.Enqueue(new Bosses.EyeFight());
+            Bot.Job = new Caver { Quick = true };
+        }
+
+        /// <summary>From wherever it stands to strong enough for the underworld: life, armor, and a bow out of the Eye's ore.</summary>
+        public static void Strong() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = Toughen; }
+        static IJob Toughen => new Caver { Strong = true, MaxTicks = 60 * 60 * 40 };
+
+        /// <summary>Down to hell with blocks for the bridge, and a Guide Voodoo Doll.</summary>
+        public static void Hell() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = new HellRun(); }
+
+        /// <summary>The first act, then the second: beat the Eye, take what it drops, get strong.</summary>
+        public static void EyeAndOn()
+        {
+            if (NPC.downedBoss1) { BotLog.Write("the Eye is already beaten here, on to the next step", true); Strong(); return; }
+            Eye(); Bot.Later.Enqueue(new PickUp()); Bot.Later.Enqueue(Toughen);
+        }
+
+        /// <summary>Everything it can do so far, in order.</summary>
+        public static void Everything() { EyeAndOn(); Bot.Later.Enqueue(new HellRun()); }
+
+        /// <summary>Just the fight, right here.</summary>
+        public static void EyeNow() => Bosses.EyeFight.Start(Main.LocalPlayer);
+
+        /// <summary>Gearing up comes before every trip, so this is a trip that ends where it stands.</summary>
+        public static void GearUp() => Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 60));
+
+        public static void To(int x, int y)
+            => Bot.Start(new SpotGoal(Math.Clamp(x, 60, Main.maxTilesX - 60), Math.Clamp(y, 60, Main.maxTilesY - 60), 3));
+    }
+}

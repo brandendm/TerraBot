@@ -1,0 +1,1 @@
+A bot that plays Terraria using only the inputs a player has. Movement, basic gear, dodging and shelter.

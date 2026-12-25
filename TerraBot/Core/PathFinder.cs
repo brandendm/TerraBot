@@ -1,0 +1,521 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Terraria;
+
+namespace TerraBot.Core
+{
+    public enum Move { Start, Walk, Ascend, Fall, Drop, Bridge, DigDown, Pillar, Jump }
+
+    /// <summary>A place to stand: X is the left of the two columns the body fills, Y the row its feet are in.</summary>
+    public readonly struct Spot : IEquatable<Spot>
+    {
+        public readonly int X, Y;
+        public Spot(int x, int y) { X = x; Y = y; }
+        public bool Equals(Spot o) => X == o.X && Y == o.Y;
+        public override bool Equals(object o) => o is Spot s && Equals(s);
+        public override int GetHashCode() => X * 8192 + Y;
+        public override string ToString() => $"({X},{Y})";
+    }
+
+    public class PathStep
+    {
+        public Move Kind;
+        public Spot From, To;
+        public Point[] Digs = Array.Empty<Point>();
+        public Point? Place;
+        public float Cost;
+        public int JumpHold;
+    }
+
+    public abstract class Goal
+    {
+        public abstract bool Done(Spot s);
+        public abstract float Estimate(Spot s);
+        public abstract int Heading(Spot s);
+        public virtual float Greed => 1.25f;
+    }
+
+    /// <summary>Get to a column, staying near the surface when that is reasonable.</summary>
+    public class ColumnGoal : Goal
+    {
+        public readonly int X;
+        readonly int tolerance;
+        readonly Dictionary<int, int> surface = new();
+        public ColumnGoal(int x, int tolerance = 2) { X = x; this.tolerance = tolerance; }
+        public override bool Done(Spot s) => Math.Abs(s.X - X) <= tolerance;
+        public override float Estimate(Spot s)
+        {
+            if (!surface.TryGetValue(s.X, out int top)) surface[s.X] = top = GroundLevel(s.X);
+            return Math.Abs(s.X - X) * 5.4f + Math.Max(0, s.Y - top - 5) * 12f;   // climbing back out is slow
+        }
+        public override int Heading(Spot s) => Math.Sign(X - s.X);
+
+        /// <summary>Typical height around here, so the floor of a chasm doesn't count as the surface.</summary>
+        static int GroundLevel(int x)
+        {
+            Span<int> h = stackalloc int[13];
+            for (int i = 0; i < 13; i++) h[i] = Grid.SurfaceY(x + (i - 6) * 8);
+            h.Sort();
+            return h[6];
+        }
+    }
+
+    /// <summary>
+    /// What going down costs. Far below, assume digging: with the price of falling, every dug row looked like a loss
+    /// and the search flooded everything else before it went down.
+    /// </summary>
+    public static class Deep
+    {
+        public static float Cost(int rows) => rows <= 0 ? 0f : Math.Min(rows, 30) * 4f + Math.Max(0, rows - 30) * 15f;
+    }
+
+    public class SpotGoal : Goal
+    {
+        public readonly Spot Target;
+        readonly int tolerance;
+        public SpotGoal(int x, int y, int tolerance = 1) { Target = new Spot(x, y); this.tolerance = tolerance; }
+        public override bool Done(Spot s) => Math.Abs(s.X - Target.X) <= tolerance && Math.Abs(s.Y - Target.Y) <= tolerance;
+        public override float Estimate(Spot s)
+        {
+            int dy = Target.Y - s.Y;
+            return Math.Abs(s.X - Target.X) * 5.4f + (dy > 0 ? Deep.Cost(dy) : -dy * 7f);
+        }
+        public override int Heading(Spot s) => Math.Sign(Target.X - s.X);
+        public override float Greed => 2.5f;   // mostly digging, which the estimate undersells
+    }
+
+    /// <summary>Back onto a path that is still good.</summary>
+    public class RejoinGoal : Goal
+    {
+        public readonly Dictionary<Spot, int> Steps = new();
+        public override bool Done(Spot s) => Steps.ContainsKey(s);
+        public override float Estimate(Spot s) => 0f;
+        public override int Heading(Spot s) => 1;
+    }
+
+    /// <summary>Anywhere the head is out of the water.</summary>
+    public class AirGoal : Goal
+    {
+        // It has to be air already: a pocket dug under water just fills up.
+        public override bool Done(Spot s) => !Grid.HeadUnder(s.X, s.Y) && !Grid.Solid(s.X, s.Y - 2) && !Grid.Solid(s.X + 1, s.Y - 2);
+        public override float Estimate(Spot s) => 0f;
+        public override int Heading(Spot s) => 1;
+    }
+
+    /// <summary>Nearest place with a few easy blocks to mine.</summary>
+    public class RestockGoal : Goal
+    {
+        public readonly List<Spot> Used = new();
+        readonly Func<Point, bool> wanted;
+        readonly Spot from;
+        public RestockGoal(Func<Point, bool> wanted, Spot from) { this.wanted = wanted; this.from = from; }
+        public override bool Done(Spot s)
+        {
+            foreach (Spot u in Used) if (Math.Abs(u.X - s.X) <= 2 && Math.Abs(u.Y - s.Y) <= 2) return false;
+            int n = 0;
+            for (int k = 1; k <= 2; k++)
+                for (int row = s.Y; row <= s.Y + 2; row++)
+                {
+                    if (wanted(new Point(s.X - k, row))) n++;
+                    if (wanted(new Point(s.X + 1 + k, row))) n++;
+                }
+            return n >= 2;
+        }
+        public override float Estimate(Spot s) => 0f;
+        public override int Heading(Spot s) => Math.Sign(s.X - from.X);
+    }
+
+    public class PathRequest
+    {
+        public Spot Start;
+        /// <summary>Tiles already run in a straight line, signed by direction.</summary>
+        public int StartRun;
+        public Goal Goal;
+        public int Pick = 35, DigTime = 15, Blocks, MaxNodes = 14000;
+        public int SafeFall = 22;
+        /// <summary>Ticks already spent without air.</summary>
+        public int AirUsed;
+        /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
+        public float Greed = 1.25f;
+        public MoveStats Stats = MoveStats.Default;
+        /// <summary>Extra cost on moves that already failed.</summary>
+        public Dictionary<(Spot, Spot), float> Penalties = new();
+        public HashSet<Point> Unbreakable = new();
+        /// <summary>Extra cost per step out in the open, for nights on the surface.</summary>
+        public float Outside;
+        /// <summary>Places it has died at more than once lately. Not forbidden, just expensive.</summary>
+        public List<Point> Danger = new();
+    }
+
+    public class PathResult
+    {
+        public List<PathStep> Steps = new();
+        public bool ReachesGoal;
+        public int Expanded;
+        public double Millis;
+        public Spot End;
+    }
+
+    /// <summary>
+    /// Weighted A* over standing spots. Costs are game ticks, so the cheapest path is the fastest one.
+    /// Only reads tiles, so it can run on a background thread.
+    /// </summary>
+    public class PathFinder
+    {
+        class Node
+        {
+            public Spot Spot; public Node Parent; public float G, H; public bool Closed;
+            public PathStep Step; public int Blocks, Run, Under; public int PlacedCol = -1;
+        }
+
+        const float WalkCost = 5.4f;
+        const float WaterFactor = 2.1f;
+        const int MaxUnderwater = 500;
+
+        readonly PathRequest rq;
+        readonly TileMap map;
+        readonly Dictionary<Spot, Node> nodes = new();
+        readonly PriorityQueue<Node, float> open = new();
+        readonly List<Point> digs = new(12);
+
+        /// <summary>
+        /// A jump boiled down to the tiles it sweeps, in order, and the places it could touch down.
+        /// Every jump starts from the same spot within a tile, so this only has to be worked out once.
+        /// </summary>
+        struct Arc { public int Hold; public ArcEvent[] Events; }
+        struct ArcEvent { public short X, Y, Right, LandX, Tick; public bool Landing; }
+        List<Arc>[] standing, running;
+        /// <summary>Jumps only depend on how fast the body runs, so they are worked out once and shared.</summary>
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(float, float, float, float, float, int), (List<Arc>[], List<Arc>[])> known = new();
+
+        public PathFinder(PathRequest request)
+        {
+            rq = request;
+            map = new TileMap(rq.Start.X, rq.Start.Y);
+            BuildArcs();
+        }
+
+        void BuildArcs()
+        {
+            var key = (rq.Stats.MaxRun, rq.Stats.AccRun, rq.Stats.Accel, rq.Stats.Slow, Player.jumpSpeed, Player.jumpHeight);
+            if (known.TryGetValue(key, out var have)) { (standing, running) = have; return; }
+            standing = new List<Arc>[] { new(), new() }; running = new List<Arc>[] { new(), new() };
+            for (int side = 0; side < 2; side++)
+            {
+                int d = side == 0 ? -1 : 1;
+                foreach (int hold in new[] { 5, 10, 15 })
+                {
+                    foreach (int dx in new[] { 1, 2, 3, 4, 5 }) standing[side].Add(MakeArc(d, dx, hold, 0f));
+                    foreach (int dx in new[] { 4, 6, 7, 8, 9 }) running[side].Add(MakeArc(d, dx, hold, rq.Stats.MaxRun * 0.95f));
+                }
+            }
+            if (known.Count > 200) known.Clear();
+            known[key] = (standing, running);
+        }
+
+        Arc MakeArc(int d, int dx, int hold, float v0)
+        {
+            var g = new Ghost
+            {
+                MaxRun = rq.Stats.MaxRun, AccRun = rq.Stats.AccRun, Accel = rq.Stats.Accel, Slow = rq.Stats.Slow,
+                Gravity = 0.4f, MaxFall = 10f, JumpSpeed = Player.jumpSpeed, JumpHeight = Player.jumpHeight,
+                ReleaseJump = true, Vel = new Vector2(d * v0, 0f)
+            };
+            g.Pos = new Vector2(6f, 16f * 100 - Ghost.H);   // feet in row 99 of a small imaginary grid
+            float x0 = g.Pos.X, lastBottom = g.Bottom;
+            var events = new List<ArcEvent>();
+            var seen = new HashSet<(int, int)>();
+            for (int t = 0; t < 95; t++)
+            {
+                g.RunAndJump(Steer.To(g.Pos.X, g.Vel.X, x0 + d * dx * 16f, rq.Stats.Slow * 0.5f), t < hold);
+                g.Pos += g.Vel;
+                int l = (int)Math.Floor((g.Pos.X + 0.5f) / 16f), r = (int)Math.Floor((g.Pos.X + Ghost.W - 0.5f) / 16f);
+                int top = (int)(g.Pos.Y / 16f), bot = (int)((g.Bottom - 0.01f) / 16f), row = (int)(g.Bottom / 16f);
+                if (g.Bottom > lastBottom && row * 16f >= lastBottom - 0.01f)
+                {
+                    int lx = (int)Math.Round((g.Pos.X - 6f) / 16f);
+                    bool centred = Math.Abs(g.Pos.X - Steer.ColumnX(lx)) <= 7f;
+                    events.Add(new ArcEvent { Landing = true, X = (short)l, Right = (short)r, Y = (short)(row - 99), LandX = centred ? (short)lx : short.MinValue, Tick = (short)t });
+                }
+                for (int cx = l; cx <= r; cx++)
+                    for (int cy = top; cy <= bot; cy++)
+                        if (seen.Add((cx, cy))) events.Add(new ArcEvent { X = (short)cx, Y = (short)(cy - 99) });
+                lastBottom = g.Bottom;
+            }
+            return new Arc { Hold = hold, Events = events.ToArray() };
+        }
+
+        public PathResult Find()
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var start = new Node { Spot = rq.Start, H = rq.Goal.Estimate(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
+            nodes[start.Spot] = start;
+            open.Enqueue(start, start.H);
+            Node best = start, goal = null;
+            int expanded = 0;
+            float bestScore = float.MaxValue;
+            while (open.Count > 0 && expanded < rq.MaxNodes)
+            {
+                Node n = open.Dequeue();
+                if (n.Closed) continue;
+                n.Closed = true;
+                if (rq.Goal.Done(n.Spot)) { goal = n; break; }
+                // Best partial result: closest to the goal, with a little weight on what it took to get there.
+                float score = n.H + n.G * 0.3f / rq.Greed;
+                if (score < bestScore && Far(n.Spot)) { best = n; bestScore = score; }
+                expanded++;
+                // The goal is far off and this already leads well towards it: walk that and look further on the way.
+                if (expanded >= 3000 && expanded % 200 == 0 && start.H - best.H > 600f && Math.Abs(best.Spot.X - rq.Start.X) + Math.Abs(best.Spot.Y - rq.Start.Y) > 45) break;
+                Expand(n);
+            }
+            Node end = goal ?? best;
+            var r = new PathResult { ReachesGoal = goal != null, Expanded = expanded, End = end.Spot };
+            for (Node n = end; n.Parent != null; n = n.Parent) r.Steps.Add(n.Step);
+            r.Steps.Reverse();
+            r.Millis = sw.Elapsed.TotalMilliseconds;
+            return r;
+        }
+
+        /// <summary>A partial path has to actually go somewhere, or the bot would sit in a dip forever.</summary>
+        bool Far(Spot s) => Math.Abs(s.X - rq.Start.X) + Math.Abs(s.Y - rq.Start.Y) >= 6;
+
+        // ---- moves ----
+
+        void Expand(Node n)
+        {
+            for (int d = -1; d <= 1; d += 2)
+            {
+                float side = Sideways(n, d);
+                Ascend(n, d);
+                if (side > WalkCost * 2.5f && !InWater(n.Spot)) Jumps(n, d);
+            }
+            Down(n);
+            Pillar(n);
+        }
+
+        /// <summary>Walk, step off an edge, or bridge. Returns the cheapest cost found.</summary>
+        float Sideways(Node n, int d)
+        {
+            int x = n.Spot.X, y = n.Spot.Y, nx = x + d, lead = d > 0 ? x + 2 : x - 1;
+            digs.Clear();
+            float cost = 0f;
+            for (int k = 0; k < 3; k++) if (!Clear(lead, y - k, ref cost)) return float.MaxValue;
+            if (!Safe(nx, y)) return float.MaxValue;
+
+            if (map.Support(nx, y + 1) || map.Support(nx + 1, y + 1))
+            {
+                if (map.Hurts(nx, y + 1) || map.Hurts(nx + 1, y + 1)) return float.MaxValue;
+                float c = cost + WalkCost;
+                Add(n, new Spot(nx, y), Move.Walk, c);
+                return c;
+            }
+            float bestCost = float.MaxValue;
+            if (FindLanding(nx, y, false, out int land, out float fall))
+            {
+                bestCost = cost + WalkCost * 1.6f + fall;
+                Add(n, new Spot(nx, land), Move.Fall, bestCost);
+            }
+            // Standing on the edge: a block under the leading foot, joined to the one under the back foot.
+            int near = d > 0 ? x + 1 : x, back = d > 0 ? x : x + 1;
+            if (n.Blocks > 0 && (map.Support(back, y + 1) || n.PlacedCol == back) && Free(near, y + 1))
+            {
+                float c = cost + WalkCost + 11f;
+                Add(n, new Spot(nx, y), Move.Bridge, c, new Point(near, y + 1));
+                bestCost = Math.Min(bestCost, c);
+            }
+            return bestCost;
+        }
+
+        void Ascend(Node n, int d)
+        {
+            int x = n.Spot.X, y = n.Spot.Y, nx = x + d, lead = d > 0 ? x + 2 : x - 1;
+            if (!map.Solid(lead, y) || map.Hurts(lead, y)) return;
+            digs.Clear();
+            float cost = 0f;
+            if (!Clear(lead, y - 1, ref cost) || !Clear(lead, y - 2, ref cost) || !Clear(lead, y - 3, ref cost)) return;
+            if (!Clear(x, y - 3, ref cost) || !Clear(x + 1, y - 3, ref cost)) return;
+            if (!Safe(nx, y - 1)) return;
+            Add(n, new Spot(nx, y - 1), Move.Ascend, cost + WalkCost + 1.5f);
+        }
+
+        void Down(Node n)
+        {
+            int x = n.Spot.X, y = n.Spot.Y;
+            if (n.PlacedCol == x || n.PlacedCol == x + 1) return;   // it would be standing on the block it just put there
+            bool solidA = map.Blocks(x, y + 1), solidB = map.Blocks(x + 1, y + 1);
+            digs.Clear();
+            if (!solidA && !solidB)
+            {
+                // Only real platforms let you through; tables and the like don't.
+                if ((map.Support(x, y + 1) && !Grid.Through(x, y + 1)) || (map.Support(x + 1, y + 1) && !Grid.Through(x + 1, y + 1))) return;
+                if (FindLanding(x, y, true, out int land, out float fall))
+                    Add(n, new Spot(x, land), Move.Drop, 8f + fall);
+                return;
+            }
+            float cost = 0f;
+            if (solidA && !Clear(x, y + 1, ref cost)) return;
+            if (solidB && !Clear(x + 1, y + 1, ref cost)) return;
+            if (!Safe(x, y + 1)) return;
+            if (FindLanding(x, y + 1, false, out int to, out float f))
+                Add(n, new Spot(x, to), Move.DigDown, cost + 8f + f);
+        }
+
+        void Pillar(Node n)
+        {
+            int x = n.Spot.X, y = n.Spot.Y;
+            if (n.Blocks <= 0) return;
+            // Build on the side the trip is heading, so a bridge can start from it.
+            int first = rq.Goal.Heading(n.Spot) > 0 ? x + 1 : x, other = first == x ? x + 1 : x;
+            int col;
+            if (Free(first, y) && (map.Support(first, y + 1) || n.PlacedCol == first)) col = first;
+            else if (Free(other, y) && (map.Support(other, y + 1) || n.PlacedCol == other)) col = other;
+            else return;
+            digs.Clear();
+            float cost = 0f;
+            for (int k = 3; k <= 4; k++) if (!Clear(x, y - k, ref cost) || !Clear(x + 1, y - k, ref cost)) return;
+            if (!Safe(x, y - 1)) return;
+            Add(n, new Spot(x, y - 1), Move.Pillar, cost + 34f, new Point(col, y));
+        }
+
+        void Jumps(Node n, int d)
+        {
+            int side = d < 0 ? 0 : 1;
+            foreach (Arc a in standing[side]) TryArc(n, a);
+            if (n.Run * d >= 4) foreach (Arc a in running[side]) TryArc(n, a);
+        }
+
+        void TryArc(Node n, in Arc a)
+        {
+            int x = n.Spot.X, y = n.Spot.Y;
+            foreach (ref readonly ArcEvent e in a.Events.AsSpan())
+            {
+                if (!e.Landing)
+                {
+                    if (!map.Open(x + e.X, y + e.Y)) return;
+                    continue;
+                }
+                int row = y + e.Y;
+                bool touches = false;
+                for (int c = x + e.X; c <= x + e.Right; c++) touches |= map.Support(c, row);
+                if (!touches) continue;
+                if (e.LandX == short.MinValue) return;
+                int lx = x + e.LandX;
+                if (!map.Support(lx, row) && !map.Support(lx + 1, row)) return;
+                if (map.Hurts(lx, row) || map.Hurts(lx + 1, row)) return;
+                var to = new Spot(lx, row - 1);
+                if (to.Equals(n.Spot) || !BodyOpen(lx, row - 1) || !Safe(lx, row - 1)) return;
+                if (row - 1 - y > rq.SafeFall - 6) return;
+                digs.Clear();
+                Add(n, to, Move.Jump, e.Tick + 7f + LavaBelow((x + lx) / 2, Math.Max(y, row - 1) + 2), null, a.Hold);
+                return;
+            }
+        }
+
+        // ---- helpers ----
+
+        /// <summary>A missed jump over lava is a death. A bridge or a detour is nearly always worth it.</summary>
+        float LavaBelow(int x, int y)
+        {
+            for (int r = y; r < y + 40; r++)
+            {
+                if (!map.Inside(x, r) || map.Support(x, r)) return 0f;
+                if (map.Bad(x, r)) return 160f;
+            }
+            return 0f;
+        }
+
+        bool Free(int x, int y) => !Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType];
+
+        bool Clear(int x, int y, ref float cost)
+        {
+            if (!map.Inside(x, y) || map.Hurts(x, y) && !map.Solid(x, y)) return false;
+            if (!map.Blocks(x, y)) return true;
+            if (rq.Unbreakable.Contains(new Point(x, y))) return false;
+            int t = map.Dig(x, y, rq.Pick, rq.DigTime);
+            if (t < 0) return false;
+            cost += t;
+            digs.Add(new Point(x, y));
+            return true;
+        }
+
+        bool BodyOpen(int x, int y)
+        {
+            for (int k = 0; k < 3; k++) if (map.Blocks(x, y - k) || map.Blocks(x + 1, y - k)) return false;
+            return true;
+        }
+
+        bool Safe(int x, int y)
+        {
+            if (!map.Inside(x, y - 4) || !map.Inside(x + 1, y + 2)) return false;
+            for (int k = -1; k < 3; k++) if (map.Bad(x, y - k) || map.Bad(x + 1, y - k)) return false;
+            return true;
+        }
+
+        bool InWater(Spot s) => map.Wet(s.X, s.Y - 1) || map.Wet(s.X + 1, s.Y - 1);
+        bool HeadUnder(Spot s) => map.Damp(s.X, s.Y - 2) || map.Damp(s.X + 1, s.Y - 2);
+
+        /// <summary>Where a body starting in column x with feet at row y comes down.</summary>
+        bool FindLanding(int x, int y, bool throughFirst, out int land, out float ticks)
+        {
+            land = 0; ticks = 0f;
+            int waterRow = -1;
+            for (int r = y + 1; ; r++)
+            {
+                if (!map.Inside(x, r + 1) || !map.Inside(x + 1, r + 1)) return false;
+                bool passing = throughFirst && r == y + 1;   // dropping through the platform underfoot
+                if (!passing && (map.Support(x, r) || map.Support(x + 1, r)))
+                {
+                    if (map.Hurts(x, r) || map.Hurts(x + 1, r)) return false;
+                    land = r - 1;
+                    break;
+                }
+                if (map.Blocks(x, r) || map.Blocks(x + 1, r) || map.Bad(x, r) || map.Bad(x + 1, r)
+                    || map.Hurts(x, r) || map.Hurts(x + 1, r)) return false;
+                if (waterRow < 0 && map.Wet(x, r)) waterRow = r;
+                if (waterRow < 0 && r - y > rq.SafeFall) return false;
+                if (r - y > 120) return false;
+            }
+            if (map.Bad(x, land) || map.Bad(x + 1, land)) return false;
+            int dry = (waterRow < 0 ? land : waterRow) - y;
+            ticks = (float)Math.Sqrt(Math.Max(0, dry) * 16f * 2f / 0.4f);
+            if (dry > 8) ticks = 25f + (dry - 8) * 1.6f;
+            if (waterRow >= 0) ticks += (land - waterRow) * 6.4f + (land - waterRow > 4 ? 150f : 0f);
+            if (waterRow >= 0 && land - waterRow > 9) return false;   // too deep to get back out in one breath
+            return true;
+        }
+
+        void Add(Node from, Spot to, Move kind, float cost, Point? place = null, int hold = 0)
+        {
+            if (HeadUnder(to)) cost = cost * 3f + 14f;   // slow, and air runs out: bridge over instead
+            else if (InWater(to)) cost *= WaterFactor;
+            // Don't hop into a pit without the blocks to climb out again.
+            int depth = to.Y - from.Spot.Y;
+            if (depth > 6 && kind is Move.Fall or Move.Drop or Move.Jump && depth > 6 && from.Blocks < depth) cost += 250f;
+            int under = HeadUnder(to) ? from.Under + (int)cost : 0;
+            if (under > MaxUnderwater && under > rq.AirUsed + 200) return;
+            if (rq.Penalties.TryGetValue((from.Spot, to), out float extra)) cost += extra;
+            if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
+            foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
+            if (rq.Danger.Count > 0)
+                foreach (Point d in rq.Danger) if (Math.Abs(d.X - to.X) < 7 && Math.Abs(d.Y - to.Y) < 9) { cost += 45f; break; }
+            float g = from.G + cost;
+            if (nodes.TryGetValue(to, out Node n))
+            {
+                if (n.Closed || n.G <= g) return;
+            }
+            else nodes[to] = n = new Node { Spot = to, H = rq.Goal.Estimate(to) };
+            int dir = Math.Sign(to.X - from.Spot.X);
+            n.Parent = from; n.G = g; n.Under = under;
+            n.Blocks = from.Blocks - (place.HasValue ? 1 : 0) + (kind == Move.Jump ? 0 : digs.Count);
+            n.PlacedCol = place.HasValue ? place.Value.X : -1;
+            n.Run = kind == Move.Walk && digs.Count == 0 ? (Math.Sign(from.Run) == dir ? from.Run + dir : dir) : 0;
+            n.Step = new PathStep
+            {
+                Kind = kind, From = from.Spot, To = to, Cost = cost, Place = place, JumpHold = hold,
+                Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
+            };
+            open.Enqueue(n, g + n.H * rq.Greed);
+        }
+    }
+}

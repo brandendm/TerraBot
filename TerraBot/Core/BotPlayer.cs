@@ -1,0 +1,265 @@
+using System;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ModLoader;
+
+namespace TerraBot.Core
+{
+    public enum BotMode { Off, Running, PlayerControl }
+
+    /// <summary>Runs the bot once per tick and presses its inputs.</summary>
+    public class BotPlayer : ModPlayer
+    {
+        public BotMode Mode = BotMode.Off;
+        public readonly Runner Runner = new();
+        public readonly System.Collections.Generic.Queue<Goal> Plan = new();
+        public int RunTicks;
+        MoveStats seen = MoveStats.Default;
+
+        public void Start(params Goal[] goals)
+        {
+            Plan.Clear();
+            Later.Clear();
+            foreach (Goal g in goals) Plan.Enqueue(g);
+            RunTicks = 0;
+            Runner.Deaths = Runner.Replans = Runner.Stuck = 0;
+            Shelter.Reset();
+            Gear.ArmorFirst = false; Fighter.LongShots = false;
+            Mode = BotMode.Running;
+            BotLog.Write($"--- start, world '{Main.worldName}' seed {Main.ActiveWorldFileData?.SeedText} size {Main.maxTilesX}x{Main.maxTilesY} ---");
+            Runner.Begin(Plan.Dequeue());
+            Gear = Gear.Wanted(Player) ? new Gear() : null;
+            Job = null;
+        }
+
+        public void Stop() { Mode = BotMode.Off; Gear = null; Job = null; Later.Clear(); Runner.Forget(); BotLog.Write("stopped", true); }
+
+        public void ToggleControl()
+        {
+            if (Mode == BotMode.Running) { Mode = BotMode.PlayerControl; BotLog.Write("you have control", true); }
+            else if (Mode == BotMode.PlayerControl) { Mode = BotMode.Running; Legs.Forget(); BotLog.Write("bot has control", true); }
+        }
+
+        public override void OnEnterWorld() { BotLog.Open(); Mode = BotMode.Off; }
+
+        public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
+        {
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)"), Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+        }
+
+        /// <summary>Which kind of block is hurting it, for the log.</summary>
+        string Touched()
+        {
+            int x0 = (int)(Player.position.X / 16f) - 1, y0 = (int)(Player.position.Y / 16f) - 1;
+            for (int x = x0; x <= x0 + 3; x++) for (int y = y0; y <= y0 + 5; y++)
+                if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Terraria.ID.TileID.Sets.TouchDamageImmediate[Main.tile[x, y].TileType] > 0)
+                    return $"{Terraria.ID.TileID.Search.GetName(Main.tile[x, y].TileType)} at ({x},{y})";
+            return "something";
+        }
+
+        string Cause(Terraria.DataStructures.PlayerDeathReason s)
+        {
+            if (s.SourceNPCIndex >= 0) return Main.npc[s.SourceNPCIndex].TypeName;
+            if (s.SourceProjectileType > 0) return Lang.GetProjectileName(s.SourceProjectileType).Value;
+            return s.SourceOtherIndex switch { 0 => "fall", 1 => "drowning", 2 => "lava", 3 => "touching " + Touched(), 8 or 9 => "poison or burning", _ => "other " + s.SourceOtherIndex };
+        }
+
+        public override void PostUpdateRunSpeeds()
+        {
+            seen = new MoveStats
+            {
+                MaxRun = Player.maxRunSpeed, AccRun = Math.Max(Player.accRunSpeed, Player.maxRunSpeed),
+                Accel = Player.runAcceleration, Slow = Player.runSlowdown
+            };
+        }
+
+        public readonly Fighter Fighter = new();
+        public readonly Shelter Shelter = new();
+        public readonly Burrow Burrow = new();
+        public Gear Gear;
+        /// <summary>What it is busy with besides travelling: looting, a boss, building.</summary>
+        public IJob Job;
+        /// <summary>The bridge it is building right now, if any.</summary>
+        public Bosses.WallBridge Bridge => Job as Bosses.WallBridge ?? (Job as HellRun)?.Building;
+        /// <summary>Jobs that come after the travelling is done, in order.</summary>
+        public readonly System.Collections.Generic.Queue<IJob> Later = new();
+        public string Doing = "idle";
+        /// <summary>Whichever job is doing the walking right now.</summary>
+        public Runner Legs => Gear?.Legs ?? Job?.Legs ?? Runner;
+        bool wasInterrupted;
+
+        /// <summary>
+        /// Falling too far: stick a block to the wall just below and land on that before the drop gets deadly.
+        /// </summary>
+        bool Parachute(ref Inputs io)
+        {
+            Player p = Player;
+            if (p.velocity.Y < 6f || p.wet || p.noFallDmg) return false;
+            int fallen = (int)(p.position.Y / 16f) - p.fallStart, safe = 24 + p.extraFall;
+            if (fallen < 9) return false;
+            int feet = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f);
+            for (int k = 1; k <= Math.Max(4, safe - fallen); k++)
+                for (int x = l; x <= r; x++) if (Grid.Support(x, feet + k) || Grid.Wet(x, feet + k)) return false;   // lands in time
+            for (int y = feet + 2; y <= feet + 3; y++)
+                for (int x = l; x <= r; x++)
+                {
+                    if (Main.tile[x, y].HasTile || !(Grid.Solid(x - 1, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y + 1) || Main.tile[x, y].WallType > 0)) continue;
+                    int slot = Pack.FillerSlot(p);
+                    if (slot < 0) return false;
+                    if (Pack.Hold(p, slot)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; }
+                    return true;
+                }
+            // Open space: hug a wall so there is something to build on.
+            io.Dir = Grid.Solid(l - 2, feet + 4) || Grid.Solid(l - 3, feet + 5) ? -1 : 1;
+            int s2 = Pack.FillerSlot(p);
+            if (s2 >= 0) Pack.Hold(p, s2);
+            return true;
+        }
+
+        Spot still; int stillTicks;
+        /// <summary>
+        /// Whatever the reason, a trip that goes nowhere for a minute and a half needs a push: forget the plan and pick something else to do.
+        /// </summary>
+        void Watchdog()
+        {
+            Spot now = Runner.Where(Player);
+            bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null || Player.dead || Doing.StartsWith("waiting");
+            // Dithering in front of something that isn't coming: after a while, just go.
+            if (stillTicks == 60 * 25 && Doing.StartsWith("dodging")) Fighter.Brave = (int)Main.GameUpdateCount + 300;
+            if (busy || Math.Abs(now.X - still.X) + Math.Abs(now.Y - still.Y) > 10) { still = now; stillTicks = 0; return; }
+            if (++stillTicks < 60 * 90) return;
+            stillTicks = 0;
+            Runner l = Legs;
+            BotLog.Write($"stood around at {now} for 90 seconds while {Doing} (step {l.Current?.Kind} {l.Current?.From}->{l.Current?.To}, threat {Fighter.Nearest?.TypeName} at {Fighter.NearestDistance:0}), trying something else", true);
+            l.Forget();
+            (Job as Caver)?.GiveUp();
+            (Job as HellRun)?.GiveUp();
+            Fighter.Brave = (int)Main.GameUpdateCount + 600;
+        }
+
+        bool burning; int outDir;
+        /// <summary>In lava nothing else matters: swim up and to the nearest dry footing.</summary>
+        bool LeaveLava(ref Inputs io)
+        {
+            Player p = Player;
+            Spot s = Runner.Where(p);
+            if (!p.lavaWet) { burning = false; return false; }
+            if (!burning)
+            {
+                burning = true;
+                float best = float.MaxValue; outDir = 0;
+                for (int k = -30; k <= 30; k++)
+                {
+                    for (int y = s.Y + 1; y > s.Y - 14; y--)
+                    {
+                        int x = s.X + k;
+                        if (!Grid.InBounds(x, y) || !Grid.Support(x, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x, y - 2) || Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y - 2)) continue;
+                        float c = Math.Abs(k) + Math.Max(0, s.Y + 1 - y) * 1.2f;
+                        if (c < best) { best = c; outDir = Math.Sign(k); }
+                        break;
+                    }
+                }
+                BotLog.Map($"in lava while {Doing}, step {Legs.Current?.Kind} {Legs.Current?.From}->{Legs.Current?.To}, v {p.velocity}", s.X, s.Y, 16, 12);
+                BotLog.Write($"in lava at {s}, life {p.statLife}, swimming {(outDir < 0 ? "left" : outDir > 0 ? "right" : "up")}", true);
+            }
+            io = new Inputs { Dir = outDir, Jump = p.jump > 0 || p.releaseJump };
+            return true;
+        }
+
+        /// <summary>Order of business: don't die, get equipped, then travel.</summary>
+        Inputs Think()
+        {
+            var io = new Inputs();
+            if (Main.GameUpdateCount % 20 == 0) { Gear.PutOnArmor(Player); Stash.DropStones(Player); }
+            Stash.Drink(Player, Fighter);
+            if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > 400f) Gear = Gear.ForArrows(Player);
+            Fighter.Look4Threats(Player);
+
+            if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
+            Runner legs = Legs;
+            int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
+
+            if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
+            Watchdog();
+            bool mayHide = Gear != null || Job == null || Job.AllowShelter;
+            if (!mayHide) Shelter.Reset();
+            if (mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
+            if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
+
+            if (Fighter.Dodging) Fighter.Dodge(Player, seen, ref io, heading);
+            else
+            {
+                // A dodge moved us off the path; that is nobody's mistake, just plan again from here.
+                if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
+                if (Shelter.Active) Doing = "building a shelter";
+                else if (Gear != null)
+                {
+                    io = Gear.Tick(Player, seen, Runner.Synchronous);
+                    Doing = Gear.Doing;
+                    if (Gear.Finished) { Gear = null; Runner.Forget(); }
+                }
+                else if (Job != null)
+                {
+                    io = Job.Tick(Player, seen, Runner.Synchronous);
+                    Doing = Job.Doing;
+                    if (Job.Finished) { Job = null; Runner.Forget(); }
+                }
+                else { io = Runner.Tick(Player); Doing = Runner.Doing; }
+                if (!Fighter.Dodge(Player, seen, ref io, heading)) { Fighter.Attack(Player, ref io, io.Use); return io; }
+            }
+            wasInterrupted = true;
+            Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");
+            io.Use = false; io.Aim = null;
+            Fighter.Attack(Player, ref io, false);
+            return io;
+        }
+
+        int realX, realY;
+        bool borrowed;
+
+        /// <summary>Give the real cursor back once the tick is over, so menus and buttons still work.</summary>
+        public override void PostUpdate()
+        {
+            if (borrowed) { Main.mouseX = realX; Main.mouseY = realY; borrowed = false; }
+        }
+
+        public override void SetControls()
+        {
+            if (Mode != BotMode.Running || Player.whoAmI != Main.myPlayer) return;
+            RunTicks++;
+            Runner.Stats = seen;
+            Inputs io = Think();
+
+            Player.controlLeft = io.Dir < 0;
+            Player.controlRight = io.Dir > 0;
+            Player.controlUp = io.Up;
+            Player.controlDown = io.Down;
+            Player.controlJump = io.Jump;
+            Player.controlUseItem = io.Use;
+            Player.controlUseTile = io.Interact;
+            Player.controlHook = Player.controlMount = Player.controlThrow = false;
+            Player.controlSmart = Player.controlTorch = false;
+            Main.SmartCursorWanted_Mouse = false;
+            Main.SmartCursorWanted_GamePad = false;
+            Player.mouseInterface = false;
+            Player.delayUseItem = false;
+            if (io.Aim is Vector2 a)
+            {
+                realX = Main.mouseX; realY = Main.mouseY; borrowed = true;
+                Main.mouseX = (int)(a.X - Main.screenPosition.X);
+                Main.mouseY = (int)(a.Y - Main.screenPosition.Y);
+            }
+
+            if (Runner.Finished && Gear == null && Job == null)
+            {
+                if (Later.Count > 0) { Job = Later.Dequeue(); return; }
+                if (Plan.Count > 0) Runner.Begin(Plan.Dequeue());
+                else
+                {
+                    Mode = BotMode.Off;
+                    BotLog.Write($"finished in {TimeSpan.FromSeconds(RunTicks / 60.0):mm\\:ss}, deaths {Runner.Deaths}, replans {Runner.Replans}, stuck {Runner.Stuck}", true);
+                }
+            }
+        }
+    }
+}

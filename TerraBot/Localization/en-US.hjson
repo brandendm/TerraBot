@@ -1,0 +1,13 @@
+Mods: {
+	TerraBot: {
+		Keybinds: {
+			TakeControl.DisplayName: Take control / give back
+			StopBot.DisplayName: Stop the bot
+			NightVision.DisplayName: Night vision
+			FreeCam.DisplayName: Free camera
+			FastForward.DisplayName: Fast forward
+			Menu.DisplayName: Open or close the menu
+			ShowPath.DisplayName: Show or hide the path
+		}
+	}
+}

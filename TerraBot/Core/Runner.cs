@@ -1,0 +1,661 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+
+namespace TerraBot.Core
+{
+    /// <summary>The only things the bot can do to the game: the same inputs a player has.</summary>
+    public struct Inputs
+    {
+        public int Dir;
+        public bool Jump, Down, Up, Use, Heal, Interact;
+        public Vector2? Aim;
+    }
+
+    /// <summary>Remembers where it died, so it stops walking back into the same fight.</summary>
+    public static class Deathbed
+    {
+        static readonly List<(Point At, uint When)> all = new();
+        const uint Memory = 60 * 60 * 6;
+        public static void Clear() => all.Clear();
+        public static void Add(Spot s) => all.Add((new Point(s.X, s.Y), Main.GameUpdateCount));
+        static bool Near(Point a, Point b) => Math.Abs(a.X - b.X) < 10 && Math.Abs(a.Y - b.Y) < 12;
+
+        public static int Times(Point p)
+        {
+            int n = 0;
+            foreach (var d in all) if (Main.GameUpdateCount - d.When < Memory && Near(d.At, p)) n++;
+            return n;
+        }
+
+        public static List<Point> Bad()
+        {
+            var bad = new List<Point>();
+            foreach (var d in all)
+                if (Main.GameUpdateCount - d.When < Memory && Times(d.At) >= 2 && !bad.Exists(b => Near(b, d.At))) bad.Add(d.At);
+            return bad;
+        }
+    }
+
+    /// <summary>Follows paths: turns each step into inputs, notices when it goes wrong, and plans again.</summary>
+    public class Runner
+    {
+        public Goal Goal { get; private set; }
+        /// <summary>What it was sent to do, even while it is off getting air or blocks.</summary>
+        public Goal Want => Goal is AirGoal or RestockGoal && mainGoal != null ? mainGoal : Goal;
+        public List<PathStep> Steps { get; private set; } = new();
+        public int Index { get; private set; }
+        public bool Finished { get; private set; }
+        public string Doing = "idle";
+        public MoveStats Stats = MoveStats.Default;
+        public bool Synchronous;
+        public static float ThinkTicks;
+        int thought;
+
+        // Counters for the log and the overlay.
+        public int Plans, Replans, TilesDug, BlocksPlaced, Deaths, Stuck;
+        public double PlanMillis;
+        /// <summary>Go underground rather than over the surface at night. Only for trips that are headed down anyway.</summary>
+        public bool AvoidNights;
+
+        readonly Dictionary<(Spot, Spot), float> penalties = new();
+        readonly Dictionary<Point, int> swings = new();
+        readonly HashSet<Point> unbreakable = new();
+        Task<PathResult> planning;
+        bool planAppends;
+        Spot planStart;
+        bool pathReachesGoal;
+        int stepTicks, idleTicks, jumpHold, jumpTicks, fails, emptyPlans;
+        bool jumping, landed;
+        int runUp;
+        Point lastDig;
+        int lastUseTime;
+
+        /// <summary>Standing still until the planner answers.</summary>
+        public bool Waiting => planning != null && !planning.IsCompleted && Current == null;
+        public PathStep Current => Index < Steps.Count ? Steps[Index] : null;
+
+        public void Begin(Goal goal)
+        {
+            Goal = goal;
+            mainGoal = null;
+            Finished = false;
+            penalties.Clear();
+            unbreakable.Clear();
+            emptyPlans = 0;
+            Forget();
+            BotLog.Write($"goal set: {Describe(goal)}");
+        }
+
+        static string Describe(Goal g) => g switch
+        {
+            ColumnGoal c => $"column {c.X}",
+            SpotGoal s => $"spot {s.Target}",
+            RestockGoal => "blocks",
+            AirGoal => "air",
+            _ => g?.GetType().Name ?? "none"
+        };
+
+        /// <summary>Drop the current path, e.g. after the player had control.</summary>
+        public void Forget()
+        {
+            Steps = new List<PathStep>();
+            oldTail = null; rejoin = null;
+            Index = 0; planning = null; jumping = false; stepTicks = 0; idleTicks = 0; pathReachesGoal = false; landed = false; runUp = 0; offTicks = 0;
+        }
+
+        /// <summary>
+        /// Pushed off the path but the rest of it is still fine: find the short way back on instead of planning it all again.
+        /// </summary>
+        public void Rejoin(int skip = 0)
+        {
+            if (Goal == null || Steps.Count - Index - skip < 4) { Forget(); return; }
+            var tail = Steps.GetRange(Index + skip, Steps.Count - Index - skip);
+            bool reaches = pathReachesGoal;
+            Forget();
+            oldTail = tail; oldReaches = reaches;
+        }
+        List<PathStep> oldTail;
+        bool oldReaches;
+        RejoinGoal rejoin;
+
+        public static Spot Where(Player p)
+        {
+            int col = (int)Math.Round((p.position.X - 6f) / 16f);
+            int row = (int)Math.Floor((p.position.Y + p.height + 2f) / 16f) - 1;
+            return new Spot(col, row);
+        }
+
+        static bool Grounded(Player p) => p.velocity.Y == 0f;
+
+        public void OnDeath(Player p, string cause, string doing)
+        {
+            Deaths++;
+            Deathbed.Add(Where(p));
+            BotLog.Write($"died at {Where(p)} while {doing}: {cause}", true);
+            Forget();
+        }
+
+        public Inputs Tick(Player p)
+        {
+            var io = new Inputs();
+            if (Goal == null || Finished) { Doing = "idle"; return io; }
+
+            Spot here = Where(p);
+            CollectPlan(p, here);
+            bool noAir = Grid.HeadUnder(here.X, here.Y);
+            if (Goal is not AirGoal && noAir && p.breath < p.breathMax * 0.75f)
+            {
+                if (Goal is not RestockGoal) mainGoal = Goal;
+                Goal = new AirGoal();
+                emptyPlans = 0; Forget();
+                BotLog.Write("low on air, heading up", true);
+            }
+            else if (Goal is AirGoal && Grounded(p) && !noAir && p.breath > p.breathMax * 0.8f)
+            {
+                if (mainGoal != null) { Goal = mainGoal; emptyPlans = 0; Forget(); }
+            }
+            else if (Goal is AirGoal && Current == null && planning == null && !noAir) { Doing = "catching breath"; return io; }
+
+            if (Goal is RestockGoal && Grounded(p) && (Goal.Done(here) || Pack.FillerCount(p) >= 45))
+            {
+                stocking = true;
+                if (Harvest(p, here, ref io, true)) { Doing = "restocking blocks"; return io; }
+                Forget(); emptyPlans = 0;
+                // This spot is used up: find the next one until there is a proper stock.
+                if (Pack.FillerCount(p) < 45 && restockStops++ < 25 && Main.GameUpdateCount < restockEnds) { ((RestockGoal)Goal).Used.Add(here); return io; }
+                Goal = mainGoal;
+                if (Pack.FillerCount(p) < restockFrom + 12) restockAfter = Main.GameUpdateCount + 5400;   // slim pickings, stop bothering
+                BotLog.Write($"restocked to {Pack.FillerCount(p)} blocks, back to the trip");
+            }
+            if (Goal is not RestockGoal and not AirGoal && Grounded(p) && Main.GameUpdateCount > restockAfter)
+            {
+                int have = Pack.FillerCount(p);
+                if (emptyPlans >= 4 && planning == null && have < 20) Restock(here, "stuck without blocks");
+                else if (have < 25 && BlocksNeeded(45) > have) Restock(here, "not enough blocks for what's ahead");
+            }
+            if (Goal is RestockGoal && (emptyPlans >= 3 || Main.GameUpdateCount > restockEnds + 1200)) { restockAfter = Main.GameUpdateCount + 5400; Goal = mainGoal; emptyPlans = 0; Forget(); BotLog.Write("found nothing to restock with", true); }
+            if (Goal is not RestockGoal and not AirGoal && Grounded(p) && Goal.Done(here))
+            {
+                Finished = true; Doing = "arrived";
+                BotLog.Write($"arrived at {here}", true);
+                return io;
+            }
+
+            Advance(p, here);
+            if (Current == null)
+            {
+                if (planning == null && (Grounded(p) || p.wet)) StartPlan(p, here, false);
+                Doing = "planning";
+
+                return io;
+            }
+
+            // Plan the next stretch before this one runs out.
+            if (!pathReachesGoal && planning == null && emptyPlans == 0 && Steps.Count - Index < 30) StartPlan(p, Steps[^1].To, true);
+
+            if (!noAir && Harvest(p, here, ref io)) { Doing = "gathering blocks"; return io; }
+            Follow(p, here, ref io);
+            Watch(p, here);
+            if (p.statLife < p.statLifeMax2 * 0.4f && p.potionDelay == 0) io.Heal = true;
+            return io;
+        }
+
+        // ---- planning ----
+
+        void StartPlan(Player p, Spot from, bool append)
+        {
+            int pick = Pack.BestPick(p);
+            var rq = new PathRequest
+            {
+                Start = from, Goal = Goal, Stats = Stats,
+                Pick = pick < 0 ? 0 : p.inventory[pick].pick,
+                DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
+                Blocks = Pack.FillerCount(p),
+                AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
+                MaxNodes = 14000 << Math.Min(emptyPlans, 2),
+                Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
+                Penalties = new Dictionary<(Spot, Spot), float>(penalties),
+                Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(),
+                Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
+            };
+            rejoin = null;
+            if (!append && oldTail != null)
+            {
+                rejoin = new RejoinGoal();
+                for (int k = 0; k < Math.Min(oldTail.Count, 70); k++) rejoin.Steps[oldTail[k].To] = k;
+                rq.Goal = rejoin; rq.MaxNodes = 2500; rq.Greed = 1f;
+            }
+            planAppends = append; planStart = from;
+            if (Synchronous) planning = Task.FromResult(new PathFinder(rq).Find());
+            else planning = Task.Run(() => new PathFinder(rq).Find());
+        }
+
+        void CollectPlan(Player p, Spot here)
+        {
+            if (planning == null || !planning.IsCompleted) return;
+            // Tests plan instantly; this makes them pay for thinking the way the real game does.
+            if (ThinkTicks > 0f && Synchronous && ++thought < 1 + planning.Result.Expanded * ThinkTicks) return;
+            thought = 0;
+            Task<PathResult> t = planning;
+            planning = null;
+            if (t.IsFaulted) { BotLog.Write("planner error: " + t.Exception?.InnerException, true); return; }
+            PathResult r = t.Result;
+            Plans++; PlanMillis += r.Millis;
+            if (rejoin != null)
+            {
+                var tail = oldTail; var goal = rejoin; bool reaches = oldReaches;
+                rejoin = null; oldTail = null;
+                if (r.ReachesGoal && tail != null && goal.Steps.TryGetValue(r.End, out int at))
+                {
+                    Steps = r.Steps; Steps.AddRange(tail.GetRange(at + 1, tail.Count - at - 1));
+                    Index = 0; stepTicks = 0; jumping = false; pathReachesGoal = reaches; emptyPlans = 0;
+                }
+                return;   // otherwise the next tick plans from scratch
+            }
+            BotLog.Write($"plan {(planAppends ? "ahead " : "")}{planStart}->{r.End} steps={r.Steps.Count} nodes={r.Expanded} {r.Millis:0}ms goal={r.ReachesGoal}");
+            // A partial path only counts if it ends up closer, otherwise it is just pacing back and forth.
+            bool gains = r.ReachesGoal || (r.Steps.Count > 0 && Goal.Estimate(r.End) < Goal.Estimate(planStart) - 10f);
+            if (!gains && (planAppends || emptyPlans < 5)) { emptyPlans++; return; }
+            if (r.Steps.Count == 0)
+            {
+                emptyPlans++;
+                if (emptyPlans == 7) { penalties.Clear(); unbreakable.Clear(); BotLog.Write("no way on from " + planStart + ", clearing what I thought was impossible", true); }
+                return;
+            }
+            emptyPlans = gains ? 0 : emptyPlans + 1;
+            if (planAppends && Steps.Count > 0 && Steps[^1].To.Equals(planStart)) Steps.AddRange(r.Steps);
+            else { Steps = r.Steps; Index = 0; stepTicks = 0; jumping = false; }
+            pathReachesGoal = r.ReachesGoal;
+            if (Index > 400) { Steps.RemoveRange(0, Index - 5); Index = 5; }
+        }
+
+        void Fail(Player p, string why)
+        {
+            PathStep s = Current;
+            Replans++; fails++;
+            BotLog.Write($"replan: {why}; at {Where(p)} pos=({p.position.X:0.0},{p.position.Y:0.0}) vel=({p.velocity.X:0.00},{p.velocity.Y:0.00})"
+                + (s == null ? "" : $" step={s.Kind} {s.From}->{s.To} ticks={stepTicks} hold={p.HeldItem.Name}/{p.itemAnimation} aim=({Player.tileTargetX},{Player.tileTargetY}) place={s.Place} dig={(FirstDig(s, out Point q) ? q.ToString() : "-")}"));
+            if (s != null)
+            {
+                var key = (s.From, s.To);
+                penalties[key] = (penalties.TryGetValue(key, out float old) ? old * 2f : 60f) + 60f;
+            }
+            bool again = Main.GameUpdateCount - lastFail < 240;
+            lastFail = Main.GameUpdateCount;
+            if (again) Forget(); else Rejoin(1);
+        }
+
+        // ---- following ----
+
+        bool At(Player p, Spot here, PathStep s, float slack)
+            => here.Y == s.To.Y && Math.Abs(p.position.X - Steer.ColumnX(s.To.X)) <= slack && Grounded(p);
+
+        void Advance(Player p, Spot here)
+        {
+            for (int k = Math.Min(Steps.Count - 1, Index + 6); k >= Index; k--)
+            {
+                PathStep s = Steps[k];
+                PathStep next = k + 1 < Steps.Count ? Steps[k + 1] : null;
+                bool exact = next != null && next.Kind is Move.DigDown or Move.Drop or Move.Pillar;
+                if (!At(p, here, s, exact ? 6f : 7.9f)) continue;
+                Index = k + 1; stepTicks = 0; idleTicks = 0; jumping = false; landed = false; fails = 0; runUp = 0;
+                return;
+            }
+        }
+
+        void Follow(Player p, Spot here, ref Inputs io)
+        {
+            PathStep s = Current;
+            stepTicks++;
+            Doing = s.Kind.ToString().ToLowerInvariant();
+            float x = p.position.X, vx = p.velocity.X;
+            bool ground = Grounded(p);
+            float slow = ground ? Stats.Slow : Stats.Slow * 0.5f;
+            float fromX = Steer.ColumnX(s.From.X), toX = Steer.ColumnX(s.To.X);
+
+            bool blocked = FirstDig(s, out _);
+            if (s.Place is Point need && !Grid.Support(need.X, need.Y) && Pack.FillerCount(p) == 0)
+            {
+                BotLog.Write("out of blocks, planning without them");
+                stocking = true;
+                Forget();
+                return;
+            }
+            bool needsBlock = s.Place.HasValue && !Grid.Support(s.Place.Value.X, s.Place.Value.Y);
+
+            switch (s.Kind)
+            {
+                case Move.Walk:
+                case Move.Ascend:
+                case Move.Bridge:
+                    if (blocked || needsBlock) io.Dir = Steer.To(x, vx, fromX, slow);
+                    else if (KeepsGoing(s)) io.Dir = Math.Sign(s.To.X - s.From.X);
+                    else io.Dir = Steer.To(x, vx, toX, slow);
+                    // The automatic step-up can miss on odd slopes; a small hop always works.
+                    if (!blocked && !needsBlock && s.Kind != Move.Bridge && ground && idleTicks > 12) io.Jump = true;
+                    if (!ground && jumpTicks++ < 6 && idleTicks > 12) io.Jump = true;
+                    // On a slope or half block the feet sit inside the cell to fill: hop and place under them.
+                    if (needsBlock && p.position.Y + p.height > s.Place.Value.Y * 16f + 0.5f)
+                        io.Jump = ground ? p.releaseJump && Math.Abs(x - fromX) < 6f : jumpTicks < 5;
+                    if (ground) jumpTicks = 0;
+                    break;
+
+                case Move.Fall:
+                    io.Dir = Steer.To(x, vx, blocked ? fromX : toX, slow);
+                    break;
+
+                case Move.Drop:
+                    io.Dir = Steer.To(x, vx, toX, slow);
+                    if (ground ? Math.Abs(x - toX) < 5f : here.Y < s.From.Y + 1) io.Down = true;
+                    break;
+
+                case Move.DigDown:
+                    io.Dir = Steer.To(x, vx, toX, slow);
+                    if (!blocked && ground && Math.Abs(x - toX) < 5f) io.Down = true;
+                    break;
+
+                case Move.Pillar:
+                    io.Dir = Steer.To(x, vx, toX, slow);
+                    if (ground && !blocked && needsBlock && Math.Abs(x - toX) < 6f && Math.Abs(vx) < 1f && p.releaseJump) { io.Jump = true; jumpTicks = 0; }
+                    else if (!ground && p.velocity.Y < 0f && ++jumpTicks < 7) io.Jump = true;
+                    break;
+
+                case Move.Jump:
+                    DoJump(p, s, ref io, ground);
+                    break;
+            }
+
+            if (s.Kind != Move.Jump || !jumping) Work(p, s, ref io);
+        }
+
+        /// <summary>No need to brake if the next step carries on the same way.</summary>
+        bool KeepsGoing(PathStep s)
+        {
+            if (Index + 1 >= Steps.Count) return false;
+            PathStep n = Steps[Index + 1];
+            int d = Math.Sign(s.To.X - s.From.X);
+            if (Math.Sign(n.To.X - n.From.X) != d) return false;
+            if (n.Kind == Move.Bridge) return Grid.Support(n.Place.Value.X, n.Place.Value.Y);
+            return !FirstDig(n, out _);
+        }
+
+        void DoJump(Player p, PathStep s, ref Inputs io, bool ground)
+        {
+            float toX = Steer.ColumnX(s.To.X);
+            int d = Math.Sign(s.To.X - s.From.X);
+            if (jumping)
+            {
+                jumpTicks++;
+                if (ground && jumpTicks > 2)
+                {
+                    jumping = false;
+                    if (Where(p).Y != s.To.Y || Math.Abs(p.position.X - toX) > 16f) { Fail(p, "landed in the wrong place"); return; }
+                    landed = true;
+                }
+                io.Jump = jumping && jumpTicks < jumpHold;
+                io.Dir = Steer.To(p.position.X, p.velocity.X, toX, Stats.Slow * 0.5f);
+                return;
+            }
+            if (landed) { io.Dir = Steer.To(p.position.X, p.velocity.X, toX, Stats.Slow); return; }
+            if (!ground) { io.Dir = d; return; }
+            if (!p.releaseJump) { io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(s.From.X), Stats.Slow); return; }
+
+            int best = -1, bestTicks = int.MaxValue;
+            for (int hold = 3; hold <= Player.jumpHeight + 1; hold += 2)
+            {
+                int t = TryJump(p, s, toX, hold);
+                if (t > 0 && t < bestTicks) { bestTicks = t; best = hold; }
+            }
+            if (best > 0)
+            {
+                jumping = true; jumpHold = best; jumpTicks = 0;
+                io.Jump = true;
+                io.Dir = Steer.To(p.position.X, p.velocity.X, toX, Stats.Slow);
+                return;
+            }
+            // Not from here. First settle on the exact spot; if that isn't enough, back up and take a run at it.
+            float x = p.position.X, fromX = Steer.ColumnX(s.From.X);
+            if (runUp == 0)
+            {
+                io.Dir = Steer.To(x, p.velocity.X, fromX, Stats.Slow);
+                if (stepTicks > 14) runUp = 1;
+            }
+            else if (runUp == 1)
+            {
+                io.Dir = -d;
+                // Only as far back as there is floor, with room to stop.
+                int row = Where(p).Y + 1, behind = (int)((d > 0 ? x : x + 19f) / 16f);
+                bool floor = true;
+                for (int k = 1; k <= 2; k++) floor &= Grid.Support(behind - d * k, row);
+                if ((fromX - x) * d > 66f || stepTicks > 90 || !floor) runUp = 2;
+            }
+            else
+            {
+                io.Dir = d;
+                if ((x - fromX) * d > 14f || stepTicks > 200) Fail(p, "no jump works from here");
+            }
+        }
+
+        /// <summary>Plays the jump out on a ghost using the game's own collision. Returns ticks to land, or -1.</summary>
+        int TryJump(Player p, PathStep s, float toX, int hold)
+        {
+            Ghost g = Ghost.From(p, Stats);
+            for (int t = 0; t < 110; t++)
+            {
+                g.Step(Steer.To(g.Pos.X, g.Vel.X, toX, t == 0 ? Stats.Slow : Stats.Slow * 0.5f), t < hold);
+                if (t > 1 && g.Vel.Y == 0f)
+                {
+                    int row = (int)Math.Floor((g.Bottom + 2f) / 16f) - 1;
+                    return row == s.To.Y && Math.Abs(g.Pos.X - toX) < 9f ? t : -1;
+                }
+                if (Collision.up && t < 3) return -1;
+            }
+            return -1;
+        }
+
+        bool FirstDig(PathStep s, out Point dig)
+        {
+            foreach (Point d in s.Digs) if (Grid.Blocks(d.X, d.Y)) { dig = d; return true; }
+            dig = default;
+            return false;
+        }
+
+        void Restock(Spot here, string why)
+        {
+            mainGoal = Goal; restockAfter = Main.GameUpdateCount + 1200;
+            Goal = new RestockGoal(t => DropsFiller(t) && Grid.DigTicks(t.X, t.Y, 35, 15) > 0, here);
+            restockStops = 0; restockFrom = Pack.FillerCount(Main.LocalPlayer); restockEnds = Main.GameUpdateCount + 2400;
+            emptyPlans = 0; Forget();
+            BotLog.Write(why + ", going to get some", true);
+        }
+
+        /// <summary>Blocks the next steps will use up.</summary>
+        int BlocksNeeded(int steps)
+        {
+            int n = 0;
+            for (int k = Index; k < Math.Min(Steps.Count, Index + steps); k++)
+                if (Steps[k].Place is Point c && !Grid.Support(c.X, c.Y)) n++;
+            return n;
+        }
+
+        /// <summary>
+        /// Blocks are what gets the bot out of holes and over gaps, so it keeps a stock. It digs behind itself,
+        /// close enough that the drops land in reach, and never in front where it would have to climb back out.
+        /// </summary>
+        bool Harvest(Player p, Spot here, ref Inputs io, bool anySide = false)
+        {
+            int have = Pack.FillerCount(p);
+            if (have >= 60) stocking = false; else if (have < 30) stocking = true;
+            if (!stocking || !Grounded(p) || jumping || (p.wet && !anySide)) return false;
+            PathStep s = Current;
+            int d = 1;
+            if (!anySide)
+            {
+                if (s == null || (s.Kind is Move.Pillar or Move.Bridge && have > 0)) return false;
+                d = Math.Sign(s.To.X - s.From.X);
+                if (d == 0) return false;
+            }
+            if (!harvesting.Equals(default) && !here.Equals(harvesting)) harvesting = default;
+            if (!anySide && harvesting.Equals(default) && Math.Abs(here.X - lastHarvest) < 4) return false;
+
+            int pick = Pack.BestPick(p);
+            if (pick < 0) return false;
+            for (int turn = 0; turn < (anySide ? 2 : 1); turn++, d = -d)
+            for (int k = 1; k <= 2; k++)
+                for (int row = here.Y; row <= here.Y + 3; row++)
+                {
+                    var t = new Point(d > 0 ? here.X - k : here.X + 1 + k, row);
+                    if (!InReach(p, t, p.inventory[pick].tileBoost) || !DropsFiller(t) || unbreakable.Contains(t)) continue;
+                    if (row > here.Y + 1 && Grid.Blocks(t.X, row - 1)) continue;   // top down
+                    if (Grid.DigTicks(t.X, t.Y, p.inventory[pick].pick, 15) < 0 || Grid.Wet(t.X, t.Y - 1)) continue;
+                    harvesting = here; lastHarvest = here.X;
+                    io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), Stats.Slow);
+                    Mine(p, t, ref io);
+                    return anySide || Current != null;
+                }
+            harvesting = default;
+            return false;
+        }
+
+        bool stocking;
+        Goal mainGoal;
+        uint restockAfter;
+        int restockStops, restockFrom;
+        uint restockEnds;
+        int digTicks, offTicks;
+        uint lastFail;
+        Spot harvesting;
+        int lastHarvest = -999;
+
+        static bool DropsFiller(Point t)
+        {
+            if (!Grid.Solid(t.X, t.Y)) return false;
+            switch (Main.tile[t.X, t.Y].TileType)
+            {
+                case TileID.Dirt: case TileID.Grass: case TileID.CorruptGrass: case TileID.CrimsonGrass: case TileID.HallowedGrass:
+                case TileID.Stone: case TileID.Mud: case TileID.JungleGrass: case TileID.ClayBlock: case TileID.SnowBlock: case TileID.IceBlock:
+                    return true;
+            }
+            return false;
+        }
+
+        static bool InReach(Player p, Point t, int extra = 0)
+        {
+            float rx = Player.tileRangeX + extra, ry = Player.tileRangeY + extra;
+            return p.position.X / 16f - rx <= t.X && (p.position.X + p.width) / 16f + rx - 1f >= t.X
+                && p.position.Y / 16f - ry <= t.Y && (p.position.Y + p.height) / 16f + ry - 2f >= t.Y;
+        }
+
+        /// <summary>Mine and place for this step, and for the next few while still moving.</summary>
+        void Work(Player p, PathStep s, ref Inputs io)
+        {
+            for (int k = Index; k < Math.Min(Steps.Count, Index + 5); k++)
+            {
+                PathStep w = Steps[k];
+                // Don't undermine the ground before getting there.
+                if (k > Index && w.Kind is Move.DigDown or Move.Pillar && k != Index) break;
+                if (FirstDig(w, out Point dig))
+                {
+                    if (k > Index && HoldsUp(dig, k)) return;
+                    int pick = Pack.BestPick(p);
+                    if (pick >= 0 && InReach(p, dig, p.inventory[pick].tileBoost)) Mine(p, dig, ref io);
+                    return;
+                }
+                if (w.Place is Point c && !Grid.Support(c.X, c.Y))
+                {
+                    if (!InReach(p, c)) return;
+                    if (w.Kind == Move.Pillar && p.position.Y + p.height > c.Y * 16f + 0.5f) { Pack.Hold(p, Pack.FillerSlot(p)); return; }
+                    if (Pack.Hold(p, Pack.FillerSlot(p))) { io.Aim = Center(c); io.Use = true; }
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Is this tile the floor of a step still to come before step k?</summary>
+        bool HoldsUp(Point t, int k)
+        {
+            for (int j = Index; j < k; j++)
+            {
+                Spot a = Steps[j].To, b = Steps[j].From;
+                if (t.Y == a.Y + 1 && (t.X == a.X || t.X == a.X + 1)) return true;
+                if (t.Y == b.Y + 1 && (t.X == b.X || t.X == b.X + 1)) return true;
+            }
+            return false;
+        }
+
+        static Vector2 Center(Point t) => new(t.X * 16f + 8f, t.Y * 16f + 8f);
+
+        void Mine(Player p, Point dig, ref Inputs io)
+        {
+            if (!Pack.Hold(p, Pack.BestPick(p))) return;
+            io.Aim = Center(dig);
+            io.Use = true;
+            digTicks++;
+            if (dig != lastDig) { digTicks = 0; if (lastDig != default && !Grid.Blocks(lastDig.X, lastDig.Y)) TilesDug++; lastDig = dig; }
+            if (p.toolTime > lastUseTime || digTicks > 500)
+            {
+                int n = swings[dig] = (swings.TryGetValue(dig, out int o) ? o : 0) + 1;
+                if (n > 24 || digTicks > 500)
+                {
+                    unbreakable.Add(dig); swings.Remove(dig);
+                    lastUseTime = p.toolTime;
+                    Fail(p, $"tile {Main.tile[dig.X, dig.Y].TileType} at {dig} won't break");
+                    io.Use = false;
+                    return;
+                }
+            }
+            lastUseTime = p.toolTime;
+        }
+
+        // ---- noticing trouble ----
+
+        void Watch(Player p, Spot here)
+        {
+            PathStep s = Current;
+            if (s == null) return;
+            bool working = p.itemAnimation > 0 && (FirstDig(s, out _) || s.Place.HasValue);
+            if (Math.Abs(p.velocity.X) < 0.3f && Grounded(p) && !working) idleTicks++; else idleTicks = 0;
+
+            if (stepTicks >= 100 && stepTicks < 110)
+            {
+                if (stepTicks == 100) Picture(here);
+                BotLog.Write($"  slow: {s.Kind} {s.From}->{s.To} pos=({p.position.X:0.00},{p.position.Y:0.00}) vel=({p.velocity.X:0.00},{p.velocity.Y:0.00}) wet={p.wet} L{p.controlLeft} R{p.controlRight} J{p.controlJump} D{p.controlDown} idle={idleTicks}");
+            }
+            if (stepTicks > s.Cost * 3f + 120f) { Stuck++; Fail(p, "taking too long"); return; }
+
+            // Slid back out of the step it is supposed to be on.
+            if (Grounded(p) && !jumping && runUp == 0)
+                offTicks = Close(here, s.From) || Close(here, s.To) ? 0 : offTicks + 1;
+            if (offTicks > 20) { Fail(p, "slipped off this step"); return; }
+
+            // Knocked off the path?
+            if (!Grounded(p) || jumping) return;
+            for (int k = Math.Max(0, Index - 6); k < Math.Min(Steps.Count, Index + 6); k++)
+                if (Close(here, Steps[k].From) || Close(here, Steps[k].To)) return;
+            if (stepTicks > 6) Fail(p, "off the path");
+        }
+
+        /// <summary>The surrounding tiles, for working out from the log what went wrong.</summary>
+        static void Picture(Spot c)
+        {
+            for (int y = c.Y - 6; y <= c.Y + 4; y++)
+            {
+                var row = new System.Text.StringBuilder("  | ");
+                for (int x = c.X - 9; x <= c.X + 10; x++)
+                {
+                    Tile t = Main.tile[x, y];
+                    bool body = x >= c.X && x <= c.X + 1 && y <= c.Y && y > c.Y - 3;
+                    char ch = Grid.Solid(x, y) ? (t.IsHalfBlock ? '_' : t.Slope != 0 ? '/' : '#') : Grid.Platform(x, y) ? '=' : Grid.BadLiquid(x, y) ? 'L' : Grid.Wet(x, y) ? '~' : t.HasTile ? (Grid.Blocks(x, y) ? 'w' : ',') : '.';
+                    row.Append(body ? (Grid.Blocks(x, y) ? '%' : '@') : ch);
+                }
+                BotLog.Write(row + (y == c.Y ? $"   <- row {y}, centre column {c.X}" : ""));
+            }
+        }
+
+        static bool Close(Spot a, Spot b) => Math.Abs(a.X - b.X) <= 1 && a.Y == b.Y;
+    }
+}

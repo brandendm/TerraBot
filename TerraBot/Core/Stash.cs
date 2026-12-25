@@ -1,0 +1,158 @@
+using System;
+using Terraria;
+using Terraria.ID;
+
+namespace TerraBot.Core
+{
+    /// <summary>Making use of what it finds: accessories on, potions drunk when needed, junk out of the way.</summary>
+    public static class Stash
+    {
+        /// <summary>Accessories that help and don't change how the body moves in ways the planner can't predict.</summary>
+        static int Worth(int type) => type switch
+        {
+            ItemID.HermesBoots or ItemID.FlurryBoots or ItemID.SailfishBoots or ItemID.SandBoots => 100,
+            ItemID.BandofRegeneration => 90,
+            ItemID.LuckyHorseshoe => 80,
+            ItemID.CobaltShield => 85,
+            ItemID.Shackle => 40,
+            ItemID.Aglet => 45,
+            ItemID.AnkletoftheWind => 60,
+            ItemID.FeralClaws => 30,
+            ItemID.SharkToothNecklace => 75,
+            ItemID.MagmaStone => 35,
+            ItemID.ObsidianSkull => 38,
+            _ => 0
+        };
+
+        static bool Boots(int t) => Worth(t) == 100;
+
+        public static void WearAccessories(Player p)
+        {
+            for (int i = 0; i < 50; i++)
+            {
+                Item it = p.inventory[i];
+                if (it.IsAir || !it.accessory || Worth(it.type) == 0) continue;
+                int put = -1, low = Worth(it.type); bool dupe = false;
+                for (int s = 3; s < 8; s++)
+                {
+                    Item on = p.armor[s];
+                    if (!on.IsAir && (on.type == it.type || Boots(on.type) && Boots(it.type))) dupe = true;
+                    int v = on.IsAir ? -1 : Worth(on.type);
+                    if (v < low) { low = v; put = s; }
+                }
+                if (dupe || put < 0) continue;
+                BotLog.Write("wearing " + it.Name, true);
+                Utils.Swap(ref p.inventory[i], ref p.armor[put]);
+            }
+        }
+
+        static uint nextBuff;
+
+        public static void Drink(Player p, Fighter f)
+        {
+            if (p.statLife < p.statLifeMax2 * 0.5f && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
+            {
+                int was = p.statLife;
+                p.QuickHeal();
+                BotLog.Write($"drank a potion, {was} -> {p.statLife} hp", true);
+            }
+            // Buffs are for when a fight is going badly, not for every slime.
+            if (f.NearestDistance < 250f && p.statLife < p.statLifeMax2 * 0.75f && Main.GameUpdateCount > nextBuff)
+            {
+                p.QuickBuff();
+                nextBuff = Main.GameUpdateCount + 1800;
+            }
+        }
+
+        /// <summary>An Encumbering Stone blocks every pickup while it is switched on. No use for it in either state: into the trash.</summary>
+        public static void DropStones(Player p)
+        {
+            for (int i = 0; i < 50; i++)
+            {
+                Item it = p.inventory[i];
+                if (it.type != ItemID.EncumberingStone && it.type != ItemID.UncumberingStone || p.itemAnimation > 0 && i == p.selectedItem) continue;
+                BotLog.Write($"trashed the {it.Name}, it stops me picking things up", true);
+                p.trashItem = it.Clone();
+                it.TurnToAir();
+            }
+        }
+
+        public static int FreeSlots(Player p)
+        {
+            int n = 0;
+            for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) n++;
+            return n;
+        }
+
+        static bool Keep(Item i) =>
+            i.damage > 0 || i.defense > 0 || i.accessory || i.healLife > 0 || i.buffType > 0 || i.ammo > 0 || i.potion
+            || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
+                or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope
+            || i.type is ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.CopperCoin or ItemID.SilverCoin or ItemID.GoldCoin
+            || Ore.IsOreOrBar(i.type) || i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils;
+
+        /// <summary>How many building blocks are worth carrying. The bridge through hell needs far more than a cave trip.</summary>
+        public static int BlocksKept = 150;
+
+        /// <summary>Throw away the least useful stacks when the bag is nearly full. Keeps one good stack of building blocks.</summary>
+        public static void MakeRoom(Player p)
+        {
+            if (FreeSlots(p) >= 6) return;
+            int filler = 0;
+            for (int i = 0; i < 50; i++) if (Pack.IsFiller(p.inventory[i])) filler += p.inventory[i].stack;
+            for (int i = 49; i >= 10 && FreeSlots(p) < 9; i--)
+            {
+                Item it = p.inventory[i];
+                if (it.IsAir || it.favorited || i == p.selectedItem) continue;
+                if (Pack.IsFiller(it) && it.type != ItemID.StoneBlock)
+                {
+                    // Boss runways are built out of dirt, so always keep a good stack of that.
+                    if (filler - it.stack < BlocksKept || it.type == ItemID.DirtBlock && Pack.Count(p, k => k.type == ItemID.DirtBlock) - it.stack < 250) continue;
+                    filler -= it.stack;
+                }
+                else if (Keep(it)) continue;
+                BotLog.Write($"trashed {it.Name} x{it.stack}");
+                p.trashItem = it.Clone();
+                it.TurnToAir();
+            }
+        }
+    }
+
+    /// <summary>The ores worth smithing before the first boss.</summary>
+    public static class Ore
+    {
+        public readonly record struct Kind(int Tile, int Item, int Bar, int PerBar, int Pick, int Rank);
+        public static readonly Kind[] All =
+        {
+            new(TileID.Iron, ItemID.IronOre, ItemID.IronBar, 3, 0, 1),
+            new(TileID.Lead, ItemID.LeadOre, ItemID.LeadBar, 3, 0, 1),
+            new(TileID.Silver, ItemID.SilverOre, ItemID.SilverBar, 4, 0, 2),
+            new(TileID.Tungsten, ItemID.TungstenOre, ItemID.TungstenBar, 4, 0, 2),
+            new(TileID.Gold, ItemID.GoldOre, ItemID.GoldBar, 4, 0, 3),
+            new(TileID.Platinum, ItemID.PlatinumOre, ItemID.PlatinumBar, 4, 0, 3),
+        };
+
+        /// <summary>What the Eye drops. Good for a bow; its armor needs parts of the next boss.</summary>
+        public static readonly Kind[] Evil =
+        {
+            new(TileID.Demonite, ItemID.DemoniteOre, ItemID.DemoniteBar, 3, 55, 4),
+            new(TileID.Crimtane, ItemID.CrimtaneOre, ItemID.CrimtaneBar, 3, 55, 4),
+        };
+        /// <summary>Damage of the bow those bars would make, or 0 if there are not enough.</summary>
+        public static int EvilBow(Player p)
+        {
+            if (Bars(p, Evil[0]) >= 8) return new Item(ItemID.DemonBow).damage;
+            return Bars(p, Evil[1]) >= 8 ? new Item(ItemID.TendonBow).damage : 0;
+        }
+
+        public static bool IsTile(int type) { foreach (var k in All) if (k.Tile == type) return true; return false; }
+        public static bool IsOreOrBar(int item) { foreach (var k in All) if (k.Item == item || k.Bar == item) return true; foreach (var k in Evil) if (k.Item == item || k.Bar == item) return true; return false; }
+
+        /// <summary>Bars it has, counting ore as the bars it would become.</summary>
+        public static int Bars(Player p, in Kind k)
+        {
+            int ore = k.Item, bar = k.Bar;
+            return Pack.Count(p, i => i.type == bar) + Pack.Count(p, i => i.type == ore) / k.PerBar;
+        }
+    }
+}

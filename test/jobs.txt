@@ -1,0 +1,4 @@
+# smoke test
+night-smoke|303-hell|multi night-smoke 9 night 1 2 303-hell,310-hell,401-hell,402-hell|600|
+hell-701|701|hell 20|600|
+hell-m702|m702|hell 10|600|

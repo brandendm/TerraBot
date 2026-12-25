@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.UI;
+
+namespace TerraBot.Core
+{
+    /// <summary>Anywhere the hands can reach this tile from.</summary>
+    public class ReachGoal : Goal
+    {
+        public readonly Point At;
+        public ReachGoal(Point at) => At = at;
+        public override bool Done(Spot s) => At.X >= s.X - 3 && At.X <= s.X + 4 && At.Y >= s.Y - 4 && At.Y <= s.Y + 1;
+        public override float Estimate(Spot s)
+        {
+            int dy = At.Y - s.Y;
+            return Math.Max(0, Math.Abs(At.X - s.X) - 3) * 5.4f + (dy > 0 ? dy * 4f : Math.Max(0, -dy - 3) * 7f);
+        }
+        public override int Heading(Spot s) => Math.Sign(At.X - s.X);
+        public override float Greed => 1.8f;
+    }
+
+    /// <summary>Travel sideways through the caves at about this depth.</summary>
+    public class CaveGoal : Goal
+    {
+        readonly int x, depth;
+        public CaveGoal(int x, int depth) { this.x = x; this.depth = depth; }
+        public override bool Done(Spot s) => Math.Abs(s.X - x) <= 2;
+        public override float Estimate(Spot s) => Math.Abs(s.X - x) * 5.4f + Math.Max(0, Math.Abs(s.Y - depth) - 25) * 6f;
+        public override int Heading(Spot s) => Math.Sign(x - s.X);
+        public override float Greed => 2f;
+    }
+
+    /// <summary>
+    /// Goes down to the caverns and gets strong: chests, life crystals, pots and ore.
+    /// It only goes for things a player could see on screen from where it stands.
+    /// </summary>
+    public class Caver : IJob
+    {
+        const int SightX = 58, SightY = 32;
+        public int MaxTicks = 60 * 60 * 20;
+
+        readonly Runner legs = new();
+        public Runner Legs => smith?.Legs ?? legs;
+        Smith smith;
+        int nextSmith, reroute;
+        public string Doing { get; private set; } = "heading down";
+        public bool Finished { get; private set; }
+        public int Chests, Crystals, Pots, OreMined;
+
+        readonly HashSet<Point> done = new();
+        Point target; int targetTile; bool hasTarget, arrived;
+        int ticks, targetTicks, leg, looked = -999, chestWait;
+        int dir;
+        bool down;
+
+        static int Depth => (int)Math.Min(Main.rockLayer + 60, Main.UnderworldLayer - 200);
+
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            var io = new Inputs();
+            ticks++;
+            Gear.ArmorFirst = Strong;
+            Stash.BlocksKept = Strong ? HellRun.BlocksWanted : 150;
+            legs.Stats = stats; legs.Synchronous = sync; legs.AvoidNights = true;
+            Spot here = Runner.Where(p);
+            bool ground = p.velocity.Y == 0f;
+            if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
+
+            // Air before anything else: let the legs find some, and forget about whatever is down here.
+            if (Grid.HeadUnder(here.X, here.Y) && p.breath < p.breathMax * 0.75f || legs.Goal is AirGoal)
+            {
+                if (hasTarget) Drop();
+                if (legs.Goal is not AirGoal) legs.Begin(new AirGoal());
+                Doing = "coming up for air";
+                if (p.velocity.Y == 0f && !Grid.HeadUnder(here.X, here.Y)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
+                return legs.Tick(p);
+            }
+
+            // Use crystals as soon as they are in the bag.
+            int crystal = Pack.Slot(p, i => i.type == ItemID.LifeCrystal);
+            if (crystal >= 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && ground)
+            {
+                Doing = "using a life crystal";
+                if (Pack.Hold(p, crystal)) io.Use = p.releaseUseItem;
+                return io;
+            }
+
+            if (p.chest >= 0) { EmptyChest(p); return io; }
+
+            if (smith != null)
+            {
+                io = smith.Tick(p, stats, sync);
+                Doing = smith.Doing;
+                if (smith.Finished) { nextSmith = ticks + (smith.Worked ? 600 : 7200); smith = null; legs.Forget(); }
+                return io;
+            }
+            if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p)) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
+
+            if (Enough(p) || ticks > MaxTicks)
+            {
+                Finished = true; Gear.ArmorFirst = false;
+                BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}", true);
+                return io;
+            }
+
+            if (ground && ticks - looked > 45 && !hasTarget && here.Y > Main.worldSurface - 20) { looked = ticks; Look(p, here); }
+
+            if (hasTarget)
+            {
+                if (!Main.tile[target.X, target.Y].HasTile || Main.tile[target.X, target.Y].TileType != targetTile) { Got(); return io; }
+                if (++targetTicks > 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110)) { BotLog.Write($"giving up on {Name(targetTile)} at {target}"); Drop(); return io; }
+                Doing = "going for " + Name(targetTile);
+                if (ground && new ReachGoal(target).Done(here)) { Take(p, here, stats, ref io); return io; }
+                if (arrived || legs.Want is not ReachGoal g || g.At != target) { arrived = false; legs.Begin(new ReachGoal(target)); }
+                io = legs.Tick(p);
+                // No way to it: that shows quickly, no need to stare at it.
+                noWay = legs.Current == null && ground ? noWay + 1 : 0;
+                if (noWay > 300) { noWay = 0; BotLog.Write($"no way to {Name(targetTile)} at {target}"); Drop(); }
+                return io;
+            }
+
+            // Nothing in sight: keep moving. Back at the top after a death means going down again.
+            if (down && here.Y < Main.rockLayer - 60) { down = false; legs.Forget(); }
+            if (!down)
+            {
+                Doing = "heading down to the caves";
+                if (here.Y > Main.rockLayer + 20) { down = true; dir = here.X < Main.maxTilesX / 2 ? 1 : -1; }
+                else if (legs.Want is not SpotGoal sg || legs.Finished) legs.Begin(new SpotGoal(here.X, (int)Main.rockLayer + 30, 6));
+                else if (Deathbed.Times(new Point(sg.Target.X, here.Y + 10)) >= 2 || Deathbed.Times(new Point(sg.Target.X, here.Y + 40)) >= 2)
+                {
+                    // Something nasty lives in that shaft. Dig a new one somewhere else.
+                    int nx = sg.Target.X + (++reroute % 2 == 0 ? -45 : 45) * (1 + reroute / 2);
+                    BotLog.Write($"that shaft keeps killing me, going down at {nx} instead", true);
+                    legs.Begin(new SpotGoal(nx, (int)Main.rockLayer + 30, 6));
+                }
+            }
+            if (down)
+            {
+                Doing = "exploring the caves";
+                if (here.X < 420) dir = 1; else if (here.X > Main.maxTilesX - 420) dir = -1;
+                if (legs.Want is not CaveGoal || legs.Finished) { leg++; legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380), Depth)); }
+            }
+            return legs.Tick(p);
+        }
+
+/// <summary>Stop as soon as there is enough for the first boss, instead of getting properly equipped.</summary>
+        public bool Quick;
+
+        /// <summary>Stay down until it is strong enough for the underworld.</summary>
+        public bool Strong;
+        public const int StrongLife = 200, StrongDefense = 12;
+
+        /// <summary>Fit to fight: a real bow with ammo, some armor, some life. Loot counts are not the point.</summary>
+        bool Enough(Player p)
+        {
+            if (Strong) return p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);
+            int bow = Pack.BowSlot(p);
+            if (bow < 0) return false;
+            int damage = p.inventory[bow].damage, ammo = Pack.Count(p, i => i.ammo == p.inventory[bow].useAmmo);
+            if (Quick)
+                return damage >= 8 && ammo >= 250 && p.statDefense >= 4
+                    && (damage >= 11 || Pack.Count(p, i => i.type == ItemID.Torch) * 10 + Pack.Count(p, i => i.type == ItemID.FlamingArrow) >= 150);
+            return damage >= 9 && ammo >= 200 && p.statDefense >= 7 && p.statLifeMax >= 140;
+        }
+
+        /// <summary>A Dead Man's Chest: looks a little different, and is wired to explosives.</summary>
+        static bool Rigged(Tile t) => t.TileType == TileID.Containers2 && t.TileFrameX / 36 == 4;
+
+        static string Name(int tile) => tile switch
+        {
+            TileID.Heart => "a life crystal", TileID.Pots => "a pot",
+            _ when TileID.Sets.BasicChest[tile] => "a chest",
+            _ => "ore"
+        };
+
+        // ---- seeing ----
+
+        void Look(Player p, Spot here)
+        {
+            float best = float.MaxValue; Point at = default;
+            bool oreWanted = OreWanted(p, out int oreRank);
+            for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
+                for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
+                {
+                    Tile t = Main.tile[x, y];
+                    if (!t.HasTile) continue;
+                    float dist = Math.Abs(x - here.X) + Math.Abs(y - here.Y) * 1.6f, worth;
+                    if (TileID.Sets.BasicChest[t.TileType])
+                    {
+                        if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || Chest.IsLocked(x, y) || Rigged(t)) continue;
+                        worth = Strong ? 105f : 75f;
+                    }
+                    else if (t.TileType == TileID.Heart)
+                    {
+                        if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || p.ConsumedLifeCrystals >= Player.LifeCrystalMax) continue;
+                        worth = Strong ? 115f : 95f;
+                    }
+                    else if (t.TileType == TileID.Pots)
+                    {
+                        if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
+                        worth = 11f;
+                    }
+                    else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
+                    else continue;
+                    if (dist > worth || done.Contains(new Point(x, y))) continue;
+                    if (Ore.IsTile(t.TileType) && (Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y))) continue;   // no ore is worth drowning for
+                    if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3)) continue;   // lava, or deep under water
+                    // A nearby pot is worth a step, a crystal is worth a detour.
+                    float score = dist - worth;
+                    if (score < best) { best = score; at = new Point(x, y); }
+                }
+            if (best == float.MaxValue) return;
+            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false;
+            if (targetTile != TileID.Pots && !Ore.IsTile(targetTile)) BotLog.Write($"spotted {Name(targetTile)} at {at}", true);
+        }
+
+        /// <summary>With time to spare, any vein on screen that could still turn into better armor is worth the walk.</summary>
+        static float OreWorth(Player p, int tile)
+        {
+            foreach (var k in Ore.All)
+                if (k.Tile == tile)
+                    for (int s = 0; s < 3; s++)
+                        if (Smith.Defense(k, s) > p.armor[s].defense) return 28f + 9f * k.Rank;
+            return 0f;
+        }
+
+        static bool OreWanted(Player p, out int rank)
+        {
+            rank = 0;
+            foreach (var k in Ore.All) if (Ore.Bars(p, k) >= 80) return false;
+            return p.statDefense < 16;
+        }
+
+        /// <summary>Got nowhere for too long: leave this target and go the other way.</summary>
+        public void GiveUp()
+        {
+            if (hasTarget) Drop();
+            smith = null; nextSmith = ticks + 3600;
+            dir = dir == 0 ? 1 : -dir;
+            legs.Begin(new CaveGoal(Math.Clamp(Runner.Where(Main.LocalPlayer).X + dir * 90, 380, Main.maxTilesX - 380), Depth));
+        }
+
+        int noWay;
+
+        void Drop()
+        {
+            // The rest of a vein is no easier to get at than the bit that just failed.
+            if (Ore.IsTile(targetTile))
+                for (int x = target.X - 5; x <= target.X + 5; x++) for (int y = target.Y - 5; y <= target.Y + 5; y++)
+                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == targetTile) done.Add(new Point(x, y));
+            done.Add(target);             hasTarget = false; legs.Forget();
+        }
+
+        void Got()
+        {
+            if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("got a life crystal", true); }
+            else if (targetTile == TileID.Pots) Pots++;
+            else OreMined++;
+            // Ore comes in veins: look again straight away.
+            hasTarget = false; looked = Ore.IsTile(targetTile) ? -999 : ticks - 20;
+            legs.Forget();
+        }
+
+        // ---- taking ----
+
+        void Take(Player p, Spot here, in MoveStats stats, ref Inputs io)
+        {
+            io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow);
+            var centre = new Vector2(target.X * 16 + 8, target.Y * 16 + 8);
+            if (TileID.Sets.BasicChest[targetTile])
+            {
+                io.Aim = centre;
+                io.Interact = targetTicks % 12 == 0;
+                if (++chestWait > 240) { chestWait = 0; BotLog.Write("chest won't open"); Drop(); }
+                return;
+            }
+            if (Ore.IsTile(targetTile) && Grid.DigTicks(target.X, target.Y, 35, 15) < 0) { Drop(); return; }
+            if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = centre; io.Use = true; }
+        }
+
+        void EmptyChest(Player p)
+        {
+            Doing = "looting a chest";
+            Stash.MakeRoom(p);
+            Chest c = Main.chest[p.chest];
+            var got = new List<string>();
+            if (c != null) foreach (Item i in c.item) if (i != null && !i.IsAir) got.Add(i.stack > 1 ? $"{i.Name} x{i.stack}" : i.Name);
+            ChestUI.LootAll();
+            p.chest = -1;
+            Main.playerInventory = false;
+            Chests++; chestWait = 0;
+            BotLog.Write("chest: " + string.Join(", ", got), true);
+            Drop();
+            Gear.PutOnArmor(p); Stash.WearAccessories(p);
+        }
+    }
+}

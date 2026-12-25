@@ -1,0 +1,4 @@
+*.tmod
+bin/
+obj/
+.vs/

@@ -1,0 +1,66 @@
+name: tests
+# Runs the list in test/jobs.txt whenever it changes, and puts the outcome on the results branch.
+on:
+  push:
+    branches: [main]
+    paths: [test/jobs.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          n=$(grep -v '^#' test/jobs.txt | grep -c .); c=$(( (n + 3) / 4 )); [ $c -gt 18 ] && c=18
+          echo "count=$c" >> $GITHUB_OUTPUT; echo "shards=[$(seq -s, 0 $((c-1)))]" >> $GITHUB_OUTPUT; echo "$n tests on $c machines"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - run: bash test/run.sh test/jobs.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  collect:
+    needs: [build, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
+      - run: |
+          mkdir -p /tmp/res; python3 test/summary.py /tmp/all | tee /tmp/res/summary.md >> $GITHUB_STEP_SUMMARY
+          echo "commit $GITHUB_SHA, run $GITHUB_RUN_ID, finished $(date -u)" >> /tmp/res/summary.md
+          cd /tmp/all && find . -name "*.log" -exec sed -i '/^\[[0-9]*\]   slow: /d' {} + ; tar cJf /tmp/res/logs.tar.xz .
+          cd /tmp/res && git init -q -b results && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "results of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" results
