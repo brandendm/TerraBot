@@ -218,7 +218,7 @@ namespace TerraBot
                 BotLog.Write($"Guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
                 
                 int initial=Pack.Count(p,i=>i.type==type);
-                var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type);
+                var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type,settings.Length>3?int.Parse(settings[3]):-70);
                 int spawn=-1,left=-1,tick=0,startErr=errs;
                 for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
                 {
@@ -232,6 +232,9 @@ namespace TerraBot
                     foreach(var n in Main.ActiveNPCs)
                         if(n.type==NPCID.WallofFlesh){
                             if(spawn<0)spawn=tick;
+                            foreach(var q in Main.ActiveProjectiles)
+                                if(q.owner==p.whoAmI && q.type==ProjectileID.Dynamite && (q.timeLeft==3 || q.timeLeft==200))
+                                    BotLog.Write($"fuse {q.timeLeft} dx={(q.Center.X-n.Center.X)*fight.Direction:0} dy={q.Center.Y-n.Center.Y:0} me={(p.Center.X-q.Center.X)*fight.Direction:0} hp={left}");
                             left=n.life;
                             if(tick%300==0)BotLog.Write($"Wall HP {left}, player {p.statLife}, gap {Math.Abs(p.Center.X-n.Center.X):0}, at {Runner.Where(p)}",true);
                             break;
