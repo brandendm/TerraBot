@@ -56,7 +56,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
 
-        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
+        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
 
         /// <summary>Loot the bot never uses. Weapons other than the best bow, spare tools, gems, herbs, statues, bars that make nothing.</summary>
         static bool Spare(Player p, Item i, int slot)

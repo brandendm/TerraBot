@@ -332,8 +332,8 @@ namespace TerraBot
             if (a[0] == "village")
             {
                 void V(int s, int id, int n) { p.inventory[s].SetDefaults(id); p.inventory[s].stack = n; }
-                V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 130); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
-                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); bp.Job = new Village(); bp.Later.Enqueue(new Market(14));
+                V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 150); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
+                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14));
             }
             if (a[0] == "all") Trips.Everything();
             if (a[0] == "strong") Trips.Strong();

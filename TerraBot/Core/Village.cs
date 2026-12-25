@@ -13,7 +13,10 @@ namespace TerraBot.Core
     /// </summary>
     public class Village : IJob
     {
-        public const int Rooms = 3, Step = 9, Wide = Rooms * Step + 1, High = 4;
+        public const int Step = 9, High = 4, Want = 5;
+        /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
+        public static int Rooms = Want; static int Wide => Rooms * Step + 1;
+        public static string Town() { var l = new List<string>(); foreach (NPC n in Main.ActiveNPCs) if (n.townNPC) l.Add(n.TypeName + (n.homeless ? " (homeless)" : "")); return string.Join(", ", l); }
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public bool Done { get; private set; }
@@ -35,6 +38,8 @@ namespace TerraBot.Core
         static readonly Do[] Made = { Do.Bench, Do.Wall, Do.Platform, Do.Chair, Do.Torch };
         bool stocked;
 
+        /// <summary>The hall has been cleared from end to end. From then on the inner walls may stand.</summary>
+        bool open; int away;
         bool Met(Op o) => o.What switch
         {
             Do.Stock => stocked,
@@ -49,7 +54,7 @@ namespace TerraBot.Core
         };
 
         /// <summary>Part of the outer or inner walls or the roof: whatever solid is there may stay.</summary>
-        static bool Frame(int x, int y) => y == Site.Y - High - 1 || (x - Site.X) % Step == 0;
+        bool Frame(int x, int y) => y == Site.Y - High - 1 || x == Site.X || x == Site.X + Wide - 1 || open && (x - Site.X) % Step == 0;
 
         /// <summary>The levellest dry stretch close to spawn, without trees in the way.</summary>
         static bool Choose(out Point site)
@@ -73,7 +78,7 @@ namespace TerraBot.Core
                 float score = work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
                 if (score < best) { best = score; site = new Point(x, f); }
             }
-            return best < 260f;
+            return best < 60f + 65f * Rooms;
         }
 
         void Draw()
@@ -138,11 +143,12 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p);
             if (plan == null)
             {
-                if (!Choose(out Site)) return End("no level ground near spawn", false);
-                BotLog.Write($"building three rooms at {Site}", true);
+                bool found = false; for (Rooms = Want; Rooms >= 3 && !found; Rooms--) { found = Choose(out Site); if (found) break; }
+                if (!found) return End("no level ground near spawn", false);
+                BotLog.Write($"building {Rooms} rooms at {Site}", true);
                 Draw();
             }
-            if (ticks > 60 * 60 * 9) { BotLog.Map("village out of time", Site.X + Wide / 2, Site.Y - 3, Wide / 2 + 3, 8); return End("out of time", Count() >= 2); }
+            if (ticks > 60 * 60 * 10) { BotLog.Map("village out of time", Site.X + Wide / 2, Site.Y - 3, Wide / 2 + 3, 8); return End("out of time", Count() >= 2); }
 
             while (at < plan.Count && (Met(plan[at]) || tries.GetValueOrDefault(plan[at]) >= 2)) at++;
             if (at >= plan.Count)
@@ -154,7 +160,7 @@ namespace TerraBot.Core
                 return End("built, but not all of it is livable", Count() > 0);
             }
             Op o = plan[at];
-            if (o != last) { last = o; opTicks = 0; }
+            if (o != last) { last = o; opTicks = away = 0; }
             if (++opTicks > 60 * 14) { tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
 
             // Stand on the floor a step or two to the side of it. Above ground the hall is open, so walking is all it takes.
@@ -175,7 +181,7 @@ namespace TerraBot.Core
             {
                 Doing = $"building houses ({100 * at / plan.Count}%)";
                 bool level = Math.Abs(here.Y - row) <= 3 && Math.Abs(here.X - stand) < Wide + 6;
-                if (!level) { opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
+                if (!level) { if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
                 io.Dir = Math.Sign(stand - here.X);
                 if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
                 return io;
@@ -192,7 +198,7 @@ namespace TerraBot.Core
                 // Everything that needs a bench gets made here, in one go.
                 if (opTicks % 4 != 0) return io;
                 foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
-                stocked = true; return io;
+                stocked = open = true; return io;
             }
             int slot = Slot(p, o.What);
             if (slot < 0)
