@@ -425,7 +425,7 @@ namespace TerraBot.Core
             return 0f;
         }
 
-        bool Free(int x, int y) => !Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType];
+        bool Free(int x, int y) => (!Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType]) && !Village.SomeoneAt(x, y);
 
         bool Clear(int x, int y, ref float cost)
         {

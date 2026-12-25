@@ -330,6 +330,13 @@ namespace TerraBot
                 return;
             }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
+            if (a[0] == "skies")
+            {
+                NPC.downedBoss1 = true; Terraria.GameContent.Events.LanternNight.NextNightIsLanternNight = true; Main.dayTime = true; Main.time = 53900; Terraria.GameContent.Events.LanternNight.LanternNightsOnCooldown = 0;
+                for (int i = 0; i < 400; i++) Tick(); Console.WriteLine($"RESULT lantern {Terraria.GameContent.Events.LanternNight.LanternsUp} day {Main.dayTime} time {Main.time} errs {errs}");
+                Main.dayTime = true; Main.time = 100; Main.StartSlimeRain(false); for (int i = 0; i < 200; i++) Tick(); Console.WriteLine($"RESULT slime {Main.slimeRain} time {Main.time} errs {errs}"); Main.StopSlimeRain(false); for (int i = 0; i < 200; i++) Tick(); Console.WriteLine($"RESULT after time {Main.time} errs {errs}");
+                return;
+            }
             if (a[0] == "loot") Trips.Loot();
             if (a[0] is "hell")
             {
@@ -343,7 +350,7 @@ namespace TerraBot
             {
                 void V(int s, int id, int n) { p.inventory[s].SetDefaults(id); p.inventory[s].stack = n; }
                 V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 150); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
-                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14));
+                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14)); bp.Later.Enqueue(new HellRun());
             }
             if (a[0] == "all") Trips.Everything();
             if (a[0] == "strong") Trips.Strong();
@@ -474,6 +481,7 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
    Terraria.On_SceneMetrics.ScanAndExportToMain += (Terraria.On_SceneMetrics.orig_ScanAndExportToMain o, Terraria.SceneMetrics m, Terraria.SceneMetricsScanSettings q) => { long t = N; o(m, q); Add("SceneScan", t); };
    Terraria.ModLoader.MonoModHooks.Add(typeof(global::TerraBot.Core.BotPlayer).GetMethod("SetControls"), (System.Action<System.Action<global::TerraBot.Core.BotPlayer>, global::TerraBot.Core.BotPlayer>)((o, s) => { long t = N; o(s); Add("Bot", t); }));
   } }
+ class NoSky : Terraria.Graphics.Effects.CustomSky { bool on; public override void Update(Microsoft.Xna.Framework.GameTime t) { } public override void Draw(Microsoft.Xna.Framework.Graphics.SpriteBatch b, float min, float max) { } public override bool IsActive() => on; public override void Reset() => on = false; public override void Activate(Microsoft.Xna.Framework.Vector2 p, params object[] a) => on = true; public override void Deactivate(params object[] a) => on = false; }
  public class Stubs : Terraria.ModLoader.ModSystem { public override void Load() {
   if (System.Environment.GetEnvironmentVariable("TB_FAST") != null) { int n = 0; Terraria.On_WorldGen.UpdateWorld += o => { if (++n % 4 == 0 || Village.Standing) o(); }; }
   if (System.Environment.GetEnvironmentVariable("TB_CMD") is string auto) HarnessCommand.Auto(auto);
@@ -489,6 +497,9 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
   Terraria.On_Gore.NewGore_IEntitySource_Vector2_Vector2_int_float += (o, q, a, b, c, d) => 600;
   Terraria.On_Dust.NewDust += (o, a, b, c, d, e, g, h, i, j) => 6000;
   Terraria.On_Dust.UpdateDust += o => { };
+  // A server has no skies. Without these the first lantern night, slime rain or party throws every tick, and the clock and the liquids stand still for good.
+  foreach (string sky in new[] { "Lantern", "Slime", "Party", "Martian", "Ambience", "CreditsRoll", "Vortex", "Nebula", "Stardust", "Solar", "MonolithVortex", "MonolithNebula", "MonolithStardust", "MonolithSolar", "MonolithMoonLord" })
+   try { Terraria.Graphics.Effects.SkyManager.Instance[sky] = new NoSky(); } catch (System.Exception e) { System.Console.WriteLine("ERR sky " + e.Message); }
   Terraria.On_PopupText.NewText_PopupTextContext_Item_int_bool_bool += (o, c, i, s, n, l) => -1;
   Terraria.On_Lighting.GetColor_int_int += (o, a, b) => Microsoft.Xna.Framework.Color.White;
   Terraria.GameContent.Achievements.On_AchievementsHelper.HandleRunning += (o, s) => { };

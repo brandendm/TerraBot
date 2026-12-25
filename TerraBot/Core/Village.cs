@@ -18,6 +18,14 @@ namespace TerraBot.Core
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
         public static bool Home(int x, int y) => Standing && x >= Site.X && x < Site.X + Wide && y >= Site.Y - High - 1 && y <= Site.Y + 1;
+        /// <summary>A townsperson is standing there, and nothing can be built on top of them. They hardly move at night.</summary>
+        public static bool SomeoneAt(int x, int y)
+        {
+            if (!Home(x, y)) return false;
+            var cell = new Rectangle(x * 16, y * 16, 16, 16);
+            foreach (NPC n in Main.npc) if (n.active && n.townNPC && n.Hitbox.Intersects(cell)) return true;
+            return false;
+        }
         public static string Town() { var l = new List<string>(); foreach (NPC n in Main.ActiveNPCs) if (n.townNPC) l.Add(n.TypeName + (n.homeless ? " (homeless)" : "")); return string.Join(", ", l); }
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
@@ -93,7 +101,7 @@ namespace TerraBot.Core
             {
                 int l = x0 + r * Step;
                 if (r > 0) plan.Add(new(Do.Bench, l + 2, f - 1));
-                plan.Add(new(Do.Chair, l + 5, f - 1)); plan.Add(new(Do.Torch, l + 7, f - 3));
+                plan.Add(new(Do.Chair, l + 6, f - 1)); plan.Add(new(Do.Torch, l + 7, f - 3));
             }
             for (int h = 1; h <= High + 1; h++) plan.Add(new(Do.Block, x0, f - h));
             for (int x = x0 + 1; x < x0 + Wide - 1; x++) { int k = (x - x0) % Step; plan.Add(new(k is 4 or 5 ? Do.Platform : Do.Block, x, f - High - 1)); }
