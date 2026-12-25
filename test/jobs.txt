@@ -1,6 +1,16 @@
-bgrenade-440r1|310-bridge|multi bgrenade-440r1 4 wall-grenade-440 1 1 310-bridge,401-bridge|300|
-bbomb-440r1|310-bridge|multi bbomb-440r1 4 wall-bomb-440 1 1 310-bridge,401-bridge|300|
-bdynamite-440r1|310-bridge|multi bdynamite-440r1 4 wall-dynamite-440 1 1 310-bridge,401-bridge|300|
-bbee-440r1|310-bridge|multi bbee-440r1 4 wall-bee-440 1 1 310-bridge,401-bridge|300|
-solo401|401-bridge|from 4 401-bridge wall-grenade-440|300|
-solo310|310-bridge|from 4 310-bridge wall-grenade-440|300|
+flight0|310-bridge|from 4 310-bridge wall-grenade-420|300|
+flight1|310-bridge|from 4 310-bridge wall-grenade-440|300|
+flight2|310-bridge|from 4 310-bridge wall-grenade-460|300|
+flight3|310-bridge|from 4 310-bridge wall-grenade-480|300|
+flight4|310-bridge|from 4 310-bridge wall-bee-420|300|
+flight5|310-bridge|from 4 310-bridge wall-bee-440|300|
+flight6|310-bridge|from 4 310-bridge wall-bee-460|300|
+flight7|310-bridge|from 4 310-bridge wall-bee-480|300|
+flight8|310-bridge|from 4 310-bridge wall-bomb-420|300|
+flight9|310-bridge|from 4 310-bridge wall-bomb-440|300|
+flight10|310-bridge|from 4 310-bridge wall-bomb-460|300|
+flight11|310-bridge|from 4 310-bridge wall-bomb-480|300|
+flight12|310-bridge|from 4 310-bridge wall-dynamite-420|300|
+flight13|310-bridge|from 4 310-bridge wall-dynamite-440|300|
+flight14|310-bridge|from 4 310-bridge wall-dynamite-460|300|
+flight15|310-bridge|from 4 310-bridge wall-dynamite-480|300|
