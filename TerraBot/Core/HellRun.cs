@@ -302,22 +302,28 @@ namespace TerraBot.Core
                 move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
                 if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
             }
-            // Reverse at a hot floor, lava or a steep change in the known
-            // deck. Only inspect nearby columns within the viewport.
+            // Never bounce between a step and the end margin. Enter the long
+            // interior section before treating steep steps as turnarounds.
+            bool inward=here.X<lo+95 && move>0 || here.X>hi-95 && move<0;
+            bool climb=false;
             for(int j=1;j<=9;j++)
             {
                 int x=here.X+move*j, y=done.DeckAt(x);
                 if(Math.Abs(y-here.Y)>20)break;
-                if(!Grid.Hurts(x,y) && !Grid.Lava(x,y-1) && !Grid.Lava(x,y-2) &&
-                   Math.Abs(y-done.DeckAt(x-move))<=1)continue;
+                int step=done.DeckAt(x-move)-y;
+                if(!Grid.Hurts(x,y) && !Grid.Lava(x,y-1) && !Grid.Lava(x,y-2))
+                {
+                    if(inward && step>1 && j<=4)climb=true;
+                    if(inward || Math.Abs(step)<=1)continue;
+                }
                 if(x>lo && x<hi)walk=move=-move;
                 break;
             }
-            if(hunted%120==0 && p.velocity.Y==0 && Math.Abs(p.velocity.X)<0.1f)
+            if(!inward && hunted%120==0 && p.velocity.Y==0 && Math.Abs(p.velocity.X)<0.1f)
                 walk=move=-walk;
             var io = new Inputs { Dir = move };
             // Steps in the deck.
-            if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump;
+            if ((climb || Math.Abs(p.velocity.X) < 0.1f && hunted % 20 > 10) && p.velocity.Y == 0f) io.Jump = p.releaseJump;
             else if (p.jump > 0) io.Jump = true;
             return io;
         }
