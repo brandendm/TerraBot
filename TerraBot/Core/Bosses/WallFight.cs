@@ -27,7 +27,7 @@ namespace TerraBot.Core.Bosses
             "grenade"=>ItemID.Grenade, "dynamite"=>ItemID.Dynamite,
             "bomb"=>ItemID.Bomb, "bee"=>ItemID.Beenade, _=>0
         };
-        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440, int weapon=ItemID.Dynamite, int rise=-70)
+        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=680, int weapon=ItemID.Dynamite, int rise=-70)
         {
             var bot=p.GetModPlayer<BotPlayer>();
             int x=(int)(p.Center.X/16);
@@ -63,7 +63,7 @@ namespace TerraBot.Core.Bosses
             if(wall==null)return Mouth<0 && (p.Center.X/16-launch)*Direction<14?Direction:0;
             float hp=(float)wall.life/wall.lifeMax;
             // Start opening the gap before each leash change.
-            float target=hp>0.84f?gap:hp>0.62f?Math.Max(715,gap):925;
+            float target=hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925;
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
         }
@@ -131,7 +131,7 @@ namespace TerraBot.Core.Bosses
             if(p.HeldItem.stack!=1){End("separate one doll");return default;}
             p.DropSelectedItem();
             Dropped=!HellRun.HasDoll(p);
-            
+
             if(Dropped)BotLog.Write($"Wall drop {Runner.Where(p)}",true);
             return default;
         }
@@ -176,7 +176,9 @@ namespace TerraBot.Core.Bosses
             // Throw down and back so the Wall reaches them as they detonate.
             bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
-            if(fuse && (behind<370 || behind>955 || p.velocity.X*f.Direction<0 ||
+            // Do not spend the first sticks outside their useful fuse range.
+            float maxGap=wall.life>wall.lifeMax*0.84f?790:955;
+            if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
                 !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
             if(f.Weapon==ItemID.Grenade)
                 foreach(var n in Main.ActiveNPCs)
