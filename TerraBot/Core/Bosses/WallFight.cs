@@ -59,12 +59,22 @@ namespace TerraBot.Core.Bosses
         internal int Move(Player p,NPC wall)
         {
             Used=Math.Max(Used,(int)((p.Center.X/16-Bank)*Direction));
-            if(wall==null)return Mouth<0 && Used<14?Direction:0;
+            if(wall==null)return Mouth<0 && (p.Center.X/16-launch)*Direction<14?Direction:0;
             float hp=(float)wall.life/wall.lifeMax;
             // Start opening the gap before each leash change.
             float target=hp>0.80f?gap:hp>0.56f?680:920;
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
+        }
+        int launch, floor;
+        bool Shaft(int x,int y)
+        {
+            for(int i=1;i<=30;i++)
+            {
+                if(Grid.Lava(x,y+i))return true;
+                if(Grid.Blocks(x,y+i))break;
+            }
+            return false;
         }
         public Inputs Tick(Player p,in MoveStats stats,bool sync)
         {
@@ -79,12 +89,41 @@ namespace TerraBot.Core.Bosses
                 else if(++wait>1200){End("Wall out of sight");return default;}
                 return new Inputs { Dir=Move(p,wall) };
             }
-            if(++elapsed>1800){End("launch timeout");return default;}
+            if(++elapsed>4500){End("launch timeout");return default;}
             int slot=Pack.Slot(p,i=>i.type==ItemID.GuideVoodooDoll);
-            if(slot<0 || !NPC.AnyNPCs(NPCID.Guide)){End("need Guide and doll");return default;}
-            float mark=Bank*16+8;
+            if(slot<0){End("missing doll");return default;}
+            if(!NPC.AnyNPCs(NPCID.Guide)){End("missing Guide");return default;}
+            int x=(int)(p.Center.X/16), y=(int)Math.Round(p.Bottom.Y/16);
+            if(launch==0)
+            {
+                Doing="looking for lava";
+                if(p.velocity.Y==0)
+                {
+                    for(int d=-1;d<=22;d++)
+                    {
+                        int a=x+d*Direction;
+                        if(!Grid.Solid(a,y))continue;
+                        int i=1;
+                        for(;i<=5;i++)
+                            if(!Shaft(a-i*Direction,y))break;
+                        if(i<=5)continue;
+                        launch=a; floor=y;
+                        BotLog.Write($"Lava lip {launch},{floor}",true);
+                        break;
+                    }
+                }
+                if(launch==0)return new Inputs {Dir=Direction,Jump=p.velocity.X==0 && p.releaseJump || p.jump>0};
+            }
+            float mark=launch*16+8;
             if(Math.Abs(mark-p.Center.X)>5 || Math.Abs(p.velocity.X)>0.4f || p.velocity.Y!=0)
                 return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow) };
+            for(int i=5;i>0;i--)
+            {
+                int a=launch-Direction*i;
+                if(!Grid.Blocks(a,floor))continue;
+                Doing=$"opening lip {a}";
+                return new Inputs {Aim=new Vector2(a*16+8,floor*16+8), Use=Pack.Hold(p,Pack.BestPick(p))};
+            }
             if(p.direction!=-Direction)return new Inputs { Dir=-Direction };
             if(!Main.mouseItem.IsAir || p.itemAnimation!=0 || !Pack.Hold(p,slot))return default;
             if(p.HeldItem.stack!=1){End("separate one doll");return default;}
