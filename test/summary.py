@@ -28,5 +28,5 @@ if arena: print("\nArena:"); [print(f"- {n}: {l}") for n, l in arena]
 for path in sorted(glob.glob(root + "/**/*.txt", recursive=True)):
     with open(path,errors="replace") as stream:
         for line in stream:
-            if line.startswith(("RESULT WALL ", "FAIL ", "ERR ")):
+            if line.startswith(("RESULT HUNT ", "RESULT WALL ", "FAIL ", "ERR ")):
                 print("    " + os.path.basename(path) + " " + line.rstrip())
