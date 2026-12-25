@@ -209,14 +209,19 @@ namespace TerraBot
                 p.inventory[free]=new Item(type,count);
                 WallDamage.Self=0;
                 BotLog.Write($"Guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
-                BotLog.Map("launch",Runner.Where(p).X,Runner.Where(p).Y,37,33);
+                
                 int initial=Pack.Count(p,i=>i.type==type);
                 var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type);
                 int spawn=-1,left=-1,tick=0,startErr=errs;
                 for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
                 {
                     Tick();
-                    if(tick%120==0)BotLog.Write($"tick {tick} {Runner.Where(p)} {bp.Doing} guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
+                    if(fight.Dropped && tick%8==0 && spawn<0) {
+                        foreach(var it in Main.ActiveItems)
+                            if(it.type==ItemID.GuideVoodooDoll && it.velocity!=default)
+                                BotLog.Write($"flying {it.Center/16} v {it.velocity}");
+                    }
+                    if(tick%600==0)BotLog.Write($"tick {tick} {Runner.Where(p)} {bp.Doing} guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
                     foreach(var n in Main.ActiveNPCs)
                         if(n.type==NPCID.WallofFlesh){
                             if(spawn<0)spawn=tick;
