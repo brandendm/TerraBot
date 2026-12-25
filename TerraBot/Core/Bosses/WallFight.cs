@@ -159,8 +159,18 @@ namespace TerraBot.Core.Bosses
                     dir=f.Direction;
             p.controlLeft=dir<0;
             p.controlRight=dir>0;
-            if(dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)p.controlJump=true;
-            if(p.jump>0)p.controlJump=true;
+            // A dodge onto a house roof can trap the runner beside a live fuse.
+            // Keep to the deck until the next column really requires a jump.
+            if(f.Weapon==ItemID.Dynamite)
+            {
+                int x=(int)(p.Center.X/16)+f.Direction;
+                int feet=(int)((p.Bottom.Y-1)/16);
+                bool blocked=Grid.Solid(x,feet-1) || Grid.Solid(x,feet-2);
+                p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump);
+                p.controlDown=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1);
+            }
+            else if(p.jump>0 || dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)
+                p.controlJump=true;
         }
         public override bool PreItemCheck()
         {
@@ -177,7 +187,8 @@ namespace TerraBot.Core.Bosses
             bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
             // Do not spend the first sticks outside their useful fuse range.
-            float maxGap=wall.life>wall.lifeMax*0.84f?790:955;
+            float maxGap=wall.life>wall.lifeMax*0.84f?755:955;
+            if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
                 !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
             if(f.Weapon==ItemID.Grenade)
