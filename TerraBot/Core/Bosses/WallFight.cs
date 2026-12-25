@@ -104,7 +104,7 @@ namespace TerraBot.Core.Bosses
                         int a=x+d*Direction;
                         if(!Grid.Solid(a,y))continue;
                         int i=1;
-                        int span=gap<430?5:gap<450?10:gap<470?16:24;
+                        const int span=10;
                         for(;i<=span;i++)
                             if(!Shaft(a-i*Direction,y))break;
                         if(i<=span)continue;
@@ -130,7 +130,7 @@ namespace TerraBot.Core.Bosses
             if(p.HeldItem.stack!=1){End("separate one doll");return default;}
             p.DropSelectedItem();
             Dropped=!HellRun.HasDoll(p);
-            if(Dropped)BotLog.Map("drop",x,y,29,30);
+            
             if(Dropped)BotLog.Write($"Wall drop {Runner.Where(p)}",true);
             return default;
         }
@@ -152,6 +152,10 @@ namespace TerraBot.Core.Bosses
             var p=Player;
             var wall=f.Observe(p);
             int dir=f.Move(p,wall);
+            foreach(var q in Main.ActiveProjectiles)
+                if(q.owner==p.whoAmI && (q.type==ProjectileID.Dynamite || q.type==ProjectileID.Bomb) &&
+                   Math.Abs(q.Center.X-p.Center.X)<235 && Math.Abs(q.Center.Y-p.Center.Y)<210)
+                    dir=f.Direction;
             p.controlLeft=dir<0;
             p.controlRight=dir>0;
             if(dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)p.controlJump=true;
@@ -171,10 +175,15 @@ namespace TerraBot.Core.Bosses
             // Throw down and back so the Wall reaches them as they detonate.
             bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
+            if(fuse && (p.velocity.X*f.Direction<1.2f || p.velocity.Y!=0 || behind>760))canThrow=false;
+            if(f.Weapon==ItemID.Grenade)
+                foreach(var n in Main.ActiveNPCs)
+                    if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
+                    {canThrow=false;break;}
             Vector2 aim;
             if(canThrow)
             {
-                float rise=fuse?-160:145;
+                float rise=fuse?-70:145;
                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
             }
             else
