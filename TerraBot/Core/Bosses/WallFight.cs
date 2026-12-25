@@ -21,19 +21,20 @@ namespace TerraBot.Core.Bosses
         internal int Mouth = -1;
         int deaths, elapsed, wait;
         float gap;
+        internal int Rise;
         public int Weapon { get; private set; }
         public static int TypeFor(string name) => name switch {
             "grenade"=>ItemID.Grenade, "dynamite"=>ItemID.Dynamite,
             "bomb"=>ItemID.Bomb, "bee"=>ItemID.Beenade, _=>0
         };
-        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440, int weapon=ItemID.Grenade)
+        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440, int weapon=ItemID.Dynamite, int rise=-70)
         {
             var bot=p.GetModPlayer<BotPlayer>();
             int x=(int)(p.Center.X/16);
             int dir=x<Main.maxTilesX/2?1:-1;
             int bank=bridge==null?x:dir>0?Math.Min(bridge.From,bridge.To):Math.Max(bridge.From,bridge.To);
             bot.Start(new ColumnGoal(x,3));
-            var f=new WallFight { Bank=bank, Direction=dir, Weapon=weapon, gap=spacing, deaths=bot.Runner.Deaths };
+            var f=new WallFight { Bank=bank, Direction=dir, Rise=rise, Weapon=weapon, gap=spacing, deaths=bot.Runner.Deaths };
             bot.Job=f;
             BotLog.Write($"Wall launch {bank}, run {dir}, initial gap {spacing}, weapon {weapon}",true);
             return f;
@@ -62,7 +63,7 @@ namespace TerraBot.Core.Bosses
             if(wall==null)return Mouth<0 && (p.Center.X/16-launch)*Direction<14?Direction:0;
             float hp=(float)wall.life/wall.lifeMax;
             // Start opening the gap before each leash change.
-            float target=hp>0.80f?gap:hp>0.56f?680:920;
+            float target=hp>0.84f?gap:hp>0.62f?Math.Max(715,gap):925;
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
         }
@@ -154,7 +155,7 @@ namespace TerraBot.Core.Bosses
             int dir=f.Move(p,wall);
             foreach(var q in Main.ActiveProjectiles)
                 if(q.owner==p.whoAmI && (q.type==ProjectileID.Dynamite || q.type==ProjectileID.Bomb) &&
-                   Math.Abs(q.Center.X-p.Center.X)<235 && Math.Abs(q.Center.Y-p.Center.Y)<210)
+                   q.timeLeft<145 && Math.Abs(q.Center.X-p.Center.X)<235 && Math.Abs(q.Center.Y-p.Center.Y)<210)
                     dir=f.Direction;
             p.controlLeft=dir<0;
             p.controlRight=dir>0;
@@ -175,7 +176,8 @@ namespace TerraBot.Core.Bosses
             // Throw down and back so the Wall reaches them as they detonate.
             bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
-            if(fuse && (p.velocity.X*f.Direction<1.2f || p.velocity.Y!=0 || behind>760))canThrow=false;
+            if(fuse && (behind<370 || behind>955 || p.velocity.X*f.Direction<0 ||
+                !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
             if(f.Weapon==ItemID.Grenade)
                 foreach(var n in Main.ActiveNPCs)
                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
@@ -183,7 +185,7 @@ namespace TerraBot.Core.Bosses
             Vector2 aim;
             if(canThrow)
             {
-                float rise=fuse?-70:145;
+                float rise=fuse?f.Rise:145;
                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
             }
             else
@@ -229,7 +231,7 @@ namespace TerraBot.Core.Bosses
         public override string Description=>"Stand at the outer lip with one doll. /wallfight grenade|bomb|dynamite|bee";
         public override void Action(CommandCaller caller,string input,string[] args)
         {
-            int weapon=WallFight.TypeFor(args.Length==0?"grenade":args[0]);
+            int weapon=WallFight.TypeFor(args.Length==0?"dynamite":args[0]);
             if(weapon==0){caller.Reply(Description);return;}
             if(Main.netMode==NetmodeID.SinglePlayer)WallFight.Start(caller.Player,weapon:weapon);
         }
