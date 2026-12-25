@@ -1,3 +1,16 @@
-weapon-math|310-bridge|wallmath|120|
-checkpoint310|310-bridge|from 1 310-bridge hunt|120|
-checkpoint401|401-bridge|from 1 401-bridge hunt|120|
+agrenade-440r1|310-bridge|multi agrenade-440r1 4 wall-grenade-440 1 5 310-bridge,401-bridge|300|
+agrenade-440r2|310-bridge|multi agrenade-440r2 4 wall-grenade-440 6 10 310-bridge,401-bridge|300|
+agrenade-440r3|310-bridge|multi agrenade-440r3 4 wall-grenade-440 11 15 310-bridge,401-bridge|300|
+agrenade-440r4|310-bridge|multi agrenade-440r4 4 wall-grenade-440 16 20 310-bridge,401-bridge|300|
+abomb-440r1|310-bridge|multi abomb-440r1 4 wall-bomb-440 1 5 310-bridge,401-bridge|300|
+abomb-440r2|310-bridge|multi abomb-440r2 4 wall-bomb-440 6 10 310-bridge,401-bridge|300|
+abomb-440r3|310-bridge|multi abomb-440r3 4 wall-bomb-440 11 15 310-bridge,401-bridge|300|
+abomb-440r4|310-bridge|multi abomb-440r4 4 wall-bomb-440 16 20 310-bridge,401-bridge|300|
+adynamite-440r1|310-bridge|multi adynamite-440r1 4 wall-dynamite-440 1 5 310-bridge,401-bridge|300|
+adynamite-440r2|310-bridge|multi adynamite-440r2 4 wall-dynamite-440 6 10 310-bridge,401-bridge|300|
+adynamite-440r3|310-bridge|multi adynamite-440r3 4 wall-dynamite-440 11 15 310-bridge,401-bridge|300|
+adynamite-440r4|310-bridge|multi adynamite-440r4 4 wall-dynamite-440 16 20 310-bridge,401-bridge|300|
+abee-440r1|310-bridge|multi abee-440r1 4 wall-bee-440 1 5 310-bridge,401-bridge|300|
+abee-440r2|310-bridge|multi abee-440r2 4 wall-bee-440 6 10 310-bridge,401-bridge|300|
+abee-440r3|310-bridge|multi abee-440r3 4 wall-bee-440 11 15 310-bridge,401-bridge|300|
+abee-440r4|310-bridge|multi abee-440r4 4 wall-bee-440 16 20 310-bridge,401-bridge|300|
