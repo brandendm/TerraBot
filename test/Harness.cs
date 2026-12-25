@@ -525,27 +525,13 @@ namespace TerraBot
 namespace TerraBot
 {
     // Observer only. Count hostile NPC events in Hell and identifiable firing opportunities.
-    public sealed class HuntMeter : GlobalNPC
+    public sealed class HuntMeter
     {
         public static HuntMeter Active;
         public int Spawns,Kills,Demons,Dead;
         public HashSet<int> Seen=new(),Skip=new(),Safe=new();
-        readonly Dictionary<int,int> ids=new();
-        int serial;
-        static bool Enemy(NPC n)=>n.Center.Y/16>=Main.UnderworldLayer && !n.friendly && !n.townNPC && !n.CountsAsACritter && n.damage>0 && n.realLife<0;
-        public override void OnSpawn(NPC n,Terraria.DataStructures.IEntitySource source)
-        {
-            var m=Active;
-            if(m==null || !Enemy(n))return;
-            m.Spawns++;
-            if(n.type==NPCID.VoodooDemon){m.Demons++;m.ids[n.whoAmI]=++m.serial;}
-        }
-        public override void OnKill(NPC n)
-        {
-            if(Active==null || !Enemy(n))return;
-            Active.Kills++;
-            if(n.type==NPCID.VoodooDemon)Active.Dead++;
-        }
+        internal readonly Dictionary<int,int> ids=new();
+        internal int serial;
         public void Sample(Player p,BotPlayer bp)
         {
             foreach(var n in Main.ActiveNPCs)
@@ -559,6 +545,27 @@ namespace TerraBot
                    !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
                 if(HellRun.DollSafe(n))Safe.Add(id);else Skip.Add(id);
             }
+        }
+    }
+}
+
+namespace TerraBot
+{
+    public sealed class HuntEvents : GlobalNPC
+    {
+        static bool Enemy(NPC n)=>n.Center.Y/16>=Main.UnderworldLayer && !n.friendly && !n.townNPC && !n.CountsAsACritter && n.damage>0 && n.realLife<0;
+        public override void OnSpawn(NPC n,Terraria.DataStructures.IEntitySource source)
+        {
+            var m=HuntMeter.Active;
+            if(m==null || !Enemy(n))return;
+            m.Spawns++;
+            if(n.type==NPCID.VoodooDemon){m.Demons++;m.ids[n.whoAmI]=++m.serial;}
+        }
+        public override void OnKill(NPC n)
+        {
+            if(HuntMeter.Active==null || !Enemy(n))return;
+            HuntMeter.Active.Kills++;
+            if(n.type==NPCID.VoodooDemon)HuntMeter.Active.Dead++;
         }
     }
 }
