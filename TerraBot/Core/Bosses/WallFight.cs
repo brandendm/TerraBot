@@ -21,16 +21,21 @@ namespace TerraBot.Core.Bosses
         internal int Mouth = -1;
         int deaths, elapsed, wait;
         float gap;
-        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440)
+        public int Weapon { get; private set; }
+        public static int TypeFor(string name) => name switch {
+            "grenade"=>ItemID.Grenade, "dynamite"=>ItemID.Dynamite,
+            "bomb"=>ItemID.Bomb, "bee"=>ItemID.Beenade, _=>0
+        };
+        public static WallFight Start(Player p, WallBridge bridge=null, float spacing=440, int weapon=ItemID.Grenade)
         {
             var bot=p.GetModPlayer<BotPlayer>();
             int x=(int)(p.Center.X/16);
             int dir=x<Main.maxTilesX/2?1:-1;
             int bank=bridge==null?x:dir>0?Math.Min(bridge.From,bridge.To):Math.Max(bridge.From,bridge.To);
             bot.Start(new ColumnGoal(x,3));
-            var f=new WallFight { Bank=bank, Direction=dir, gap=spacing, deaths=bot.Runner.Deaths };
+            var f=new WallFight { Bank=bank, Direction=dir, Weapon=weapon, gap=spacing, deaths=bot.Runner.Deaths };
             bot.Job=f;
-            BotLog.Write($"Wall launch {bank}, run {dir}, initial gap {spacing}",true);
+            BotLog.Write($"Wall launch {bank}, run {dir}, initial gap {spacing}, weapon {weapon}",true);
             return f;
         }
         internal void End(string reason,bool won=false)
@@ -118,12 +123,37 @@ namespace TerraBot.Core.Bosses
             if(f==null || p.itemAnimation>0 || p.reuseDelay>0)return true;
             var wall=f.Observe(p);
             if(wall==null)return true;
-            int slot=Pack.Slot(p,i=>i.type==ItemID.Beenade);
-            if(slot<0 || !Pack.Hold(p,slot))return true;
-            // Lob toward the approaching front. The swarm seeks targets after contact.
+            float behind=(p.Center.X-wall.Center.X)*f.Direction;
+            bool fuse=f.Weapon==ItemID.Dynamite || f.Weapon==ItemID.Bomb;
+            int slot=Pack.Slot(p,i=>i.type==f.Weapon);
+            // Fuse weapons must land on the already traversed part of the deck.
+            // Throw down and back so the Wall reaches them as they detonate.
+            bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
+                Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
+            Vector2 aim;
+            if(canThrow)
+            {
+                float rise=fuse?-160:145;
+                aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
+            }
+            else
+            {
+                slot=Pack.BowSlot(p);
+                if(slot<0){p.controlUseItem=false;return true;}
+                NPC target=wall;
+                foreach(var n in Main.ActiveNPCs)
+                    if(n.type==NPCID.WallofFleshEye && Math.Abs(n.Center.X-p.Center.X)<Main.screenWidth/2 &&
+                       Math.Abs(n.Center.Y-p.Center.Y)<Main.screenHeight/2 &&
+                       Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))
+                    {target=n;break;}
+                float t=Vector2.Distance(p.Center,target.Center)/(p.inventory[slot].shootSpeed+3.5f);
+                float fall=Math.Max(0,t-15);
+                aim=target.Center+target.velocity*t-new Vector2(0,0.05f*fall*fall);
+            }
+            if(!Pack.Hold(p,slot)){p.controlUseItem=false;return true;}
             mx=Main.mouseX; my=Main.mouseY; borrowed=true;
-            Main.mouseX=(int)(p.Center.X-Main.screenPosition.X-f.Direction*320);
-            Main.mouseY=(int)(p.Center.Y-Main.screenPosition.Y-115);
+            Main.mouseX=(int)(aim.X-Main.screenPosition.X);
+            Main.mouseY=(int)(aim.Y-Main.screenPosition.Y);
             p.controlUseItem=p.releaseUseItem || p.HeldItem.autoReuse;
             return true;
         }
@@ -146,10 +176,12 @@ namespace TerraBot.Core.Bosses
     {
         public override string Command=>"wallfight";
         public override CommandType Type=>CommandType.Chat;
-        public override string Description=>"Stand on the outer lip over lava with one doll and Beenades";
+        public override string Description=>"Stand at the outer lip with one doll. /wallfight grenade|bomb|dynamite|bee";
         public override void Action(CommandCaller caller,string input,string[] args)
         {
-            if(Main.netMode==NetmodeID.SinglePlayer)WallFight.Start(caller.Player);
+            int weapon=WallFight.TypeFor(args.Length==0?"grenade":args[0]);
+            if(weapon==0){caller.Reply(Description);return;}
+            if(Main.netMode==NetmodeID.SinglePlayer)WallFight.Start(caller.Player,weapon:weapon);
         }
     }
 }
