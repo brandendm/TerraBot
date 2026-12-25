@@ -1,5 +1,6 @@
 using System;
 using Terraria;
+using Terraria.ID;
 
 namespace TerraBot.Core
 {
@@ -42,8 +43,28 @@ namespace TerraBot.Core
             Eye(); Bot.Later.Enqueue(new PickUp()); Bot.Later.Enqueue(Toughen);
         }
 
-        /// <summary>Everything it can do so far, in order.</summary>
-        public static void Everything() { EyeAndOn(); Bot.Later.Enqueue(new HellRun()); }
+        /// <summary>
+        /// Everything it can do so far, in order. The houses go up first, so that people move in while it is underground.
+        /// </summary>
+        public static void Everything()
+        {
+            Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000));
+            var next = Bot.Later;
+            if (!NPC.AnyNPCs(NPCID.Demolitionist)) { next.Enqueue(new Chop(100)); next.Enqueue(new DirtRun(180)); next.Enqueue(new Village()); }
+            if (!NPC.downedBoss1)
+            {
+                next.Enqueue(new Caver { Quick = true });
+                next.Enqueue(new Walk(() => Spawn, "heading home"));
+                next.Enqueue(new Market(0));
+                next.Enqueue(new DirtRun());
+                next.Enqueue(new Bosses.EyeFight());
+                next.Enqueue(new PickUp());
+            }
+            next.Enqueue(Toughen);
+            next.Enqueue(new Walk(() => Spawn, "heading home"));
+            next.Enqueue(new Market(12));
+            next.Enqueue(new HellRun());
+        }
 
         /// <summary>Just the fight, right here.</summary>
         public static void EyeNow() => Bosses.EyeFight.Start(Main.LocalPlayer);

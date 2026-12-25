@@ -333,7 +333,7 @@ namespace TerraBot
             {
                 void V(int s, int id, int n) { p.inventory[s].SetDefaults(id); p.inventory[s].stack = n; }
                 V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 130); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
-                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); bp.Job = new Village();
+                bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); bp.Job = new Village(); bp.Later.Enqueue(new Market(14));
             }
             if (a[0] == "all") Trips.Everything();
             if (a[0] == "strong") Trips.Strong();
@@ -465,7 +465,7 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
    Terraria.ModLoader.MonoModHooks.Add(typeof(global::TerraBot.Core.BotPlayer).GetMethod("SetControls"), (System.Action<System.Action<global::TerraBot.Core.BotPlayer>, global::TerraBot.Core.BotPlayer>)((o, s) => { long t = N; o(s); Add("Bot", t); }));
   } }
  public class Stubs : Terraria.ModLoader.ModSystem { public override void Load() {
-  if (System.Environment.GetEnvironmentVariable("TB_FAST") != null) { int n = 0; Terraria.On_WorldGen.UpdateWorld += o => { if (++n % 4 == 0) o(); }; }
+  if (System.Environment.GetEnvironmentVariable("TB_FAST") != null) { int n = 0; Terraria.On_WorldGen.UpdateWorld += o => { if (++n % 4 == 0 || Village.Standing) o(); }; }
   if (System.Environment.GetEnvironmentVariable("TB_CMD") is string auto) HarnessCommand.Auto(auto);
   Terraria.On_Lighting.Clear += o => { };
   Terraria.On_Lighting.AddLight_int_int_float_float_float += (o, a, b, c, d, e) => { };

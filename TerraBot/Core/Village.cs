@@ -23,7 +23,7 @@ namespace TerraBot.Core
 
         enum Do { Stock, Dig, Block, Wall, Platform, Bench, Chair, Torch }
         readonly record struct Op(Do What, int X, int Y);
-        List<Op> plan; int ticks, opTicks, at, passes, crafted, wood; Op last;
+        List<Op> plan; int ticks, opTicks, at, passes, restocks, crafted, wood; Op last;
         readonly Dictionary<Op, int> tries = new();
 
         static bool Air(int x, int y) => !Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType];
@@ -41,7 +41,7 @@ namespace TerraBot.Core
             Do.Dig => Air(o.X, o.Y) || Frame(o.X, o.Y) && (Grid.Solid(o.X, o.Y) || Grid.Platform(o.X, o.Y)) || Has(o.X, o.Y, TileID.WorkBenches) || Has(o.X, o.Y, TileID.Chairs) || Has(o.X, o.Y, TileID.Torches),
             // Nothing stands on a slope.
             Do.Block => Grid.Solid(o.X, o.Y) && !Grid.Platform(o.X, o.Y) && (o.Y != Site.Y || Main.tile[o.X, o.Y].Slope == 0 && !Main.tile[o.X, o.Y].IsHalfBlock),
-            Do.Wall => Main.tile[o.X, o.Y].WallType > 0,
+            Do.Wall => Main.wallHouse[Main.tile[o.X, o.Y].WallType],   // the dirt a hill is lined with doesn't count
             Do.Platform => Has(o.X, o.Y, TileID.Platforms),
             Do.Bench => Has(o.X, o.Y, TileID.WorkBenches),
             Do.Chair => Has(o.X, o.Y, TileID.Chairs),
@@ -66,9 +66,9 @@ namespace TerraBot.Core
                 }
                 if (!ok) continue;
                 var sorted = (int[])tops.Clone(); Array.Sort(sorted); int f = sorted[Wide / 2], work = 0, worst = 0;
-                foreach (int t in tops) { work += Math.Abs(t - f); worst = Math.Max(worst, Math.Abs(t - f)); }
-                if (worst > 12) continue;
-                for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
+                int pit = 0; foreach (int t in tops) { pit = Math.Max(pit, t - f); if (t > f) work += 3 * (t - f); work += Math.Abs(t - f); worst = Math.Max(worst, Math.Abs(t - f)); }
+                if (worst > 12 || pit > 3 || Math.Abs(f - Main.spawnTileY) > 45) continue;   // and not on a floating island
+                for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && !Main.tileAxe[t.TileType] && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
                 if (!ok) continue;
                 float score = work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
                 if (score < best) { best = score; site = new Point(x, f); }
@@ -79,7 +79,7 @@ namespace TerraBot.Core
         void Draw()
         {
             int x0 = Site.X, f = Site.Y; plan = new List<Op>();
-            for (int x = x0; x < x0 + Wide; x++) { for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); plan.Add(new(Do.Block, x, f)); }
+            for (int x = x0; x < x0 + Wide; x++) { for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); for (int y = Math.Min(f + 3, Math.Max(f, Grid.SurfaceY(x) - 1)); y >= f; y--) plan.Add(new(Do.Block, x, y)); }
             plan.Add(new(Do.Bench, x0 + 2, f - 1)); plan.Add(new(Do.Stock, x0 + 2, f - 1));
             for (int x = x0 + 1; x < x0 + Wide - 1; x++) for (int h = 1; h <= High; h++) plan.Add(new(Do.Wall, x, f - h));
             for (int r = Rooms - 1; r >= 0; r--)
@@ -149,7 +149,7 @@ namespace TerraBot.Core
             {
                 if (Count() == Rooms) return End("finished", true);
                 if (++passes < 4) { at = 0; tries.Clear(); return io; }
-                BotLog.Write("village missing: " + string.Join(", ", plan.FindAll(q => !Met(q)).ConvertAll(q => $"{q.What} {q.X - Site.X},{Site.Y - q.Y}")), true);
+                BotLog.Write("village missing: " + string.Join(", ", plan.FindAll(q => !Met(q)).ConvertAll(q => $"{q.What} {q.X - Site.X},{Site.Y - q.Y} ({(Main.tile[q.X, q.Y].HasTile ? TileID.Search.GetName(Main.tile[q.X, q.Y].TileType) : "empty")})")), true);
                 BotLog.Map("village not livable, " + WorldGen.roomCheckFailureReason, Site.X + Wide / 2, Site.Y - 3, Wide / 2 + 3, 8);
                 return End("built, but not all of it is livable", Count() > 0);
             }
@@ -158,40 +158,58 @@ namespace TerraBot.Core
             if (++opTicks > 60 * 14) { tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
 
             // Stand on the floor a step or two to the side of it. Above ground the hall is open, so walking is all it takes.
+            bool digFree = o.What == Do.Dig && (passes == 0 || o.X <= Site.X || o.X >= Site.X + Wide - 1);
+            // Bricked in on top of its own wall: take the block underfoot out again.
+            if (opTicks > 60 * 5 && p.velocity.Y == 0f && here.Y < Site.Y - 1 && here.X >= Site.X && here.X + 1 < Site.X + Wide)
+                for (int k = 0; k < 2; k++)
+                    if (Main.tile[here.X + k, here.Y + 1].HasTile && Main.tileSolid[Main.tile[here.X + k, here.Y + 1].TileType] && !Main.tileSolidTop[Main.tile[here.X + k, here.Y + 1].TileType])
+                    { Doing = "getting unstuck from the wall"; if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2((here.X + k) * 16 + 8, here.Y * 16 + 24); io.Use = true; } return io; }
             int row = Site.Y - 1, side = o.What == Do.Block && o.Y < Site.Y && (o.X - Site.X) % Step == 0 && o.Y > Site.Y - High - 1 ? (o.X == Site.X ? 1 : o.X == Site.X + Wide - 1 ? -1 : 1) : here.X <= o.X ? -1 : 1;
             int stand = side < 0 ? o.X - 3 : o.X + 2;
-            if (stand <= Site.X && o.What != Do.Dig && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X + 2;
+            if (stand <= Site.X && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X + 2;
             if (stand < Site.X - 3) stand = o.X + 2;
-            if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && o.What != Do.Dig && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
+            if (passes == 0 && (o.What == Do.Dig || o.What == Do.Block && o.Y >= Site.Y)) stand = o.X - 3;   // from the side that is already level
+            if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
             bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3;
             if (!near && !(o.X >= here.X - 3 && o.X <= here.X + 4 && (o.X < here.X || o.X > here.X + 1 || o.Y < here.Y - 2) && Math.Abs(here.Y - row) <= 1 && here.X > Site.X && here.X + 1 < Site.X + Wide - 1 && (o.What != Do.Block || o.Y == Site.Y - High - 1 || side * (here.X - o.X) >= 0)))
             {
                 Doing = $"building houses ({100 * at / plan.Count}%)";
                 bool level = Math.Abs(here.Y - row) <= 3 && Math.Abs(here.X - stand) < Wide + 6;
-                if (!level) { if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
+                if (!level) { opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
                 io.Dir = Math.Sign(stand - here.X);
                 if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
                 return io;
             }
             Legs.Forget();
+            if (here.Y > row && o.What is not Do.Dig && !(o.What == Do.Block && o.Y >= Site.Y))
+            {
+                Doing = "climbing back onto the floor"; io.Dir = opTicks / 90 % 2 == 0 ? -1 : 1; io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return io;
+            }
             Doing = $"building houses ({100 * at / plan.Count}%), {o.What.ToString().ToLowerInvariant()}";
             io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(near ? stand : here.X), stats.Slow);
             if (o.What == Do.Stock)
             {
                 // Everything that needs a bench gets made here, in one go.
                 if (opTicks % 4 != 0) return io;
-                foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
+                foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
                 stocked = true; return io;
             }
             int slot = Slot(p, o.What);
             if (slot < 0)
             {
-                if (o.What != Do.Block && passes < 4) { passes++; stocked = false; at = 0; return io; }
+                if (o.What != Do.Block && restocks < 4) { restocks++; stocked = false; at = 0; return io; }
                 if (opTicks % 6 == 0 && !Supply(p, o.What) && opTicks > 60) { BotLog.Write($"village: nothing to make a {o.What} from, {Gear.Wood(p)} wood", true); return End("ran out of material", Count() > 0); }
                 return io;
             }
-            if (o.What == Do.Dig && Main.tile[o.X, o.Y].TileType is TileID.Trees or TileID.Sunflower) { int axe = Pack.Slot(p, i => i.axe > 0); if (axe >= 0) slot = axe; }
-            if (o.What is Do.Block or Do.Platform && Main.tile[o.X, o.Y].HasTile && !Main.tileCut[Main.tile[o.X, o.Y].TileType]) slot = Pack.BestPick(p);   // something else is in its place
+            if (Main.tile[o.X, o.Y].HasTile && Main.tileAxe[Main.tile[o.X, o.Y].TileType] && o.What is Do.Dig or Do.Block or Do.Platform) { int axe = Pack.Slot(p, i => i.axe > 0); if (axe >= 0) slot = axe; }
+            if (o.What is Do.Block or Do.Platform && Main.tile[o.X, o.Y].HasTile && !Main.tileCut[Main.tile[o.X, o.Y].TileType]) { int axe = Pack.Slot(p, i => i.axe > 0); slot = Main.tileAxe[Main.tile[o.X, o.Y].TileType] && axe >= 0 ? axe : Pack.BestPick(p); }   // something else is in its place
+            // Never build up a wall while standing in its way.
+            if (o.What == Do.Block && o.Y >= Site.Y && p.position.X < o.X * 16 + 16 && p.position.X + p.width > o.X * 16 && p.Bottom.Y > o.Y * 16 + 1)
+            {
+                io.Dir = p.Center.X < (Site.X + Wide / 2) * 16 ? 1 : -1; io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;   // up out of the hole it is filling
+                if (p.velocity.Y >= 0f) return io;
+            }
+            if (o.What == Do.Block && o.Y < Site.Y && p.position.X < o.X * 16 + 18 && p.position.X + p.width > o.X * 16 - 2 && p.Bottom.Y > o.Y * 16 - 40) { io.Dir = o.X * 16 + 8 > p.Center.X ? -1 : 1; if (o.X == Site.X) io.Dir = 1; if (o.X == Site.X + Wide - 1) io.Dir = -1; return io; }
             if (Pack.Hold(p, slot)) { io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = true; }
             return io;
         }

@@ -1,81 +1,61 @@
 # 0.9.4: 600 tile bridge, Wall fight at the end, 32 dynamite handed out when the bridge is done (gift)
-all-3001|3001|all 150 gift|1100|
-all-3002|3002|all 150 gift|1100|
-all-3003|3003|all 150 gift|1100|
-all-3004|3004|all 150 gift|1100|
-all-3005|3005|all 150 gift|1100|
-all-3006|3006|all 150 gift|1100|
-all-3007|3007|all 150 gift|1100|
-all-3008|3008|all 150 gift|1100|
-all-3009|3009|all 150 gift|1100|
-all-3010|3010|all 150 gift|1100|
-all-3011|3011|all 150 gift|1100|
-all-3012|3012|all 150 gift|1100|
-all-3013|3013|all 150 gift|1100|
-all-3014|3014|all 150 gift|1100|
-all-3015|3015|all 150 gift|1100|
-all-3016|3016|all 150 gift|1100|
-all-3017|3017|all 150 gift|1100|
-all-3018|3018|all 150 gift|1100|
-all-3019|3019|all 150 gift|1100|
-all-3020|3020|all 150 gift|1100|
-hell-1001|1001|hell 90 gift|1000|
-hell-1002|1002|hell 90 gift|1000|
-hell-1003|1003|hell 90 gift|1000|
-hell-1004|1004|hell 90 gift|1000|
-hell-1005|1005|hell 90 gift|1000|
-hell-1006|1006|hell 90 gift|1000|
-hell-1007|1007|hell 90 gift|1000|
-hell-1008|1008|hell 90 gift|1000|
-hell-1009|1009|hell 90 gift|1000|
-hell-1010|1010|hell 90 gift|1000|
-hell-1011|1011|hell 90 gift|1000|
-hell-1012|1012|hell 90 gift|1000|
-hell-1013|1013|hell 90 gift|1000|
-hell-1014|1014|hell 90 gift|1000|
-hell-1015|1015|hell 90 gift|1000|
-hell-1016|1016|hell 90 gift|1000|
-hell-1017|1017|hell 90 gift|1000|
-hell-1018|1018|hell 90 gift|1000|
-hell-1019|1019|hell 90 gift|1000|
-hell-1020|1020|hell 90 gift|1000|
-hell-1021|1021|hell 90 gift|1000|
-hell-1022|1022|hell 90 gift|1000|
-hell-1023|1023|hell 90 gift|1000|
-hell-1024|1024|hell 90 gift|1000|
-hell-1025|1025|hell 90 gift|1000|
-hell-1026|1026|hell 90 gift|1000|
-hell-1027|1027|hell 90 gift|1000|
-hell-1028|1028|hell 90 gift|1000|
-hell-1029|1029|hell 90 gift|1000|
-hell-1030|1030|hell 90 gift|1000|
-hell-1031|1031|hell 90 gift|1000|
-hell-1032|1032|hell 90 gift|1000|
-hell-1033|1033|hell 90 gift|1000|
-hell-1034|1034|hell 90 gift|1000|
-hell-1035|1035|hell 90 gift|1000|
-hell-1036|1036|hell 90 gift|1000|
-hell-1037|1037|hell 90 gift|1000|
-hell-1038|1038|hell 90 gift|1000|
-hell-1039|1039|hell 90 gift|1000|
-hell-1040|1040|hell 90 gift|1000|
-hellmed-2001|m2001|hell 90 gift|1000|
-hellmed-2002|m2002|hell 90 gift|1000|
-hellmed-2003|m2003|hell 90 gift|1000|
-hellmed-2004|m2004|hell 90 gift|1000|
-hellmed-2005|m2005|hell 90 gift|1000|
-hellmed-2006|m2006|hell 90 gift|1000|
-hellmed-2007|m2007|hell 90 gift|1000|
-hellmed-2008|m2008|hell 90 gift|1000|
-hellmed-2009|m2009|hell 90 gift|1000|
-hellmed-2010|m2010|hell 90 gift|1000|
-hellmed-2011|m2011|hell 90 gift|1000|
-hellmed-2012|m2012|hell 90 gift|1000|
-hellmed-2013|m2013|hell 90 gift|1000|
-hellmed-2014|m2014|hell 90 gift|1000|
-hellmed-2015|m2015|hell 90 gift|1000|
-hellmed-2016|m2016|hell 90 gift|1000|
-hellmed-2017|m2017|hell 90 gift|1000|
-hellmed-2018|m2018|hell 90 gift|1000|
-hellmed-2019|m2019|hell 90 gift|1000|
-hellmed-2020|m2020|hell 90 gift|1000|
+all-3001|3001|all 150|1100|
+all-3002|3002|all 150|1100|
+all-3003|3003|all 150|1100|
+all-3004|3004|all 150|1100|
+all-3005|3005|all 150|1100|
+all-3006|3006|all 150|1100|
+all-3007|3007|all 150|1100|
+all-3008|3008|all 150|1100|
+all-3009|3009|all 150|1100|
+all-3010|3010|all 150|1100|
+all-3011|3011|all 150|1100|
+all-3012|3012|all 150|1100|
+all-3013|3013|all 150|1100|
+all-3014|3014|all 150|1100|
+all-3015|3015|all 150|1100|
+all-3016|3016|all 150|1100|
+all-3017|3017|all 150|1100|
+all-3018|3018|all 150|1100|
+all-3019|3019|all 150|1100|
+all-3020|3020|all 150|1100|
+all-3021|3021|all 150|1100|
+all-3022|3022|all 150|1100|
+all-3023|3023|all 150|1100|
+all-3024|3024|all 150|1100|
+all-3025|3025|all 150|1100|
+all-3026|3026|all 150|1100|
+all-3027|3027|all 150|1100|
+all-3028|3028|all 150|1100|
+all-3029|3029|all 150|1100|
+all-3030|3030|all 150|1100|
+all-3031|3031|all 150|1100|
+all-3032|3032|all 150|1100|
+all-3033|3033|all 150|1100|
+all-3034|3034|all 150|1100|
+all-3035|3035|all 150|1100|
+all-3036|3036|all 150|1100|
+all-3037|3037|all 150|1100|
+all-3038|3038|all 150|1100|
+all-3039|3039|all 150|1100|
+all-3040|3040|all 150|1100|
+allmed-2001|m2001|all 150|1100|
+allmed-2002|m2002|all 150|1100|
+allmed-2003|m2003|all 150|1100|
+allmed-2004|m2004|all 150|1100|
+allmed-2005|m2005|all 150|1100|
+allmed-2006|m2006|all 150|1100|
+allmed-2007|m2007|all 150|1100|
+allmed-2008|m2008|all 150|1100|
+allmed-2009|m2009|all 150|1100|
+allmed-2010|m2010|all 150|1100|
+allmed-2011|m2011|all 150|1100|
+allmed-2012|m2012|all 150|1100|
+allmed-2013|m2013|all 150|1100|
+allmed-2014|m2014|all 150|1100|
+allmed-2015|m2015|all 150|1100|
+allmed-2016|m2016|all 150|1100|
+allmed-2017|m2017|all 150|1100|
+allmed-2018|m2018|all 150|1100|
+allmed-2019|m2019|all 150|1100|
+allmed-2020|m2020|all 150|1100|
