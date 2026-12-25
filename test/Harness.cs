@@ -192,7 +192,11 @@ namespace TerraBot
             if (a[0] == "multi") { Multi(a); return; }
             Settings(); Player p = Make();
             Mobs = !a.Contains("nomobs");
-            for (int i = 0; i < 120; i++) Tick();
+            // Parallel restores of the same world can advance in lockstep.
+            // Vary only pre-restore settling time, identically for paired versions.
+            int settle=120;
+            if(a[0]=="from" && a.Length>4 && a[3]=="measure")settle+=int.Parse(a[4]);
+            for (int i = 0; i < settle; i++) Tick();
             Console.WriteLine($"spawned {Runner.Where(p)} vel {p.velocity} surface {Grid.SurfaceY(Main.spawnTileX)}");
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
@@ -269,7 +273,7 @@ namespace TerraBot
                         m.Sample(p,bp);
                     }
                 }finally{HuntMeter.Active=null;}
-                Console.WriteLine($"RESULT HUNT {a[2]} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
+                Console.WriteLine($"RESULT HUNT {a[2]} settle={settle} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
                 return;
             }
             if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))
