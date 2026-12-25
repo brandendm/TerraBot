@@ -263,59 +263,16 @@ namespace TerraBot.Core
                 BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, Guide {(NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")}", true);
                 return default;
             }
-            // When a dodge puts us on top of a house, walk off it toward the
-            // route instead of repeatedly trying to path through its roof.
-            if(!on && InHell(p) && here.X>=lo && here.X<=hi && here.Y+1<done.DeckAt(here.X) &&
-               done.DeckAt(here.X)-here.Y<14 && !p.wet)
-            {
-                Doing="descending to the bridge";
-                int dir=walk==0?Math.Sign((lo+hi)/2-here.X):walk;
-                return new Inputs {Dir=dir,Down=true,Jump=p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump};
-            }
             if (!on) return Return(done, p, here, 40);
-            var bot=p.GetModPlayer<BotPlayer>();
-            bot.Fighter.LongShots=true;
-            p.GetModPlayer<Bosses.DollAim>().Patrol(this);
+            p.GetModPlayer<BotPlayer>().Fighter.LongShots = true;
             hunted++;
-            // Carry fire damage into the hunt without spending our last torches.
-            if(hunted%30==1 && Pack.Count(p,i=>i.type==ItemID.Torch)>5 &&
-                Pack.Count(p,i=>i.type==ItemID.WoodenArrow)>=10)
-                Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
             if (walk == 0) walk = 1;
             if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : "over lava, holding fire")}", true); }
-            // Keep sweeping to turn over spawns. Follow visible carriers until
-            // they reach the deck. Never chase one past the end of the bridge.
-            int move=walk;
-            float best=float.MaxValue;
-            foreach(var n in Main.ActiveNPCs)
-            {
-                if(n.type!=NPCID.VoodooDemon)continue;
-                var d=n.Center-p.Center;
-                if(Math.Abs(d.X)>Math.Min(940,Main.screenWidth/2) || Math.Abs(d.Y)>Math.Min(520,Main.screenHeight/2) ||
-                   d.LengthSquared()>=best)continue;
-                best=d.LengthSquared();
-                bool clear=DollSafe(n) && Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
-                move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
-                if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
-            }
-            // Reverse at a hot floor, lava or a steep change in the known
-            // deck. Only inspect nearby columns within the viewport.
-            for(int j=1;j<=9;j++)
-            {
-                int x=here.X+move*j, y=done.DeckAt(x);
-                if(Math.Abs(y-here.Y)>20)break;
-                if(!Grid.Hurts(x,y) && !Grid.Lava(x,y-1) && !Grid.Lava(x,y-2) &&
-                   Math.Abs(y-done.DeckAt(x-move))<=1)continue;
-                if(x>lo && x<hi)walk=move=-move;
-                break;
-            }
-            if(hunted%120==0 && p.velocity.Y==0 && Math.Abs(p.velocity.X)<0.1f)
-                walk=move=-walk;
-            var io = new Inputs { Dir = move };
+            var io = new Inputs { Dir = walk };
             // Steps in the deck.
             if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump;
             else if (p.jump > 0) io.Jump = true;
