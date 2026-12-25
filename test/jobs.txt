@@ -1,2 +1,3 @@
-# ChatGPT: replace this list with your own tests
-night-smoke|303-hell|multi night-smoke 9 night 1 1 303-hell,310-hell|300|
+weapon-math|310-bridge|wallmath|120|
+checkpoint310|310-bridge|from 1 310-bridge hunt|120|
+checkpoint401|401-bridge|from 1 401-bridge hunt|120|
