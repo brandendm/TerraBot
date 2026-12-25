@@ -219,10 +219,23 @@ namespace TerraBot
                 
                 int initial=Pack.Count(p,i=>i.type==type);
                 var fight=Core.Bosses.WallFight.Start(p,bridge,int.Parse(settings[2]),type,settings.Length>3?int.Parse(settings[3]):-70);
+                // Audit only. Snapshot remaining floor on spawn. No audit data reaches the job.
+                var floorTiles=new List<Point>();
+                int lostAhead=0;
                 int spawn=-1,left=-1,tick=0,startErr=errs;
                 for(;tick<limit && !p.dead && !fight.Finished && bp.Mode==BotMode.Running && errs==startErr;tick++)
                 {
                     Tick();
+                    if(spawn>=0)
+                    {
+                        for(int j=floorTiles.Count-1;j>=0;j--)
+                        {
+                            Point pt=floorTiles[j];
+                            if(Grid.Solid(pt.X,pt.Y))continue;
+                            if((pt.X*16+8-p.Center.X)*fight.Direction>=-10)lostAhead++;
+                            floorTiles.RemoveAt(j);
+                        }
+                    }
                     if(fight.Dropped && tick%8==0 && spawn<0) {
                         foreach(var it in Main.ActiveItems)
                             if(it.type==ItemID.GuideVoodooDoll && it.velocity!=default)
@@ -231,7 +244,15 @@ namespace TerraBot
                     if(tick%600==0)BotLog.Write($"tick {tick} {Runner.Where(p)} {bp.Doing} guide={NPC.AnyNPCs(NPCID.Guide)} doll={HellRun.HasDoll(p)}",true);
                     foreach(var n in Main.ActiveNPCs)
                         if(n.type==NPCID.WallofFlesh){
-                            if(spawn<0)spawn=tick;
+                            if(spawn<0)
+                            {
+                                spawn=tick;
+                                for(int j=0;j<=bridge.Length;j++)
+                                {
+                                    int x=fight.Bank+j*fight.Direction,y=bridge.DeckAt(x);
+                                    if(Grid.InBounds(x,y) && Grid.Solid(x,y))floorTiles.Add(new Point(x,y));
+                                }
+                            }
                             foreach(var q in Main.ActiveProjectiles)
                                 if(q.owner==p.whoAmI && q.type==ProjectileID.Dynamite && (q.timeLeft==3 || q.timeLeft==200))
                                     BotLog.Write($"fuse {q.timeLeft} dx={(q.Center.X-n.Center.X)*fight.Direction:0} dy={q.Center.Y-n.Center.Y:0} me={(p.Center.X-q.Center.X)*fight.Direction:0} hp={left}");
@@ -241,7 +262,7 @@ namespace TerraBot
                         }
                 }
                 var reason=BotLog.Recent.LastOrDefault(s=>s.Contains("died at"))??fight.Doing;
-                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} guide={guide} supplied={supplied} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
+                Console.WriteLine($"RESULT WALL {a[2]} {a[3]} win={fight.Won} spawn={spawn} ticks={(spawn<0?0:tick-spawn)} hp={Math.Max(0,p.statLife)} def={p.statDefense} left={(fight.Won?0:left)} arrows={ammo}/{Pack.Count(p,i=>i.ammo==AmmoID.Arrow)} stock={initial}/{Pack.Count(p,i=>i.type==type)} used={fight.Used} deaths={bp.Runner.Deaths} drop={fight.Dropped} errs={errs-startErr} guide={guide} supplied={supplied} ahead={lostAhead} self={WallDamage.Self} at={Runner.Where(p)} reason={reason}");
                 return;
             }
             var snaps = new HashSet<string>(); string tag = Main.ActiveWorldFileData.SeedText;
