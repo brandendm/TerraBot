@@ -264,15 +264,36 @@ namespace TerraBot.Core
                 return default;
             }
             if (!on) return Return(done, p, here, 40);
-            p.GetModPlayer<BotPlayer>().Fighter.LongShots = true;
+            var bot=p.GetModPlayer<BotPlayer>();
+            bot.Fighter.LongShots=true;
+            p.GetModPlayer<Bosses.DollAim>().Patrol(this);
             hunted++;
+            // Carry fire damage into the hunt without spending our last torches.
+            if(hunted%30==1 && Pack.Count(p,i=>i.type==ItemID.Torch)>5 &&
+                Pack.Count(p,i=>i.type==ItemID.WoodenArrow)>=10)
+                Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
             if (walk == 0) walk = 1;
             if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : "over lava, holding fire")}", true); }
-            var io = new Inputs { Dir = walk };
+            // Keep sweeping to turn over spawns. Follow visible carriers until
+            // they reach the deck. Never chase one past the end of the bridge.
+            int move=walk;
+            float best=float.MaxValue;
+            foreach(var n in Main.ActiveNPCs)
+            {
+                if(n.type!=NPCID.VoodooDemon)continue;
+                var d=n.Center-p.Center;
+                if(Math.Abs(d.X)>Math.Min(940,Main.screenWidth/2) || Math.Abs(d.Y)>Math.Min(520,Main.screenHeight/2) ||
+                   d.LengthSquared()>=best)continue;
+                best=d.LengthSquared();
+                bool clear=DollSafe(n) && Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
+                move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
+                if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
+            }
+            var io = new Inputs { Dir = move };
             // Steps in the deck.
             if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump;
             else if (p.jump > 0) io.Jump = true;
