@@ -30,6 +30,12 @@ The 614, 615, and 616 bridge checkpoints were built without the candidate, from 
 | 616 | 12/16 | 13/16 |
 | Total | 31/48 | 40/48 |
 
+## Further trials (not promoted)
+
+V3 scaled all hostile projectile damage in the hop predictor, increased sight range, and allowed pre-visibility dodges. This addressed a concrete diagnostic: Eye Laser projectiles crossing the player's position at about 27 px/tick were often beneath the raw-damage risk threshold. The matched local V3 control won 26/48 (303 15, 612 2, 613 9); V3 won 34/48 (303 13, 612 10, 613 11). It reduced Eye Laser damage on 612 from 2,150 to 958, but Hungry damage increased from 176 to 936. V3 was not promoted. See local-v3-paired.csv and v3.patch.
+
+V4 restricted the stronger risk multiplier and 600-pixel lookahead to visible Eye Lasers with no nearby enemy within 135 pixels. It preserved V2 behavior for other threats and did not add pre-visibility dodges. It won 36/48 locally (303 13, 612 10, 613 13). This was an unpaired follow-up using the same fixture repetitions as the local V2 candidate. It did not beat V2 overall, so it was not promoted. V2 remains the branch controller. See local-v4.csv and v4.patch.
+
 ## Individual-run files
 
 - baseline-097.csv: initial 48 stock fights.
@@ -40,6 +46,9 @@ The 614, 615, and 616 bridge checkpoints were built without the candidate, from 
 - paired-v2.csv: 96 matched GitHub first fights.
 - holdout-v2.csv: all 96 blind validation first fights.
 - local-v2-laser-diagnostic.csv: four extra V2 logging-only trials, not in the performance tables.
+- local-v3-paired.csv: all 96 matched local first fights for the rejected V3; v3.patch reproduces the test controller relative to V2.
+
+- local-v4.csv: all 48 first fights for the rejected V4; v4.patch reproduces it relative to V2.
 
 `first_fights.py LOG_DIRECTORY OUTPUT.csv` preserves every log outcome (win/loss/unfinished/no wake) and first fight damage by injury source, terminal stock, initial life, seconds from wake to terminal log, estimated damage per stick, and first sampled gap at/below each health threshold. Damage per stick includes arrow damage; it is only a proxy. A death's terminal life can already be the respawn value; losses can include the delay before the terminal log. A last boss HP sample can precede the actual death by a second or more.
 

@@ -1,0 +1,36 @@
+diff --git a/TerraBot/Core/Bosses/WallFight.cs b/TerraBot/Core/Bosses/WallFight.cs
+index 0de6299..372504b 100644
+--- a/TerraBot/Core/Bosses/WallFight.cs
++++ b/TerraBot/Core/Bosses/WallFight.cs
+@@ -208,16 +208,26 @@ namespace TerraBot.Core.Bosses
+         void LookAtDangers(Player p)
+         {
+             dangers.Clear();
+-            foreach(var q in Main.ActiveProjectiles)
+-                if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
+-                    Vector2.DistanceSquared(q.Center,p.Center)<420f*420f)
+-                    dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
+-                        Width=q.width,Height=q.height,Damage=q.damage,Shot=true});
++            bool close=false;
+             foreach(var n in Main.ActiveNPCs)
+                 if(!n.friendly && n.damage>0 && !IsBossPart(n) &&
+                     OnScreen(p,n.Center,n.width,n.height) && Vector2.DistanceSquared(n.Center,p.Center)<170f*170f)
++                {
+                     dangers.Add(new Threat {Position=n.position,Velocity=n.velocity,
+                         Width=n.width,Height=n.height,Damage=n.damage});
++                    if(Vector2.DistanceSquared(n.Center,p.Center)<135f*135f)close=true;
++                }
++            foreach(var q in Main.ActiveProjectiles)
++            {
++                // Eye lasers travel 27 pixels per tick in Classic: see them in
++                // time to jump, but don't encourage a jump into a close mob.
++                bool laser=q.type==ProjectileID.EyeLaser && !close;
++                float range=laser?600:420;
++                if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
++                    Vector2.DistanceSquared(q.Center,p.Center)<range*range)
++                    dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
++                        Width=q.width,Height=q.height,Damage=q.damage*(laser?2:1),Shot=true});
++            }
+         }
+         // Only examine short, legal movements. Predict the visible project's crossing
+         // of our hitbox, not the Wall's internal firing timers.
