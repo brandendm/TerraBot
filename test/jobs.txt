@@ -1,5 +1,9 @@
-# Wall 0.9.7 exact baseline, first fights only; 48 scheduled, 4 concurrent jobs
-wall-base-1|303-bridge|multi wall-base-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake
-wall-base-2|303-bridge|multi wall-base-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake
-wall-base-3|303-bridge|multi wall-base-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake
-wall-base-4|303-bridge|multi wall-base-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake
+# Match 48 exact main 0.9.7 first fights against 48 candidate first fights, 2 shards/8 jobs
+wall-control-1|303-bridge|multi wall-control-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-candidate-1|303-bridge|multi wall-candidate-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-control-2|303-bridge|multi wall-control-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-candidate-2|303-bridge|multi wall-candidate-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-control-3|303-bridge|multi wall-control-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-candidate-3|303-bridge|multi wall-candidate-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-control-4|303-bridge|multi wall-control-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-candidate-4|303-bridge|multi wall-candidate-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|candidate

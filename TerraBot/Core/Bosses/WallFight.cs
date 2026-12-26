@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -90,7 +91,9 @@ namespace TerraBot.Core.Bosses
             if(wall==null)return Mouth<0 && (p.Center.X/16-launch)*Direction<14?Direction:0;
             float hp=(float)wall.life/wall.lifeMax;
             // Start opening the gap before each leash change.
-            float target=hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925;
+            // At 68% the Wall is still slow; 925 px makes a downward stick
+            // fall short for a whole phase. Widen just before the real speed changes.
+            float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.53f?Math.Max(750,gap):hp>0.30f?900:925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
             if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
@@ -188,13 +191,115 @@ namespace TerraBot.Core.Bosses
     {
         int mx,my;
         bool borrowed;
+        int hop;
+        WallFight steering;
+        struct Threat
+        {
+            public Vector2 Position, Velocity;
+            public int Width, Height, Damage;
+        }
+        readonly List<Threat> dangers = new();
+        static bool OnScreen(Player p,Vector2 c,int w,int h)
+            => Math.Abs(c.X-p.Center.X)<=Main.screenWidth/2+w/2 &&
+               Math.Abs(c.Y-p.Center.Y)<=Main.screenHeight/2+h/2;
+        static bool IsBossPart(NPC n)
+            => n.type==NPCID.WallofFlesh || n.type==NPCID.WallofFleshEye;
+        void LookAtDangers(Player p)
+        {
+            dangers.Clear();
+            foreach(var q in Main.ActiveProjectiles)
+                if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
+                    Vector2.DistanceSquared(q.Center,p.Center)<420f*420f)
+                    dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
+                        Width=q.width,Height=q.height,Damage=q.damage});
+            foreach(var n in Main.ActiveNPCs)
+                if(!n.friendly && n.damage>0 && !IsBossPart(n) &&
+                    OnScreen(p,n.Center,n.width,n.height) && Vector2.DistanceSquared(n.Center,p.Center)<170f*170f)
+                    dangers.Add(new Threat {Position=n.position,Velocity=n.velocity,
+                        Width=n.width,Height=n.height,Damage=n.damage});
+        }
+        // Only examine short, legal movements. Predict the visible project's crossing
+        // of our hitbox, not the Wall's internal firing timers.
+        float HopRisk(Player p,int dir,int hold)
+        {
+            var stats=new MoveStats { MaxRun=p.maxRunSpeed, AccRun=Math.Max(p.accRunSpeed,p.maxRunSpeed),
+                Accel=p.runAcceleration,Slow=p.runSlowdown };
+            var g=Ghost.From(p,stats);
+            int safe=p.immune?p.immuneTime:0;
+            float risk=0;
+            for(int t=0;t<34;t++)
+            {
+                g.Step(dir,t<hold);
+                if(Collision.LavaCollision(g.Pos,Ghost.W,Ghost.H))return 1000;
+                if(t<safe)continue;
+                foreach(var e in dangers)
+                {
+                    var pos=e.Position+e.Velocity*(t+1);
+                    if(pos.X<g.Pos.X+Ghost.W+4 && pos.X+e.Width>g.Pos.X-4 &&
+                        pos.Y<g.Pos.Y+Ghost.H+4 && pos.Y+e.Height>g.Pos.Y-4)
+                    {
+                        risk+=Math.Max(2,e.Damage-p.statDefense*.5f)*(1.35f-t/68f);
+                        safe=t+40;
+                        break;
+                    }
+                }
+            }
+            if(hold>0)
+            {
+                // Never choose a dodge that ends over an open shaft or lava.
+                int x=(int)((g.Pos.X+Ghost.W/2)/16), y=(int)((g.Bottom-1)/16);
+                bool land=false;
+                for(int i=1;i<=10;i++)
+                {
+                    if(!Grid.InBounds(x,y+i) || Grid.BadLiquid(x,y+i))break;
+                    if(Grid.Support(x,y+i)){land=true;break;}
+                }
+                if(!land)return 1000;
+            }
+            return risk;
+        }
+        int DodgeHop(Player p,int dir)
+        {
+            if(p.velocity.Y!=0 || !p.releaseJump || p.immune && p.immuneTime>20 ||
+                Main.GameUpdateCount%3!=0)return 0;
+            LookAtDangers(p);
+            if(dangers.Count==0)return 0;
+            float plain=HopRisk(p,dir,0);
+            if(plain<7 || plain>=1000)return 0;
+            int best=0;float cost=plain;
+            foreach(int h in new[]{3,8,14})
+            {
+                float r=HopRisk(p,dir,h)+2+h*.12f;
+                if(r<cost){cost=r;best=h;}
+            }
+            return best;
+        }
+        // Shoot an approaching mob instead of wasting the fallback arrows on the
+        // hard-to-hit distant mouth. Only override a throw in close-contact range.
+        static NPC ThreatTarget(Player p,WallFight f,float range)
+        {
+            NPC target=null;float best=float.MaxValue;
+            foreach(var n in Main.ActiveNPCs)
+            {
+                if(n.friendly || n.damage<=0 || n.dontTakeDamage || IsBossPart(n) ||
+                    !OnScreen(p,n.Center,n.width,n.height))continue;
+                var d=n.Center-p.Center;
+                float dist=d.Length()-n.width*.5f;
+                if(dist>range || Math.Abs(d.Y)>150 || d.X*f.Direction< -65 && dist>75 ||
+                    !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
+                float score=dist+Math.Max(0,n.life)*.45f;
+                if(score<best){target=n;best=score;}
+            }
+            return target;
+        }
         WallFight Current => Player.whoAmI==Main.myPlayer && !Player.dead &&
             Player.GetModPlayer<BotPlayer>() is {Mode:BotMode.Running,Wall:{Dropped:true,Finished:false} f}?f:null;
 
         public override void PostUpdateRunSpeeds()
         {
             var f=Current;
-            if(f==null)return;
+            if(f==null){steering=null;hop=0;return;}
+            if(steering!=f){steering=f;hop=0;}
             var p=Player;
             var wall=f.Observe(p);
             int dir=f.Move(p,wall);
@@ -211,8 +316,13 @@ namespace TerraBot.Core.Bosses
                 int x=(int)(p.Center.X/16)+f.Direction;
                 int feet=(int)((p.Bottom.Y-1)/16);
                 bool blocked=Grid.Solid(x,feet-1) || Grid.Solid(x,feet-2);
-                p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump);
-                p.controlDown=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1) && (f.Deck==null || feet+1<f.Deck.DeckAt((int)(p.Center.X/16)));   // off a roof, never through the bridge
+                bool roof=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1) &&
+                    (f.Deck==null || feet+1<f.Deck.DeckAt((int)(p.Center.X/16)));
+                if(blocked || roof)hop=0;
+                else if(wall!=null && hop==0 && !p.wet)hop=DodgeHop(p,dir);
+                p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump) || hop>0;
+                if(hop>0)hop--;
+                p.controlDown=roof; // off a roof, never through the bridge
             }
             else if(p.jump>0 || dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)
                 p.controlJump=true;
@@ -234,7 +344,8 @@ namespace TerraBot.Core.Bosses
             bool canThrow=slot>=0 && behind>210 && (!fuse || f.Used>14) &&
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
             // Do not spend the first sticks outside their useful fuse range.
-            float maxGap=wall.life>wall.lifeMax*0.84f?755:955;
+            float hp=(float)wall.life/wall.lifeMax;
+            float maxGap=f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.53f?825:hp>0.30f?940:955) : (hp>0.84f?755:955);
             if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
             if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
@@ -243,6 +354,8 @@ namespace TerraBot.Core.Bosses
                 foreach(var n in Main.ActiveNPCs)
                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
                     {canThrow=false;break;}
+            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?105:245):null;
+            if(threat!=null && Pack.BowSlot(p)>=0)canThrow=false;
             Vector2 aim;
             if(canThrow)
             {
@@ -253,8 +366,8 @@ namespace TerraBot.Core.Bosses
             {
                 slot=Pack.BowSlot(p);
                 if(slot<0 || Tune.Bow<=0f && f.Weapon==ItemID.Dynamite && Pack.Slot(p,i=>i.type==f.Weapon)>=0 && behind>330 && behind<maxGap+60){p.controlUseItem=false;return true;}   // a bow shot now would cost the next throw
-                NPC target=wall;
-                foreach(var n in Main.ActiveNPCs)
+                NPC target=threat??wall;
+                if(threat==null)foreach(var n in Main.ActiveNPCs)
                     if(n.type==NPCID.WallofFleshEye && Math.Abs(n.Center.X-p.Center.X)<Main.screenWidth/2 &&
                        Math.Abs(n.Center.Y-p.Center.Y)<Main.screenHeight/2 &&
                        Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))

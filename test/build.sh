@@ -15,3 +15,12 @@ echo "<Project><Import Project=\"$TML/tMLMod.targets\" /></Project>" > "$S/tModL
 sed -i 's/side = Client/side = NoSync/' "$S/TerraBot/build.txt"; sed -i '/Autoload(Side/d' "$S"/TerraBot/UI/*.cs
 cd "$S/TerraBot"; dotnet build -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
 cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/"; echo '["TerraBot"]' > "$OUT/mods/enabled.json"; ls -l "$OUT/mods"
+
+# In matched combat batches build the exact 0.9.7 WallFight against the
+# same copied mod and instrumented harness. Control never ships in the mod.
+if grep -q '|control$' "$HERE/jobs.txt"; then
+  cp "$HERE/wall/Control.txt" "$S/TerraBot/Core/Bosses/WallFight.cs"
+  mkdir -p "$OUT/mods/control"
+  dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+  cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/control/TerraBot.tmod"
+fi
