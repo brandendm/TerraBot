@@ -1,73 +1,71 @@
-# Doll hunt: walling in on the bridge when hurt; and a patrol with a bit back
-box-1|303-bridge|multi box-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-1|303-bridge|multi back-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-2|303-bridge|multi box-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-2|303-bridge|multi back-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-3|303-bridge|multi box-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-3|303-bridge|multi back-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-4|303-bridge|multi box-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-4|303-bridge|multi back-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-5|303-bridge|multi box-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-5|303-bridge|multi back-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-6|303-bridge|multi box-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-6|303-bridge|multi back-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-7|303-bridge|multi box-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-7|303-bridge|multi back-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-8|303-bridge|multi box-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-8|303-bridge|multi back-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-9|303-bridge|multi box-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-9|303-bridge|multi back-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-10|303-bridge|multi box-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-10|303-bridge|multi back-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-11|303-bridge|multi box-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-11|303-bridge|multi back-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-12|303-bridge|multi box-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-12|303-bridge|multi back-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-13|303-bridge|multi box-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-13|303-bridge|multi back-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-14|303-bridge|multi box-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-14|303-bridge|multi back-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-15|303-bridge|multi box-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-15|303-bridge|multi back-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-16|303-bridge|multi box-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-16|303-bridge|multi back-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-17|303-bridge|multi box-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-17|303-bridge|multi back-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-18|303-bridge|multi box-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-18|303-bridge|multi back-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-19|303-bridge|multi box-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-19|303-bridge|multi back-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-20|303-bridge|multi box-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-20|303-bridge|multi back-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-21|303-bridge|multi box-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-21|303-bridge|multi back-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-22|303-bridge|multi box-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-22|303-bridge|multi back-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-23|303-bridge|multi box-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-23|303-bridge|multi back-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-24|303-bridge|multi box-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-24|303-bridge|multi back-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-25|303-bridge|multi box-25 30 hunt 145 145 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-25|303-bridge|multi back-25 30 hunt 145 145 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-26|303-bridge|multi box-26 30 hunt 146 146 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-26|303-bridge|multi back-26 30 hunt 146 146 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-27|303-bridge|multi box-27 30 hunt 147 147 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-27|303-bridge|multi back-27 30 hunt 147 147 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-28|303-bridge|multi box-28 30 hunt 148 148 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-28|303-bridge|multi back-28 30 hunt 148 148 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-29|303-bridge|multi box-29 30 hunt 149 149 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-29|303-bridge|multi back-29 30 hunt 149 149 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-30|303-bridge|multi box-30 30 hunt 150 150 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-30|303-bridge|multi back-30 30 hunt 150 150 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-31|303-bridge|multi box-31 30 hunt 151 151 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-31|303-bridge|multi back-31 30 hunt 151 151 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-32|303-bridge|multi box-32 30 hunt 152 152 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-32|303-bridge|multi back-32 30 hunt 152 152 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-33|303-bridge|multi box-33 30 hunt 153 153 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-33|303-bridge|multi back-33 30 hunt 153 153 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-34|303-bridge|multi box-34 30 hunt 154 154 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-34|303-bridge|multi back-34 30 hunt 154 154 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-35|303-bridge|multi box-35 30 hunt 155 155 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-35|303-bridge|multi back-35 30 hunt 155 155 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-box-36|303-bridge|multi box-36 30 hunt 156 156 303-bridge,612-bridge,613-bridge|800|HellBox=1|
-back-36|303-bridge|multi back-36 30 hunt 156 156 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
+# 0.10.3: patrol on and a bit back, more places for a window
+all-4851|4851|all 150|1100|
+all-4852|4852|all 150|1100|
+all-4853|4853|all 150|1100|
+all-4854|4854|all 150|1100|
+all-4855|4855|all 150|1100|
+all-4856|4856|all 150|1100|
+all-4857|4857|all 150|1100|
+all-4858|4858|all 150|1100|
+all-4859|4859|all 150|1100|
+all-4860|4860|all 150|1100|
+all-4861|4861|all 150|1100|
+all-4862|4862|all 150|1100|
+all-4863|4863|all 150|1100|
+all-4864|4864|all 150|1100|
+all-4865|4865|all 150|1100|
+all-4866|4866|all 150|1100|
+all-4867|4867|all 150|1100|
+all-4868|4868|all 150|1100|
+all-4869|4869|all 150|1100|
+all-4870|4870|all 150|1100|
+all-4871|4871|all 150|1100|
+all-4872|4872|all 150|1100|
+all-4873|4873|all 150|1100|
+all-4874|4874|all 150|1100|
+all-4875|4875|all 150|1100|
+all-4876|4876|all 150|1100|
+all-4877|4877|all 150|1100|
+all-4878|4878|all 150|1100|
+all-4879|4879|all 150|1100|
+all-4880|4880|all 150|1100|
+all-4881|4881|all 150|1100|
+all-4882|4882|all 150|1100|
+all-4883|4883|all 150|1100|
+all-4884|4884|all 150|1100|
+all-4885|4885|all 150|1100|
+all-4886|4886|all 150|1100|
+all-4887|4887|all 150|1100|
+all-4888|4888|all 150|1100|
+all-4889|4889|all 150|1100|
+all-4890|4890|all 150|1100|
+all-4891|4891|all 150|1100|
+all-4892|4892|all 150|1100|
+all-4893|4893|all 150|1100|
+all-4894|4894|all 150|1100|
+all-4895|4895|all 150|1100|
+all-4896|4896|all 150|1100|
+all-4897|4897|all 150|1100|
+all-4898|4898|all 150|1100|
+all-4899|4899|all 150|1100|
+all-4900|4900|all 150|1100|
+med-3641|m3641|all 150|1100|
+med-3642|m3642|all 150|1100|
+med-3643|m3643|all 150|1100|
+med-3644|m3644|all 150|1100|
+med-3645|m3645|all 150|1100|
+med-3646|m3646|all 150|1100|
+med-3647|m3647|all 150|1100|
+med-3648|m3648|all 150|1100|
+med-3649|m3649|all 150|1100|
+med-3650|m3650|all 150|1100|
+med-3651|m3651|all 150|1100|
+med-3652|m3652|all 150|1100|
+med-3653|m3653|all 150|1100|
+med-3654|m3654|all 150|1100|
+med-3655|m3655|all 150|1100|
+med-3656|m3656|all 150|1100|
+med-3657|m3657|all 150|1100|
+med-3658|m3658|all 150|1100|
+med-3659|m3659|all 150|1100|
+med-3660|m3660|all 150|1100|
