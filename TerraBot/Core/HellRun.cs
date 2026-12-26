@@ -50,7 +50,9 @@ namespace TerraBot.Core
             for (int k = -30; k <= 30; k += 3) for (int h = 3; h <= 24; h += 3) if (Grid.InBounds(x + k, y - h) && !Grid.Solid(x + k, y - h)) open++;
             return open >= 125;   // of 168
         }
-        public override float Estimate(Spot s) => Deep.Cost(Main.UnderworldLayer + 40 - s.Y) + Math.Max(0, Math.Abs(s.X - column) - 60) * 5.4f;
+        public override float Estimate(Spot s) => Deep.Cost(Main.UnderworldLayer + 40 - s.Y) + Math.Max(0, Math.Abs(s.X - column) - 60) * 5.4f + Out(s.X);
+        /// <summary>How far it still is out of a stretch that didn't work.</summary>
+        float Out(int x) { foreach (var a in avoid) if (x >= a.X && x <= a.Y) return Math.Min(x - a.X, a.Y - x) * 4f + 40f; return 0f; }
         public override int Heading(Spot s) => Math.Sign(column - s.X);
         public override float Greed => 2.5f;
     }
@@ -72,7 +74,7 @@ namespace TerraBot.Core
         int following, givenUp;
         Camp camp; bool camped;
         int launchFails; bool launchEnd;
-        int errands, roof, planned, paceTicks, paceX;
+        int errands, roof, planned, paceTicks, paceX, paceWas;
         int fights;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
@@ -86,6 +88,28 @@ namespace TerraBot.Core
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
         public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45);
+
+        /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
+        const int Enough = 420;
+
+        readonly System.Collections.Generic.List<int> graves = new();
+        int search, areas, died, lastX;
+        /// <summary>While there is no bridge yet: dying again and again in one place, or finding no place at all, means somewhere else.</summary>
+        void Restless(Player p, Spot here)
+        {
+            if (done != null || Building != null) { search = 0; return; }
+            if (InHell(p) && !p.dead) search++;
+            bool cursed = false;
+            foreach (int g in graves) { int n = 0; foreach (int o in graves) if (Math.Abs(o - g) < 90) n++; if (n >= 3) { cursed = true; bad.Add(new Point(g - 60, g + 60)); graves.RemoveAll(o => Math.Abs(o - g) < 90); break; } }
+            if (!cursed && search < 60 * 75) return;
+            search = 0;
+            int mid = Main.maxTilesX / 2, half = Main.maxTilesX / 2 - 480;
+            // Far side, near side, and further out each time.
+            int far = Math.Min(half, 350 + 220 * (areas / 2));
+            column = mid + (areas++ % 2 == 0 == here.X < mid ? far : -far);
+            BotLog.Write($"{(cursed ? "keeps dying here" : "no good spot around here")}, heading for column {column}", true);
+            legs.Begin(new BankGoal(column, bad));
+        }
 
         /// <summary>Stuck for too long: try a bit to the side.</summary>
         public void GiveUp()
@@ -154,7 +178,18 @@ namespace TerraBot.Core
                 // and the edges of the world are where the jungle and the dungeon are.
                 column = here.X < Main.maxTilesX / 2 ? Main.maxTilesX / 2 - 300 : Main.maxTilesX / 2 + 300;
                 BotLog.Write($"going to the underworld around column {column} with {Pack.FillerCount(p)} blocks", true);
+                died = p.GetModPlayer<BotPlayer>().Runner.Deaths;
             }
+            int deathsNow = p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            if (deathsNow > died)
+            {
+                died = deathsNow;
+                if (lastX > 0) graves.Add(lastX);
+                // Long enough already: no walking back for the last bit.
+                if (Building != null && Building.Length >= Enough) { done = Building; Building = null; legs.Forget(); BotLog.Write($"died, but {done.Length} tiles of bridge will do", true); BotLog.Write($"bridge done after {ticks / 3600} min", true); }
+            }
+            if (!p.dead) lastX = InHell(p) ? here.X : 0;
+            Restless(p, here);
 
             if (Building != null && Building.Length > 30 && p.GetModPlayer<BotPlayer>().Runner.Deaths > deaths && resumes < 6)
             {
@@ -170,7 +205,7 @@ namespace TerraBot.Core
                 Doing = Building.Doing;
                 if (Building.Finished)
                 {
-                    if (Building.Complete) { done = Building; BotLog.Write($"bridge done after {ticks / 3600} min", true); }
+                    if (Building.Complete || Building.Length >= Enough) { if (!Building.Complete) BotLog.Write($"{Building.Length} tiles will do", true); done = Building; BotLog.Write($"bridge done after {ticks / 3600} min", true); }
                     else if (tries >= 6) { Finished = true; BotLog.Write("six bridges failed, giving up", true); }
                     else { quarry = 0; Elsewhere(bank); }
                     Building = null; legs.Forget();
@@ -189,7 +224,7 @@ namespace TerraBot.Core
                 return io;
             }
 
-            Ready = done != null && Fight == null && fights < 5 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.7f && NPC.AnyNPCs(NPCID.Guide);
+            Ready = done != null && Fight == null && fights < 5 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.55f && NPC.AnyNPCs(NPCID.Guide);
             if (done != null && Fight == null && Main.wofNPCIndex >= 0 && InHell(p) && !p.dead)
             {
                 fights++; BotLog.Write($"the Wall of Flesh woke up, {Dynamite(p)} dynamite, life {p.statLife}", true);
@@ -380,7 +415,7 @@ namespace TerraBot.Core
             }
             else if (++paceTicks >= 60 * 15)
             {
-                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge"); }
+                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge, deck {done.DeckAt(here.X)}, going {(walk > 0 ? "right" : "left")}"); if (Math.Abs(here.X - paceWas) < 25) BotLog.Map("again no progress on the bridge", here.X, here.Y, 16, 12); paceWas = here.X; }
                 paceTicks = 0; paceX = here.X;
             }
             // One that can't be reached (under the deck, inside a house) is not worth the rest of the day.

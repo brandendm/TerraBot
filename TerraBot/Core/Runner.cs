@@ -216,7 +216,7 @@ namespace TerraBot.Core
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
-                MaxNodes = 14000 << Math.Min(emptyPlans, 2),
+                MaxNodes = 14000 << (Want is BankGoal ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
                 Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(),
@@ -256,7 +256,7 @@ namespace TerraBot.Core
                 }
                 return;   // otherwise the next tick plans from scratch
             }
-            if (r.Steps.Count == 0 && r.Expanded <= 8 && !r.ReachesGoal && Village.Home(planStart.X, planStart.Y)) Village.LetOut();
+            if (r.Expanded <= 60 && !r.ReachesGoal && Village.Home(planStart.X, planStart.Y)) Village.LetOut();
             BotLog.Write($"plan {(planAppends ? "ahead " : "")}{planStart}->{r.End} steps={r.Steps.Count} nodes={r.Expanded} {r.Millis:0}ms goal={r.ReachesGoal}");
             // A partial path only counts if it ends up closer, otherwise it is just pacing back and forth.
             bool gains = r.ReachesGoal || (r.Steps.Count > 0 && Goal.Estimate(r.End) < Goal.Estimate(planStart) - 10f);

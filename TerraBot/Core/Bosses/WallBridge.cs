@@ -18,7 +18,7 @@ namespace TerraBot.Core.Bosses
         public int Falls { get; private set; }
         public int Recovered { get; private set; }
         /// <summary>The dynamite fight used 442 tiles at most.</summary>
-        const int Goal = 600;
+        const int Goal = 520;
         // Keep a record of built steps so descending the ramp is not mistaken for falling.
         readonly int[] floors=new int[Goal+1];
         int lastStep=-1, baseline;
