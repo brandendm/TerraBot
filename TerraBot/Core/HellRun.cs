@@ -357,8 +357,8 @@ namespace TerraBot.Core
         {
             io = default;
             if (windowRest > 0) { windowRest--; return false; }
-            NPC below = null;
-            if (Ready)
+            NPC below = null;   // before everything is ready it still lets the carrier up, where the doll can be picked up
+            if (OnDeck(done, here))
                 foreach (NPC n in Main.ActiveNPCs)
                     if (n.type == NPCID.VoodooDemon && Math.Abs(n.Center.X - p.Center.X) < Main.screenWidth / 2 && n.Center.Y > p.Bottom.Y + 8f && n.Center.Y - p.Center.Y < Main.screenHeight / 2) { below = n; break; }
             if (below == null) { windowTicks = 0; return false; }

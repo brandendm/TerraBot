@@ -45,7 +45,7 @@ namespace TerraBot.Core
     public class Market : IJob
     {
         public const int Sticks = 34;
-        readonly int patience; int ticks, waited, near;
+        readonly int patience; int ticks, waited, near, late; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "going shopping";
@@ -69,6 +69,44 @@ namespace TerraBot.Core
             return true;
         }
 
+        static long Price(Player p, NPC seller, int type)
+        {
+            p.currentShoppingSettings = Main.ShopHelper.GetShoppingSettings(p, seller);
+            if (Terraria.ModLoader.NPCShopDatabase.TryGetNPCShop(Terraria.ModLoader.NPCShopDatabase.GetShopName(seller.type), out var shop))
+                foreach (var e in shop.ActiveEntries)
+                    if (e.Item.type == type && System.Linq.Enumerable.All(e.Conditions, c => c.IsMet())) { p.GetItemExpectedPrice(new Item(type), out _, out long price); return price; }
+            return 0;
+        }
+
+        /// <summary>Healing potions and arrows from the Merchant, with whatever the dynamite left over. The hunt in hell can take an hour.</summary>
+        Inputs Groceries(Player p)
+        {
+            NPC seller = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Merchant) seller = n;
+            if (seller == null || ++late > 60 * 90) return End(seller == null ? "done shopping, no Merchant" : "done shopping, could not get to the Merchant");
+            Doing = "going to the Merchant";
+            int x = (int)(seller.Center.X / 16f), y = (int)(seller.Bottom.Y / 16f) - 1;
+            if (p.velocity.Y == 0f && Vector2.Distance(p.Center, seller.Center) < 80f)
+            {
+                if (++near <= 20) return default;
+                p.SetTalkNPC(seller.whoAmI);
+                long arrow = Price(p, seller, ItemID.WoodenArrow), drink = Price(p, seller, ItemID.LesserHealingPotion);
+                int arrows = 0, drinks = 0;
+                void Buy(int type, long price, int upTo, Func<int> have, ref int count, int lot)
+                {
+                    while (price > 0 && have() < upTo && p.BuyItem(price * lot)) { p.GetItem(p.whoAmI, new Item(type, lot), GetItemSettings.NPCEntityToPlayerInventorySettings); count += lot; }
+                }
+                Buy(ItemID.LesserHealingPotion, drink, 8, () => Pack.Count(p, i => i.healLife > 0 && i.potion), ref drinks, 1);
+                Buy(ItemID.WoodenArrow, arrow, 700, () => Pack.Count(p, i => i.ammo == AmmoID.Arrow), ref arrows, 50);
+                Buy(ItemID.LesserHealingPotion, drink, 20, () => Pack.Count(p, i => i.healLife > 0 && i.potion), ref drinks, 1);
+                p.SetTalkNPC(-1); Main.playerInventory = false;
+                BotLog.Write($"bought {drinks} healing potions and {arrows} arrows from the Merchant", true);
+                return End("done shopping");
+            }
+            near = 0;
+            if (Legs.Want is not SpotGoal g || Math.Abs(g.Target.X - x) > 4 || Math.Abs(g.Target.Y - y) > 4 || Legs.Finished) Legs.Begin(new SpotGoal(x, y, 3));
+            return Legs.Tick(p);
+        }
+
         void Trade(Player p, NPC seller)
         {
             p.SetTalkNPC(seller.whoAmI);
@@ -85,14 +123,15 @@ namespace TerraBot.Core
             while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
-            End("done shopping");
+            sticksDone = true; Legs.Forget();   // then on to the Merchant
         }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             ticks++;
             Legs.Stats = stats; Legs.Synchronous = sync;
-            if (Have(p) >= Sticks) return End("already stocked up");
+            if (Have(p) >= Sticks) sticksDone = true;
+            if (sticksDone) return Groceries(p);
             NPC seller = Seller();
             if (seller == null)
             {

@@ -12,7 +12,7 @@ for f in sorted(glob.glob(root + "/**/*.log", recursive=True)):
     g["bridge started"] += "building the bridge" in t; g["bridge done"] += "bridge done" in t
     g["guide dead"] += "Guide dead" in t
     out = f[:-4] + ".txt"; e = re.findall(r"errs=(\d+)", open(out, errors="replace").read()) if os.path.exists(out) else []; g["BROKEN"] += bool(e) and int(e[-1]) > 100   # the world stood still: this run proves nothing
-    g["bought"] += bool(re.search(r"bought [1-9]", t))
+    g["bought"] += bool(re.search(r"bought [1-9]\d* dynamite", t))
     g["wall fights"] += t.count("Wall drop"); g["wall won"] += "Wall of Flesh defeated" in t
     g["doll"] += "got the Guide Voodoo Doll" in t; g["ready"] += "ready for the Wall" in t
     m = re.search(r"ready for the Wall after (\d+)", t)

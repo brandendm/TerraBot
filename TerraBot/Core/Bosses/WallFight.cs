@@ -88,7 +88,7 @@ namespace TerraBot.Core.Bosses
         int launch, floor;
         bool Shaft(int x,int y)
         {
-            for(int i=1;i<=30;i++)
+            for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
             {
                 if(Grid.Lava(x,y+i))return true;
                 if(Grid.Blocks(x,y+i))break;
@@ -108,7 +108,7 @@ namespace TerraBot.Core.Bosses
                 else if(++wait>1200){End("Wall out of sight");return default;}
                 return new Inputs { Dir=Move(p,wall) };
             }
-            if(++elapsed>4500){End("launch timeout");return default;}
+            if(++elapsed>7200){End("launch timeout");return default;}
             int slot=Pack.Slot(p,i=>i.type==ItemID.GuideVoodooDoll);
             if(slot<0){End("missing doll");return default;}
             if(!NPC.AnyNPCs(NPCID.Guide)){End("missing Guide");return default;}
