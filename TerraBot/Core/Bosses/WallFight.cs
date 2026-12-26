@@ -93,7 +93,7 @@ namespace TerraBot.Core.Bosses
             // Start opening the gap before each leash change.
             // At 68% the Wall is still slow; 925 px makes a downward stick
             // fall short for a whole phase. Widen just before the real speed changes.
-            float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.53f?Math.Max(750,gap):hp>0.30f?900:925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
+            float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.62f?Math.Max(750,gap):925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
             if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
@@ -197,6 +197,7 @@ namespace TerraBot.Core.Bosses
         {
             public Vector2 Position, Velocity;
             public int Width, Height, Damage;
+            public bool Shot;
         }
         readonly List<Threat> dangers = new();
         static bool OnScreen(Player p,Vector2 c,int w,int h)
@@ -211,7 +212,7 @@ namespace TerraBot.Core.Bosses
                 if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
                     Vector2.DistanceSquared(q.Center,p.Center)<420f*420f)
                     dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
-                        Width=q.width,Height=q.height,Damage=q.damage});
+                        Width=q.width,Height=q.height,Damage=q.damage,Shot=true});
             foreach(var n in Main.ActiveNPCs)
                 if(!n.friendly && n.damage>0 && !IsBossPart(n) &&
                     OnScreen(p,n.Center,n.width,n.height) && Vector2.DistanceSquared(n.Center,p.Center)<170f*170f)
@@ -220,7 +221,7 @@ namespace TerraBot.Core.Bosses
         }
         // Only examine short, legal movements. Predict the visible project's crossing
         // of our hitbox, not the Wall's internal firing timers.
-        float HopRisk(Player p,int dir,int hold)
+        float HopRisk(Player p,int dir,int hold,bool shotsOnly=false)
         {
             var stats=new MoveStats { MaxRun=p.maxRunSpeed, AccRun=Math.Max(p.accRunSpeed,p.maxRunSpeed),
                 Accel=p.runAcceleration,Slow=p.runSlowdown };
@@ -234,6 +235,7 @@ namespace TerraBot.Core.Bosses
                 if(t<safe)continue;
                 foreach(var e in dangers)
                 {
+                    if(shotsOnly && !e.Shot)continue;
                     var pos=e.Position+e.Velocity*(t+1);
                     if(pos.X<g.Pos.X+Ghost.W+4 && pos.X+e.Width>g.Pos.X-4 &&
                         pos.Y<g.Pos.Y+Ghost.H+4 && pos.Y+e.Height>g.Pos.Y-4)
@@ -264,9 +266,9 @@ namespace TerraBot.Core.Bosses
                 Main.GameUpdateCount%3!=0)return 0;
             LookAtDangers(p);
             if(dangers.Count==0)return 0;
-            float plain=HopRisk(p,dir,0);
+            float plain=HopRisk(p,dir,0,true);
             if(plain<7 || plain>=1000)return 0;
-            int best=0;float cost=plain;
+            int best=0;float cost=HopRisk(p,dir,0);
             foreach(int h in new[]{3,8,14})
             {
                 float r=HopRisk(p,dir,h)+2+h*.12f;
@@ -345,7 +347,7 @@ namespace TerraBot.Core.Bosses
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
             // Do not spend the first sticks outside their useful fuse range.
             float hp=(float)wall.life/wall.lifeMax;
-            float maxGap=f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.53f?825:hp>0.30f?940:955) : (hp>0.84f?755:955);
+            float maxGap=f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.62f?825:955) : (hp>0.84f?755:955);
             if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
             if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
@@ -355,11 +357,17 @@ namespace TerraBot.Core.Bosses
                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
                     {canThrow=false;break;}
             NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?105:245):null;
+            if(canThrow && threat?.type!=NPCID.Hellbat)threat=null;
             if(threat!=null && Pack.BowSlot(p)>=0)canThrow=false;
             Vector2 aim;
             if(canThrow)
             {
                 float rise=fuse?f.Rise:145;
+                // At long range against the still-slow Wall, loft the stick instead
+                // of stopping it on the deck with a steep downward throw.
+                if(f.Weapon==ItemID.Dynamite && hp>0.50f && behind>820 &&
+                    Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
+                    rise=behind>890?45:15;
                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
             }
             else

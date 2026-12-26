@@ -1,0 +1,49 @@
+group,seed,rep,result,initial_life,initial_sticks,seconds,end_life,end_sticks,wall_left,damage,dmg_by_cause,life_per_s,dmg_per_stick,gap75,gap50,gap25,gap10
+wall-candidate-1,303,1,win,125,32,33.85,85,1,0,125,Eye Laser:70;Demon Sickle:36;Leech:19,3.69,258.1,750,786,917,933
+wall-candidate-1,303,2,loss,180,32,28.5,100,32,8000,291,The Hungry:167;Bone Serpent:86;Wall of Flesh:38,10.21,,,,,
+wall-candidate-1,303,3,loss,145,32,38.33,100,13,3297,207,The Hungry:159;Eye Laser:48,5.4,247.5,740,683,,
+wall-candidate-1,303,4,win,167,32,37.68,103,0,0,173,Eye Laser:102;The Hungry:53;Leech:18,4.59,250.0,741,894,924,
+wall-candidate-1,612,1,loss,196,32,53.67,100,14,1736,216,The Hungry:99;Eye Laser:98;Leech:19,4.02,348.0,748,776,924,
+wall-candidate-1,612,2,win,163,32,26.68,66,7,0,98,Eye Laser:98,3.67,320.0,749,773,903,923
+wall-candidate-1,612,3,win,196,32,54.05,100,9,0,213,Eye Laser:154;The Hungry:59,3.94,347.8,736,776,889,923
+wall-candidate-1,612,4,loss,136,32,34.3,100,17,2199,173,The Hungry:101;Eye Laser:64;Lava Slime:8,5.04,386.7,779,812,,
+wall-candidate-1,613,1,win,200,32,35.63,43,5,0,158,Eye Laser:158,4.43,296.3,791,793,915,904
+wall-candidate-1,613,2,win,162,32,29.43,101,9,0,66,Eye Laser:66,2.24,347.8,740,826,938,896
+wall-candidate-1,613,3,win,200,32,33.02,86,9,0,134,The Hungry:72;Eye Laser:62,4.06,347.8,610,784,923,923
+wall-candidate-1,613,4,win,157,32,24.52,58,7,0,100,Eye Laser:84;Bone Serpent:16,4.08,320.0,752,826,908,919
+wall-candidate-2,303,5,win,180,32,36.15,183,0,0,105,Eye Laser:78;Bone Serpent:27,2.9,250.0,745,843,919,868
+wall-candidate-2,303,6,win,167,32,36.55,173,2,0,96,Eye Laser:76;Lava Slime:20,2.63,266.7,743,774,914,887
+wall-candidate-2,303,7,loss,180,32,39.32,100,13,2705,243,The Hungry:171;Eye Laser:72,6.18,278.7,749,802,,
+wall-candidate-2,303,8,loss,180,32,39.23,100,16,2935,264,The Hungry:222;Eye Laser:42,6.73,316.6,752,779,,
+wall-candidate-2,612,5,loss,196,32,40.95,100,16,2164,220,Eye Laser:118;The Hungry:102,5.37,364.8,753,817,,
+wall-candidate-2,612,6,loss,176,32,47.22,100,13,726,197,Eye Laser:114;The Hungry:51;Leech:32,4.17,382.8,770,788,924,790
+wall-candidate-2,612,7,win,181,32,47.35,75,4,0,116,Eye Laser:116,2.45,285.7,754,897,924,913
+wall-candidate-2,612,8,loss,196,32,40.48,100,16,2807,224,Eye Laser:118;The Hungry:106,5.53,324.6,742,825,,
+wall-candidate-2,613,5,win,195,32,30.48,142,7,0,78,Eye Laser:78,2.56,320.0,753,748,872,
+wall-candidate-2,613,6,loss,200,32,34.35,100,22,6446,201,Eye Laser:64;Demon Sickle:62;Bone Serpent:49;Demon:26,5.85,155.4,,,,
+wall-candidate-2,613,7,win,200,32,30.35,116,9,0,84,Eye Laser:84,2.77,347.8,743,765,887,
+wall-candidate-2,613,8,win,200,32,31.78,76,8,0,124,Eye Laser:98;Hellbat:26,3.9,333.3,749,760,865,885
+wall-candidate-3,303,10,win,152,32,41.97,92,0,0,157,Eye Laser:72;The Hungry:45;Bone Serpent:40,3.74,250.0,739,829,922,915
+wall-candidate-3,303,11,win,180,32,37.52,112,0,0,60,Eye Laser:60,1.6,250.0,745,896,924,928
+wall-candidate-3,303,12,win,158,32,35.38,104,1,0,65,Eye Laser:48;Leech:17,1.84,258.1,740,900,925,884
+wall-candidate-3,303,9,win,180,32,48.9,100,5,0,290,The Hungry:217;Eye Laser:60;Leech:13,5.93,296.3,751,889,920,
+wall-candidate-3,612,10,loss,159,32,34.45,100,17,3080,172,Bone Serpent:140;Eye Laser:32,4.99,328.0,767,827,,
+wall-candidate-3,612,11,win,196,32,52.12,100,9,0,204,Eye Laser:126;The Hungry:60;Leech:18,3.91,347.8,736,776,876,
+wall-candidate-3,612,12,win,196,32,54.17,100,8,0,207,Eye Laser:134;Hellbat:60;Leech:13,3.82,333.3,741,819,925,
+wall-candidate-3,612,9,loss,196,32,32.22,100,20,4369,229,The Hungry:156;Eye Laser:48;Hellbat:25,7.11,302.6,736,,,
+wall-candidate-3,613,10,win,149,32,29.82,96,8,0,58,Eye Laser:44;Bone Serpent:14,1.95,333.3,734,834,922,890
+wall-candidate-3,613,11,win,200,32,32.1,85,10,0,116,Eye Laser:116,3.61,363.6,779,769,907,907
+wall-candidate-3,613,12,win,174,32,34.82,56,6,0,134,Eye Laser:108;The Hungry:26,3.85,307.7,745,788,894,922
+wall-candidate-3,613,9,win,200,32,37.02,4,7,0,196,Demon Sickle:72;Eye Laser:64;Demon:49;Lava Slime:11,5.29,320.0,742,797,922,914
+wall-candidate-4,303,13,win,157,32,37.83,130,3,0,113,Eye Laser:92;The Hungry:21,2.99,275.9,747,768,925,912
+wall-candidate-4,303,14,win,180,32,41.58,89,2,0,196,Eye Laser:90;The Hungry:63;Hellbat:25;Leech:18,4.71,266.7,739,896,919,910
+wall-candidate-4,303,15,loss,180,32,39.3,100,13,2975,250,The Hungry:178;Eye Laser:72,6.36,264.5,735,792,,
+wall-candidate-4,303,16,win,180,32,36.02,189,3,0,81,Burning Sphere:49;Eye Laser:32,2.25,275.9,737,810,924,903
+wall-candidate-4,612,13,loss,200,32,50.38,100,14,2262,205,Eye Laser:146;Leech:59,4.07,318.8,735,789,,
+wall-candidate-4,612,14,loss,196,32,41.22,100,18,3443,239,Eye Laser:106;Bone Serpent:78;The Hungry:55,5.8,325.5,747,709,,
+wall-candidate-4,612,15,loss,196,32,47.68,100,15,3572,225,Eye Laser:114;The Hungry:111,4.72,260.5,736,783,,
+wall-candidate-4,612,16,loss,185,32,44.45,100,18,3194,212,Eye Laser:110;The Hungry:102,4.77,343.3,726,816,,
+wall-candidate-4,613,13,loss,200,32,41.68,100,14,2270,214,Eye Laser:84;Hellbat:60;The Hungry:42;Bone Serpent:28,5.13,318.3,685,628,,
+wall-candidate-4,613,14,win,200,32,32.78,73,9,0,128,Eye Laser:128,3.9,347.8,746,802,909,928
+wall-candidate-4,613,15,win,171,32,27.83,99,8,0,88,Eye Laser:88,3.16,333.3,746,781,924,851
+wall-candidate-4,613,16,win,200,32,34.03,30,6,0,170,Hellbat:90;Eye Laser:64;Lava Slime:16,5.0,307.7,756,764,924,916

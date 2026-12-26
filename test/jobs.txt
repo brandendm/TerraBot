@@ -1,9 +1,9 @@
-# Match 48 exact main 0.9.7 first fights against 48 candidate first fights, 2 shards/8 jobs
-wall-control-1|303-bridge|multi wall-control-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|control
-wall-candidate-1|303-bridge|multi wall-candidate-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|candidate
-wall-control-2|303-bridge|multi wall-control-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|control
-wall-candidate-2|303-bridge|multi wall-candidate-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|candidate
-wall-control-3|303-bridge|multi wall-control-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|control
-wall-candidate-3|303-bridge|multi wall-candidate-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|candidate
-wall-control-4|303-bridge|multi wall-control-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|control
-wall-candidate-4|303-bridge|multi wall-candidate-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|candidate
+# 48 stock and 48 v2; same seeds/reps, alternate variants between shards.
+wall-v2-control-1|303-bridge|multi wall-v2-control-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-v2-candidate-1|303-bridge|multi wall-v2-candidate-1 4 hunt 1 4 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-v2-candidate-2|303-bridge|multi wall-v2-candidate-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-v2-control-2|303-bridge|multi wall-v2-control-2 4 hunt 5 8 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-v2-control-3|303-bridge|multi wall-v2-control-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|control
+wall-v2-candidate-3|303-bridge|multi wall-v2-candidate-3 4 hunt 9 12 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-v2-candidate-4|303-bridge|multi wall-v2-candidate-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|candidate
+wall-v2-control-4|303-bridge|multi wall-v2-control-4 4 hunt 13 16 303-bridge,612-bridge,613-bridge|600||wake|control
