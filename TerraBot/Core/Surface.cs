@@ -31,7 +31,7 @@ namespace TerraBot.Core
             return -1;
         }
 
-        public bool Tick(Player p, in MoveStats stats, ref Inputs io)
+        public bool Tick(Player p, in MoveStats stats, ref Inputs io, Runner legs = null)
         {
             Spot here = Runner.Where(p);
             int pick = Pack.BestPick(p);
@@ -45,6 +45,13 @@ namespace TerraBot.Core
                     if (k != 0 && (Grid.Blocks(here.X + k, here.Y) || Grid.Blocks(here.X + k + 1, here.Y) || Grid.Blocks(here.X + k, here.Y - 1) || Grid.Blocks(here.X + k + 1, here.Y - 1))) continue;
                     int r = Rise(here.X + k, here.Y, p.inventory[pick].pick);
                     if (r >= 0 && r + System.Math.Abs(k) < cost) { cost = r + System.Math.Abs(k); best = here.X + k; }
+                }
+                // Swimming on is quicker as long as the path comes out before the air is gone. Building up takes about forty ticks a row.
+                if (best >= 0 && Tune.Breath > 0f && legs != null && p.breath > p.breathMax * 0.15f)
+                {
+                    int dry = legs.DryIn(), left = Runner.AirLeft(p);
+                    if (dry * 1.3f + 100f < left && dry < cost * 45 + 60) return false;
+                    if (dry * 1.3f + 100f < left && left > cost * 60 + 420) return false;
                 }
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;

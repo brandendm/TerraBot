@@ -206,7 +206,8 @@ namespace TerraBot.Core
             int melee = Pack.MeleeSlot(p), bow = Pack.BowSlot(p);
             float reach = melee < 0 ? 0f : p.inventory[melee].useStyle == ItemUseStyleID.Rapier ? 46f : 52f;
             // With a bow and arrows, stay out of arm's reach business: a swing locks it in place next to the enemy and hits for less.
-            if (bow >= 0) reach = Math.Min(reach, Tune.Swing);
+            // Unless the sword is simply the better weapon: then whatever comes close gets that.
+            if (bow >= 0 && !(Tune.Blade > 0f && melee >= 0 && Better(p, p.inventory[melee], p.inventory[bow], target, ref reach))) reach = Math.Min(reach, Tune.Swing);
             int slot = gap < reach && melee >= 0 ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
             if (slot < 0) return false;
             Item it = p.inventory[slot];
@@ -214,6 +215,22 @@ namespace TerraBot.Core
             io.Aim = slot == bow ? Lead(p, target, it) : target.Center;
             io.Use = ready && (it.autoReuse || p.releaseUseItem);
             return true;
+        }
+
+        /// <summary>Damage per second after defense, up close: is the sword worth it? A longer blade reaches further.</summary>
+        static bool Better(Player p, Item sword, Item bow, NPC n, ref float reach)
+        {
+            if (sword.pick > 0 || sword.axe > 0 || sword.noMelee || p.HasBuff(Terraria.ID.BuffID.Burning)) return false;
+            int arrow = 0;
+            for (int i = 54; i < 58 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
+            for (int i = 0; i < 54 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
+            float Rate(float damage, int every) => Math.Max(1f, damage - n.defense * 0.5f) * 60f / Math.Max(1, every);
+            float cut = Rate(p.GetWeaponDamage(sword), sword.useAnimation), shot = Rate(p.GetWeaponDamage(bow) + arrow, bow.useTime);
+            if (sword.useStyle == ItemUseStyleID.Swing) reach = Math.Max(40f, sword.width * sword.scale * p.GetAdjustedItemScale(sword) / Math.Max(0.01f, sword.scale) + 14f);
+            // A swing hits everything in front, and knocks it back.
+            int close = 0;
+            foreach (NPC o in Main.ActiveNPCs) if (!o.friendly && o.damage > 0 && !o.dontTakeDamage && Vector2.Distance(o.Center, p.Center) - o.width * 0.5f < reach) close++;
+            return cut * Math.Max(1, close) > shot * 1.15f;
         }
 
         /// <summary>Where to point so the arrow and the target arrive together. Arrows fly flat for 15 ticks, then drop.</summary>

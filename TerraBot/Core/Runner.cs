@@ -147,7 +147,7 @@ namespace TerraBot.Core
             Spot here = Where(p);
             CollectPlan(p, here);
             bool noAir = Grid.HeadUnder(here.X, here.Y);
-            if (Goal is not AirGoal && noAir && p.breath < p.breathMax * 0.75f)
+            if (Goal is not AirGoal && noAir && NeedsAir(p))
             {
                 if (Goal is not RestockGoal) mainGoal = Goal;
                 Goal = new AirGoal();
@@ -202,6 +202,23 @@ namespace TerraBot.Core
             Watch(p, here);
             if (p.statLife < p.statLifeMax2 * 0.4f && p.potionDelay == 0) io.Heal = true;
             return io;
+        }
+
+        /// <summary>Ticks until the path it is on gets the head out of the water. Very many if it doesn't.</summary>
+        public int DryIn()
+        {
+            float t = 0f;
+            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Cost; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
+            return 99999;
+        }
+        /// <summary>Air left, in ticks: one breath every seven.</summary>
+        public static int AirLeft(Player p) => p.breath * 7;
+        /// <summary>Time to look for air? Not while the way ahead comes out in time.</summary>
+        public bool NeedsAir(Player p)
+        {
+            if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
+            if (p.breath >= p.breathMax * 0.75f) return false;
+            return p.breath < p.breathMax * 0.2f || DryIn() * 1.3f + 150f > AirLeft(p);
         }
 
         // ---- planning ----

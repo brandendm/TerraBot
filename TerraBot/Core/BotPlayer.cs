@@ -264,7 +264,7 @@ namespace TerraBot.Core
             Trail();
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
             if (HotFeet(ref io)) { Doing = "off the hot floor"; wasInterrupted = true; return io; }
-            if (Tune.Air > 0f && Air.Tick(Player, seen, ref io)) { Doing = Air.Doing; wasInterrupted = true; return io; }
+            if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
 

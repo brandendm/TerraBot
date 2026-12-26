@@ -73,7 +73,7 @@ namespace TerraBot.Core
             if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
 
             // Air before anything else: let the legs find some, and forget about whatever is down here.
-            if (Grid.HeadUnder(here.X, here.Y) && p.breath < p.breathMax * 0.75f || legs.Goal is AirGoal)
+            if (Grid.HeadUnder(here.X, here.Y) && legs.NeedsAir(p) || legs.Goal is AirGoal)
             {
                 if (hasTarget) Drop();
                 if (legs.Goal is not AirGoal) legs.Begin(new AirGoal());
@@ -86,10 +86,23 @@ namespace TerraBot.Core
             int crystal = Pack.Slot(p, i => i.type == ItemID.LifeCrystal);
             if (crystal >= 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && ground)
             {
+                if (Doing != "using a life crystal") BotLog.Write("got a life crystal", true);
                 Doing = "using a life crystal";
                 if (Pack.Hold(p, crystal)) io.Use = p.releaseUseItem;
                 return io;
             }
+
+            // A broken crystal still lies there: it isn't had until it is in the bag.
+            if (p.chest < 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && Dropped(p) is Item heart)
+            {
+                Doing = "picking up a life crystal";
+                if (++fetching > 60 * 25) { fetching = 0; left.Add(heart.whoAmI); BotLog.Write("can't get to that life crystal", true); legs.Forget(); return io; }
+                if (Vector2.Distance(heart.Center, p.Center) < 44f && ground && fetching % 45 == 44) Stash.TossOne(p);   // on top of it and still not picked up: the bag is full
+                int hx = (int)(heart.Center.X / 16f), hy = (int)(heart.Center.Y / 16f);
+                if (legs.Want is not SpotGoal hg || Math.Abs(hg.Target.X - hx) > 1 || Math.Abs(hg.Target.Y - hy) > 1 || legs.Finished) legs.Begin(new SpotGoal(hx, hy, 1));
+                return legs.Tick(p);
+            }
+            if (fetching > 0) { fetching = 0; legs.Forget(); }
 
             if (p.chest >= 0) { EmptyChest(p); return io; }
 
@@ -261,9 +274,21 @@ namespace TerraBot.Core
             hasTarget = false; legs.Forget();
         }
 
+        int fetching; readonly HashSet<int> left = new();
+        Item Dropped(Player p)
+        {
+            for (int i = 0; i < Main.maxItems; i++)
+            {
+                Item it = Main.item[i];
+                if (!it.active || it.type != ItemID.LifeCrystal) { left.Remove(i); continue; }
+                if (!left.Contains(i) && Math.Abs(it.Center.X - p.Center.X) < 900f && Math.Abs(it.Center.Y - p.Center.Y) < 520f && !Grid.BadLiquid((int)(it.Center.X / 16f), (int)(it.Center.Y / 16f))) return it;
+            }
+            return null;
+        }
+
         void Got()
         {
-            if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("got a life crystal", true); }
+            if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("broke a life crystal loose", true); }
             else if (targetTile == TileID.Pots) Pots++;
             else OreMined++;
             // Ore comes in veins: look again straight away.
