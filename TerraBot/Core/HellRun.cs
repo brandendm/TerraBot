@@ -603,17 +603,17 @@ namespace TerraBot.Core
                 foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                 {
                     var r = new Point(q.X + dx, q.Y + dy);
-                    if (Math.Abs(r.X - c.X) > w || Math.Abs(r.Y - c.Y) > h || !Grid.InBounds(r.X, r.Y) || Grid.Blocks(r.X, r.Y) || Grid.Platform(r.X, r.Y) || r.Y == done.DeckAt(r.X) || !air.Add(r)) continue;
+                    if (Math.Abs(r.X - c.X) > w || Math.Abs(r.Y - c.Y) > h || !Grid.InBounds(r.X, r.Y) || Grid.Blocks(r.X, r.Y) || r.Y == done.DeckAt(r.X) || !air.Add(r)) continue;
                     flood.Enqueue(r);
                 }
             }
         }
 
-        const int Pane = 8;
+        int Pane = 8;
         /// <summary>Busy putting the window in. Hands off the bow, except for what is right on top of it.</summary>
         public bool Glazing => glazing > 0 || Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
         readonly System.Collections.Generic.List<int> blind = new(); int noShot;
-        int stretch, stretchX, paceLo, paceHi;
+        int lastNoPane; int stretch, stretchX, paceLo, paceHi;
         int windowAt, windowTicks, windowRest; bool windowDone;
         /// <summary>
         /// A Voodoo Demon that got under the bridge can't come up and can't be hit. So eight blocks of the deck become platforms:
@@ -647,7 +647,7 @@ namespace TerraBot.Core
                 {
                     if (done.DeckAt(x + k) != y || !Grid.Support(x + k, y)) return false;
                     for (int h = 1; h <= 3; h++) if (Grid.Blocks(x + k, y - h)) return false;
-                    for (int h = 1; h <= 5 && k >= 0 && k < Pane; h++) if (Grid.Blocks(x + k, y + h)) return false;
+                    for (int h = 1; h <= (Pane == 8 ? 5 : 3) && k >= 0 && k < Pane; h++) if (Grid.Blocks(x + k, y + h)) return false;
                 }
                 return true;
             }
@@ -656,9 +656,10 @@ namespace TerraBot.Core
                 windowAt = 0; windowDone = false;
                 // Right over it: it presses up against the deck and comes through by itself.
                 int over = Pinned(below) ? (int)(below.Center.X / 16f) - Pane / 2 : here.X;
-                Flood(below); bool Opens(int x) => air.Contains(new Point(x + 3, done.DeckAt(x) + 2)) && air.Contains(new Point(x + 5, done.DeckAt(x) + 2));
-                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k) && Opens(over + k)) windowAt = over + k; else if (Fits(over - k) && Opens(over - k)) windowAt = over - k; }
-                if (windowAt == 0) { if (blind.Count > 0) Leave(); else windowRest = 900; return false; }
+                Flood(below); bool Opens(int x) => air.Contains(new Point(x + 3, done.DeckAt(x) + 2)) && air.Contains(new Point(x + 1, done.DeckAt(x) + 2));
+                // Eight wide where there is room, five where there isn't.
+                foreach (int wide in new[] { 8, 5 }) { Pane = wide; for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k) && Opens(over + k)) windowAt = over + k; else if (Fits(over - k) && Opens(over - k)) windowAt = over - k; } if (windowAt != 0) break; }
+                if (windowAt == 0) { if (blind.Count > 0) Leave(); else { windowRest = 90; if (ticks - lastNoPane > 1200) { lastNoPane = ticks; int fit = 0, opens = 0; for (int q = here.X - 90; q < here.X + 90; q++) { if (Fits(q)) fit++; if (Opens(q)) opens++; } BotLog.Write($"no place for a window near {here}, Voodoo Demon at {(int)(below.Center.X / 16f)},{(int)(below.Center.Y / 16f)}, {fit} fit, {opens} open, air {air.Count}, blind {blind.Count}, over {over}"); } } return false; }
                 foreach (int g in finished) if (Math.Abs(g - windowAt) < 35 && !blind.Exists(o => Math.Abs(o - g) < Pane) && Grid.Platform(g + 2, done.DeckAt(g)) && Opens(g - 1)) { windowAt = g - 1; break; }
                 BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
             }

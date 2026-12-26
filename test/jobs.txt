@@ -1,71 +1,61 @@
-# 0.10.3: off hellstone floors, more wood for a second village, more patience for the Demolitionist
-all-4801|4801|all 150|1100|
-all-4802|4802|all 150|1100|
-all-4803|4803|all 150|1100|
-all-4804|4804|all 150|1100|
-all-4805|4805|all 150|1100|
-all-4806|4806|all 150|1100|
-all-4807|4807|all 150|1100|
-all-4808|4808|all 150|1100|
-all-4809|4809|all 150|1100|
-all-4810|4810|all 150|1100|
-all-4811|4811|all 150|1100|
-all-4812|4812|all 150|1100|
-all-4813|4813|all 150|1100|
-all-4814|4814|all 150|1100|
-all-4815|4815|all 150|1100|
-all-4816|4816|all 150|1100|
-all-4817|4817|all 150|1100|
-all-4818|4818|all 150|1100|
-all-4819|4819|all 150|1100|
-all-4820|4820|all 150|1100|
-all-4821|4821|all 150|1100|
-all-4822|4822|all 150|1100|
-all-4823|4823|all 150|1100|
-all-4824|4824|all 150|1100|
-all-4825|4825|all 150|1100|
-all-4826|4826|all 150|1100|
-all-4827|4827|all 150|1100|
-all-4828|4828|all 150|1100|
-all-4829|4829|all 150|1100|
-all-4830|4830|all 150|1100|
-all-4831|4831|all 150|1100|
-all-4832|4832|all 150|1100|
-all-4833|4833|all 150|1100|
-all-4834|4834|all 150|1100|
-all-4835|4835|all 150|1100|
-all-4836|4836|all 150|1100|
-all-4837|4837|all 150|1100|
-all-4838|4838|all 150|1100|
-all-4839|4839|all 150|1100|
-all-4840|4840|all 150|1100|
-all-4841|4841|all 150|1100|
-all-4842|4842|all 150|1100|
-all-4843|4843|all 150|1100|
-all-4844|4844|all 150|1100|
-all-4845|4845|all 150|1100|
-all-4846|4846|all 150|1100|
-all-4847|4847|all 150|1100|
-all-4848|4848|all 150|1100|
-all-4849|4849|all 150|1100|
-all-4850|4850|all 150|1100|
-med-3621|m3621|all 150|1100|
-med-3622|m3622|all 150|1100|
-med-3623|m3623|all 150|1100|
-med-3624|m3624|all 150|1100|
-med-3625|m3625|all 150|1100|
-med-3626|m3626|all 150|1100|
-med-3627|m3627|all 150|1100|
-med-3628|m3628|all 150|1100|
-med-3629|m3629|all 150|1100|
-med-3630|m3630|all 150|1100|
-med-3631|m3631|all 150|1100|
-med-3632|m3632|all 150|1100|
-med-3633|m3633|all 150|1100|
-med-3634|m3634|all 150|1100|
-med-3635|m3635|all 150|1100|
-med-3636|m3636|all 150|1100|
-med-3637|m3637|all 150|1100|
-med-3638|m3638|all 150|1100|
-med-3639|m3639|all 150|1100|
-med-3640|m3640|all 150|1100|
+# Doll hunt from finished bridges with more places for a window
+win-1|303-bridge|multi win-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800||
+win-2|303-bridge|multi win-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800||
+win-3|303-bridge|multi win-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800||
+win-4|303-bridge|multi win-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800||
+win-5|303-bridge|multi win-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800||
+win-6|303-bridge|multi win-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800||
+win-7|303-bridge|multi win-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800||
+win-8|303-bridge|multi win-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800||
+win-9|303-bridge|multi win-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800||
+win-10|303-bridge|multi win-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800||
+win-11|303-bridge|multi win-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800||
+win-12|303-bridge|multi win-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800||
+win-13|303-bridge|multi win-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800||
+win-14|303-bridge|multi win-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800||
+win-15|303-bridge|multi win-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800||
+win-16|303-bridge|multi win-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800||
+win-17|303-bridge|multi win-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800||
+win-18|303-bridge|multi win-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800||
+win-19|303-bridge|multi win-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800||
+win-20|303-bridge|multi win-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800||
+win-21|303-bridge|multi win-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800||
+win-22|303-bridge|multi win-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800||
+win-23|303-bridge|multi win-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800||
+win-24|303-bridge|multi win-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800||
+win-25|303-bridge|multi win-25 30 hunt 145 145 303-bridge,612-bridge,613-bridge|800||
+win-26|303-bridge|multi win-26 30 hunt 146 146 303-bridge,612-bridge,613-bridge|800||
+win-27|303-bridge|multi win-27 30 hunt 147 147 303-bridge,612-bridge,613-bridge|800||
+win-28|303-bridge|multi win-28 30 hunt 148 148 303-bridge,612-bridge,613-bridge|800||
+win-29|303-bridge|multi win-29 30 hunt 149 149 303-bridge,612-bridge,613-bridge|800||
+win-30|303-bridge|multi win-30 30 hunt 150 150 303-bridge,612-bridge,613-bridge|800||
+win-31|303-bridge|multi win-31 30 hunt 151 151 303-bridge,612-bridge,613-bridge|800||
+win-32|303-bridge|multi win-32 30 hunt 152 152 303-bridge,612-bridge,613-bridge|800||
+win-33|303-bridge|multi win-33 30 hunt 153 153 303-bridge,612-bridge,613-bridge|800||
+win-34|303-bridge|multi win-34 30 hunt 154 154 303-bridge,612-bridge,613-bridge|800||
+win-35|303-bridge|multi win-35 30 hunt 155 155 303-bridge,612-bridge,613-bridge|800||
+win-36|303-bridge|multi win-36 30 hunt 156 156 303-bridge,612-bridge,613-bridge|800||
+win-37|303-bridge|multi win-37 30 hunt 157 157 303-bridge,612-bridge,613-bridge|800||
+win-38|303-bridge|multi win-38 30 hunt 158 158 303-bridge,612-bridge,613-bridge|800||
+win-39|303-bridge|multi win-39 30 hunt 159 159 303-bridge,612-bridge,613-bridge|800||
+win-40|303-bridge|multi win-40 30 hunt 160 160 303-bridge,612-bridge,613-bridge|800||
+win-41|303-bridge|multi win-41 30 hunt 161 161 303-bridge,612-bridge,613-bridge|800||
+win-42|303-bridge|multi win-42 30 hunt 162 162 303-bridge,612-bridge,613-bridge|800||
+win-43|303-bridge|multi win-43 30 hunt 163 163 303-bridge,612-bridge,613-bridge|800||
+win-44|303-bridge|multi win-44 30 hunt 164 164 303-bridge,612-bridge,613-bridge|800||
+win-45|303-bridge|multi win-45 30 hunt 165 165 303-bridge,612-bridge,613-bridge|800||
+win-46|303-bridge|multi win-46 30 hunt 166 166 303-bridge,612-bridge,613-bridge|800||
+win-47|303-bridge|multi win-47 30 hunt 167 167 303-bridge,612-bridge,613-bridge|800||
+win-48|303-bridge|multi win-48 30 hunt 168 168 303-bridge,612-bridge,613-bridge|800||
+win-49|303-bridge|multi win-49 30 hunt 169 169 303-bridge,612-bridge,613-bridge|800||
+win-50|303-bridge|multi win-50 30 hunt 170 170 303-bridge,612-bridge,613-bridge|800||
+win-51|303-bridge|multi win-51 30 hunt 171 171 303-bridge,612-bridge,613-bridge|800||
+win-52|303-bridge|multi win-52 30 hunt 172 172 303-bridge,612-bridge,613-bridge|800||
+win-53|303-bridge|multi win-53 30 hunt 173 173 303-bridge,612-bridge,613-bridge|800||
+win-54|303-bridge|multi win-54 30 hunt 174 174 303-bridge,612-bridge,613-bridge|800||
+win-55|303-bridge|multi win-55 30 hunt 175 175 303-bridge,612-bridge,613-bridge|800||
+win-56|303-bridge|multi win-56 30 hunt 176 176 303-bridge,612-bridge,613-bridge|800||
+win-57|303-bridge|multi win-57 30 hunt 177 177 303-bridge,612-bridge,613-bridge|800||
+win-58|303-bridge|multi win-58 30 hunt 178 178 303-bridge,612-bridge,613-bridge|800||
+win-59|303-bridge|multi win-59 30 hunt 179 179 303-bridge,612-bridge,613-bridge|800||
+win-60|303-bridge|multi win-60 30 hunt 180 180 303-bridge,612-bridge,613-bridge|800||
