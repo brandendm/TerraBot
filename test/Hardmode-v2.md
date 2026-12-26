@@ -1,0 +1,53 @@
+# Hardmode gear route — V2 benchmark
+
+Code commit: `234965d4ca61fd6639ec47889cdb7cd5a78f2c77` (base main 0.10.4).
+
+- 20 independent checkpoint runs; five repetitions on each of four completed bridge worlds; normal enemy spawning. Test-only Hardmode flag and guaranteed Pwnhammer drop; no other materials or gear supplied. First death ends the run.
+- V1: 0/20 complete, 19 deaths, one stage timeout. V2: 0/20 complete, 20 deaths, zero harness errors. All 40 collected the hammer.
+- V2: 13/20 obtained Hellstone, best 37/60, mean 10.3. No obsidian or Hellstone bars obtained. Median time from entry into Molten stage to death 126.22 game seconds. All future stages remain unverified.
+- Main bottleneck: 45% Silver Pickaxes and 3–5 starting bombs (or fewer), no Molten pickaxe, and high enemy pressure while resupplying. The V2 job only buys supplies from a visible NPC using normal shop payment. It does not conjure missing resources or intentionally die to return home.
+
+Raw CI summary follows:
+
+| group | runs | BROKEN | deaths | clean | eye | bow | bridge started | bridge done | doll | ready | guide dead | bought | wall fights | wall won | average minutes to ready |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| hardmode-303-bridge | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| hardmode-310-bridge | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| hardmode-612-bridge | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| hardmode-613-bridge | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+
+Deaths by cause:
+- 6 Burning Sphere
+- 3 poison or burning
+- 2 Hellbat
+- 2 Bone Serpent
+- 1 Demon Sickle
+- 1 lava
+- 1 Sticky Bomb
+- 1 Digger
+- 1 Black Recluse
+- 1 Werewolf
+- 1 Armored Skeleton
+
+Tests that crashed: 0
+    hardmode-303-bridge-1.txt RESULT HARDMODE 303-bridge rep=1 win=False stage=Molten ticks=11628 active=9012 stages=Hammer:2:1,Molten:11626:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=-4 def=12 deaths=1 errs=0 real=12.4s pick=45 hellstone=11 obsidian=0 hellbars=0 bombs=0 reason=died at (2213,1027) while off the hot floor: poison or burning (day), 104 arrows, max 200 doing=getting explosives for hardmode hellstone
+    hardmode-303-bridge-2.txt RESULT HARDMODE 303-bridge rep=2 win=False stage=Molten ticks=12556 active=8611 stages=Hammer:2:1,Molten:12554:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=18.1s pick=45 hellstone=10 obsidian=0 hellbars=0 bombs=0 reason=died at (2215,1027) while off the hot floor: Hellbat (day), 61 arrows, max 200 doing=getting explosives for hardmode hellstone
+    hardmode-303-bridge-3.txt RESULT HARDMODE 303-bridge rep=3 win=False stage=Molten ticks=4202 active=4029 stages=Hammer:2:1,Molten:4200:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=8.6s pick=45 hellstone=13 obsidian=0 hellbars=0 bombs=0 reason=died at (2372,1089) while dodging Burning Sphere: Burning Sphere (day), 78 arrows, max 200 doing=collecting Hellstone
+    hardmode-303-bridge-4.txt RESULT HARDMODE 303-bridge rep=4 win=False stage=Molten ticks=3640 active=3388 stages=Hammer:2:1,Molten:3638:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=7.9s pick=45 hellstone=34 obsidian=0 hellbars=0 bombs=1 reason=died at (2387,1073) while getting hellstone 34/60: Bone Serpent (day), 76 arrows, max 200 doing=getting hellstone 34/60
+    hardmode-303-bridge-5.txt RESULT HARDMODE 303-bridge rep=5 win=False stage=Molten ticks=7432 active=6977 stages=Hammer:2:1,Molten:7430:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=22.2s pick=45 hellstone=6 obsidian=0 hellbars=0 bombs=0 reason=died at (2215,1027) while off the hot floor: Hellbat (day), 91 arrows, max 200 doing=getting explosives for hardmode hellstone
+    hardmode-310-bridge-1.txt RESULT HARDMODE 310-bridge rep=1 win=False stage=Molten ticks=9557 active=9221 stages=Hammer:2:1,Molten:9555:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=-2 def=12 deaths=1 errs=0 real=18.5s pick=45 hellstone=30 obsidian=0 hellbars=0 bombs=0 reason=died at (1445,1120) while returning toward town for explosives: poison or burning (night), 151 arrows, max 220 doing=returning toward town for explosives
+    hardmode-310-bridge-2.txt RESULT HARDMODE 310-bridge rep=2 win=False stage=Molten ticks=1948 active=1199 stages=Hammer:2:1,Molten:1946:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=4.6s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=3 reason=died at (1683,1062) while healing in shelter: Burning Sphere (day), 172 arrows, max 220 doing=getting hellstone 0/60
+    hardmode-310-bridge-3.txt RESULT HARDMODE 310-bridge rep=3 win=False stage=Molten ticks=6681 active=6311 stages=Hammer:2:1,Molten:6679:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=12.9s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=1 reason=died at (1441,1120) while dodging Burning Sphere: Burning Sphere (day), 170 arrows, max 220 doing=getting hellstone 0/60
+    hardmode-310-bridge-4.txt RESULT HARDMODE 310-bridge rep=4 win=False stage=Molten ticks=15566 active=14668 stages=Hammer:2:1,Molten:15564:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=15.8s pick=45 hellstone=37 obsidian=0 hellbars=0 bombs=0 reason=died at (1697,1033) while off the hot floor: Demon Sickle (night), 169 arrows, max 220 doing=getting explosives for hardmode hellstone
+    hardmode-310-bridge-5.txt RESULT HARDMODE 310-bridge rep=5 win=False stage=Molten ticks=7718 active=7158 stages=Hammer:2:1,Molten:7716:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=10.4s pick=45 hellstone=2 obsidian=0 hellbars=0 bombs=2 reason=died at (1422,1081) while dodging Burning Sphere: Burning Sphere (night), 147 arrows, max 220 doing=getting hellstone 2/60
+    hardmode-612-bridge-1.txt RESULT HARDMODE 612-bridge rep=1 win=False stage=Molten ticks=3464 active=2991 stages=Hammer:2:1,Molten:3462:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=17.6s pick=45 hellstone=3 obsidian=0 hellbars=0 bombs=4 reason=died at (2492,1064) while getting hellstone 3/60: lava (day), 52 arrows, max 220 doing=getting hellstone 3/60
+    hardmode-612-bridge-2.txt RESULT HARDMODE 612-bridge rep=2 win=False stage=Molten ticks=3030 active=2868 stages=Hammer:2:1,Molten:3028:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=27.6s pick=45 hellstone=3 obsidian=0 hellbars=0 bombs=3 reason=died at (2450,1073) while healing in shelter: Sticky Bomb (day), 85 arrows, max 220 doing=retreating from mining explosive
+    hardmode-612-bridge-3.txt RESULT HARDMODE 612-bridge rep=3 win=False stage=Molten ticks=34777 active=23547 stages=Hammer:2:1,Molten:34775:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=60.3s pick=45 hellstone=18 obsidian=0 hellbars=0 bombs=0 reason=died at (2092,931) while setting up a workbench: Digger (night), 47 arrows, max 220 doing=collecting Copper Coin
+    hardmode-612-bridge-4.txt RESULT HARDMODE 612-bridge rep=4 win=False stage=Molten ticks=43913 active=38740 stages=Hammer:2:1,Molten:43911:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=80.7s pick=45 hellstone=36 obsidian=0 hellbars=0 bombs=0 reason=died at (2066,790) while returning toward town for explosives: Black Recluse (night), 115 arrows, max 220 doing=returning toward town for explosives
+    hardmode-612-bridge-5.txt RESULT HARDMODE 612-bridge rep=5 win=False stage=Molten ticks=5504 active=4810 stages=Hammer:2:1,Molten:5502:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=14.6s pick=45 hellstone=3 obsidian=0 hellbars=0 bombs=2 reason=died at (2394,1082) while retreating from mining explosive: poison or burning (day), 77 arrows, max 220 doing=retreating from mining explosive
+    hardmode-613-bridge-1.txt RESULT HARDMODE 613-bridge rep=1 win=False stage=Molten ticks=10604 active=9863 stages=Hammer:2:1,Molten:10602:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=14.0s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=0 reason=died at (2101,985) while getting explosives for hardmode hellstone: Bone Serpent (night), 74 arrows, max 200 doing=getting explosives for hardmode hellstone
+    hardmode-613-bridge-2.txt RESULT HARDMODE 613-bridge rep=2 win=False stage=Molten ticks=4741 active=3799 stages=Hammer:2:1,Molten:4739:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=9.6s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=0 reason=died at (1934,1038) while healing in shelter: Burning Sphere (night), 97 arrows, max 200 doing=returning toward town for explosives
+    hardmode-613-bridge-3.txt RESULT HARDMODE 613-bridge rep=3 win=False stage=Molten ticks=15798 active=13336 stages=Hammer:2:1,Molten:15796:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=30.2s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=0 reason=died at (2151,228) while getting explosives for hardmode hellstone: Werewolf (night), 289 arrows, max 200 doing=getting explosives for hardmode hellstone
+    hardmode-613-bridge-4.txt RESULT HARDMODE 613-bridge rep=4 win=False stage=Molten ticks=6141 active=4509 stages=Hammer:2:1,Molten:6139:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=10.5s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=0 reason=died at (2011,1038) while healing in shelter: Burning Sphere (night), 50 arrows, max 200 doing=collecting Copper Coin
+    hardmode-613-bridge-5.txt RESULT HARDMODE 613-bridge rep=5 win=False stage=Molten ticks=10517 active=4355 stages=Hammer:2:1,Molten:10515:0,Altars:0:0,FirstPick:0:0,Repeater:0:0,RangerArmor:0:0,Worm:0:0 altars=0 hp=0 def=12 deaths=1 errs=0 real=13.9s pick=45 hellstone=0 obsidian=0 hellbars=0 bombs=0 reason=died at (1913,1038) while building a shelter: Armored Skeleton (night), 39 arrows, max 200 doing=returning toward town for explosives
+commit 234965d4ca61fd6639ec47889cdb7cd5a78f2c77, run 51977382932, finished Sat Dec 26 16:47:40 UTC 2026
