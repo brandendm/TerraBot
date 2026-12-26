@@ -303,10 +303,14 @@ namespace TerraBot.Core
                 PathStep next = k + 1 < Steps.Count ? Steps[k + 1] : null;
                 bool exact = next != null && next.Kind is Move.DigDown or Move.Drop or Move.Pillar;
                 if (!At(p, here, s, exact ? 6f : 7.9f)) continue;
+                if (Clock != null) { string key = s.Kind + (s.Digs.Length > 0 ? " dig" + Math.Min(4, s.Digs.Length) : "") + (s.Place.HasValue ? " place" : ""); var v = Clock.GetValueOrDefault(key); Clock[key] = (v.n + 1, v.t + stepTicks); }
                 Index = k + 1; stepTicks = 0; idleTicks = 0; jumping = false; landed = false; fails = 0; runUp = 0;
                 return;
             }
         }
+
+        /// <summary>For tests: how long each kind of step takes.</summary>
+        public static Dictionary<string, (int n, long t)> Clock;
 
         void Follow(Player p, Spot here, ref Inputs io)
         {
@@ -362,7 +366,7 @@ namespace TerraBot.Core
                 case Move.Pillar:
                     io.Dir = Steer.To(x, vx, toX, slow);
                     if (ground && !blocked && needsBlock && Math.Abs(x - toX) < 6f && Math.Abs(vx) < 1f && p.releaseJump) { io.Jump = true; jumpTicks = 0; }
-                    else if (!ground && p.velocity.Y < 0f && ++jumpTicks < 7) io.Jump = true;
+                    else if (!ground && p.velocity.Y < 0f && ++jumpTicks < Tune.Hop) io.Jump = true;   // two blocks up is enough to put one under the feet
                     break;
 
                 case Move.Jump:

@@ -1,0 +1,235 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace TerraBot.Core.Bosses
+{
+    /// <summary>
+    /// A small platform high above the ground. The Destroyer only steers while it touches something solid, or while it is more than
+    /// 1000 pixels below; anywhere else it falls. Leaving the ground at its top speed of 16 it rises 53 blocks at most. So on a perch higher
+    /// than that its head never arrives, and it hangs straight underneath, lengthwise, which is just how a piercing arrow wants it.
+    /// </summary>
+    internal sealed class Perch
+    {
+        /// <summary>Half the width of the platform, and how far it is from the pillar: the pillar is something to climb.</summary>
+        public const int Half = 13;
+        int foot, row, top, edge, stalled, side = 1;
+        public int Elapsed { get; private set; }
+        public bool Ready { get; private set; }
+        public bool Failed { get; private set; }
+        public int Center { get; private set; }
+        public int Row => row;
+
+        bool Stop(string why, bool good)
+        {
+            Ready = good; Failed = !good;
+            BotLog.Write($"perch: {why}, {foot},{top} to {edge}, row {row}, {Elapsed / 60}s", true);
+            return false;
+        }
+
+        static int Ground(int x) { int y = 40; while (y < Main.worldSurface + 60 && !Grid.Solid(x, y)) y++; return y; }
+
+        bool Plan(int x, int feet)
+        {
+            int rise = (int)Tune.Perch, gap = (int)Tune.PerchGap;
+            for (int k = 0; k <= 40; k++)
+            {
+                int a = x + (k % 2 == 0 ? k / 2 : -(k + 1) / 2), g = Ground(a);
+                if (Math.Abs(g - feet) > 12 || Grid.Wet(a, g - 1)) continue;
+                foreach (int s in new[] { 1, -1 })
+                {
+                    int c = a + s * (gap + Half), high = g;
+                    if (!Grid.InBounds(c - 90, 50) || !Grid.InBounds(c + 90, 50)) continue;
+                    // Only as far as the screen goes.
+                    for (int q = -45; q <= 45; q++) high = Math.Min(high, Ground(c + q));
+                    int r = high - rise; bool open = r > 45;
+                    for (int y = g - 1; y >= r - 4 && open; y--) for (int w = -1; w <= 1; w++) if (Grid.Blocks(a + w, y)) open = false;
+                    for (int q = 0; q <= gap + 2 * Half && open; q++) for (int y = r - 4; y <= r + 1; y++) if (Grid.Blocks(a + s * q, y)) open = false;
+                    if (!open) continue;
+                    foot = a; side = s; top = g; row = r; Center = c; edge = a; return true;
+                }
+            }
+            return false;
+        }
+
+        public Inputs Tick(Player p, in MoveStats stats)
+        {
+            var io = new Inputs(); Elapsed++;
+            int x = (int)(p.Center.X / 16), feet = (int)Math.Round(p.Bottom.Y / 16);
+            if (row == 0)
+            {
+                if (p.velocity.Y != 0f) return io;
+                if (!Plan(x, feet)) { Stop("no room here", false); return io; }
+                BotLog.Write($"perch: pillar at {foot} from {top}, platform around {Center}, row {row}");
+            }
+            if (++stalled > 60 * 15) { Stop("stuck", false); return io; }
+            if (top > row && Math.Abs(x - foot) > 3 && feet > top - 6)
+            { io.Dir = Math.Sign(foot - x); io.Jump = Math.Abs(p.velocity.X) < 0.3f ? p.velocity.Y == 0f ? p.releaseJump : p.jump > 0 : false; return io; }
+            if (feet > top + 3) { Stop("fell off", false); return io; }
+            while (top > row && Grid.Solid(foot, top - 1)) { top--; stalled = 0; }
+            if (top > row)
+            {
+                io.Dir = Steer.To(p.Center.X, p.velocity.X, foot * 16 + 8, stats.Slow);
+                if (Math.Abs(p.Center.X - foot * 16 - 8) > 7) return io;
+                io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+                io.Aim = new Vector2(foot * 16 + 8, top * 16 - 8);
+                io.Use = Pack.Hold(p, Pack.FillerSlot(p)) && p.Bottom.Y <= (top - 1) * 16;
+                return io;
+            }
+            int end = Center + side * Half;
+            while (edge != end && Grid.Support(edge + side, row)) { edge += side; stalled = 0; }
+            if (edge == end)
+            {
+                io.Dir = Steer.To(p.Center.X, p.velocity.X, Center * 16 + 8, stats.Slow);
+                if (Math.Abs(p.Center.X - Center * 16 - 8) < 40 && p.velocity.Y == 0f) Stop("complete", true);
+                return io;
+            }
+            int next = edge + side; bool wood = Math.Abs(next - Center) <= Half;
+            io.Dir = Steer.To(p.Center.X, p.velocity.X, (edge - side) * 16 + 8, stats.Slow);
+            if (Math.Abs(x - edge) > 3) return io;
+            int slot = wood ? Pack.Slot(p, i => i.createTile == TileID.Platforms) : Pack.FillerSlot(p);
+            if (wood && slot < 0) { if (!Gear.Make(p, r => r.createItem.createTile == TileID.Platforms)) Stop("no wood for the platform", false); return io; }
+            io.Aim = new Vector2(next * 16 + 8, row * 16 + 8);
+            io.Use = Pack.Hold(p, slot);
+            return io;
+        }
+    }
+
+    /// <summary>The first mechanical boss, with a repeater from a high platform.</summary>
+    public sealed class DestroyerFight : IJob
+    {
+        public Runner Legs { get; } = new();
+        public bool AllowShelter => false;
+        public bool Finished { get; private set; }
+        public bool Won { get; private set; }
+        public string Doing { get; private set; } = "getting ready for the Destroyer";
+        /// <summary>Health of the boss, or -1 while it isn't there.</summary>
+        public int Life { get; private set; } = -1;
+
+        Perch perch = new();
+        int deaths = -1, walk = 1, tries, seen, ticks, startLife, lastLife, lastHp, arrows0, hurt, report;
+        uint used;
+        Vector2 aim; int aimed, best;
+
+        static int WormSlot(Player p) => Pack.Slot(p, i => i.type == ItemID.MechanicalWorm);
+
+        Inputs End(string why)
+        {
+            Finished = true; Doing = "Destroyer: " + why; Legs.Forget();
+            Player p = Main.LocalPlayer;
+            BotLog.Write($"{Doing}, after {seen / 60}s, boss life {Math.Max(0, Life)}, damage taken {hurt}, arrows used {arrows0 - Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, life {p.statLife}/{p.statLifeMax2}", true);
+            return default;
+        }
+
+        internal void Killed() { if (Finished) return; Won = true; Life = 0; End("defeated"); }
+
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            Legs.Stats = stats; Legs.Synchronous = sync; ticks++;
+            if (Finished) return default;
+            int died = p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            if (deaths < 0) deaths = died;
+            if (p.dead || died > deaths) return seen > 0 ? End("died") : End("died before it started");
+
+            NPC head = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.TheDestroyer) head = n;
+            if (head == null)
+            {
+                if (seen > 0) return End("it left");
+                if (used > 0) { Doing = "waiting for the Destroyer"; if (Main.GameUpdateCount - used > 900) return End("it never came"); return Stroll(p, stats); }
+                if (WormSlot(p) < 0) return End("no Mechanical Worm");
+                if (!perch.Ready)
+                {
+                    Doing = "building a platform up high";
+                    if (!perch.Failed) return perch.Tick(p, stats);
+                    if (++tries >= 4) return End("no place for a platform");
+                    perch = new Perch(); return default;
+                }
+                if (Main.dayTime) { Doing = "waiting for dark"; return Stroll(p, stats); }
+                if (Main.time > 60 * 60 * 3) { Doing = "too late tonight, waiting for the next one"; return Stroll(p, stats); }
+                Doing = "calling the Destroyer";
+                if (p.itemAnimation > 0 || !p.releaseUseItem || !Pack.Hold(p, WormSlot(p))) return default;
+                Stash.Toast(p);
+                used = Main.GameUpdateCount;
+                return new Inputs { Use = true, Aim = p.Center - new Vector2(0, 100) };
+            }
+
+            if (seen++ == 0) { startLife = head.life; lastLife = head.life; lastHp = p.statLife; arrows0 = Pack.Count(p, i => i.ammo == AmmoID.Arrow); BotLog.Write($"the Destroyer is here, {head.life} life, defense {p.statDefense}, life {p.statLife}, {arrows0} arrows", true); }
+            Life = head.life;
+            if (p.statLife < lastHp) hurt += lastHp - p.statLife; lastHp = p.statLife;
+            Doing = $"fighting the Destroyer ({100L * head.life / head.lifeMax}%)";
+            if (seen - report >= 600)
+            {
+                int probes = 0; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Probe) probes++;
+                BotLog.Write($"destroyer {seen / 60}s life {head.life}, dps {(lastLife - head.life) * 60f / (seen - report):0}, player {p.statLife}, taken {hurt}, probes {probes}, best line {best}, head {(head.Center.Y - p.Center.Y) / 16f:0} below, at {(int)(p.Center.X / 16) - perch.Center},{(int)(p.Bottom.Y / 16) - perch.Row}");
+                report = seen; lastLife = head.life;
+            }
+            Inputs io = Stroll(p, stats);
+            if (Shoot(p, out Vector2 at)) { io.Aim = at; io.Use = Pack.Hold(p, Pack.BowSlot(p)); }
+            return io;
+        }
+
+        /// <summary>Its lasers go for where we stand when they are fired, so never stand still.</summary>
+        Inputs Stroll(Player p, in MoveStats stats)
+        {
+            float dx = p.Center.X / 16f - perch.Center - 0.5f;
+            if (dx > Perch.Half - 6) walk = -1; else if (dx < 6 - Perch.Half) walk = 1;
+            return new Inputs { Dir = walk };
+        }
+
+        readonly List<NPC> targets = new();
+        /// <summary>The line that goes through the most of it. Only what is on screen counts.</summary>
+        bool Shoot(Player p, out Vector2 at)
+        {
+            at = aim;
+            int bow = Pack.BowSlot(p); if (bow < 0) return false;
+            if (seen < aimed && best > 0) return true;
+            targets.Clear(); Vector2 c = p.Center;
+            foreach (NPC n in Main.ActiveNPCs)
+                if (!n.friendly && n.damage > 0 && !n.dontTakeDamage && Math.Abs(n.Center.X - c.X) < 940 && Math.Abs(n.Center.Y - c.Y) < 520) targets.Add(n);
+            best = 0; aimed = seen + 4;
+            if (targets.Count == 0) return false;
+            Item ammo = p.ChooseAmmo(p.inventory[bow]);
+            float speed = p.inventory[bow].shootSpeed + (ammo?.shootSpeed ?? 1f); bool pierce = ammo != null && ammo.type is ItemID.JestersArrow or ItemID.UnholyArrow;
+            if (ammo?.type == ItemID.JestersArrow) speed *= 2f;
+            float top = 0f; int step = Math.Max(1, targets.Count / 30);
+            for (int k = 0; k < targets.Count; k += targets[k].type == NPCID.Probe ? 1 : step)
+            {
+                NPC n = targets[k]; float dist = Vector2.Distance(n.Center, c);
+                Vector2 spot = n.Center + Drift(n) * (dist / speed), dir = spot - c; float len = dir.Length(); if (len < 1f) continue; dir /= len;
+                if (!Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
+                float score = 0f; int hits = 0;
+                foreach (NPC m in targets)
+                {
+                    Vector2 to = m.Center - c; float d = to.Length(); to += Drift(m) * (d / speed);
+                    float along = Vector2.Dot(to, dir); if (along < 0f || along > 900f) continue;
+                    float off = Math.Abs(to.X * dir.Y - to.Y * dir.X); if (off > m.width * 0.5f + 2f) continue;
+                    hits++; score += m.type == NPCID.Probe ? d < 350f ? 4f : 1.5f : m.type == NPCID.TheDestroyer ? 1.4f : 1f;
+                }
+                if (!pierce) score = Math.Min(score, 4f) + 200f / (200f + dist);
+                if (score > top) { top = score; aim = Arc(c, spot, speed, ammo?.type ?? 0); best = hits; }
+            }
+            at = aim; return top > 0f;
+        }
+
+        /// <summary>Segments are dragged, not driven: their own velocity is always zero.</summary>
+        static Vector2 Drift(NPC n) => n.type is NPCID.TheDestroyerBody or NPCID.TheDestroyerTail ? n.position - n.oldPosition : n.velocity;
+
+        static Vector2 Arc(Vector2 from, Vector2 to, float speed, int ammo)
+        {
+            if (ammo == ItemID.JestersArrow) return to;
+            float t = Math.Max(0f, Vector2.Distance(from, to) / speed - 15f);
+            return to - new Vector2(0f, 0.05f * t * t);
+        }
+    }
+
+    public sealed class DestroyerKill : GlobalNPC
+    {
+        public override void OnKill(NPC n)
+        {
+            if (n.type == NPCID.TheDestroyer && Main.netMode == NetmodeID.SinglePlayer && Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is DestroyerFight fight) fight.Killed();
+        }
+    }
+}

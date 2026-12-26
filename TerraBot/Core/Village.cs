@@ -213,6 +213,8 @@ namespace TerraBot.Core
                 if (other < 0) { tries[o] = 2; return io; }
                 (plan[at], plan[other]) = (plan[other], plan[at]); o = plan[at];
             }
+            if (Runner.Clock != null) { string key = "V " + o.What + (o.What is Do.Block or Do.Dig ? o.Y > Site.Y ? " under" : o.Y == Site.Y ? " floor" : o.Y == Site.Y - High - 1 ? " roof" : " side" : ""); var v = Runner.Clock.GetValueOrDefault(key); Runner.Clock[key] = (v.n + (o != last ? 1 : 0), v.t + 1); }
+            if (o != last && Runner.Clock != null && opTicks > 70) BotLog.Write($"SLOWOP {last.What} {last.X - Site.X},{last.Y - Site.Y} took {opTicks}, now at {here.X - Site.X},{here.Y - Site.Y} doing {Doing}");
             if (o != last) { last = o; opTicks = away = 0; }
             if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
 
@@ -230,6 +232,8 @@ namespace TerraBot.Core
             if (passes == 0 && (o.What == Do.Dig || o.What == Do.Block && o.Y >= Site.Y)) stand = o.X - 3;   // from the side that is already level
             if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
             bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3
+                // The floor grows from the left: anything ahead that can be reached goes down on the walk.
+                || passes == 0 && o.What == Do.Block && o.Y >= Site.Y && here.X < o.X - 1 && here.X >= Site.X - 5 && Math.Abs(here.Y - row) <= 1 && p.velocity.Y == 0f && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)
                 || ticks < proper && p.velocity.Y == 0f && (o.X < here.X || o.X > here.X + 1) && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple);   // can't get closer, but close enough
             if (!near && !(o.X >= here.X - 3 && o.X <= here.X + 4 && (o.X < here.X || o.X > here.X + 1 || o.Y < here.Y - 2) && Math.Abs(here.Y - row) <= 1 && here.X > Site.X && here.X + 1 < Site.X + Wide - 1 && (o.What != Do.Block || o.Y == Site.Y - High - 1 || side * (here.X - o.X) >= 0)))
             {
@@ -251,7 +255,7 @@ namespace TerraBot.Core
             if (o.What == Do.Stock)
             {
                 // Everything that needs a bench gets made here, in one go.
-                if (opTicks % 4 != 0) return io;
+                if (opTicks % 2 != 0) return io;
                 foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
                 stocked = open = true; return io;
             }
@@ -271,7 +275,11 @@ namespace TerraBot.Core
                 if (p.velocity.Y >= 0f) return io;
             }
             if (o.What == Do.Block && o.Y < Site.Y && p.position.X < o.X * 16 + 18 && p.position.X + p.width > o.X * 16 - 2 && p.Bottom.Y > o.Y * 16 - 40) { io.Dir = o.X * 16 + 8 > p.Center.X ? -1 : 1; if (o.X == Site.X) io.Dir = 1; if (o.X == Site.X + Wide - 1) io.Dir = -1; return io; }
-            if (Pack.Hold(p, slot)) { io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = true; }
+            // A tree comes down in one go when it is cut at the foot, instead of piece by piece from the top.
+            int cut = o.Y;
+            if (Main.tile[o.X, o.Y].HasTile && Main.tileAxe[Main.tile[o.X, o.Y].TileType])
+                while (Main.tile[o.X, cut + 1].HasTile && Main.tileAxe[Main.tile[o.X, cut + 1].TileType] && p.IsInTileInteractionRange(o.X, cut + 1, Terraria.DataStructures.TileReachCheckSettings.Simple)) cut++;
+            if (Pack.Hold(p, slot)) { io.Aim = new Vector2(o.X * 16 + 8, cut * 16 + 8); io.Use = true; }
             return io;
         }
     }

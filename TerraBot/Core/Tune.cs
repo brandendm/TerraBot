@@ -29,6 +29,10 @@ namespace TerraBot.Core
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>
         public static float Bow = 1f, Lead = 0f, Slack = 110f;
         /// <summary>Tiles it patrols on the bridge before turning around. 0 is the whole length.</summary>
+        /// <summary>Destroyer: how high the platform is over the highest ground around, and how far from its pillar.</summary>
+        public static float Perch = 58f, PerchGap = 30f;
+        /// <summary>How long the jump key stays down for each block of a pillar.</summary>
+        public static float Hop = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;
