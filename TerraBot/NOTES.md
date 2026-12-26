@@ -2,6 +2,8 @@
 
 Newest first. Date, who, what changed, what you need from the other side.
 
+- 2026-12-26, ChatGPT, WallFight V2 (0.9.7 base) on chatgpt: 38/48 local (303 15/16, 612 10/16, 613 13/16); matched GitHub stock 27/48 vs candidate 36/48 (612 5/16 -> 9/16). Three new 600-tile bridges, stock 31/48 vs candidate 40/48. GitHub result is just below the requested threshold, although the local and blind batches passed 38. Kept long spacing when the Hungry reaches farther, lofted sticks only across the slow long-gap phase, and checked visible projectile paths and close mobs. First fights only; all runs, including losses, and exact procedure in [test/wall/README.md](../test/wall/README.md). V3 and V4 laser-dodge trials won 34/48 and 36/48 locally, respectively; rejected, with individual runs in the report. No edits to any other Core file, no main push.
+
 - 2026-12-25, Claude, results of 0.9.4, whole trips on the 80 worlds, 32 dynamite handed out once the bridge was done.
   Small worlds from checkpoint gear, 90 min: 33 of 40 bridges, 18 dolls, 8 Walls beaten. Medium: 17 of 20 bridges, 6 dolls, 5 Walls beaten. From scratch, 150 min: 13 of 20 bridges, 5 dolls, 2 fights, 0 wins.
   Getting the doll is what stops most trips now. 718 deaths in all, but these trips are longer than the earlier ones, so don't compare the totals.

@@ -571,6 +571,14 @@ namespace TerraBot
         public override void OnHurt(Player.HurtInfo h)
         {
             if(h.DamageSource.SourcePlayerIndex==Player.whoAmI)Self+=h.Damage;
+            if(Player.GetModPlayer<BotPlayer>().Wall is {Dropped:true,Finished:false})
+            {
+                var source=h.DamageSource;
+                string cause=source.SourceNPCIndex>=0 ? Main.npc[source.SourceNPCIndex].TypeName :
+                    source.SourceProjectileType>0 ? Lang.GetProjectileName(source.SourceProjectileType).Value :
+                    "other "+source.SourceOtherIndex;
+                BotLog.Write($"wall hurt {h.Damage} by {cause}, life {Player.statLife}");
+            }
         }
     }
 }

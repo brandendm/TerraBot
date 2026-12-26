@@ -1,0 +1,49 @@
+group,seed,rep,result,initial_life,initial_sticks,seconds,end_life,end_sticks,wall_left,damage,dmg_by_cause,life_per_s,dmg_per_stick,gap75,gap50,gap25,gap10
+wall-base-1,303,1,win,125,32,33.65,58,0,0,145,Eye Laser:58;The Hungry:47;Demon Sickle:40,4.31,250.0,736,925,925,877
+wall-base-1,303,2,win,180,32,35.93,123,0,0,171,Demon Sickle:76;Eye Laser:72;Leech:23,4.76,250.0,738,925,924,
+wall-base-1,303,3,win,180,32,36.5,133,1,0,68,Eye Laser:68,1.86,258.1,733,926,925,868
+wall-base-1,303,4,loss,151,32,39.1,100,10,2834,186,Burning Sphere:127;Eye Laser:34;The Hungry:25,4.76,234.8,750,924,,
+wall-base-1,612,1,loss,196,32,45.57,100,12,1534,225,Eye Laser:162;Hellbat:63,4.94,323.3,733,919,919,
+wall-base-1,612,2,loss,196,32,83.97,100,0,4512,212,Eye Laser:212,2.52,109.0,736,,,
+wall-base-1,612,3,loss,196,32,71.25,100,0,4437,210,Eye Laser:210,2.95,111.3,736,,,
+wall-base-1,612,4,loss,196,32,71.25,100,0,4543,210,Eye Laser:180;Hellbat:30,2.95,108.0,736,,,
+wall-base-1,613,1,win,200,32,32.1,59,7,0,142,Eye Laser:142,4.42,320.0,785,911,938,
+wall-base-1,613,2,win,200,32,40.93,100,7,0,155,Eye Laser:104;Burning Sphere:51,3.79,320.0,746,916,925,
+wall-base-1,613,3,win,200,32,30.18,39,6,0,161,Eye Laser:82;Bone Serpent:79,5.33,307.7,744,925,924,924
+wall-base-1,613,4,loss,200,32,34.5,100,17,5985,231,Hellbat:137;Eye Laser:60;Lava Slime:34,6.7,134.3,714,,,
+wall-base-2,303,5,win,180,32,44.93,100,0,0,333,The Hungry:224;Bone Serpent:71;Eye Laser:38,7.41,250.0,733,920,900,
+wall-base-2,303,6,win,180,32,37.5,121,0,0,80,Eye Laser:80,2.13,250.0,749,924,923,890
+wall-base-2,303,7,win,174,32,35.4,17,0,0,265,The Hungry:110;Eye Laser:98;Hellbat:57,7.49,250.0,739,915,928,751
+wall-base-2,303,8,win,180,32,50.3,100,0,0,287,Hellbat:184;Eye Laser:84;Lava Slime:19,5.71,250.0,752,926,922,900
+wall-base-2,612,5,loss,196,32,71.25,100,0,4789,206,Eye Laser:196;Lava Slime:10,2.89,100.3,736,,,
+wall-base-2,612,6,loss,196,32,45.72,100,14,4531,207,Eye Laser:110;Demon Sickle:70;Burning Sphere:27,4.53,192.7,751,,,
+wall-base-2,612,7,loss,196,32,24.12,100,25,7532,215,Hellbat:197;Eye Laser:18,8.91,66.9,,,,
+wall-base-2,612,8,loss,196,32,83.2,100,0,4607,214,Eye Laser:214,2.57,106.0,736,,,
+wall-base-2,613,5,win,200,32,32.1,63,7,0,138,Eye Laser:128;Lava Slime:10,4.3,320.0,768,916,923,922
+wall-base-2,613,6,win,200,32,30.97,132,6,0,72,Eye Laser:72,2.32,307.7,732,925,911,
+wall-base-2,613,7,win,196,32,28.2,124,7,0,78,Eye Laser:78,2.77,320.0,737,920,901,901
+wall-base-2,613,8,win,200,32,32.35,70,7,0,131,Eye Laser:116;Lava Slime:15,4.05,320.0,747,922,924,907
+wall-base-3,303,10,win,195,32,34.02,50,0,0,149,Eye Laser:110;Bone Serpent:39,4.38,250.0,753,925,924,924
+wall-base-3,303,11,loss,197,32,29.25,100,20,4488,299,Burning Sphere:126;The Hungry:97;Fire Imp:76,10.22,292.7,339,,,
+wall-base-3,303,12,loss,157,32,77.32,100,0,3990,306,Eye Laser:120;Leech:94;The Hungry:92,3.96,125.3,744,897,,
+wall-base-3,303,9,win,180,32,36.75,133,0,0,68,Eye Laser:68,1.85,250.0,751,922,924,886
+wall-base-3,612,10,loss,196,32,83.2,100,0,4554,212,Eye Laser:212,2.55,107.7,736,,,
+wall-base-3,612,11,loss,196,32,67.1,100,0,4490,202,Eye Laser:158;Bone Serpent:44,3.01,109.7,736,,,
+wall-base-3,612,12,loss,99,32,34.93,100,18,1973,147,Bone Serpent:53;The Hungry:50;Eye Laser:44,4.21,430.5,724,921,718,
+wall-base-3,612,9,loss,196,32,46.7,100,12,2129,204,Eye Laser:182;Leech:22,4.37,293.6,751,921,,
+wall-base-3,613,10,win,200,32,31.17,95,7,0,106,Eye Laser:106,3.4,320.0,770,919,873,873
+wall-base-3,613,11,win,200,32,31.05,95,7,0,105,Eye Laser:96;Lava Slime:9,3.38,320.0,741,922,924,
+wall-base-3,613,12,loss,200,32,38.8,100,13,3262,233,Eye Laser:94;Hellbat:87;The Hungry:52,6.01,249.4,708,774,,
+wall-base-3,613,9,win,159,32,29.45,5,5,0,159,Bone Serpent:75;Eye Laser:68;Skeleton:16,5.4,296.3,744,826,922,902
+wall-base-4,303,13,win,157,32,35.85,165,0,0,100,Eye Laser:100,2.79,250.0,747,920,924,878
+wall-base-4,303,14,loss,180,32,36.93,100,11,3948,317,The Hungry:257;Burning Sphere:22;Fire Imp:22;Eye Laser:16,8.58,193.0,597,704,,
+wall-base-4,303,15,win,180,32,35.0,152,2,0,52,Eye Laser:52,1.49,266.7,735,926,924,882
+wall-base-4,303,16,win,180,32,36.27,123,0,0,77,Eye Laser:46;Hellbat:31,2.12,250.0,738,922,922,801
+wall-base-4,612,13,loss,196,32,71.25,100,0,4627,204,Eye Laser:204,2.86,105.4,736,,,
+wall-base-4,612,14,loss,196,32,46.83,100,11,2367,191,Eye Laser:150;Burning Sphere:22;Leech:19,4.08,268.2,736,915,,
+wall-base-4,612,15,win,118,32,28.5,70,14,0,60,Eye Laser:60,2.11,444.4,752,922,924,913
+wall-base-4,612,16,loss,172,32,44.87,100,11,547,194,Eye Laser:176;Leech:18,4.32,354.9,728,920,919,913
+wall-base-4,613,13,loss,200,32,28.25,100,24,7539,221,Demon Sickle:142;Demon:47;Eye Laser:32,7.82,57.6,,,,
+wall-base-4,613,14,win,200,32,40.73,100,8,0,212,Eye Laser:110;Hellbat:92;Lava Slime:10,5.21,333.3,830,925,925,
+wall-base-4,613,15,loss,166,32,26.67,100,23,7032,175,Demon Sickle:138;Burning Sphere:23;Eye Laser:14,6.56,107.6,,,,
+wall-base-4,613,16,win,200,32,31.28,104,5,0,96,Eye Laser:68;Lava Slime:28,3.07,296.3,756,910,913,
