@@ -134,11 +134,18 @@ namespace TerraBot.Core
             if (hasTarget)
             {
                 if (!Main.tile[target.X, target.Y].HasTile || Main.tile[target.X, target.Y].TileType != targetTile) { Got(); return io; }
-                if (++targetTicks > 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110)) { BotLog.Write($"giving up on {Name(targetTile)} at {target}"); Drop(); return io; }
+                if (++targetTicks > allowed) { BotLog.Write($"giving up on {Name(targetTile)} at {target}"); Drop(); return io; }
                 Doing = "going for " + Name(targetTile);
                 if (ground && new ReachGoal(target).Done(here)) { Take(p, here, stats, ref io); return io; }
                 if (arrived || legs.Want is not ReachGoal g || g.At != target) { arrived = false; legs.Begin(new ReachGoal(target)); }
                 io = legs.Tick(p);
+                // The plan says what it takes to get there. Decide now, not after half the digging is done.
+                if (Tune.Weigh > 0f && !weighed && legs.Current != null)
+                {
+                    weighed = true; bool small = Ore.IsTile(targetTile) || targetTile == TileID.Pots; float need = legs.Left();
+                    if (small && (need > 60f * Tune.Weigh || !legs.Reaches)) { skipped++; Skip(need); return io; }
+                    allowed = (int)Math.Max(60 * (small ? 12 : 60), need * 2.2f + 600f);
+                }
                 // No way to it: that shows quickly, no need to stare at it.
                 noWay = legs.Current == null && ground ? noWay + 1 : 0;
                 if (legs.Pacing >= 4) { BotLog.Write($"only pacing up and down for {Name(targetTile)} at {target}"); Drop(); return io; }
@@ -237,7 +244,7 @@ namespace TerraBot.Core
                     if (score < best) { best = score; at = new Point(x, y); }
                 }
             if (best == float.MaxValue) return;
-            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false;
+            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false; weighed = false; allowed = 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110);
             if (targetTile != TileID.Pots && !Ore.IsTile(targetTile)) BotLog.Write($"spotted {Name(targetTile)} at {at}", true);
         }
 
@@ -269,6 +276,15 @@ namespace TerraBot.Core
 
         int noWay;
 
+        bool weighed; int allowed, skipped;
+        /// <summary>Too much digging from here. It may be close by later on, so it isn't off the list for good.</summary>
+        void Skip(float need)
+        {
+            BotLog.Write($"{Name(targetTile)} at {target} would take {need / 60:0} s, not worth it");
+            for (int x = target.X - 5; x <= target.X + 5; x++) for (int y = target.Y - 5; y <= target.Y + 5; y++)
+                if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == targetTile) later[new Point(x, y)] = ticks + 60 * 25;
+            hasTarget = false; looked = -999; legs.Forget();
+        }
         void Drop()
         {
             // The rest of a vein is no easier to get at than the bit that just failed.

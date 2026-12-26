@@ -214,6 +214,9 @@ namespace TerraBot.Core
             return io;
         }
 
+        /// <summary>What the rest of the plan is supposed to take, in ticks, and whether it gets there.</summary>
+        public float Left() { float t = 0f; for (int k = Index; k < Steps.Count; k++) t += Steps[k].Cost; return t; }
+        public bool Reaches => pathReachesGoal;
         /// <summary>Ticks until the path it is on gets the head out of the water. Very many if it doesn't.</summary>
         public int DryIn()
         {
