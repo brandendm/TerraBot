@@ -16,8 +16,14 @@ namespace TerraBot.Core
         public int RunTicks;
         MoveStats seen = MoveStats.Default;
 
+        /// <summary>Doing the whole thing in order, not one trip from the menu.</summary>
+        public bool FullRun;
+        /// <summary>How the last run ended, for the panel.</summary>
+        public string Outcome;
+
         public void Start(params Goal[] goals)
         {
+            FullRun = false; Outcome = null;
             Plan.Clear();
             Later.Clear();
             foreach (Goal g in goals) Plan.Enqueue(g);
@@ -250,6 +256,7 @@ namespace TerraBot.Core
         {
             var io = new Inputs();
             if (Main.GameUpdateCount % 20 == 0) { Gear.PutOnArmor(Player); Stash.DropStones(Player); }
+            if (Main.GameUpdateCount % 180 == 0 && Wall == null && Bridge == null && Fighter.NearestDistance > 200f) Stash.NeedRoom(Player);
             Stash.Drink(Player, Fighter);
             if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > (Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow) == 0 ? 200f : 400f) && Wall == null) Gear = Gear.ForArrows(Player);
             Fighter.Look4Threats(Player);
@@ -341,6 +348,7 @@ namespace TerraBot.Core
                 else
                 {
                     Mode = BotMode.Off;
+                    if (FullRun) Outcome = Main.hardMode ? "Goal reached: Wall of Flesh beaten!" : "Run over: the Wall of Flesh was not beaten";
                     BotLog.Write($"finished in {TimeSpan.FromSeconds(RunTicks / 60.0):mm\\:ss}, deaths {Runner.Deaths}, replans {Runner.Replans}, stuck {Runner.Stuck}", true);
                 }
             }

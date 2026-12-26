@@ -410,6 +410,7 @@ namespace TerraBot
                 if (t == hotAt + 420) BotLog.Write($"test: life {p.statLife} seven seconds later");
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
+                if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
                 if (Environment.GetEnvironmentVariable("TB_DEMONS") == "wake" && t == 1800) { BotLog.Write("test: a doll falls into lava"); NPC.SpawnWOF(p.Center + new Vector2(200, 200)); }
                 if (Demons && Environment.GetEnvironmentVariable("TB_DEMONS") != "wake" && t % 3600 == 1800 && bp.Job is HellRun { Ready: true } && !NPC.AnyNPCs(NPCID.VoodooDemon))
@@ -435,6 +436,7 @@ namespace TerraBot
                 }
                 if (t % 60 == 0) { var hh = Runner.Where(p); if (Math.Abs(hh.X - stillX) + Math.Abs(hh.Y - stillY) > 8) { stillX = hh.X; stillY = hh.Y; stillT = t; } else if (t - stillT > 3600 && t - stillT < 3600 + 240 && !bp.Shelter.Active) dump = 40; }
                 if (dump > 0) { dump--; var L = bp.Legs; Console.WriteLine($"min at STILL {t} {Runner.Where(p)} v={p.velocity} doing={bp.Doing} want={L.Want} goal={L.Goal} step={L.Current?.Kind} {L.Current?.From}->{L.Current?.To} wait={L.Waiting} plans={L.Plans} rep={L.Replans} dodg={bp.Fighter.Dodging} near={bp.Fighter.Nearest?.TypeName} {bp.Fighter.NearestDistance:0} wet={p.wet} br={p.breath} item={p.HeldItem.Name}/{p.itemAnimation} dir={p.controlLeft}{p.controlRight}{p.controlJump}"); }
+                if (t % 1200 == 1199) { var gg = Goals.Now(bp); Console.WriteLine($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); }
                 if (t % 3600 == 3599) { Console.WriteLine($" {t / 3600 + 1}min at {Runner.Where(p)} hp {p.statLife} blocks {Pack.FillerCount(p)} replans {bp.Runner.Replans} deaths {bp.Runner.Deaths} doing {bp.Doing} max {p.statLifeMax2} def {p.statDefense} max {p.statLifeMax2} {(Main.dayTime?"day":"night")}"); }
             }
             foreach (var kv in Prof.T) Console.WriteLine($"PROF min at {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");

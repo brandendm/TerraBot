@@ -106,12 +106,46 @@ namespace TerraBot.Core
             if (FreeSlots(p) > 0) return;
             int worst = -1; long low = long.MaxValue;
             for (int i = 10; i < 50; i++)
-                if (Market.Spare(p, p.inventory[i], i) || p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll)
+                if (Market.Spare(p, p.inventory[i], i) || !p.inventory[i].favorited && p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll)
                 { long v = (long)p.inventory[i].value * p.inventory[i].stack; if (v < low) { low = v; worst = i; } }
             if (worst < 0) for (int i = 49; i >= 10; i--) if (Pack.IsFiller(p.inventory[i]) && Pack.FillerCount(p) > 400) { worst = i; break; }
             if (worst < 0) { BotLog.Write("bag full and nothing to spare", true); return; }
             BotLog.Write($"bag full, trashed {p.inventory[worst].Name} x{p.inventory[worst].stack} to make room", true);
             p.trashItem = p.inventory[worst].Clone(); p.inventory[worst].TurnToAir();
+        }
+
+        /// <summary>
+        /// A full bag picks nothing up, and then every job that collects something goes on forever. Stacks are put together first, then
+        /// junk goes, then the cheapest loot. Nothing marked as a favorite and nothing worth real money: that may be somebody's own.
+        /// </summary>
+        static uint nextFull;
+        public static bool NeedRoom(Player p)
+        {
+            if (FreeSlots(p) > 1) return true;
+            for (int i = 0; i < 50; i++) for (int j = i + 1; j < 50; j++)
+            {
+                Item a = p.inventory[i], b = p.inventory[j];
+                if (a.IsAir || b.IsAir || a.type != b.type || a.favorited || b.favorited || a.stack >= a.maxStack || a.prefix != b.prefix || j == p.selectedItem || !Terraria.ModLoader.ItemLoader.CanStack(a, b)) continue;
+                int move = Math.Min(b.stack, a.maxStack - a.stack);
+                a.stack += move; b.stack -= move; if (b.stack <= 0) b.TurnToAir();
+            }
+            if (FreeSlots(p) <= 1) MakeRoom(p);
+            while (FreeSlots(p) <= 1)
+            {
+                int worst = -1; long low = 25000;   // sells for half a gold
+                for (int i = 10; i < 50; i++)
+                {
+                    Item it = p.inventory[i];
+                    if (i == p.selectedItem || Ore.IsOreOrBar(it.type) || !Market.Spare(p, it, i)) continue;
+                    long v = (long)it.value * it.stack; if (v < low) { low = v; worst = i; }
+                }
+                if (worst < 0) break;
+                BotLog.Write($"bag full, trashed {p.inventory[worst].Name} x{p.inventory[worst].stack}", true);
+                p.trashItem = p.inventory[worst].Clone(); p.inventory[worst].TurnToAir();
+            }
+            if (FreeSlots(p) > 0) return true;
+            if (Main.GameUpdateCount > nextFull) { nextFull = Main.GameUpdateCount + 60 * 120; BotLog.Write("bag full of things worth keeping: put some in a chest", true); }
+            return false;
         }
 
         public static int FreeSlots(Player p)

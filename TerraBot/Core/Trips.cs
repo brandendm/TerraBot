@@ -50,6 +50,7 @@ namespace TerraBot.Core
         public static void Everything()
         {
             Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000));
+            Bot.FullRun = true;
             var next = Bot.Later;
             if (!NPC.AnyNPCs(NPCID.Demolitionist)) { next.Enqueue(new Chop(150)); next.Enqueue(new DirtRun(260)); next.Enqueue(new Village()); }
             if (!NPC.downedBoss1 && Tune.Eye > 0f)

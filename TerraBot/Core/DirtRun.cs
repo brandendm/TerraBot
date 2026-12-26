@@ -32,7 +32,7 @@ namespace TerraBot.Core
         readonly Runner legs = new();
         DirtGoal search;
         Spot digging;
-        int ticks, dig, clearX = -1, lastHave = -1, lastGain, moveTo = -1, moves;
+        int ticks, dig, clearX = -1, lastHave = -1, lastGain, moveTo = -1, moves; bool full;
         public Runner Legs => legs;
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "gathering dirt";
@@ -48,10 +48,12 @@ namespace TerraBot.Core
             legs.Stats = stats; legs.Synchronous = sync;
             Spot here = Runner.Where(p);
             bool ground = p.velocity.Y == 0f;
-            int have = Dirt(p);
+            // Any plain block builds as well as dirt does. A little stone is kept back for arrows.
+            int have = Math.Max(Dirt(p), Pack.FillerCount(p) - 50);
+            if (ticks % 60 == 1 && !Stash.NeedRoom(p) && Dirt(p) == 0 && !full) full = true;
             Doing = $"gathering dirt ({have}/{wanted})";
 
-            if (have >= wanted || ticks > 60 * 60 * 15)
+            if (have >= wanted || full || moves > 6 || ticks > 60 * 60 * 15)
             {
                 // Walk off the diggings, so whatever comes next starts on whole ground.
                 if (clearX < 0) { clearX = here.X + (here.X < Main.maxTilesX / 2 ? 14 : -14); legs.Begin(new ColumnGoal(clearX, 1)); BotLog.Write($"gathered {have} dirt"); }
@@ -62,7 +64,7 @@ namespace TerraBot.Core
             }
 
             // No progress for a while: whatever is wrong with this spot, go somewhere else.
-            if (have != lastHave) { lastHave = have; lastGain = ticks; }
+            if (have != lastHave) { if (have > lastHave && lastHave >= 0) moves = 0; lastHave = have; lastGain = ticks; }
             if (moveTo < 0 && ticks - lastGain > 600) { moveTo = here.X + (++moves % 2 == 0 ? 30 : -30) * (1 + moves / 2); legs.Begin(new ColumnGoal(moveTo, 2)); BotLog.Write($"no dirt coming in here, moving to {moveTo}"); }
             if (moveTo >= 0)
             {

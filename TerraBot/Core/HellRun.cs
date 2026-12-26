@@ -69,6 +69,7 @@ namespace TerraBot.Core
         /// <summary>The bridge under construction, and the finished one.</summary>
         public Bosses.WallBridge Building { get; private set; }
         Bosses.WallBridge done;
+        public Bosses.WallBridge Bridge => done;
         Point bank;
         public Bosses.WallFight Fight { get; private set; }
         int following, givenUp;

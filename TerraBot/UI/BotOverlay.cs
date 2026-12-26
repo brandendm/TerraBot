@@ -74,6 +74,13 @@ namespace TerraBot.UI
         static void Text(string s, float x, float y, Color c, float scale = 0.8f)
             => Utils.DrawBorderString(Main.spriteBatch, s, new Vector2(x, y), c, scale);
 
+        /// <summary>The same, made smaller if it wouldn't fit.</summary>
+        static void Fit(string s, float x, float y, float room, Color c, float scale)
+        {
+            float wide = FontAssets.MouseText.Value.MeasureString(s).X * scale;
+            Text(s, x, y, c, wide > room ? scale * room / wide : scale);
+        }
+
         static void Button(int x, int y, int w, string label, bool on, Action click)
         {
             var b = new Rectangle(x, y, w, 20);
@@ -118,7 +125,7 @@ namespace TerraBot.UI
                 return;
             }
 
-            int menuH = menuOpen ? 198 : 0, h = 78 + menuH + lines * 17, y = Main.screenHeight - h - 40;
+            int goalH = off ? 0 : 66, menuH = menuOpen ? 198 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
             var panel = new Rectangle(x, y, w, h);
             overPanel = panel.Contains(Main.mouseX, Main.mouseY);
             if (overPanel) Main.LocalPlayer.mouseInterface = true;
@@ -130,9 +137,24 @@ namespace TerraBot.UI
             if (bot.RunTicks > 0) Text($"{(int)time.TotalMinutes:00}:{time.Seconds:00}", x + 205, y + 8, Color.White, 0.9f);
             Button(x + w - 110, y + 8, 100, menuOpen ? "Hide menu (O)" : "Menu (O)", menuOpen, () => { menuOpen = !menuOpen; picking = false; });
             Text(picking ? "Click where the bot should go"
-                : off ? "Pick something for the bot to do"
+                : off ? bot.Outcome ?? "Pick something for the bot to do"
                 : $"{bot.Doing}   hp {Main.LocalPlayer.statLife}   blocks {Pack.FillerCount(Main.LocalPlayer)}   deaths {r.Deaths}",
-                x + 10, y + 30, picking ? Color.Gold : Color.LightGray);
+                x + 10, y + 30, picking || off && bot.Outcome != null ? Color.Gold : Color.LightGray);
+
+            if (!off)
+            {
+                // What all of it is for, big enough to read from the couch.
+                Goals.Goal goal = Goals.Now(bot);
+                string next = Goals.Next(goal);
+                Box(new Rectangle(x + 10, y + 50, w - 20, 60), new Color(70, 58, 20) * 0.75f);
+                Text(goal.Step > 0 ? $"CURRENT GOAL   {goal.Step} of {Goals.Route.Length}" : "CURRENT GOAL", x + 16, y + 53, Color.Silver, 0.62f);
+                if (goal.Step > 0)
+                    for (int i = 0; i < Goals.Route.Length; i++)
+                        Box(new Rectangle(x + w - 16 - (Goals.Route.Length - i) * 20, y + 57, 17, 5), i + 1 < goal.Step ? Color.LimeGreen : i + 1 == goal.Step ? Color.Gold : new Color(80, 80, 100));
+                Fit(goal.Title, x + 16, y + 66, w - 32, Color.Gold, 1f);
+                Fit(goal.Progress + (next == null ? "" : (goal.Progress == "" ? "" : "   ") + $"(next: {next})"), x + 16, y + 91, w - 32, Color.White, 0.68f);
+                y += goalH;
+            }
 
             if (!off) Button(x + 10, y + 50, 130, bot.Mode == BotMode.Running ? "Take control (F6)" : "Give it back (F6)", false, bot.ToggleControl);
             Button(x + 146, y + 50, 64, $">> {FastForward.Speed}x (F)", FastForward.Speed > 1, FastForward.Next);
