@@ -307,7 +307,8 @@ namespace TerraBot
                 }
                 string cause=BotLog.Recent.LastOrDefault(x=>x.StartsWith("died at"))??(route.Failure??(route.Succeeded?"complete":errs>start?"harness error":p.dead?"death":frames>=limit?"game time limit":clock.Elapsed.TotalSeconds>=1000?"wall clock limit":"stopped"));
                 string stages=string.Join(",",Enum.GetValues<Hardmode.Stage>().Where(k=>k!=Hardmode.Stage.Complete).Select(k=>$"{k}:{phases.GetValueOrDefault(k)}:{(route.CompletedAt.ContainsKey(k)?1:0)}"));
-                Console.WriteLine($"RESULT HARDMODE {a[2]} rep={rep} win={route.Succeeded} stage={route.Current} ticks={frames} active={route.ActiveTicks} stages={stages} altars={route.Altars} hp={p.statLife} def={p.statDefense} deaths={bp.Runner.Deaths} errs={errs-start} real={clock.Elapsed.TotalSeconds:0.0}s reason={cause} doing={route.Doing}");
+                string materials=$"pick={(Pack.BestPick(p)<0?0:p.inventory[Pack.BestPick(p)].pick)} hellstone={Pack.Count(p,i=>i.type==ItemID.Hellstone)} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} hellbars={Pack.Count(p,i=>i.type==ItemID.HellstoneBar)} bombs={Pack.Count(p,i=>i.type is ItemID.Bomb or ItemID.StickyBomb or ItemID.Dynamite or ItemID.StickyDynamite)}";
+                Console.WriteLine($"RESULT HARDMODE {a[2]} rep={rep} win={route.Succeeded} stage={route.Current} ticks={frames} active={route.ActiveTicks} stages={stages} altars={route.Altars} hp={p.statLife} def={p.statDefense} deaths={bp.Runner.Deaths} errs={errs-start} real={clock.Elapsed.TotalSeconds:0.0}s {materials} reason={cause} doing={route.Doing}");
                 return;
             }
             if(a[0]=="from" && a.Length>3 && a[3]=="measure")

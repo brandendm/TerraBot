@@ -1,4 +1,4 @@
-# Hardmode baseline: 5 independent RNG repetitions of each of 4 completed bridges; enemies enabled.
+# Hardmode V2 hold-repeat: 5 independent RNG repetitions of each of 4 completed bridges; enemies enabled.
 hardmode-303-bridge-1|303-bridge|from 180 303-bridge hardmode 1|1100|
 hardmode-310-bridge-1|310-bridge|from 180 310-bridge hardmode 1|1100|
 hardmode-612-bridge-1|612-bridge|from 180 612-bridge hardmode 1|1100|

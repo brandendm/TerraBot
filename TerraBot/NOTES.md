@@ -83,3 +83,5 @@ Newest first. Date, who, what changed, what you need from the other side.
 - 2026-12-24, Claude, 0.4: cave looting, smithing, potions, fall catching, `IJob`. Boss fights are free to take.
 
 - 0.10.4.1 (chatgpt test branch): autonomous Hardmode gear job and finished-bridge benchmark; separate from the Destroyer fight.
+
+- 0.10.4.2: concentrate mining explosives on visible veins, prioritize route loot, and retain the route home while searching for resupply. Baseline results in test/Hardmode-baseline.md.

@@ -39,7 +39,7 @@ namespace TerraBot.Core
         };
 
         int first = -1, second = -1, soft = -1, cooldown, heading, exploreTicks, exploreLeg, stageTicks, recallTicks;
-        int lastSeenEvil = -1, lootTicks, lootIndex = -1, targetTicks, blastTicks, placeTicks;
+        int lastSeenEvil = -1, supplyTicks, lootTicks, lootIndex = -1, targetTicks, blastTicks, placeTicks;
         int targetType, targetPurpose, stageStarted;
         bool swungAltar;
         Point? target, placement, evil;
@@ -145,6 +145,7 @@ namespace TerraBot.Core
             if(stageTicks>3600*(Current==Stage.Hammer?3:Current==Stage.Molten?60:Current==Stage.Altars?35:50))
             {End("stage time limit");return default;}
             if(ActiveTicks%60==1)Protect(p);
+            if(ActiveTicks%3600==1)BotLog.Write($"hardmode inventory: stage={Current} pick={PickPower(p)} hellstone={Count(p,ItemID.Hellstone)} obsidian={Count(p,ItemID.Obsidian)} hellbars={Count(p,ItemID.HellstoneBar)} explosives={Pack.Count(p,i=>Explosive(i.type))} arrows={Pack.Count(p,i=>i.ammo==AmmoID.Arrow)}");
             if(heading==0)heading=Runner.Where(p).X<Main.maxTilesX/2?1:-1;
             if(ActiveTicks%90==1)RememberEvil(p);
             if(blastTicks>0)return Retreat(p);
@@ -213,7 +214,9 @@ namespace TerraBot.Core
             {
                 if(Current==Stage.Hammer)return i.type==ItemID.Pwnhammer;
                 if(i.type is ItemID.Pwnhammer or ItemID.LifeCrystal or ItemID.MechanicalWorm)return true;
-                if(i.IsACoin||i.healLife>0||i.type==ItemID.Heart||i.ammo==AmmoID.Arrow)return true;
+                if(i.IsACoin||i.healLife>0||i.type==ItemID.Heart||i.ammo==AmmoID.Arrow)
+                    return Vector2.Distance(p.Center,i.Center)<80;
+                if(i.type==ItemID.StoneBlock||Gear.IsWood(i))return Vector2.Distance(p.Center,i.Center)<96;
                 if(i.type==ItemID.Hellstone && Current!=Stage.Molten || i.type==ItemID.Obsidian && Current!=Stage.Molten)return false;
                 return RouteItem(i);
             }
@@ -223,7 +226,8 @@ namespace TerraBot.Core
                 Point q=TileAt(i.Center);
                 if(!Visible(p,q)||!Want(i)||Unsafe(q))continue;
                 if(skippedDrops.TryGetValue((i.type,q.X,q.Y),out int until)&&until>ActiveTicks)continue;
-                float s=Vector2.Distance(p.Center,i.Center);
+                float distance=Vector2.Distance(p.Center,i.Center);
+                float s=distance+(i.IsACoin?180:i.healLife>0?50:0);
                 if(s<score){best=i;score=s;}
             }
             if(best==null){lootIndex=-1;return false;}
@@ -236,13 +240,13 @@ namespace TerraBot.Core
             if(Stash.FreeSlots(p)<2)Protect(p);
             Point at=TileAt(best.Center);
             Doing="collecting "+best.Name;
-            if(score<36)return true; // let vanilla pickup finish
+            if(Vector2.Distance(p.Center,best.Center)<36)return true; // let vanilla pickup finish
             if(Legs.Want is not SpotGoal goal || Math.Abs(goal.Target.X-at.X)>1 || Math.Abs(goal.Target.Y-at.Y)>1 || Legs.Finished)
                 Legs.Begin(new SpotGoal(at.X,at.Y,1));
             io=Legs.Tick(p);return true;
         }
 
-        Point? Find(Player p,Func<Point,Tile,bool> want)
+        Point? Find(Player p,Func<Point,Tile,bool> want,Func<Point,float> bonus=null)
         {
             Spot s=Runner.Where(p); Point here=new(s.X,s.Y);
             Point? best=null;float score=float.MaxValue;
@@ -250,10 +254,10 @@ namespace TerraBot.Core
                 for(int y=Math.Max(46,here.Y-32);y<=Math.Min(Main.maxTilesY-46,here.Y+32);y++)
                 {
                     Point q=new(x,y);
-                    if(skip.TryGetValue(q,out int until)&&until>ActiveTicks)continue;
+                    if(!InView(p,q)||skip.TryGetValue(q,out int until)&&until>ActiveTicks)continue;
                     Tile t=Main.tile[x,y];
                     if(!t.HasTile||!want(q,t)||!Visible(p,q))continue;
-                    float d=Math.Abs(x-here.X)+1.5f*Math.Abs(y-here.Y);
+                    float d=Math.Abs(x-here.X)+1.5f*Math.Abs(y-here.Y)-(bonus?.Invoke(q)??0);
                     if(d<score){score=d;best=q;}
                 }
             return best;
@@ -314,8 +318,17 @@ namespace TerraBot.Core
             if(!target.HasValue)
             {
                 int power=PickPower(p);
+                bool blast=bombs&&BombSlot(p)>=0&&power<(types.Contains((int)TileID.Hellstone)?65:55);
+                // One scarce bomb should hit a vein, not a lone block. Score only tiles actually visible.
+                float Vein(Point q)
+                {
+                    float n=0;
+                    for(int x=q.X-3;x<=q.X+3;x++)for(int y=q.Y-3;y<=q.Y+3;y++)
+                        if(Visible(p,new Point(x,y)) && Main.tile[x,y].HasTile && types.Contains((int)Main.tile[x,y].TileType))n++;
+                    return n*2.5f;
+                }
                 target=Find(p,(q,t)=>types.Contains((int)t.TileType)&&!Unsafe(q)&&
-                    (Grid.DigTicks(q.X,q.Y,power,15)>0 || bombs&&BombSlot(p)>=0));
+                    (Grid.DigTicks(q.X,q.Y,power,15)>0 || blast),blast?Vein:null);
                 if(target is Point found){targetType=Main.tile[found.X,found.Y].TileType;targetTicks=0;targetPurpose=1;}
             }
             if(target is not Point at)
@@ -440,13 +453,14 @@ namespace TerraBot.Core
             int slot=Pack.Slot(p,i=>i.createTile==TileID.WorkBenches);
             if(slot>=0)return Place(p,p.inventory[slot].type,TileID.WorkBenches);
             if(Make(p,ItemID.WorkBench))return default;
+            if(cooldown==0 && Gear.Make(p,r=>r.createItem.createTile==TileID.WorkBenches)){cooldown=6;return default;}
             Doing="gathering wood for workbench";
             return Wood(p,10);
         }
         Inputs Wood(Player p,int need)
         {
             if(Gear.Wood(p)>=need)return default;
-            if(targetPurpose!=3)ForgetTarget();
+            if(targetPurpose!=3){ForgetTarget();targetPurpose=3;}
             Point? tree=Find(p,(q,t)=>TreeGoal.Trunk(q.X,q.Y));
             if(tree is not Point q)return Explore(p,(int)Main.worldSurface-30,true);
             if(!Reach(p,q))return WalkTo(p,q);
@@ -459,6 +473,7 @@ namespace TerraBot.Core
             if(Adj(p,TileID.Furnaces))return default;
             if(Has(p,ItemID.Furnace))return Place(p,ItemID.Furnace,TileID.Furnaces);
             if(Has(p,ItemID.Hellforge))return Place(p,ItemID.Hellforge,TileID.Hellforge);
+            if(Find(p,(q,t)=>t.TileType is TileID.Furnaces or TileID.Hellforge) is Point f)return WalkTo(p,f);
             if(Make(p,ItemID.Furnace))return default;
             if(Count(p,ItemID.StoneBlock)<20){Doing="getting stone for furnace";return Mine(p,new[]{(int)TileID.Stone},(int)Main.rockLayer+30);}
             if(Gear.Wood(p)<5)return Wood(p,5);
@@ -470,6 +485,7 @@ namespace TerraBot.Core
             if(Adj(p,TileID.Anvils))return default;
             int slot=Pack.Slot(p,i=>i.createTile==TileID.Anvils);
             if(slot>=0)return Place(p,p.inventory[slot].type,TileID.Anvils);
+            if(Find(p,(q,t)=>t.TileType is TileID.Anvils or TileID.MythrilAnvil) is Point f)return WalkTo(p,f);
             if(soft<0)soft=Choose(p,Soft);
             if(soft<0)return SeekMetal(p,Soft,"iron or lead",out soft);
             Metal m=Soft[soft];
@@ -484,6 +500,7 @@ namespace TerraBot.Core
             if(Adj(p,TileID.MythrilAnvil))return default;
             int slot=Pack.Slot(p,i=>i.createTile==TileID.MythrilAnvil);
             if(slot>=0)return Place(p,p.inventory[slot].type,TileID.MythrilAnvil);
+            if(Find(p,(q,t)=>t.TileType==TileID.MythrilAnvil) is Point f)return WalkTo(p,f);
             if(Make(p,m.Anvil))return default;
             if(Bars(p,m)>=BarCost(m.Anvil,m.Bar))return Anvil(p);
             return GetBars(p,m,BarCost(m.Anvil,m.Bar));
@@ -539,14 +556,22 @@ namespace TerraBot.Core
             // A pre-Hardmode boss pick may already be craftable from the player's own loot.
             if(PickPower(p)<65 && (Make(p,ItemID.NightmarePickaxe)||Make(p,ItemID.DeathbringerPickaxe)))return default;
             bool hell=Count(p,ItemID.Hellstone)<ore;
+            if(hell && !p.HasBuff(BuffID.ObsidianSkin) && Has(p,ItemID.ObsidianSkinPotion) && p.Center.Y/16>Main.UnderworldLayer)
+            {
+                int slot=Pack.Slot(p,i=>i.type==ItemID.ObsidianSkinPotion);
+                if(Pack.Hold(p,slot))return new Inputs{Use=p.releaseUseItem};
+                return default;
+            }
             int want=hell?TileID.Hellstone:TileID.Obsidian;
             Doing=hell?$"getting hellstone {Count(p,ItemID.Hellstone)}/{ore}":$"getting obsidian {Count(p,ItemID.Obsidian)}/{obs}";
             if(PickPower(p)<(hell?65:55)&&BombSlot(p)<0)return Explosives(p);
+            supplyTicks=0;
             return Mine(p,new[]{want},hell?Main.UnderworldLayer+28:Main.UnderworldLayer-105,true);
         }
         Inputs Explosives(Player p)
         {
             Doing="getting explosives for hardmode hellstone";
+            supplyTicks++;
             NPC seller=null;
             foreach(NPC n in Main.ActiveNPCs)
                 if(n.type==NPCID.Demolitionist&&InView(p,TileAt(n.Center))){seller=n;break;}
@@ -568,21 +593,39 @@ namespace TerraBot.Core
                     BotLog.Write($"hardmode bought {bought} bombs",true);
                 }
                 p.SetTalkNPC(-1);Main.playerInventory=false;
-                if(BombSlot(p)>=0)return default;
+                if(BombSlot(p)>=0){supplyTicks=0;ForgetTarget();return default;}
             }
             // Pots and ordinary unlocked chests can contain bombs, money and potions.
             if(p.chest>=0){Protect(p);Terraria.UI.ChestUI.LootAll();p.chest=-1;Main.playerInventory=false;ForgetTarget();return default;}
-            Point? pot=Find(p,(q,t)=>t.TileType==TileID.Pots || TileID.Sets.BasicChest[t.TileType] &&
-                 t.TileFrameX%36==0 && t.TileFrameY%36==0 && !Chest.IsLocked(q.X,q.Y) && !(t.TileType==TileID.Containers2&&t.TileFrameX/36==4));
-            if(pot is Point a)
+            if(targetPurpose!=4){ForgetTarget();targetPurpose=4;}
+            if(target is Point old&&((InView(p,old)&&!TileIs(old,targetType))||++targetTicks>900))ForgetTarget(true);
+            if(target==null)
+            {
+                target=Find(p,(q,t)=>Vector2.Distance(p.Center,Center(q))<(p.Center.Y/16>Main.UnderworldLayer?220:650)
+                    && (t.TileType==TileID.Pots || TileID.Sets.BasicChest[t.TileType] &&
+                    t.TileFrameX%36==0 && t.TileFrameY%36==0 && !Chest.IsLocked(q.X,q.Y) && !(t.TileType==TileID.Containers2&&t.TileFrameX/36==4)));
+                if(target is Point seen){targetPurpose=4;targetTicks=0;targetType=Main.tile[seen.X,seen.Y].TileType;}
+            }
+            if(target is Point a && supplyTicks<3600*3)
             {
                 if(!Reach(p,a))return WalkTo(p,a);
                 Tile t=Main.tile[a.X,a.Y];
-                if(t.TileType!=TileID.Pots){skip[a]=ActiveTicks+3600*10;return new Inputs{Interact=true,Aim=Center(a)};}
+                if(t.TileType!=TileID.Pots){skip[a]=ActiveTicks+3600*10;ForgetTarget();return new Inputs{Interact=p.releaseUseTile,Aim=Center(a)};}
                 if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(a)};
                 return default;
             }
-            return Explore(p,(int)Main.worldSurface-25,true);
+            Spot here=Runner.Where(p);
+            if(here.Y>Main.worldSurface+35 || Math.Abs(here.X-Main.spawnTileX)>100 && supplyTicks<3600*6)
+            {
+                Doing="returning toward town for explosives";
+                int recall=Pack.Slot(p,i=>i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion);
+                if(recall>=0&&recallTicks<180){recallTicks++;if(Pack.Hold(p,recall))return new Inputs{Use=p.releaseUseItem||p.itemAnimation>0,Aim=p.Center};return default;}
+                if(Legs.Want is not SpotGoal g||g.Target.X!=Main.spawnTileX||Legs.Finished)
+                    Legs.Begin(new SpotGoal(Main.spawnTileX,Main.spawnTileY-1,8));
+                return Legs.Tick(p);
+            }
+            if(supplyTicks>3600*5)supplyTicks=0; // no shop seen, look in nearby shallow caves for bombs
+            return Explore(p,(int)Main.worldSurface+50);
         }
 
         Inputs Altar(Player p)
