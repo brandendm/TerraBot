@@ -14,7 +14,7 @@ namespace TerraBot.Core
     public class Fighter
     {
         /// <summary>How the different kinds get about.</summary>
-        internal enum Way { Plain, Still, Slime, Bat, Worm, Segment }
+        internal enum Way { Plain, Still, Slime, Bat, Worm, Segment, Crawl }
 
         internal struct Threat
         {
@@ -40,6 +40,7 @@ namespace TerraBot.Core
                     break;
                 case NPCAIStyleID.Caster: case NPCAIStyleID.Antlion: e.Way = Way.Still; break;
                 case NPCAIStyleID.Slime: e.Way = Way.Slime; break;
+                case NPCAIStyleID.Spider: e.Way = Way.Crawl; (e.Top, e.Accel) = n.type switch { NPCID.JungleCreeperWall => (3f, 0.12f), NPCID.DesertScorpionWall => (4f, 0.16f), _ => (2f, 0.08f) }; break;
             }
             return e;
         }
@@ -121,6 +122,21 @@ namespace TerraBot.Core
                         float r = Risk(p, stats, d, 16, heading, wait) + 0.5f;
                         if (r < best) { best = r; bd = d; bj = 0; }
                     }
+            // One move is rarely the whole answer: over it and then back, wait and then jump. Only the first part is done, then it looks again.
+            if (Tune.Plans > 0f && best > 4f)
+            {
+                long stop = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
+                for (int d = -1; d <= 1 && best > 4f; d++)
+                    foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
+                        for (int turn = 14; turn <= 34; turn += 20)
+                            for (int e = -1; e <= 1; e++)
+                                for (int h = 0; h <= 14; h += 14)
+                                {
+                                    if (e == d && h == 0 || System.Diagnostics.Stopwatch.GetTimestamp() > stop) continue;
+                                    float r = Risk(p, stats, d, j, heading, 0, turn, e, h) + 0.7f;
+                                    if (r < best) { best = r; bd = d; bj = j; }
+                                }
+            }
             if (bj < 0) return false;
             Dodges++;
             nerve = Math.Min(40f, nerve + Tune.Nerve);
@@ -159,6 +175,13 @@ namespace TerraBot.Core
                     }
                     if (!e.Ghostly && Hits(e.Pos, new Vector2(e.Vel.X, 0f), e.W, e.H)) { e.Vel.X *= -0.5f; if (Math.Abs(e.Vel.X) < 2f) e.Vel.X = 2f * Math.Sign(e.Vel.X); }
                     if (!e.Ghostly) { int hy = (int)((e.Vel.Y > 0f ? e.Pos.Y + e.H + e.Vel.Y : e.Pos.Y + e.Vel.Y) / 16f), hx = (int)(mid.X / 16f); if (Grid.InBounds(hx, hy) && Grid.Solid(hx, hy)) { e.Vel.Y *= -0.5f; if (Math.Abs(e.Vel.Y) < 1f) e.Vel.Y = Math.Sign(e.Vel.Y); } }
+                    e.Pos += e.Vel; return;
+                case Way.Crawl:
+                    Vector2 way = c - mid; way *= e.Top / Math.Max(1f, way.Length());
+                    if (e.Vel.X < way.X) e.Vel.X += e.Vel.X < 0f && way.X > 0f ? e.Accel * 2f : e.Accel; else if (e.Vel.X > way.X) e.Vel.X -= e.Vel.X > 0f && way.X < 0f ? e.Accel * 2f : e.Accel;
+                    if (e.Vel.Y < way.Y) e.Vel.Y += e.Vel.Y < 0f && way.Y > 0f ? e.Accel * 2f : e.Accel; else if (e.Vel.Y > way.Y) e.Vel.Y -= e.Vel.Y > 0f && way.Y < 0f ? e.Accel * 2f : e.Accel;
+                    if (Hits(e.Pos, new Vector2(e.Vel.X, 0f), e.W, e.H)) e.Vel.X *= -0.5f;
+                    int cy = (int)((e.Vel.Y > 0f ? e.Pos.Y + e.H + e.Vel.Y : e.Pos.Y + e.Vel.Y) / 16f), cx = (int)(mid.X / 16f); if (Grid.InBounds(cx, cy) && Grid.Solid(cx, cy)) e.Vel.Y *= -0.5f;
                     e.Pos += e.Vel; return;
                 case Way.Worm:
                     bool dig = false; float top = e.Top, acc = e.Accel;
@@ -222,7 +245,7 @@ namespace TerraBot.Core
 
         static readonly int[] jumpsGround = { 0, 5, 16 }, jumpsAir = { 0, 14 }, jumpsNone = { 0 };
 
-        float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0)
+        float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0, int turn = 999, int then = 0, int hop = 0)
         {
             Ghost g = Ghost.From(p, stats);
             sim.Clear(); sim.AddRange(threats);
@@ -231,7 +254,7 @@ namespace TerraBot.Core
             int look = Look;
             for (int t = 0; t < look; t++)
             {
-                g.Step(dir, t >= wait && t < wait + jump);
+                if (t < turn) g.Step(dir, t >= wait && t < wait + jump); else g.Step(then, t < turn + hop);
                 Vector2 c = g.Pos + new Vector2(10f, 21f);
                 if (!trapped && t % 3 == 0)
                 {
@@ -287,7 +310,7 @@ namespace TerraBot.Core
         public bool Attack(Player p, ref Inputs io, bool handsNeeded)
         {
             if (Nearest == null) return false;
-            float range = handsNeeded ? 190f : LongShots ? 760f : Tune.Range;
+            float range = handsNeeded ? Tune.Hands : LongShots ? 760f : Tune.Range;
             NPC target = null; float best = float.MaxValue;
             foreach (NPC n in Main.ActiveNPCs)
             {
@@ -295,7 +318,7 @@ namespace TerraBot.Core
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
-                float score = d + n.life * 0.5f;
+                float score = d + n.life * Tune.Weak;
                 if (score < best) { best = score; target = n; }
             }
             if (target == null) return false;
@@ -306,7 +329,8 @@ namespace TerraBot.Core
             // With a bow and arrows, stay out of arm's reach business: a swing locks it in place next to the enemy and hits for less.
             // Unless the sword is simply the better weapon: then whatever comes close gets that.
             if (bow >= 0 && !(Tune.Blade > 0f && melee >= 0 && Better(p, p.inventory[melee], p.inventory[bow], target, ref reach))) reach = Math.Min(reach, Tune.Swing);
-            int slot = gap < reach && melee >= 0 ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
+            // Right on top of it counts as closer than nothing: still the bow, not whatever sword is in the bag.
+            int slot = gap < reach && melee >= 0 && (Tune.Point <= 0f || bow < 0 || reach > 0f) ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
             if (slot < 0) return false;
             Item it = p.inventory[slot];
             bool ready = Pack.Hold(p, slot);
@@ -336,6 +360,18 @@ namespace TerraBot.Core
         {
             float speed = bow.shootSpeed + 3f;
             Vector2 aim = n.Center;
+            if (Tune.Aim > 0f && !n.boss && n.aiStyle != NPCAIStyleID.Worm)
+            {
+                // Play it forward the way it moves, until an arrow would have caught up with it.
+                Threat e = Of(n);
+                for (int t = 1; t <= 70; t++)
+                {
+                    Advance(ref e, p.Center, p.Bottom.Y);
+                    aim = e.Pos + new Vector2(e.W, e.H) * 0.5f;
+                    if (Vector2.Distance(aim, p.Center) <= speed * t) { float f = Math.Max(0f, t - 15f); return aim - new Vector2(0f, 0.05f * f * f); }
+                }
+                aim = n.Center;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float t = Vector2.Distance(aim, p.Center) / speed;

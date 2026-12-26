@@ -1,77 +1,57 @@
-# 0.12.0: new against old in full, shelter and hot ground on the library
-base-0|303-hell|moments LIB 20 1 0 2|1500||
-open0-0|303-hell|moments LIB 20 1 0 2|1500|Open=0|
-hot0-0|303-hell|moments LIB 20 1 0 2|1500|HotFight=0|
-both0-0|303-hell|moments LIB 20 1 0 2|1500|Open=0;HotFight=0|
-new-5651|5651|all 150|1100||
-old-5651|5651|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5652|5652|all 150|1100||
-old-5652|5652|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5653|5653|all 150|1100||
-old-5653|5653|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5654|5654|all 150|1100||
-old-5654|5654|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5655|5655|all 150|1100||
-old-5655|5655|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5656|5656|all 150|1100||
-old-5656|5656|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5657|5657|all 150|1100||
-old-5657|5657|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5658|5658|all 150|1100||
-old-5658|5658|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5659|5659|all 150|1100||
-old-5659|5659|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5660|5660|all 150|1100||
-old-5660|5660|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5661|5661|all 150|1100||
-old-5661|5661|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5662|5662|all 150|1100||
-old-5662|5662|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5663|5663|all 150|1100||
-old-5663|5663|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5664|5664|all 150|1100||
-old-5664|5664|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5665|5665|all 150|1100||
-old-5665|5665|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5666|5666|all 150|1100||
-old-5666|5666|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5667|5667|all 150|1100||
-old-5667|5667|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5668|5668|all 150|1100||
-old-5668|5668|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5669|5669|all 150|1100||
-old-5669|5669|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5670|5670|all 150|1100||
-old-5670|5670|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5671|5671|all 150|1100||
-old-5671|5671|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5672|5672|all 150|1100||
-old-5672|5672|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5673|5673|all 150|1100||
-old-5673|5673|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5674|5674|all 150|1100||
-old-5674|5674|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5675|5675|all 150|1100||
-old-5675|5675|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5676|5676|all 150|1100||
-old-5676|5676|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5677|5677|all 150|1100||
-old-5677|5677|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5678|5678|all 150|1100||
-old-5678|5678|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5679|5679|all 150|1100||
-old-5679|5679|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5680|5680|all 150|1100||
-old-5680|5680|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5681|5681|all 150|1100||
-old-5681|5681|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5682|5682|all 150|1100||
-old-5682|5682|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5683|5683|all 150|1100||
-old-5683|5683|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5684|5684|all 150|1100||
-old-5684|5684|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5685|5685|all 150|1100||
-old-5685|5685|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
-new-5686|5686|all 150|1100||
-old-5686|5686|all 150|1100|Blade=1;Models=0;Look=48;Weigh=0;Open=0;HotFight=0;Hold=0|
+# tuner 4: the newest bot's own deaths
+base-0|303-hell|moments LIB 20 2 0 8|1500||
+base-1|303-hell|moments LIB 20 2 2 8|1500||
+base-2|303-hell|moments LIB 20 2 4 8|1500||
+base-3|303-hell|moments LIB 20 2 6 8|1500||
+all0-0|303-hell|moments LIB 20 2 0 8|1500|Point=0;Aim=0;Plans=0|
+all0-1|303-hell|moments LIB 20 2 2 8|1500|Point=0;Aim=0;Plans=0|
+all0-2|303-hell|moments LIB 20 2 4 8|1500|Point=0;Aim=0;Plans=0|
+all0-3|303-hell|moments LIB 20 2 6 8|1500|Point=0;Aim=0;Plans=0|
+point0-0|303-hell|moments LIB 20 2 0 8|1500|Point=0|
+point0-1|303-hell|moments LIB 20 2 2 8|1500|Point=0|
+point0-2|303-hell|moments LIB 20 2 4 8|1500|Point=0|
+point0-3|303-hell|moments LIB 20 2 6 8|1500|Point=0|
+aim0-0|303-hell|moments LIB 20 2 0 8|1500|Aim=0|
+aim0-1|303-hell|moments LIB 20 2 2 8|1500|Aim=0|
+aim0-2|303-hell|moments LIB 20 2 4 8|1500|Aim=0|
+aim0-3|303-hell|moments LIB 20 2 6 8|1500|Aim=0|
+plans0-0|303-hell|moments LIB 20 2 0 8|1500|Plans=0|
+plans0-1|303-hell|moments LIB 20 2 2 8|1500|Plans=0|
+plans0-2|303-hell|moments LIB 20 2 4 8|1500|Plans=0|
+plans0-3|303-hell|moments LIB 20 2 6 8|1500|Plans=0|
+hands100-0|303-hell|moments LIB 20 2 0 8|1500|Hands=100|
+hands100-1|303-hell|moments LIB 20 2 2 8|1500|Hands=100|
+hands100-2|303-hell|moments LIB 20 2 4 8|1500|Hands=100|
+hands100-3|303-hell|moments LIB 20 2 6 8|1500|Hands=100|
+hands300-0|303-hell|moments LIB 20 2 0 8|1500|Hands=300|
+hands300-1|303-hell|moments LIB 20 2 2 8|1500|Hands=300|
+hands300-2|303-hell|moments LIB 20 2 4 8|1500|Hands=300|
+hands300-3|303-hell|moments LIB 20 2 6 8|1500|Hands=300|
+hands420-0|303-hell|moments LIB 20 2 0 8|1500|Hands=420|
+hands420-1|303-hell|moments LIB 20 2 2 8|1500|Hands=420|
+hands420-2|303-hell|moments LIB 20 2 4 8|1500|Hands=420|
+hands420-3|303-hell|moments LIB 20 2 6 8|1500|Hands=420|
+weak0-0|303-hell|moments LIB 20 2 0 8|1500|Weak=0|
+weak0-1|303-hell|moments LIB 20 2 2 8|1500|Weak=0|
+weak0-2|303-hell|moments LIB 20 2 4 8|1500|Weak=0|
+weak0-3|303-hell|moments LIB 20 2 6 8|1500|Weak=0|
+weak1-0|303-hell|moments LIB 20 2 0 8|1500|Weak=1.2|
+weak1-1|303-hell|moments LIB 20 2 2 8|1500|Weak=1.2|
+weak1-2|303-hell|moments LIB 20 2 4 8|1500|Weak=1.2|
+weak1-3|303-hell|moments LIB 20 2 6 8|1500|Weak=1.2|
+c5-0|303-hell|moments LIB 20 2 0 8|1500|Commit=5|
+c5-1|303-hell|moments LIB 20 2 2 8|1500|Commit=5|
+c5-2|303-hell|moments LIB 20 2 4 8|1500|Commit=5|
+c5-3|303-hell|moments LIB 20 2 6 8|1500|Commit=5|
+c14-0|303-hell|moments LIB 20 2 0 8|1500|Commit=14|
+c14-1|303-hell|moments LIB 20 2 2 8|1500|Commit=14|
+c14-2|303-hell|moments LIB 20 2 4 8|1500|Commit=14|
+c14-3|303-hell|moments LIB 20 2 6 8|1500|Commit=14|
+dodge5-0|303-hell|moments LIB 20 2 0 8|1500|Dodge=5|
+dodge5-1|303-hell|moments LIB 20 2 2 8|1500|Dodge=5|
+dodge5-2|303-hell|moments LIB 20 2 4 8|1500|Dodge=5|
+dodge5-3|303-hell|moments LIB 20 2 6 8|1500|Dodge=5|
+dodge12-0|303-hell|moments LIB 20 2 0 8|1500|Dodge=12|
+dodge12-1|303-hell|moments LIB 20 2 2 8|1500|Dodge=12|
+dodge12-2|303-hell|moments LIB 20 2 4 8|1500|Dodge=12|
+dodge12-3|303-hell|moments LIB 20 2 6 8|1500|Dodge=12|

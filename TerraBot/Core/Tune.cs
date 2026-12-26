@@ -51,6 +51,10 @@ namespace TerraBot.Core
         public static float Weigh = 9f;
         /// <summary>1 doesn't wall itself in with a worm around. 1 keeps shooting while it gets off hot ground, and walks away from whatever is there.</summary>
         public static float Open = 1f, HotFight = 1f;
+        /// <summary>1 keeps the bow at point blank. 1 aims by the way the target moves. Range at which it stops digging to shoot. How much a point of life makes a target less attractive.</summary>
+        public static float Point = 1f, Aim = 1f, Hands = 190f, Weak = 0.5f;
+        /// <summary>1 weighs dodges of two moves in a row as well.</summary>
+        public static float Plans = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

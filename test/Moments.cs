@@ -161,10 +161,10 @@ namespace TerraBot
         static void Guess(Player p, int t)
         {
             if (t == 0) open.Clear();
-            for (int i = open.Count - 1; i >= 0; i--)
+            for (int i = 0; i < open.Count; i++)
             {
                 var o = open[i]; Entity e = o.Shot ? Main.projectile[o.Who] : Main.npc[o.Who]; int age = t - o.Born;
-                if (!e.active || (o.Shot ? Main.projectile[o.Who].type : Main.npc[o.Who].type) != o.Type || age > 40 || p.dead || !o.Shot && Main.npc[o.Who].justHit) { open.RemoveAt(i); continue; }
+                if (!e.active || (o.Shot ? Main.projectile[o.Who].type : Main.npc[o.Who].type) != o.Type || age > 40 || p.dead || !o.Shot && Main.npc[o.Who].justHit) { open.RemoveAt(i--); continue; }
                 var T = o.T; Vector2? head = null; if (T.Way == Fighter.Way.Segment) foreach (var q in open) if (q.Born == o.Born && !q.Shot && q.Who == T.Ahead) head = q.T.Pos + new Vector2(q.T.W, q.T.H) * 0.5f;
                 Fighter.Advance(ref T, p.Center, p.Bottom.Y, head); o.T = T; open[i] = o;
                 int k = age == 12 ? 0 : age == 24 ? 1 : age == 40 ? 2 : -1;
@@ -183,7 +183,7 @@ namespace TerraBot
         static void Show(Player p, BotPlayer bp, int t)
         {
             Spot s = Runner.Where(p); var L = bp.Legs;
-            Console.WriteLine($"SHOW {t} at {s} pos {p.position.X / 16:0.00},{(p.position.Y + p.height) / 16:0.00} v {p.velocity.X:0.0},{p.velocity.Y:0.0} life {p.statLife} breath {p.breath} doing {bp.Doing} | {L.Goal} step {L.Current?.Kind} {L.Current?.From}->{L.Current?.To} dry {L.DryIn()} | keys {(p.controlLeft ? "L" : "")}{(p.controlRight ? "R" : "")}{(p.controlJump ? "J" : "")}{(p.controlDown ? "D" : "")}{(p.controlUseItem ? "U" : "")} hold {p.HeldItem.Name} aim {Player.tileTargetX},{Player.tileTargetY} wet {p.wet} liquid {string.Join(" ", Enumerable.Range(-3, 4).Select(k => Main.tile[s.X, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 1, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 2, s.Y + k].LiquidAmount))} filler {Pack.FillerCount(p)} pick {Pack.BestPick(p)} rise {string.Join(",", Enumerable.Range(-2, 5).Select(k => typeof(Surface).GetMethod("Rise", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { s.X + k, s.Y, 45 })))} buffs {string.Join(",", p.buffType.Where(b => b > 0))}");
+            Console.WriteLine($"SHOW {t} at {s} pos {p.position.X / 16:0.00},{(p.position.Y + p.height) / 16:0.00} v {p.velocity.X:0.0},{p.velocity.Y:0.0} life {p.statLife} breath {p.breath} doing {bp.Doing} | {L.Goal} step {L.Current?.Kind} {L.Current?.From}->{L.Current?.To} dry {L.DryIn()} | keys {(p.controlLeft ? "L" : "")}{(p.controlRight ? "R" : "")}{(p.controlJump ? "J" : "")}{(p.controlDown ? "D" : "")}{(p.controlUseItem ? "U" : "")} hold {p.HeldItem.Name} aim {Player.tileTargetX},{Player.tileTargetY} wet {p.wet} liquid {string.Join(" ", Enumerable.Range(-3, 4).Select(k => Main.tile[s.X, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 1, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 2, s.Y + k].LiquidAmount))} filler {Pack.FillerCount(p)} pick {Pack.BestPick(p)} rise {string.Join(",", Enumerable.Range(-2, 5).Select(k => typeof(Surface).GetMethod("Rise", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { s.X + k, s.Y, 45 })))} foes {string.Join(" ", Main.npc.Where(n => n.active && !n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 500).OrderBy(n => Vector2.Distance(n.Center, p.Center)).Take(4).Select(n => $"{n.TypeName}:{(n.Center.X - p.Center.X):0},{(n.Center.Y - p.Center.Y):0}/{n.life}"))} buffs {string.Join(",", p.buffType.Where(b => b > 0))}");
             if (t % (3 * int.Parse(Environment.GetEnvironmentVariable("TB_SHOW"))) != 0) return;
             for (int y = s.Y - 12; y <= s.Y + 5; y++) { string row = "SHOW   "; for (int x = s.X - 20; x <= s.X + 21; x++) row += x >= s.X && x <= s.X + 1 && y <= s.Y && y > s.Y - 3 ? '@' : Grid.Lava(x, y) ? 'L' : Grid.Solid(x, y) ? '#' : Grid.Platform(x, y) ? '=' : Grid.Damp(x, y) ? '~' : Main.tile[x, y].HasTile ? ',' : '.'; Console.WriteLine(row); }
         }
