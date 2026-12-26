@@ -148,6 +148,12 @@ namespace TerraBot.Core
             if(ActiveTicks%3600==1)BotLog.Write($"hardmode inventory: stage={Current} pick={PickPower(p)} hellstone={Count(p,ItemID.Hellstone)} obsidian={Count(p,ItemID.Obsidian)} hellbars={Count(p,ItemID.HellstoneBar)} explosives={Pack.Count(p,i=>Explosive(i.type))} arrows={Pack.Count(p,i=>i.ammo==AmmoID.Arrow)}");
             if(heading==0)heading=Runner.Where(p).X<Main.maxTilesX/2?1:-1;
             if(ActiveTicks%90==1)RememberEvil(p);
+            if(Current==Stage.Molten)
+            {
+                if(Has(p,ItemID.MoltenPickaxe)){Next(Stage.Altars);return default;}
+                if(cooldown>0)return default;
+                return Molten(p);
+            }
             if(blastTicks>0)return Retreat(p);
             if(p.ConsumedLifeCrystals<Player.LifeCrystalMax && Has(p,ItemID.LifeCrystal))
             {
@@ -162,9 +168,6 @@ namespace TerraBot.Core
                     Doing="collecting the Pwnhammer";
                     if(Has(p,ItemID.Pwnhammer)){Next(Stage.Molten);return default;}
                     return Explore(p,Runner.Where(p).Y);
-                case Stage.Molten:
-                    if(Has(p,ItemID.MoltenPickaxe)){Next(Stage.Altars);return default;}
-                    return Molten(p);
                 case Stage.Altars:
                     if(Altars>=3){Next(Stage.FirstPick);return default;}
                     return Altar(p);
@@ -541,91 +544,446 @@ namespace TerraBot.Core
             return Explore(p,(int)Math.Min(Main.rockLayer+90,Main.UnderworldLayer-150));
         }
 
-        Inputs Molten(Player p)
+        // Isolated post-Wall procurement. Until the shopping and obsidian gates
+        // have both passed, this job never targets hellstone or descends into hell.
+        enum MoltenPhase { Home, Shop, Obsidian, Hellstone, Forge }
+        MoltenPhase moltenPhase;
+        int moltenDeaths, moltenObsidian = -1, moltenShopBought, moltenHealBought, moltenRecall,
+            moltenVisit, moltenTradeAt, moltenScanAt, moltenFuseSlotCount, moltenGoalAge, moltenFundUntil;
+        uint moltenFuseUntil;
+        Point? moltenDeposit, moltenLaunch, moltenObsidianSource, moltenDrop;
+        bool moltenShot, moltenRetreatForHealth;
+        readonly Dictionary<Point,int> moltenAvoid = new();
+        public bool AllowShelter => Current != Stage.Molten || moltenFuseUntil == 0;
+        static int Sticks(Player p) => Pack.Count(p,i=>BigBomb(i.type));
+        static int Drinks(Player p) => Pack.Count(p,i=>i.potion&&i.healLife>0);
+        static bool InHell(Player p) => Runner.Where(p).Y>=Main.UnderworldLayer;
+        static bool NearHome(Player p) => Math.Abs(Runner.Where(p).X-Main.spawnTileX)<65 &&
+            Runner.Where(p).Y<=Main.worldSurface+25;
+
+        void MoltenGo(MoltenPhase phase)
         {
-            if(Make(p,ItemID.MoltenPickaxe))return default;
-            int bar=ItemID.HellstoneBar, needed=BarCost(ItemID.MoltenPickaxe,bar)-Count(p,bar);
-            if(needed<=0)return Anvil(p);
-            if(Make(p,bar))return default;
-            int ore=needed*OreCost(bar,ItemID.Hellstone), obs=needed*OreCost(bar,ItemID.Obsidian);
-            if(Count(p,ItemID.Hellstone)>=ore&&Count(p,ItemID.Obsidian)>=obs)
-            {
-                Doing="smelting hellstone at a Hellforge";
-                return Station(p,TileID.Hellforge,ItemID.Hellforge,Main.UnderworldLayer+35);
-            }
-            // A pre-Hardmode boss pick may already be craftable from the player's own loot.
-            if(PickPower(p)<65 && (Make(p,ItemID.NightmarePickaxe)||Make(p,ItemID.DeathbringerPickaxe)))return default;
-            bool hell=Count(p,ItemID.Hellstone)<ore;
-            if(hell && !p.HasBuff(BuffID.ObsidianSkin) && Has(p,ItemID.ObsidianSkinPotion) && p.Center.Y/16>Main.UnderworldLayer)
-            {
-                int slot=Pack.Slot(p,i=>i.type==ItemID.ObsidianSkinPotion);
-                if(Pack.Hold(p,slot))return new Inputs{Use=p.releaseUseItem};
-                return default;
-            }
-            int want=hell?TileID.Hellstone:TileID.Obsidian;
-            Doing=hell?$"getting hellstone {Count(p,ItemID.Hellstone)}/{ore}":$"getting obsidian {Count(p,ItemID.Obsidian)}/{obs}";
-            if(PickPower(p)<(hell?65:55)&&BombSlot(p)<0)return Explosives(p);
-            supplyTicks=0;
-            return Mine(p,new[]{want},hell?Main.UnderworldLayer+28:Main.UnderworldLayer-105,true);
+            if(moltenPhase!=phase)BotLog.Write($"molten route {moltenPhase} -> {phase} at {ActiveTicks/60.0:0}s",true);
+            moltenPhase=phase; moltenVisit=ActiveTicks; moltenRecall=0; moltenTradeAt=0; moltenFundUntil=0;
+            moltenDeposit=null; moltenLaunch=null; moltenDrop=null; moltenScanAt=0; moltenGoalAge=0;
+            ForgetTarget(); exploreTicks=1201; exploreLeg=0;
         }
-        Inputs Explosives(Player p)
+        Inputs MoltenHome(Player p)
         {
-            Doing="getting explosives for hardmode hellstone";
-            supplyTicks++;
-            NPC seller=null;
-            foreach(NPC n in Main.ActiveNPCs)
-                if(n.type==NPCID.Demolitionist&&InView(p,TileAt(n.Center))){seller=n;break;}
-            if(seller!=null)
+            Doing=moltenRetreatForHealth?"molten: returning home to heal":"molten: returning home to resupply";
+            if(NearHome(p)){MoltenGo(MoltenPhase.Shop);return default;}
+            int slot=Pack.Slot(p,i=>i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion);
+            if(slot>=0&&moltenRecall++<180)
             {
-                if(Vector2.Distance(p.Center,seller.Center)>76||p.velocity.Y!=0)return WalkTo(p,TileAt(seller.Center));
-                p.SetTalkNPC(seller.whoAmI);
-                p.currentShoppingSettings=Main.ShopHelper.GetShoppingSettings(p,seller);
-                long price=0;
-                if(NPCShopDatabase.TryGetNPCShop(NPCShopDatabase.GetShopName(seller.type),out var shop))
-                    foreach(var e in shop.ActiveEntries)if(e.Item.type==ItemID.Bomb&&e.Conditions.All(c=>c.IsMet()))p.GetItemExpectedPrice(new Item(ItemID.Bomb),out _,out price);
-                if(price>0)
-                {
-                    Protect(p);
-                    for(int i=0;i<50&&Market.Purse(p)<price*30;i++)
-                        if(!RouteItem(p.inventory[i])&&Market.Spare(p,p.inventory[i],i)&&p.SellItem(p.inventory[i]))p.inventory[i].TurnToAir();
-                    int bought=0;
-                    while(bought<40&&p.BuyItem(price)) {p.GetItem(p.whoAmI,new Item(ItemID.Bomb),GetItemSettings.NPCEntityToPlayerInventorySettings);bought++;}
-                    BotLog.Write($"hardmode bought {bought} bombs",true);
-                }
-                p.SetTalkNPC(-1);Main.playerInventory=false;
-                if(BombSlot(p)>=0){supplyTicks=0;ForgetTarget();return default;}
-            }
-            // Pots and ordinary unlocked chests can contain bombs, money and potions.
-            if(p.chest>=0){Protect(p);Terraria.UI.ChestUI.LootAll();p.chest=-1;Main.playerInventory=false;ForgetTarget();return default;}
-            if(targetPurpose!=4){ForgetTarget();targetPurpose=4;}
-            if(target is Point old&&((InView(p,old)&&!TileIs(old,targetType))||++targetTicks>900))ForgetTarget(true);
-            if(target==null)
-            {
-                target=Find(p,(q,t)=>Vector2.Distance(p.Center,Center(q))<(p.Center.Y/16>Main.UnderworldLayer?220:650)
-                    && (t.TileType==TileID.Pots || TileID.Sets.BasicChest[t.TileType] &&
-                    t.TileFrameX%36==0 && t.TileFrameY%36==0 && !Chest.IsLocked(q.X,q.Y) && !(t.TileType==TileID.Containers2&&t.TileFrameX/36==4)));
-                if(target is Point seen){targetPurpose=4;targetTicks=0;targetType=Main.tile[seen.X,seen.Y].TileType;}
-            }
-            if(target is Point a && supplyTicks<3600*3)
-            {
-                if(!Reach(p,a))return WalkTo(p,a);
-                Tile t=Main.tile[a.X,a.Y];
-                if(t.TileType!=TileID.Pots){skip[a]=ActiveTicks+3600*10;ForgetTarget();return new Inputs{Interact=p.releaseUseTile,Aim=Center(a)};}
-                if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(a)};
+                if(Pack.Hold(p,slot))return new Inputs{Use=p.releaseUseItem||p.itemAnimation>0,Aim=p.Center};
                 return default;
             }
-            Spot here=Runner.Where(p);
-            if(here.Y>Main.worldSurface+35 || Math.Abs(here.X-Main.spawnTileX)>100 && supplyTicks<3600*6)
+            Spot s=Runner.Where(p);
+            // First escape the underworld/cavern vertically. A direct goal at spawn
+            // used to send it across hundreds of exposed columns of lava.
+            if(s.Y>Main.worldSurface+40)
             {
-                Doing="returning toward town for explosives";
-                int recall=Pack.Slot(p,i=>i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion);
-                if(recall>=0&&recallTicks<180){recallTicks++;if(Pack.Hold(p,recall))return new Inputs{Use=p.releaseUseItem||p.itemAnimation>0,Aim=p.Center};return default;}
-                if(Legs.Want is not SpotGoal g||g.Target.X!=Main.spawnTileX||Legs.Finished)
-                    Legs.Begin(new SpotGoal(Main.spawnTileX,Main.spawnTileY-1,8));
+                if(Legs.Want is not SpotGoal || Legs.Finished || ++moltenGoalAge>1800)
+                {
+                    moltenGoalAge=0;
+                    int x=Math.Clamp(s.X+Math.Sign(Main.spawnTileX-s.X)*8,60,Main.maxTilesX-61);
+                    Legs.Begin(new SpotGoal(x,Math.Max((int)Main.worldSurface+12,s.Y-55),5));
+                }
                 return Legs.Tick(p);
             }
-            if(supplyTicks>3600*5)supplyTicks=0; // no shop seen, look in nearby shallow caves for bombs
-            return Explore(p,(int)Main.worldSurface+50);
+            if(Legs.Want is not SpotGoal g||g.Target.X!=Main.spawnTileX||Legs.Finished)
+                Legs.Begin(new SpotGoal(Main.spawnTileX,Main.spawnTileY-1,8));
+            return Legs.Tick(p);
+        }
+        static long MoltenPrice(Player p,NPC n,int type)
+        {
+            p.currentShoppingSettings=Main.ShopHelper.GetShoppingSettings(p,n);
+            if(NPCShopDatabase.TryGetNPCShop(NPCShopDatabase.GetShopName(n.type),out var shop))
+                foreach(var e in shop.ActiveEntries)
+                    if(e.Item.type==type&&e.Conditions.All(c=>c.IsMet()))
+                    {p.GetItemExpectedPrice(e.Item,out _,out long price);return price;}
+            return 0;
+        }
+        void MoltenSell(Player p)
+        {
+            long before=Market.Purse(p);int sold=0;
+            // Protect real route materials and tools, not cosmetics or spare weapons.
+            for(int i=0;i<50;i++)
+                if(!RouteItem(p.inventory[i])&&Market.Spare(p,p.inventory[i],i))
+                {
+                    string name=p.inventory[i].Name;int amount=p.inventory[i].stack;
+                    if(p.SellItem(p.inventory[i])){p.inventory[i].TurnToAir();sold++;BotLog.Write($"molten sold {name} x{amount}");}
+                }
+            if(sold>0)BotLog.Write($"molten sold {sold} stacks for {(Market.Purse(p)-before)/10000.0:0.00}g, purse={Market.Purse(p)}",true);
+        }
+        static int MoltenBuy(Player p,int type,long price,int count,long reserve=0)
+        {
+            if(price<=0)return 0;
+            int bought=0;
+            while(bought<count&&Market.Purse(p)>=price+reserve)
+            {
+                // Don't pay for something that doesn't fit. Count the actual bag
+                // increase, not the attempted purchase.
+                if(!p.inventory.Take(50).Any(i=>i.IsAir||i.type==type&&i.stack<i.maxStack))break;
+                int before=Count(p,type);
+                if(!p.BuyItem(price))break;
+                p.GetItem(p.whoAmI,new Item(type),GetItemSettings.NPCEntityToPlayerInventorySettings);
+                int added=Count(p,type)-before;
+                if(added<=0)break;
+                bought+=added;
+            }
+            return bought;
+        }
+        Inputs MoltenShop(Player p,int obs)
+        {
+            int sticks=Sticks(p);
+            bool needDrink=moltenHealBought==0||Drinks(p)<6;
+            bool needSticks=moltenShopBought<30||sticks<30;
+            if(!needDrink&&!needSticks)
+            {
+                if(moltenRetreatForHealth&&p.statLife<p.statLifeMax2*0.85f)
+                {
+                    Doing="waiting at home to heal";
+                    return default; // Stash/vanilla handle normal healing and regeneration.
+                }
+                moltenRetreatForHealth=false;
+                BotLog.Write($"molten stocked: {sticks} dynamite, {Drinks(p)} healing potions, purse={Market.Purse(p)}",true);
+                MoltenGo(Count(p,ItemID.Obsidian)>=obs?MoltenPhase.Hellstone:MoltenPhase.Obsidian);return default;
+            }
+            // Look for town NPCs only within the rendered viewport. Merchant first
+            // so explosives cannot eat the potion budget.
+            NPC seller=null;
+            int want=needDrink?NPCID.Merchant:NPCID.Demolitionist;
+            foreach(NPC n in Main.ActiveNPCs)
+                if(n.type==want&&Visible(p,TileAt(n.Center)) &&
+                    (seller==null||Vector2.DistanceSquared(p.Center,n.Center)<Vector2.DistanceSquared(p.Center,seller.Center)))seller=n;
+            Doing=$"molten: shopping for {(needDrink?"healing potions":"dynamite")} ({sticks}/30 sticks, {Market.Purse(p)/10000f:0.00}g)";
+            if(ActiveTicks<moltenFundUntil)return MoltenEarn(p);
+            if(seller!=null)
+            {
+                Point at=TileAt(seller.Bottom-new Vector2(0,8));
+                if(Vector2.Distance(p.Center,seller.Center)>76||p.velocity.Y!=0)
+                    return WalkTo(p,at);
+                if(ActiveTicks<moltenTradeAt)return default;
+                moltenTradeAt=ActiveTicks+180;
+                p.SetTalkNPC(seller.whoAmI);
+                MoltenSell(p);
+                if(needDrink)
+                {
+                    int type=ItemID.HealingPotion;
+                    long price=MoltenPrice(p,seller,type);
+                    if(price<=0){type=ItemID.LesserHealingPotion;price=MoltenPrice(p,seller,type);}
+                    int bought=MoltenBuy(p,type,price,Math.Max(moltenHealBought==0?1:0,8-Drinks(p)));
+                    moltenHealBought+=bought;
+                    BotLog.Write($"molten bought {bought} healing potions, purse={Market.Purse(p)}",true);
+                }
+                else
+                {
+                    long price=MoltenPrice(p,seller,ItemID.Dynamite);
+                    int bought=MoltenBuy(p,ItemID.Dynamite,price,Math.Max(30-moltenShopBought,30-sticks),0);
+                    moltenShopBought+=bought;
+                    BotLog.Write($"hardmode bought {bought} dynamite; have {Sticks(p)}, price={price}, purse={Market.Purse(p)}",true);
+                }
+                p.SetTalkNPC(-1);Main.playerInventory=false;
+                if((needDrink&&Drinks(p)<6)||(!needDrink&&Sticks(p)<30))
+                {
+                    Doing="molten: insufficient money for supplies";
+                    moltenTradeAt=ActiveTicks+600;
+                    moltenFundUntil=ActiveTicks+2700;
+                    ForgetTarget();
+                    BotLog.Write("molten insufficient purse: seeking visible loot to sell",true);
+                }
+                return default;
+            }
+            if((ActiveTicks-moltenVisit)%1800<2)
+                BotLog.Write($"molten vendor not visible: {(needDrink?"Merchant":"Demolitionist")}, purse={Market.Purse(p)}",true);
+            if(p.statLife<p.statLifeMax2*0.8f&&!Main.dayTime)
+            {
+                Doing="waiting for daylight and healing near town";
+                return default;
+            }
+            // Sweep the town along adjacent columns, including village sites farther
+            // from spawn. Every NPC decision requires current on-screen visibility.
+            Spot here=Runner.Where(p);
+            if(Legs.Want is not SpotGoal || Legs.Finished || ++moltenGoalAge>900)
+            {
+                moltenGoalAge=0;
+                if(here.X<Main.spawnTileX-350)heading=1;
+                else if(here.X>Main.spawnTileX+350)heading=-1;
+                int x=Math.Clamp(here.X+heading*40,60,Main.maxTilesX-61);
+                Legs.Begin(new SpotGoal(x,Main.spawnTileY-1,9));
+            }
+            return Legs.Tick(p);
+        }
+        Inputs MoltenEarn(Player p)
+        {
+            Doing="molten: collecting visible loot to pay for supplies";
+            if(p.chest>=0)
+            {
+                Terraria.UI.ChestUI.LootAll();p.chest=-1;Main.playerInventory=false;
+                ForgetTarget();return default;
+            }
+            if(targetPurpose!=4){ForgetTarget();targetPurpose=4;}
+            if(target is Point old&&(!InView(p,old)||++targetTicks>450||!TileIs(old,targetType)))ForgetTarget(true);
+            if(target==null&&ActiveTicks>=moltenScanAt)
+            {
+                moltenScanAt=ActiveTicks+30;
+                target=Find(p,(q,t)=>MoltenDry(p,q,2)&&
+                    (t.TileType==TileID.Pots || TileID.Sets.BasicChest[t.TileType]&&
+                     t.TileFrameX%36==0&&t.TileFrameY%36==0&&!Chest.IsLocked(q.X,q.Y)&&
+                     !(t.TileType==TileID.Containers2&&t.TileFrameX/36==4)));
+                if(target is Point seen){targetType=Main.tile[seen.X,seen.Y].TileType;targetTicks=0;targetPurpose=4;}
+            }
+            if(target is Point at)
+            {
+                if(!Reach(p,at))return WalkTo(p,at);
+                if(targetType!=TileID.Pots)
+                {
+                    skip[at]=ActiveTicks+3600*10;ForgetTarget();
+                    return new Inputs{Interact=p.releaseUseTile,Aim=Center(at)};
+                }
+                if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(at)};
+                return default;
+            }
+            return Explore(p,(int)Main.worldSurface+28);
+        }
+
+        // Check the complete Moore neighbourhood, especially *below* a drop.
+        // Unknown/offscreen cells are not candidates for excavation or pickup.
+        static bool MoltenDry(Player p,Point q,int radius=1)
+        {
+            for(int x=q.X-radius;x<=q.X+radius;x++)
+                for(int y=q.Y-radius;y<=q.Y+radius;y++)
+                    if(!Grid.InBounds(x,y)||!InView(p,new Point(x,y))||Grid.BadLiquid(x,y))return false;
+            return true;
+        }
+        static bool MoltenCovered(Player p,Spot s)
+        {
+            if(!MoltenDry(p,new Point(s.X,s.Y-1),3))return false;
+            // A solid roof and solid floor across the player's width. No
+            // platforms/house backwalls count as protective cover.
+            return Grid.Solid(s.X,s.Y-3)&&Grid.Solid(s.X+1,s.Y-3)&&
+                   Grid.Solid(s.X,s.Y+1)&&Grid.Solid(s.X+1,s.Y+1);
+        }
+        static bool MoltenAshEntrance(Player p,Point q)
+        {
+            if(!MoltenDry(p,q,4))return false;
+            // A nearby ash/stone roof/floor or a solid ash pocket that the
+            // ordinary pathfinder can carve. Avoid exposed bridge segments.
+            return Grid.Solid(q.X,q.Y-3)&&Grid.Solid(q.X+1,q.Y-3)&&
+                   Grid.Solid(q.X,q.Y+1)&&Grid.Solid(q.X+1,q.Y+1)&&
+                   (TileIs(new Point(q.X,q.Y-3),TileID.Ash)||TileIs(new Point(q.X,q.Y+1),TileID.Ash)||
+                    TileIs(q,TileID.Ash));
+        }
+        bool MoltenDropInput(Player p,int type,out Inputs io)
+        {
+            io=default;Item best=null;float distance=float.MaxValue;
+            foreach(Item i in Main.ActiveItems)
+            {
+                if(i.type!=type)continue;
+                Point at=TileAt(i.Center);
+                if(!Visible(p,at)||!MoltenDry(p,at,2)||moltenAvoid.TryGetValue(at,out int until)&&until>ActiveTicks)continue;
+                float d=Vector2.DistanceSquared(p.Center,i.Center);
+                if(d<distance){distance=d;best=i;}
+            }
+            if(best==null){if(moltenDrop!=null)Legs.Forget();moltenDrop=null;return false;}
+            Point q=TileAt(best.Center);
+            if(moltenDrop!=q){moltenDrop=q;moltenGoalAge=0;Legs.Forget();}
+            if(++moltenGoalAge>600){moltenAvoid[q]=ActiveTicks+1800;moltenDrop=null;Legs.Forget();return false;}
+            if(type==ItemID.Obsidian)moltenObsidianSource=q;
+            Doing=$"molten: collecting dry {best.Name} at {q}";
+            if(distance>28*28)
+            {
+                if(Legs.Want is not SpotGoal g||g.Target.X!=q.X||g.Target.Y!=q.Y||Legs.Finished)
+                    Legs.Begin(new SpotGoal(q.X,q.Y,1));
+                io=Legs.Tick(p);
+            }
+            return true;
+        }
+        void MoltenReject()
+        {
+            if(moltenDeposit is Point q)moltenAvoid[q]=ActiveTicks+3600;
+            moltenDeposit=null;moltenLaunch=null;moltenScanAt=ActiveTicks+15;moltenGoalAge=0;Legs.Forget();
+        }
+        Point? MoltenLaunchPoint(Player p,Point ore,bool hell)
+        {
+            Spot here=Runner.Where(p);
+            Point? best=null;float score=float.MaxValue;
+            // Select the stand location, not the ore itself. Never walk into
+            // hellstone to throw. 11-16 tiles horizontal separation.
+            for(int d=11;d<=16;d++)
+                foreach(int dir in new[]{-1,1})
+                    for(int dy=-3;dy<=5;dy++)
+                    {
+                        Point q=new(ore.X+dir*d,ore.Y+dy);
+                        if(!Visible(p,q)||!MoltenDry(p,q,4))continue;
+                        if(hell&&!MoltenAshEntrance(p,q))continue;
+                        if(!hell&&!Grid.Support(q.X,q.Y+1))continue;
+                        float cost=Math.Abs(q.X-here.X)+2*Math.Abs(q.Y-here.Y)+(Grid.Solid(q.X,q.Y)?12:0);
+                        if(cost<score){score=cost;best=q;}
+                    }
+            return best;
+        }
+        Inputs MoltenMining(Player p,bool hell,int required)
+        {
+            int item=hell?ItemID.Hellstone:ItemID.Obsidian,tile=hell?TileID.Hellstone:TileID.Obsidian;
+            int depth=hell?Main.UnderworldLayer+12:Main.UnderworldLayer-85;
+            Doing=$"molten: {(hell?"sheltered hellstone":"obsidian")} {Count(p,item)}/{required}";
+            if(MoltenDropInput(p,item,out Inputs collect))return collect;
+            if(hell&&!InHell(p))
+            {
+                if(Legs.Want is not SpotGoal g||g.Target.Y!=depth||Legs.Finished)
+                    Legs.Begin(new SpotGoal(Runner.Where(p).X,depth,6));
+                return Legs.Tick(p);
+            }
+            // Avoid straying into hell while looking for obsidian.
+            if(!hell&&Runner.Where(p).Y>=Main.UnderworldLayer-15)
+            {
+                if(Legs.Want is not SpotGoal g||g.Target.Y!=depth||Legs.Finished)
+                    Legs.Begin(new SpotGoal(Runner.Where(p).X,depth,5));
+                return Legs.Tick(p);
+            }
+            if(moltenDeposit is Point prior&&((InView(p,prior)&&!TileIs(prior,tile))||++moltenGoalAge>900))MoltenReject();
+            if(moltenDeposit==null&&ActiveTicks>=moltenScanAt)
+            {
+                moltenScanAt=ActiveTicks+40;
+                int power=PickPower(p);
+                Point? ore=Find(p,(q,t)=>t.TileType==tile&&(!moltenAvoid.TryGetValue(q,out int until)||until<=ActiveTicks)
+                    &&MoltenDry(p,q,hell?6:1)&& (hell||q.Y<Main.UnderworldLayer-15),
+                    q=>{int n=0;for(int x=q.X-3;x<=q.X+3;x++)for(int y=q.Y-3;y<=q.Y+3;y++)
+                        if(Visible(p,new Point(x,y))&&TileIs(new Point(x,y),tile))n++;return n*2.5f;});
+                if(ore is Point at)
+                {
+                    moltenDeposit=at;moltenGoalAge=0;
+                    if(hell||power<55)
+                    {
+                        moltenLaunch=MoltenLaunchPoint(p,at,hell);
+                        if(moltenLaunch==null)MoltenReject();
+                    }
+                    Legs.Forget();
+                }
+            }
+            if(moltenDeposit is not Point targetOre)
+            {
+                // Probe another dry band of ash; no attempt to fill lava.
+                return Explore(p,hell?depth+8:depth);
+            }
+            if(!hell&&PickPower(p)>=55)
+            {
+                if(!MoltenDry(p,targetOre)){MoltenReject();return default;}
+                if(!Reach(p,targetOre))return WalkTo(p,targetOre);
+                moltenObsidianSource=targetOre;
+                if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(targetOre)};
+                return default;
+            }
+            if(moltenLaunch is not Point launch){MoltenReject();return default;}
+            Spot here=Runner.Where(p);
+            if(Math.Abs(launch.X-here.X)>1||Math.Abs(launch.Y-here.Y)>1||p.velocity.Y!=0)
+            {
+                if(Legs.Want is not SpotGoal g||g.Target.X!=launch.X||g.Target.Y!=launch.Y||Legs.Finished)
+                    Legs.Begin(new SpotGoal(launch.X,launch.Y,0));
+                return Legs.Tick(p);
+            }
+            float range=Vector2.Distance(p.Center,Center(targetOre));
+            if(range<176||range>285||!Visible(p,targetOre)||!MoltenDry(p,targetOre,hell?6:1)||
+                !MoltenDry(p,new Point(here.X,here.Y-1),3)||hell&&!MoltenCovered(p,here))
+            {MoltenReject();return default;}
+            Vector2 toward=Center(targetOre)-p.Center;
+            toward.Normalize();
+            if(!Collision.CanHitLine(p.Center,2,2,p.Center+toward*160,2,2))
+            {MoltenReject();return default;}
+            // Regular dynamite can bounce down a passage; a sticky stick too
+            // close would be worse than an empty throw.
+            int slot=Pack.Slot(p,i=>i.type==ItemID.Dynamite);
+            if(slot<0)slot=Pack.Slot(p,i=>BigBomb(i.type));
+            if(slot<0||!Pack.Hold(p,slot)||!p.releaseUseItem||p.itemAnimation!=0)return default;
+            // Throw from a dry, covered position, then let the whole fuse expire.
+            // The next trip to a drop is separately checked for newly released lava.
+            if(!hell)moltenObsidianSource=targetOre;
+            moltenFuseSlotCount=Sticks(p);moltenShot=false;
+            moltenFuseUntil=Main.GameUpdateCount+260;
+            BotLog.Write($"molten planned throw from {here} at {targetOre}, range={range:0}px, covered={MoltenCovered(p,here)}",true);
+            return new Inputs{Use=true,Aim=Center(targetOre)};
+        }
+        Inputs Molten(Player p)
+        {
+            int bar=ItemID.HellstoneBar,needed=Math.Max(0,BarCost(ItemID.MoltenPickaxe,bar)-Count(p,bar));
+            int ore=needed*OreCost(bar,ItemID.Hellstone),obs=needed*OreCost(bar,ItemID.Obsidian);
+            int currentObs=Count(p,ItemID.Obsidian);
+            if(moltenObsidian!=currentObs)
+            {
+                BotLog.Write($"molten obsidian: {currentObs}/{obs}, delta={currentObs-Math.Max(0,moltenObsidian)}, source={(moltenObsidian<0?"checkpoint/player bag":moltenObsidianSource?.ToString()??Runner.Where(p).ToString())}",true);
+                moltenObsidian=currentObs;
+            }
+            int deaths=p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            if(deaths!=moltenDeaths)
+            {
+                moltenDeaths=deaths;moltenFuseUntil=0;moltenRetreatForHealth=true;
+                MoltenGo(MoltenPhase.Home);
+            }
+            if(moltenFuseUntil!=0)
+            {
+                if(Sticks(p)<moltenFuseSlotCount&&!moltenShot){moltenShot=true;BotLog.Write("molten dynamite released",true);}
+                Doing="molten: waiting in cover for dynamite blast";
+                if(Main.GameUpdateCount<moltenFuseUntil)
+                {
+                    // If an explosive landed near us instead of the intended
+                    // vein, retreat in the opposite direction while still dry.
+                    foreach(Projectile q in Main.ActiveProjectiles)
+                        if(q.owner==p.whoAmI&&q.type is ProjectileID.Dynamite or ProjectileID.StickyDynamite or ProjectileID.BouncyDynamite &&
+                            InView(p,TileAt(q.Center))&&Vector2.Distance(p.Center,q.Center)<160&&q.velocity.Length()<2)
+                        {
+                            int dir=p.Center.X<q.Center.X?-1:1;
+                            Spot s=Runner.Where(p);Point retreat=new(s.X+dir*4,s.Y);
+                            if(MoltenDry(p,retreat,3))return new Inputs{Dir=dir};
+                        }
+                    return default;
+                }
+                moltenFuseUntil=0;MoltenReject();
+            }
+            // This applies throughout the expedition (including while collecting).
+            // Never enter hell on low health, without real purchases, or without obsidian.
+            if(moltenPhase is MoltenPhase.Obsidian or MoltenPhase.Hellstone or MoltenPhase.Forge)
+            {
+                if(p.statLife<p.statLifeMax2*0.5f||Sticks(p)<5&&moltenPhase!=MoltenPhase.Forge)
+                {
+                    moltenRetreatForHealth=p.statLife<p.statLifeMax2*0.5f;
+                    BotLog.Write($"molten resupply: life={p.statLife}/{p.statLifeMax2}, sticks={Sticks(p)}",true);
+                    MoltenGo(MoltenPhase.Home);
+                }
+            }
+            if(moltenPhase==MoltenPhase.Home)return MoltenHome(p);
+            if(moltenPhase==MoltenPhase.Shop)return MoltenShop(p,obs);
+            if(needed==0)
+            {
+                if(Make(p,ItemID.MoltenPickaxe))return default;
+                Doing="molten: crafting pickaxe at anvil";
+                return Anvil(p);
+            }
+            if(moltenPhase==MoltenPhase.Obsidian)
+            {
+                if(currentObs>=obs)
+                {
+                    BotLog.Write($"molten obsidian gate passed: {currentObs}/{obs}",true);
+                    MoltenGo(Sticks(p)<5?MoltenPhase.Home:MoltenPhase.Hellstone);return default;
+                }
+                if(PickPower(p)<55&&(Make(p,ItemID.NightmarePickaxe)||Make(p,ItemID.DeathbringerPickaxe)||Make(p,ItemID.GoldPickaxe)||Make(p,ItemID.PlatinumPickaxe)))return default;
+                return MoltenMining(p,false,obs);
+            }
+            if(currentObs<obs){MoltenGo(MoltenPhase.Obsidian);return default;}
+            if(InHell(p)&&!p.HasBuff(BuffID.ObsidianSkin)&&Has(p,ItemID.ObsidianSkinPotion))
+            {
+                if(Pack.Hold(p,Pack.Slot(p,i=>i.type==ItemID.ObsidianSkinPotion)))return new Inputs{Use=p.releaseUseItem};
+                return default;
+            }
+            if(Count(p,ItemID.Hellstone)>=ore)
+            {
+                if(moltenPhase!=MoltenPhase.Forge)MoltenGo(MoltenPhase.Forge);
+                if(Make(p,bar))return default;
+                Doing="molten: smelting at a Hellforge";
+                return Station(p,TileID.Hellforge,ItemID.Hellforge,Main.UnderworldLayer+18);
+            }
+            return MoltenMining(p,true,ore);
         }
 
         Inputs Altar(Player p)

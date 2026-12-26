@@ -1,4 +1,4 @@
-# Molten baseline repaired harness: 40 game minutes; five seeded repeats on four unmodified inventories.
+# Molten candidate 0.10.8.1: 40 game minutes; five seeded repeats on four unmodified inventories.
 molten-303-bridge-1|303-bridge|from 40 303-bridge molten 1|1100|
 molten-310-bridge-1|310-bridge|from 40 310-bridge molten 1|1100|
 molten-612-bridge-1|612-bridge|from 40 612-bridge molten 1|1100|

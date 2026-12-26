@@ -330,7 +330,7 @@ namespace TerraBot
                 bool wasDead=p.dead;
                 MoltenMeter.Active=true; MoltenMeter.Used=0;
                 bool won()=>Pack.Count(p,i=>i.type==ItemID.MoltenPickaxe)>0;
-                Console.WriteLine($"MOLTEN FIXTURE {a[2]} coins={Market.Purse(p)} NPCs={string.Join(",", Main.npc.Where(n=>n.active&&n.townNPC).Select(n=>n.TypeName))}");
+                Console.WriteLine($"RESULT MOLTEN_FIXTURE {a[2]} coins={Market.Purse(p)} NPCs={string.Join(",", Main.npc.Where(n=>n.active&&n.townNPC).Select(n=>n.TypeName))}");
                 try {
                     while(frames<limit&&!won()&&!route.Finished&&bp.Mode==BotMode.Running&&errs==start&&clock.Elapsed.TotalSeconds<1000)
                     {
