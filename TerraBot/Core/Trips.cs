@@ -16,6 +16,7 @@ namespace TerraBot.Core
         /// <summary>The spawn point itself, up top. A column goal would be happy in the caves underneath it.</summary>
         static Goal Spawn => new SpotGoal(Main.spawnTileX, Main.spawnTileY - 1, 4);
         public static void Home() => Bot.Start(Spawn);
+        public static IJob WalkHome() => new Walk(() => Spawn, "heading home");
 
         /// <summary>Down into the caves for chests, life crystals and ore, until it is properly equipped.</summary>
         public static void Loot() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = new Caver(); }

@@ -71,6 +71,7 @@ namespace TerraBot.Core
         public Bosses.WallFight Fight { get; private set; }
         int following, givenUp;
         Camp camp; bool camped;
+        int errands, roof, planned, paceTicks, paceX;
         int fights;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
@@ -262,28 +263,50 @@ namespace TerraBot.Core
         {
             int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
             bool on = OnDeck(done, here);
+            // Woke up in the camp: shut the door, get well, then out again.
+            if (camp is { Slept: true } && camp.Within(here) && Main.wofNPCIndex < 0)
+            {
+                var io2 = new Inputs();
+                if (p.statLife < p.statLifeMax2 * 0.92f && resting < 60 * 150)
+                {
+                    resting++; Doing = "getting well at the camp";
+                    if (camp.Shut(p, stats, ref io2)) { if (p.potionDelay == 0 && p.statLife < p.statLifeMax2 - 60 && Pack.Count(p, i => i.healLife > 0 && i.potion) > 5) p.QuickHeal(); }
+                    return io2;
+                }
+                Doing = "leaving the camp";
+                if (camp.Open(p, stats, ref io2)) io2.Dir = camp.Out;
+                return io2;
+            }
             if (HasDoll(p) && on && Dynamite(p) >= Sticks && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
-                int end = here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;
+                int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
                 if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if (p.statLife < p.statLifeMax2 * 0.9f && ++resting < 60 * 60) return default;
                 resting = 0; fights++;
                 Fight = Bosses.WallFight.Create(p, done);
                 return default;
             }
-            if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide) || fights >= 5))
+            if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide)))
             {
                 Finished = true;
-                BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, Guide {(NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")}", true);
+                string missing = Dynamite(p) < Sticks ? $"only {Dynamite(p)} dynamite" : "the Guide is dead";
+                if (errands >= 4) { BotLog.Write($"doll and bridge are ready but {missing}, and the shop was no help", true); return default; }
+                // Not a reason to stop: home, shop, wait for the Guide to move back in, and down again to the same bridge.
+                BotLog.Write($"doll and bridge are ready but {missing}: going home for it", true);
+                var bot0 = p.GetModPlayer<BotPlayer>();
+                bot0.Later.Enqueue(Trips.WalkHome());
+                bot0.Later.Enqueue(new Market(15));
+                bot0.Later.Enqueue(new HellRun { done = done, column = column, errands = errands + 1 });
                 return default;
             }
             // When a dodge puts us on top of a house, walk off it toward the
             // route instead of repeatedly trying to path through its roof.
             if(!on && InHell(p) && here.X>=lo && here.X<=hi && here.Y+1<done.DeckAt(here.X) &&
-               done.DeckAt(here.X)-here.Y<14 && !p.wet && !LavaGuard.Recently)
+               done.DeckAt(here.X)-here.Y<14 && !p.wet && !LavaGuard.Recently && roof<60*8)
             {
+                roof++;
                 Doing="descending to the bridge";
                 int dir=walk==0?Math.Sign((lo+hi)/2-here.X):walk;
                 return new Inputs {Dir=dir,Down=true,Jump=p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump};
@@ -305,9 +328,7 @@ namespace TerraBot.Core
                     return go;
                 }
             }
-            // Woke up in it: get well first.
-            if (camp is { Slept: true } && camp.Inside(here) && p.statLife < p.statLifeMax2 * 0.8f && resting < 60 * 60 && p.GetModPlayer<BotPlayer>().Fighter.NearestDistance > 500f) { resting++; Doing = "resting at the camp"; return default; }
-            if (camp is { Slept: true } && camp.Inside(here) && !on) { Doing = "leaving the camp"; return new Inputs { Dir = camp.Out }; }
+            if (on) roof = 0; else if (roof >= 60 * 8 && ++roof > 60 * 60) roof = 0;   // walking off it doesn't work here: let the route planner do it
             if (!on) return Return(done, p, here, 40);
             if (camp is { Slept: true } && !camp.Inside(here)) resting = 0;
             var bot=p.GetModPlayer<BotPlayer>();
@@ -340,6 +361,25 @@ namespace TerraBot.Core
                 bool clear=Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
                 move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
                 if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
+            }
+            // Steps and holes in the deck can keep it going back and forth on the same few tiles, and then nothing new ever spawns.
+            if (best < float.MaxValue) { paceTicks = 0; paceX = here.X; }
+            else if (planned > 0)
+            {
+                planned--;
+                int target = walk > 0 ? hi : lo;
+                if (Math.Abs(here.X - target) < 6) { walk = -walk; planned = 0; legs.Forget(); }
+                else
+                {
+                    if (legs.Want is not SpotGoal pg || legs.Finished || pg.Target.X != target) legs.Begin(new SpotGoal(target, done.DeckAt(target) - 1, 2));
+                    if (planned == 0) legs.Forget();
+                    return legs.Tick(p);
+                }
+            }
+            else if (++paceTicks >= 60 * 15)
+            {
+                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge"); }
+                paceTicks = 0; paceX = here.X;
             }
             // One that can't be reached (under the deck, inside a house) is not worth the rest of the day.
             if(best<float.MaxValue)following++; else if(following>0 && (following<=60*25 || ++givenUp>60*40)){following=0;givenUp=0;}

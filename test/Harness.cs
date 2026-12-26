@@ -283,6 +283,7 @@ namespace TerraBot
             {
                 bool removed=HellRun.HasDoll(p);
                 if(removed)foreach(var item in p.inventory)if(item.type==ItemID.GuideVoodooDoll)item.TurnToAir();
+                if (Environment.GetEnvironmentVariable("TB_BED") != null) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
                 Runner.ThinkTicks=1f/2600f;
                 int start=errs,frames=0,under=0,empty=0,ammo=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
                 var m=new HuntMeter();

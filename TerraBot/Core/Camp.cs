@@ -111,7 +111,7 @@ namespace TerraBot.Core
         public string Doing { get; private set; } = "setting up camp";
         int X(int i) => near + i * d;
 
-        public static bool Ready(Player p) => Carpenter.HasBed(p) && Pack.Count(p, i => i.createWall > 0) >= Carpenter.WallsWanted && Pack.Count(p, i => i.createTile == TileID.Platforms) >= 3 && Pack.FillerCount(p) >= 45;
+        public static bool Ready(Player p) => Carpenter.HasBed(p) && Pack.Count(p, i => i.createWall > 0) >= Carpenter.WallsWanted && Pack.FillerCount(p) >= 45;
 
         /// <summary>The last flat bit at either end, partly past the end if that is open air.</summary>
         public static Camp Plan(Bosses.WallBridge b, Spot here)
@@ -149,7 +149,7 @@ namespace TerraBot.Core
             for (int i = Wide - 2; i >= 0; i--) plan.Add(new(Do.Block, X(i), y - High - 1));
             for (int i = Wide - 2; i >= 1; i--) for (int h = 1; h <= High; h++) plan.Add(new(Do.Wall, X(i), y - h));
             plan.Add(new(Do.Block, X(0), y - High));
-            for (int h = 1; h < High; h++) plan.Add(new(Do.Plank, X(0), y - h));
+            for (int h = 1; h < High; h++) plan.Add(new(Do.Block, X(0), y - h));   // closed. It digs its way out and shuts it again when it comes back
             plan.Add(new(Do.Bed, X(7), y - 1));
         }
 
@@ -159,7 +159,7 @@ namespace TerraBot.Core
             return o.What switch
             {
                 Do.Floor or Do.Block => Grid.Solid(o.X, o.Y),
-                Do.Dig => !t.HasTile || t.TileType is TileID.Beds or TileID.Platforms or TileID.Torches || o.X == X(Wide - 1) || o.X == X(0) && o.Y == y - High,
+                Do.Dig => !t.HasTile || t.TileType is TileID.Beds or TileID.Platforms or TileID.Torches || o.X == X(Wide - 1) || o.X == X(0),
                 Do.Wall => Main.wallHouse[t.WallType],
                 Do.Plank => Grid.Platform(o.X, o.Y),
                 _ => BedTile().HasValue
@@ -172,6 +172,27 @@ namespace TerraBot.Core
         }
         public bool Inside(Spot s) { int i = (s.X - near) * d; return i >= -1 && i < Wide && s.Y < y && s.Y >= y - High; }
 
+        public int Side => d;
+        /// <summary>Shut the wall towards the bridge. True once it is.</summary>
+        public bool Shut(Player p, in MoveStats stats, ref Inputs io) => Door(p, stats, true, ref io);
+        /// <summary>Dig through it. True once there is a way out.</summary>
+        public bool Open(Player p, in MoveStats stats, ref Inputs io) => Door(p, stats, false, ref io);
+        bool Door(Player p, in MoveStats stats, bool shut, ref Inputs io)
+        {
+            for (int h = shut ? 1 : High - 1; shut ? h < High : h >= 1; h += shut ? 1 : -1)
+            {
+                // Platforms in the way out: a room to the game, so the bed keeps working, and no obstacle on foot.
+                bool planks = Pack.Slot(p, i => i.createTile == TileID.Platforms) >= 0;
+                if (shut ? Grid.Solid(X(0), y - h) : Grid.Platform(X(0), y - h) || !Grid.Blocks(X(0), y - h) && !planks) continue;
+                float to = Steer.ColumnX(X(3) - (d < 0 ? 1 : 0));
+                if (Math.Abs(p.position.X - to) > 14f) { io.Dir = Steer.To(p.position.X, p.velocity.X, to, stats.Slow); return false; }
+                if (Pack.Hold(p, Main.tile[X(0), y - h].HasTile ? Pack.BestPick(p) : shut ? Pack.FillerSlot(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms))) { io.Aim = new Vector2(X(0) * 16 + 8, (y - h) * 16 + 8); io.Use = true; }
+                return false;
+            }
+            return true;
+        }
+        /// <summary>Properly inside, not in the doorway.</summary>
+        public bool Within(Spot s) { int i = (s.X - near) * d; return i >= (d > 0 ? 1 : 2) && i < Wide - 1 && s.Y < y && s.Y >= y - High; }
         public int Out => -d;
         public bool Near(Spot s) { int i = (s.X - near) * d; return i >= -6 && i < Wide && s.Y < y + 2 && s.Y >= y - High - 2; }
         public int Way(Spot s) => Math.Sign(X(2) - s.X);

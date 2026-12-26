@@ -19,7 +19,7 @@ namespace TerraBot.Core.Bosses
         public int Direction { get; private set; }
         public bool Dropped { get; private set; }
         internal int Mouth = -1;
-        int deaths, elapsed, wait;
+        int deaths, elapsed, wait, clock; bool faced;
         float gap;
         internal int Rise;
         internal WallBridge Deck;
@@ -75,6 +75,15 @@ namespace TerraBot.Core.Bosses
             }
             return null;
         }
+        /// <summary>
+        /// How far ahead of the Wall to throw: a stick burns five seconds, and that is how far the Wall gets in them.
+        /// It speeds up in steps as its life goes down.
+        /// </summary>
+        internal static float Lead(float hp)
+        {
+            float speed=hp<0.1f?3.25f:hp<0.25f?2.65f:hp<0.5f?2.15f:hp<0.75f?1.75f:1.5f;
+            return speed*300f+Tune.Lead;
+        }
         internal int Move(Player p,NPC wall)
         {
             Used=Math.Max(Used,(int)((p.Center.X/16-Bank)*Direction));
@@ -82,6 +91,7 @@ namespace TerraBot.Core.Bosses
             float hp=(float)wall.life/wall.lifeMax;
             // Start opening the gap before each leash change.
             float target=hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925;
+            if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
         }
@@ -104,8 +114,20 @@ namespace TerraBot.Core.Bosses
             if(Dropped)
             {
                 var wall=Observe(p);
+                // Woke up on the other side of it than expected: run the other way.
+                if(wall!=null && !faced)
+                {
+                    faced=true;
+                    if((p.Center.X-wall.Center.X)*Direction<0)
+                    {
+                        Direction=-Direction;
+                        if(Deck!=null)Bank=Direction>0?Math.Min(Deck.From,Deck.To):Math.Max(Deck.From,Deck.To);
+                        BotLog.Write("the Wall comes from the other side, turning around",true);
+                    }
+                }
                 if(wall!=null) { wait=0; Doing=$"Wall {wall.life}"; }
                 else if(++wait>1200){End("Wall out of sight");return default;}
+                if(++clock%60==0)BotLog.Write($"fight {clock/60}s wall {(wall==null?-1:wall.life)} gap {(wall==null?0:(int)((p.Center.X-wall.Center.X)*Direction))} at {Runner.Where(p)} v {p.velocity.X:0.0},{p.velocity.Y:0.0} life {p.statLife} sticks {Pack.Count(p,i=>i.type==Weapon)} deck {(Deck==null?0:Deck.DeckAt((int)(p.Center.X/16)))}");
                 return new Inputs { Dir=Move(p,wall) };
             }
             if(++elapsed>7200){End("launch timeout");return default;}
@@ -206,6 +228,7 @@ namespace TerraBot.Core.Bosses
             // Do not spend the first sticks outside their useful fuse range.
             float maxGap=wall.life>wall.lifeMax*0.84f?755:955;
             if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
+            if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
                 !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
             if(f.Weapon==ItemID.Grenade)
@@ -221,7 +244,7 @@ namespace TerraBot.Core.Bosses
             else
             {
                 slot=Pack.BowSlot(p);
-                if(slot<0){p.controlUseItem=false;return true;}
+                if(slot<0 || Tune.Lead>0f && f.Weapon==ItemID.Dynamite && Pack.Slot(p,i=>i.type==f.Weapon)>=0 && behind>330 && behind<maxGap+60){p.controlUseItem=false;return true;}   // a bow shot now would cost the next throw
                 NPC target=wall;
                 foreach(var n in Main.ActiveNPCs)
                     if(n.type==NPCID.WallofFleshEye && Math.Abs(n.Center.X-p.Center.X)<Main.screenWidth/2 &&
