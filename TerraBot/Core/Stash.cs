@@ -59,9 +59,29 @@ namespace TerraBot.Core
             // Buffs are for when a fight is going badly, not for every slime.
             if (f.NearestDistance < 250f && p.statLife < p.statLifeMax2 * 0.75f && Main.GameUpdateCount > nextBuff)
             {
-                p.QuickBuff();
-                nextBuff = Main.GameUpdateCount + 1800;
+                foreach (int b in Fighting) Sip(p, b);
+                nextBuff = Main.GameUpdateCount + 300;
             }
+            if (p.breath < p.breathMax * 0.6f && Grid.HeadUnder(Runner.Where(p).X, Runner.Where(p).Y)) Sip(p, BuffID.Gills);
+        }
+
+        // Left alone on purpose: Gravitation and Featherfall change how it falls, Calming and Invisibility keep monsters away.
+        static readonly int[] Fighting = { BuffID.Ironskin, BuffID.Regeneration, BuffID.Endurance, BuffID.Lifeforce, BuffID.Archery, BuffID.Thorns, BuffID.Rage, BuffID.Wrath };
+
+        /// <summary>One potion for that buff, if there is one in the bag and it isn't active yet.</summary>
+        public static bool Sip(Player p, int buff)
+        {
+            if (p.HasBuff(buff) || p.CCed) return false;
+            for (int i = 0; i < 50; i++)
+            {
+                Item it = p.inventory[i];
+                if (it.IsAir || it.buffType != buff || !it.consumable || i == p.selectedItem && p.itemAnimation > 0) continue;
+                BotLog.Write($"drank {it.Name}", true);
+                p.AddBuff(buff, it.buffTime);
+                if (--it.stack <= 0) it.TurnToAir();
+                return true;
+            }
+            return false;
         }
 
         /// <summary>An Encumbering Stone blocks every pickup while it is switched on. No use for it in either state: into the trash.</summary>

@@ -19,7 +19,7 @@ namespace TerraBot.Core
         /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
         public static float Swing = 0f;
         /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
-        public static float Air = 1f, Dig = 0f, Lid = 1f;
+        public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }

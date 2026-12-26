@@ -60,7 +60,7 @@ namespace TerraBot.Core
             if (breathing) return true;
             // Overhead first.
             if (p.velocity.Y == 0f)   // in the air it would let go of the block it is about to place
-            for (int y = here.Y - 3; y >= here.Y - 4; y--)
+            for (int y = here.Y - 2; y >= here.Y - 4; y--)
                 for (int x = column; x <= column + 1; x++)
                     if (Grid.Blocks(x, y))
                     {

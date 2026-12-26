@@ -250,7 +250,7 @@ namespace TerraBot.Core
             if (Mode != BotMode.Running || Player.whoAmI != Main.myPlayer) return;
             RunTicks++;
             Runner.Stats = seen;
-            Inputs io = Think();
+            Inputs io = LavaGuard.Check(Player, seen, Think());
 
             Player.controlLeft = io.Dir < 0;
             Player.controlRight = io.Dir > 0;

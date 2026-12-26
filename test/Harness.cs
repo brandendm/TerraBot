@@ -193,6 +193,11 @@ namespace TerraBot
                     int t = 0, hp = p.statLife, d0 = bp.Runner.Deaths, limit = 60 * int.Parse(a[4]); double c0 = clock.Elapsed.TotalSeconds;
                     for (; t < limit && bp.Runner.Deaths == d0; t++) { Tick(); { st[0]++; if (bp.Doing.StartsWith("dodging")) st[1]++; var near = mine.Where(i => Main.npc[i].active).Select(i => Main.npc[i]).OrderBy(e => Vector2.Distance(e.Center, p.Center)).FirstOrDefault(); if (near != null) { float nd = Vector2.Distance(near.Center, p.Center); bool see = Collision.CanHitLine(p.position, 20, 42, near.position, near.width, near.height); if (nd < 500 && see) { st[2]++; if (p.itemAnimation > 0 && p.HeldItem.useAmmo > 0) st[3]++; else if (p.itemAnimation > 0 && p.HeldItem.pick > 0) st[4]++; else if (p.itemAnimation > 0 && p.HeldItem.createTile >= 0) st[5]++; else if (p.itemAnimation > 0) st[6]++; else st[7]++; } } } if (p.statLife < hp) lost += hp - p.statLife; hp = p.statLife; if (drown ? p.breath >= p.breathMax * 95 / 100 : !mine.Any(i => Main.npc[i].active)) break; }
                     real += clock.Elapsed.TotalSeconds - c0; secs += t;
+                    if (drown && bp.Runner.Deaths > d0 && dead < 12)
+                    {
+                        Console.WriteLine($"DROWNED fight {n} start {cx},{cy} after {t} ticks at {(int)(p.Center.X / 16)},{(int)(p.Center.Y / 16)}: " + string.Join(" / ", BotLog.Recent.TakeLast(4)));
+                        for (int yy = cy - 14; yy <= cy + 3; yy++) { string row = ""; for (int xx = cx - 14; xx <= cx + 15; xx++) row += Grid.Blocks(xx, yy) ? '#' : Main.tile[xx, yy].LiquidAmount > 0 ? '~' : '.'; Console.WriteLine("DROWNED   " + row); }
+                    }
                     if (bp.Runner.Deaths > d0) dead++;
                     kills += mine.Count(i => !Main.npc[i].active);
                 }

@@ -266,7 +266,7 @@ namespace TerraBot.Core
             // When a dodge puts us on top of a house, walk off it toward the
             // route instead of repeatedly trying to path through its roof.
             if(!on && InHell(p) && here.X>=lo && here.X<=hi && here.Y+1<done.DeckAt(here.X) &&
-               done.DeckAt(here.X)-here.Y<14 && !p.wet)
+               done.DeckAt(here.X)-here.Y<14 && !p.wet && !LavaGuard.Recently)
             {
                 Doing="descending to the bridge";
                 int dir=walk==0?Math.Sign((lo+hi)/2-here.X):walk;
@@ -277,6 +277,7 @@ namespace TerraBot.Core
             bot.Fighter.LongShots=true;
             p.GetModPlayer<Bosses.DollAim>().Patrol(this);
             hunted++;
+            if (hunted % 60 == 0) { Stash.Sip(p, BuffID.Battle); Stash.Sip(p, BuffID.ObsidianSkin); }   // twice the monsters, and none of the lava
             // Carry fire damage into the hunt without spending our last torches.
             if(hunted%30==1 && Pack.Count(p,i=>i.type==ItemID.Torch)>5 &&
                 Pack.Count(p,i=>i.type==ItemID.WoodenArrow)>=10)
