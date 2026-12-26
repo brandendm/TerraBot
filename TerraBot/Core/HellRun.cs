@@ -71,6 +71,7 @@ namespace TerraBot.Core
         public Bosses.WallFight Fight { get; private set; }
         int following, givenUp;
         Camp camp; bool camped;
+        int launchFails; bool launchEnd;
         int errands, roof, planned, paceTicks, paceX;
         int fights;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
@@ -201,6 +202,7 @@ namespace TerraBot.Core
                 if (!Fight.Finished) return io;
                 BotLog.Write($"Wall of Flesh {(Fight.Won ? "defeated" : "not beaten: " + Fight.Doing)} after {ticks / 3600} min, fight {fights}, dynamite left {Dynamite(p)}, life {p.statLife}", true);
                 if (Fight.Won) Finished = true;
+                else if (!Fight.Dropped && HasDoll(p) && launchFails < 6) { launchFails++; fights--; }   // never got going, so try from the other end
                 Fight = null; legs.Forget();
                 return default;
             }
@@ -281,10 +283,10 @@ namespace TerraBot.Core
             {
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
-                int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
+                int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : (launchFails == 0 ? here.X < Main.maxTilesX / 2 : launchEnd) ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
                 if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
-                resting = 0; fights++;
+                resting = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
                 Fight = Bosses.WallFight.Create(p, done);
                 return default;
             }

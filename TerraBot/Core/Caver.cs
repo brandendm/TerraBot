@@ -41,6 +41,8 @@ namespace TerraBot.Core
     {
         const int SightX = 58, SightY = 32;
         public int MaxTicks = 60 * 60 * 20;
+        /// <summary>Set to stay down for money instead: until this much copper is in the bag.</summary>
+        public long Coins;
 
         readonly Runner legs = new();
         public Runner Legs => smith?.Legs ?? legs;
@@ -99,7 +101,7 @@ namespace TerraBot.Core
             }
             if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p)) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
 
-            if (Enough(p) || ticks > MaxTicks)
+            if ((Coins > 0 ? Market.Purse(p) >= Coins : Enough(p)) || ticks > MaxTicks)
             {
                 Finished = true; Gear.ArmorFirst = false;
                 BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}", true);

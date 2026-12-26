@@ -69,12 +69,13 @@ namespace TerraBot.Core
         /// <summary>Enough of everything for the Wall already.</summary>
         public static bool Stocked() => Have(Main.LocalPlayer) >= HellRun.Sticks && Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) >= 6;
         public Func<bool> Unless;
+        public int CoinTrips;
         /// <param name="minutes">How long to wait for him to move in. 0 is only when he is already here.</param>
         public Market(int minutes) => patience = minutes * 3600;
 
         static NPC Seller() { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Demolitionist) return n; return null; }
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
-        static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
+        public static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
 
         Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
 
@@ -156,6 +157,17 @@ namespace TerraBot.Core
             if (seller == null)
             {
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
+                // The Merchant only comes to someone with 50 silver on them, and without him nobody sells dynamite. Dying costs coins.
+                if (!NPC.AnyNPCs(NPCID.Merchant) && Purse(p) < 5000 && CoinTrips < 2)
+                {
+                    var bot = p.GetModPlayer<BotPlayer>();
+                    var rest = bot.Later.ToArray(); bot.Later.Clear();
+                    bot.Later.Enqueue(new Caver { Strong = true, Coins = 9000, MaxTicks = 60 * 60 * 14 });
+                    bot.Later.Enqueue(Trips.WalkHome());
+                    bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips + 1 });
+                    foreach (var j in rest) bot.Later.Enqueue(j);
+                    return End($"only {Purse(p) / 100} silver, the Merchant wants to see 50. Back down for coins");
+                }
                 Doing = "waiting for the Demolitionist to move in";
                 // Nobody moves in at night, so that doesn't count. Without anything explosive in the bag he never will.
                 bool pointless = Pack.Count(p, Stash.Explosive) == 0;
