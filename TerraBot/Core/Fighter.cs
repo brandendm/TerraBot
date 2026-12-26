@@ -176,7 +176,7 @@ namespace TerraBot.Core
             {
                 if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || n.realLife >= 0) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
-                if (d < best && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && (n.type != Terraria.ID.NPCID.VoodooDemon || HellRun.DollSafe(n))) { best = d; near = n; }
+                if (d < best && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && (n.type != Terraria.ID.NPCID.VoodooDemon || HellRun.Shoot(n))) { best = d; near = n; }
             }
             if (near == null) { if (foeTicks > 0) foeTicks--; return false; }
             if (near != foe || near.life < foeLife) { foe = near; foeLife = near.life; if (near.life < near.lifeMax) foeTicks = Math.Min(foeTicks, 120); }
@@ -196,7 +196,7 @@ namespace TerraBot.Core
                 if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
-                if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.DollSafe(n)) continue;   // its doll must not fall into lava
+                if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
                 float score = d + n.life * 0.5f;
                 if (score < best) { best = score; target = n; }
             }

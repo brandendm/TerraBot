@@ -22,6 +22,7 @@ namespace TerraBot.Core.Bosses
         int deaths, elapsed, wait;
         float gap;
         internal int Rise;
+        internal WallBridge Deck;
         public int Weapon { get; private set; }
         public static int TypeFor(string name) => name switch {
             "grenade"=>ItemID.Grenade, "dynamite"=>ItemID.Dynamite,
@@ -42,8 +43,18 @@ namespace TerraBot.Core.Bosses
             int x=(int)(p.Center.X/16);
             int dir=x<Main.maxTilesX/2?1:-1;
             int bank=bridge==null?x:dir>0?Math.Min(bridge.From,bridge.To):Math.Max(bridge.From,bridge.To);
-            var f=new WallFight { Bank=bank, Direction=dir, Rise=rise, Weapon=weapon, gap=spacing, deaths=bot.Runner.Deaths };
+            var f=new WallFight { Bank=bank, Direction=dir, Deck=bridge, Rise=rise, Weapon=weapon, gap=spacing, deaths=bot.Runner.Deaths };
+            Stash.Toast(p);
             BotLog.Write($"Wall launch {bank}, run {dir}, initial gap {spacing}, weapon {weapon}",true);
+            return f;
+        }
+        /// <summary>The Wall is already awake, because a doll fell into lava. It comes from the nearer end of the world.</summary>
+        public static WallFight Join(Player p, WallBridge bridge)
+        {
+            var f=Create(p,bridge);
+            f.launch=(int)(p.Center.X/16);
+            f.Dropped=true;
+            f.Doing="the Wall is coming";
             return f;
         }
         internal void End(string reason,bool won=false)
@@ -135,7 +146,6 @@ namespace TerraBot.Core.Bosses
             }
             if(p.direction!=-Direction)return new Inputs { Dir=-Direction };
             if(!Main.mouseItem.IsAir || p.itemAnimation!=0 || !Pack.Hold(p,slot))return default;
-            if(p.HeldItem.stack!=1){End("separate one doll");return default;}
             p.DropSelectedItem();
             Dropped=!HellRun.HasDoll(p);
 
@@ -174,7 +184,7 @@ namespace TerraBot.Core.Bosses
                 int feet=(int)((p.Bottom.Y-1)/16);
                 bool blocked=Grid.Solid(x,feet-1) || Grid.Solid(x,feet-2);
                 p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump);
-                p.controlDown=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1);
+                p.controlDown=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1) && (f.Deck==null || feet+1<f.Deck.DeckAt((int)(p.Center.X/16)));   // off a roof, never through the bridge
             }
             else if(p.jump>0 || dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)
                 p.controlJump=true;

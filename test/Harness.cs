@@ -106,6 +106,7 @@ namespace TerraBot
         /// Reloads the checkpoint's world in place, so nothing is spent on starting the game again.
         /// </summary>
         public static bool StockHunt;
+        static bool Demons => Environment.GetEnvironmentVariable("TB_DEMONS") != null;
         static void Multi(string[] a)
         {
             BotLog.Quiet = true; string label = a[1], outDir = Home + "/b/" + label; System.IO.Directory.CreateDirectory(outDir);
@@ -116,6 +117,7 @@ namespace TerraBot
                     if (sw.Elapsed.TotalSeconds > max) { Console.WriteLine($"RESULT stopped, out of time at {snap}-{r}"); return; }
                     double t0 = sw.Elapsed.TotalSeconds;
                     string wp = Main.ActiveWorldFileData.Path;
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
                     System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true);
                     System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                     Main.gameMenu = true; Main.netMode = 2;
@@ -400,7 +402,10 @@ namespace TerraBot
                 Tick(); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 900 : 170)) { Console.WriteLine("out of real time"); break; }
-                if (a.Contains("gift") && !gifted && bp.Job is HellRun gh && F(gh, "done").GetValue(gh) != null) { gifted = true; p.GetItem(0, new Item(ItemID.Dynamite, 32), GetItemSettings.InventoryUIToInventorySettings); BotLog.Write("test: 32 dynamite handed out, Guide " + (NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")); }
+                if (Environment.GetEnvironmentVariable("TB_DEMONS") == "wake" && t == 1800) { BotLog.Write("test: a doll falls into lava"); NPC.SpawnWOF(p.Center + new Vector2(200, 200)); }
+                if (Demons && Environment.GetEnvironmentVariable("TB_DEMONS") != "wake" && t % 3600 == 1800 && bp.Job is HellRun { Ready: true } && !NPC.AnyNPCs(NPCID.VoodooDemon))
+                { int side = Main.rand.NextBool() ? 1 : -1; NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(), (int)p.Center.X + side * 700, (int)p.Center.Y + (Environment.GetEnvironmentVariable("TB_DEMONS") == "low" ? 330 : -160), NPCID.VoodooDemon); BotLog.Write("test: a Voodoo Demon handed out"); }
+                if ((a.Contains("gift") || Demons) && !gifted && bp.Job is HellRun gh && F(gh, "done").GetValue(gh) != null) { gifted = true; p.GetItem(0, new Item(ItemID.Dynamite, 32), GetItemSettings.InventoryUIToInventorySettings); BotLog.Write("test: 32 dynamite handed out, Guide " + (NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")); }
                 if (a[0]=="hell" && a.Length>=5 && a[2]=="paired" && bp.Job is HellRun trip &&
                     F(trip,"done").GetValue(trip)!=null && !p.dead && !p.wet && p.velocity.Y==0)
                 {

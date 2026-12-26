@@ -69,6 +69,7 @@ namespace TerraBot.Core
         Bosses.WallBridge done;
         Point bank;
         public Bosses.WallFight Fight { get; private set; }
+        int following, givenUp;
         int fights;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
@@ -107,6 +108,14 @@ namespace TerraBot.Core
             if (left ? column > Main.maxTilesX / 2 - 40 : column < Main.maxTilesX / 2 + 40) column = left ? Main.maxTilesX / 2 + 300 : Main.maxTilesX / 2 - 300;
             BotLog.Write($"trying again around column {column}", true);
         }
+
+        /// <summary>
+        /// Everything is ready for the Wall. A doll that burns in lava while the Guide lives wakes it, so from now on
+        /// a Voodoo Demon over lava is the best one there is.
+        /// </summary>
+        public bool Ready { get; private set; }
+        /// <summary>Is this the moment to kill that one? Either the doll can be picked up, or it may burn.</summary>
+        public static bool Shoot(NPC n) => DollSafe(n) || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is HellRun { Ready: true };
 
         /// <summary>Would a doll dropped here end up on the ground?</summary>
         public static bool DollSafe(NPC n)
@@ -177,6 +186,12 @@ namespace TerraBot.Core
                 return io;
             }
 
+            Ready = done != null && Fight == null && fights < 5 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.7f && NPC.AnyNPCs(NPCID.Guide);
+            if (done != null && Fight == null && Main.wofNPCIndex >= 0 && InHell(p) && !p.dead)
+            {
+                fights++; BotLog.Write($"the Wall of Flesh woke up, {Dynamite(p)} dynamite, life {p.statLife}", true);
+                Fight = Bosses.WallFight.Join(p, done);
+            }
             if (Fight != null)
             {
                 var io = Fight.Tick(p, stats, sync);
@@ -287,22 +302,25 @@ namespace TerraBot.Core
             if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
-                { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : "over lava, holding fire")}", true); }
+                { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : Ready ? "over lava, and that will do" : "over lava, holding fire")}", true); }
+            if (Window(p, here, stats, out Inputs window)) return window;
             // Keep sweeping to turn over spawns. Follow visible carriers until
             // they reach the deck. Never chase one past the end of the bridge.
             int move=walk;
             float best=float.MaxValue;
             foreach(var n in Main.ActiveNPCs)
             {
-                if(n.type!=NPCID.VoodooDemon)continue;
+                if(n.type!=NPCID.VoodooDemon || !Shoot(n) || following>60*25)continue;
                 var d=n.Center-p.Center;
                 if(Math.Abs(d.X)>Math.Min(940,Main.screenWidth/2) || Math.Abs(d.Y)>Math.Min(520,Main.screenHeight/2) ||
                    d.LengthSquared()>=best)continue;
                 best=d.LengthSquared();
-                bool clear=DollSafe(n) && Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
+                bool clear=Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
                 move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
                 if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
             }
+            // One that can't be reached (under the deck, inside a house) is not worth the rest of the day.
+            if(best<float.MaxValue)following++; else if(following>0 && (following<=60*25 || ++givenUp>60*40)){following=0;givenUp=0;}
             // Never bounce between a step and the end margin. Enter the long
             // interior section before treating steep steps as turnarounds.
             bool inward=here.X<lo+95 && move>0 || here.X>hi-95 && move<0;
@@ -327,6 +345,61 @@ namespace TerraBot.Core
             if ((climb || Math.Abs(p.velocity.X) < 0.1f && hunted % 20 > 10) && p.velocity.Y == 0f) io.Jump = p.releaseJump;
             else if (p.jump > 0) io.Jump = true;
             return io;
+        }
+
+        const int Pane = 8;
+        int windowAt, windowTicks, windowRest; bool windowDone;
+        /// <summary>
+        /// A Voodoo Demon that got under the bridge can't come up and can't be hit. So eight blocks of the deck become platforms:
+        /// arrows and wings go through, feet don't. Its doll burns in the lava below, and that is what wakes the Wall.
+        /// </summary>
+        bool Window(Player p, Spot here, in MoveStats stats, out Inputs io)
+        {
+            io = default;
+            if (windowRest > 0) { windowRest--; return false; }
+            NPC below = null;
+            if (Ready)
+                foreach (NPC n in Main.ActiveNPCs)
+                    if (n.type == NPCID.VoodooDemon && Math.Abs(n.Center.X - p.Center.X) < Main.screenWidth / 2 && n.Center.Y > p.Bottom.Y + 8f && n.Center.Y - p.Center.Y < Main.screenHeight / 2) { below = n; break; }
+            if (below == null) { windowTicks = 0; return false; }
+            if (++windowTicks > 60 * 90) { windowTicks = 0; windowRest = 60 * 60; return false; }
+            bool Fits(int x)
+            {
+                int y = done.DeckAt(x);
+                if (x < Math.Min(done.From, done.To) + 12 || x + Pane > Math.Max(done.From, done.To) - 12) return false;
+                for (int k = -1; k <= Pane; k++)
+                {
+                    if (done.DeckAt(x + k) != y || !Grid.Support(x + k, y)) return false;
+                    for (int h = 1; h <= 3; h++) if (Grid.Blocks(x + k, y - h)) return false;
+                    for (int h = 1; h <= 5 && k >= 0 && k < Pane; h++) if (Grid.Blocks(x + k, y + h)) return false;
+                }
+                return true;
+            }
+            if (windowAt == 0 || Math.Abs(windowAt - here.X) > 90)
+            {
+                windowAt = 0; windowDone = false;
+                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(here.X + k)) windowAt = here.X + k; else if (Fits(here.X - k)) windowAt = here.X - k; }
+                if (windowAt == 0) { windowRest = 900; return false; }
+                BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
+            }
+            Doing = "hunting through a window in the bridge";
+            int deck = done.DeckAt(windowAt), next = -1;
+            for (int k = 0; k < Pane && !windowDone; k++) if (!Grid.Platform(windowAt + k, deck)) { next = windowAt + k; break; }
+            if (next < 0) windowDone = true;
+            int planks = Pack.Slot(p, i => i.createTile == TileID.Platforms);
+            if (!windowDone && planks < 0 && !Gear.Make(p, r => r.createItem.createTile == TileID.Platforms))
+            { BotLog.Write("nothing to make platforms from", true); windowRest = 60 * 600; return false; }
+            float stand = Steer.ColumnX(windowDone ? windowAt + Pane / 2 - 1 : next - 3);
+            if (Math.Abs(p.position.X - stand) > 10f || p.velocity.Y != 0f)
+            {
+                io.Dir = Steer.To(p.position.X, p.velocity.X, stand, stats.Slow);
+                if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump; else if (p.jump > 0) io.Jump = true;
+                return true;
+            }
+            if (windowDone) return true;   // the aim is DollAim's business
+            io.Aim = new Vector2(next * 16 + 8, deck * 16 + 8);
+            io.Use = Pack.Hold(p, Grid.Blocks(next, deck) ? Pack.BestPick(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms));
+            return true;
         }
 
         /// <summary>A tunnel five tiles high: everything falls to the floor and is picked up on the way through.</summary>

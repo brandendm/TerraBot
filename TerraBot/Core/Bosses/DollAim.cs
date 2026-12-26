@@ -40,7 +40,7 @@ namespace TerraBot.Core.Bosses
                 float range=carrier?850:n.type==NPCID.Demon || n.type==NPCID.FireImp?435:255;
                 float dist=d.Length()-n.width*0.5f;
                 if(dist>range || !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
-                if(carrier && !HellRun.DollSafe(n))continue;
+                if(carrier && !HellRun.Shoot(n))continue;
                 float score=dist-(carrier?900:0);
                 if(score<best){best=score;target=n;}
             }

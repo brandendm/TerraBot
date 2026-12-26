@@ -68,6 +68,9 @@ namespace TerraBot.Core
         // Left alone on purpose: Gravitation and Featherfall change how it falls, Calming and Invisibility keep monsters away.
         static readonly int[] Fighting = { BuffID.Ironskin, BuffID.Regeneration, BuffID.Endurance, BuffID.Lifeforce, BuffID.Archery, BuffID.Thorns, BuffID.Rage, BuffID.Wrath };
 
+        /// <summary>Everything that helps in a big fight.</summary>
+        public static void Toast(Player p) { foreach (int b in Fighting) Sip(p, b); Sip(p, BuffID.Swiftness); Sip(p, BuffID.ObsidianSkin); }
+
         /// <summary>One potion for that buff, if there is one in the bag and it isn't active yet.</summary>
         public static bool Sip(Player p, int buff)
         {
