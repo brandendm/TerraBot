@@ -392,7 +392,7 @@ namespace TerraBot.Core
             // When a dodge puts us on top of a house, walk off it toward the
             // route instead of repeatedly trying to path through its roof.
             if(!on && InHell(p) && here.X>=lo && here.X<=hi && here.Y+1<done.DeckAt(here.X) &&
-               done.DeckAt(here.X)-here.Y<14 && !p.wet && !LavaGuard.Recently && roof<60*8)
+               done.DeckAt(here.X)-here.Y<14 && !p.wet && !LavaGuard.Recently && roof<60*8 && Main.GameUpdateCount-p.GetModPlayer<BotPlayer>().LastHot>60*20)
             {
                 roof++;
                 Doing="descending to the bridge";

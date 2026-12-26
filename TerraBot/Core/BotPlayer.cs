@@ -206,6 +206,8 @@ namespace TerraBot.Core
         }
 
         int hotRow, hotTicks;
+        /// <summary>When it last stood on something burning.</summary>
+        public uint LastHot;
         static bool Hot(int x, int y) => Grid.InBounds(x, y) && Grid.Solid(x, y) && Terraria.ID.TileID.Sets.TouchDamageHot[Main.tile[x, y].TileType];
         /// <summary>Standing on hellstone burns a life away in seconds. Hop, and put plain blocks between it and the feet.</summary>
         bool HotFeet(ref Inputs io)
@@ -216,6 +218,17 @@ namespace TerraBot.Core
             if (p.velocity.Y == 0f && (Hot(s.X, s.Y + 1) || Hot(s.X + 1, s.Y + 1))) { if (hotRow != s.Y) { hotRow = s.Y; hotTicks = 60 * 7; } }
             if (hotTicks <= 0) { if (p.velocity.Y == 0f) hotRow = 0; return false; }
             hotTicks--;
+            LastHot = Main.GameUpdateCount;
+            // Cool ground a few steps away is quicker than building, and the only way out when building doesn't work.
+            int walk = 0, far = hotTicks < 60 * 7 - 100 ? 30 : 5;
+            for (int k = 1; k <= far && walk == 0; k++)
+                foreach (int d in new[] { 1, -1 })
+                {
+                    bool ok = true;
+                    for (int q = 1; q <= k && ok; q++) ok = !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 1) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 2) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y) && !Grid.BadLiquid(s.X + (d > 0 ? q + 1 : -q), s.Y + 1);
+                    if (ok && !Hot(s.X + d * k, hotRow + 1) && !Hot(s.X + 1 + d * k, hotRow + 1) && Grid.Support(s.X + d * k, hotRow + 1)) { walk = d; break; }
+                }
+            if (walk != 0) { io.Dir = walk; return true; }
             int slot = Pack.FillerSlot(p);
             bool need = Hot(s.X, hotRow + 1) && !Grid.Blocks(s.X, hotRow) || Hot(s.X + 1, hotRow + 1) && !Grid.Blocks(s.X + 1, hotRow);
             if (slot < 0 || !need) { hotTicks = 0; return false; }
