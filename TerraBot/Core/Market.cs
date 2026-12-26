@@ -12,10 +12,26 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing => why;
+        /// <summary>No need to go at all when this is true at the start.</summary>
+        public Func<bool> Unless;
+        int warp;
+        /// <summary>A mirror or a recall potion does in a second what takes minutes on foot.</summary>
+        static int Mirror(Player p) { int m = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror); return m >= 0 ? m : Pack.Slot(p, i => i.type == ItemID.RecallPotion); }
         public Walk(Func<Goal> where, string why, int minutes = 12) { this.where = where; this.why = why; limit = minutes * 3600; }
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             Legs.Stats = stats; Legs.Synchronous = sync;
+            if (ticks == 0 && Unless != null && Unless()) { Finished = true; return default; }
+            int mirror = Mirror(p);
+            if (mirror >= 0 && warp < 900 && Vector2.Distance(p.Center, new Vector2(Main.spawnTileX, Main.spawnTileY) * 16f) > 1600f && where() is SpotGoal home && Math.Abs(home.Target.X - Main.spawnTileX) < 30)
+            {
+                warp++; ticks++;
+                if (warp == 1) BotLog.Write($"going home with the {p.inventory[mirror].Name}", true);
+                var use = new Inputs();
+                if (p.velocity.Y == 0f && Pack.Hold(p, mirror)) { use.Use = p.itemAnimation > 0 || p.releaseUseItem; use.Aim = p.Center + new Vector2(0, -40); }
+                Legs.Forget();
+                return use;
+            }
             if (Legs.Want == null) Legs.Begin(where());
             var io = Legs.Tick(p);
             if (Legs.Finished || ++ticks > limit) Finished = true;
@@ -49,6 +65,9 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "going shopping";
+        /// <summary>Enough of everything for the Wall already.</summary>
+        public static bool Stocked() => Have(Main.LocalPlayer) >= HellRun.Sticks && Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) >= 6;
+        public Func<bool> Unless;
         /// <param name="minutes">How long to wait for him to move in. 0 is only when he is already here.</param>
         public Market(int minutes) => patience = minutes * 3600;
 
@@ -128,7 +147,7 @@ namespace TerraBot.Core
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            ticks++;
+            if (ticks++ == 0 && Unless != null && Unless()) { Finished = true; return default; }
             Legs.Stats = stats; Legs.Synchronous = sync;
             if (Have(p) >= Sticks) sticksDone = true;
             if (sticksDone) return Groceries(p);

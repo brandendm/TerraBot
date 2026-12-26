@@ -20,6 +20,8 @@ namespace TerraBot.Core
         public static float Swing = 0f;
         /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
         public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
+        /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>
+        public static float Eye = 0f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }

@@ -51,7 +51,7 @@ namespace TerraBot.Core
             Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000));
             var next = Bot.Later;
             if (!NPC.AnyNPCs(NPCID.Demolitionist)) { next.Enqueue(new Chop(150)); next.Enqueue(new DirtRun(260)); next.Enqueue(new Village()); }
-            if (!NPC.downedBoss1)
+            if (!NPC.downedBoss1 && Tune.Eye > 0f)
             {
                 next.Enqueue(new Caver { Quick = true });
                 next.Enqueue(new Walk(() => Spawn, "heading home"));
@@ -61,8 +61,8 @@ namespace TerraBot.Core
                 next.Enqueue(new PickUp());
             }
             next.Enqueue(Toughen);
-            next.Enqueue(new Walk(() => Spawn, "heading home"));
-            next.Enqueue(new Market(12));
+            next.Enqueue(new Walk(() => Spawn, "heading home") { Unless = Market.Stocked });
+            next.Enqueue(new Market(12) { Unless = Market.Stocked });
             next.Enqueue(new HellRun());
         }
 
