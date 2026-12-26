@@ -75,7 +75,14 @@ namespace TerraBot.Core
             // Air before anything else: let the legs find some, and forget about whatever is down here.
             if (Grid.HeadUnder(p) && legs.NeedsAir(p) || legs.Goal is AirGoal)
             {
-                if (hasTarget) Drop();
+                if (hasTarget)
+                {
+                    // Nothing in this pool is worth coming up for again and again.
+                    if (Tune.Hold > 0f && (Ore.IsTile(targetTile) || targetTile == TileID.Pots))
+                        for (int x = target.X - 22; x <= target.X + 22; x++) for (int y = Math.Max(here.Y - 2, target.Y - 16); y <= target.Y + 16; y++)
+                            if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && (Ore.IsTile(Main.tile[x, y].TileType) || Main.tile[x, y].TileType == TileID.Pots)) done.Add(new Point(x, y));
+                    Drop();
+                }
                 if (legs.Goal is not AirGoal) legs.Begin(new AirGoal());
                 Doing = "coming up for air";
                 if (p.velocity.Y == 0f && !Grid.HeadUnder(p)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
@@ -134,6 +141,7 @@ namespace TerraBot.Core
                 io = legs.Tick(p);
                 // No way to it: that shows quickly, no need to stare at it.
                 noWay = legs.Current == null && ground ? noWay + 1 : 0;
+                if (legs.Pacing >= 4) { BotLog.Write($"only pacing up and down for {Name(targetTile)} at {target}"); Drop(); return io; }
                 if (noWay > 300) { noWay = 0; BotLog.Write($"no way to {Name(targetTile)} at {target}"); Drop(); }
                 return io;
             }

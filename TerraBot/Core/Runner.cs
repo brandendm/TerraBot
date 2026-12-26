@@ -85,7 +85,7 @@ namespace TerraBot.Core
             Finished = false;
             penalties.Clear();
             unbreakable.Clear();
-            emptyPlans = 0;
+            emptyPlans = 0; Pacing = 0; stale.Clear(); starts.Clear();
             Forget();
             BotLog.Write($"goal set: {Describe(goal)}");
         }
@@ -112,13 +112,23 @@ namespace TerraBot.Core
         /// </summary>
         public void Rejoin(int skip = 0)
         {
-            if (Goal == null || Steps.Count - Index - skip < 4) { Forget(); return; }
+            if (Goal == null) { Forget(); return; }
+            if (Tune.Hold > 0f && skip == 0)
+            {
+                // Interrupted again before it was back on the path: what it was heading for is still the same.
+                if (Steps.Count == 0 && (oldTail ?? held) is { } keep) { bool r = oldReaches; Forget(); oldTail = held = keep; oldReaches = r; return; }
+                // Dodged, and still next to the path: just carry on from there.
+                Player p = Main.LocalPlayer; Spot here = Where(p);
+                for (int k = Math.Min(Steps.Count - 1, Index + 8); k >= Math.Max(0, Index - 3); k--)
+                    if (Grounded(p) && Close(here, Steps[k].From) && Steps[k].Kind is not Move.Jump) { Index = k; stepTicks = idleTicks = offTicks = runUp = 0; jumping = landed = false; return; }
+            }
+            if (Steps.Count - Index - skip < 4) { Forget(); return; }
             var tail = Steps.GetRange(Index + skip, Steps.Count - Index - skip);
             bool reaches = pathReachesGoal;
             Forget();
-            oldTail = tail; oldReaches = reaches;
+            oldTail = held = tail; oldReaches = reaches;
         }
-        List<PathStep> oldTail;
+        List<PathStep> oldTail, held;   // held: what the search for the way back is about
         bool oldReaches;
         RejoinGoal rejoin;
 
@@ -236,9 +246,9 @@ namespace TerraBot.Core
                 Pick = pick < 0 ? 0 : p.inventory[pick].pick,
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),
-                Rough = emptyPlans == 0,
+                Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
-                MaxNodes = 14000 << (Want is BankGoal ? 0 : Math.Min(emptyPlans, 2)),
+                MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
                 Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(),
@@ -256,6 +266,10 @@ namespace TerraBot.Core
             else planning = Task.Run(() => new PathFinder(rq).Find());
         }
 
+        /// <summary>How often a plan has led back to where it came from since the last one that got somewhere.</summary>
+        public int Pacing { get; private set; }
+        readonly List<(Spot At, uint When)> starts = new(); readonly List<Spot> stale = new();
+
         void CollectPlan(Player p, Spot here)
         {
             if (planning == null || !planning.IsCompleted) return;
@@ -270,7 +284,7 @@ namespace TerraBot.Core
             if (rejoin != null)
             {
                 var tail = oldTail; var goal = rejoin; bool reaches = oldReaches;
-                rejoin = null; oldTail = null;
+                rejoin = null; oldTail = held = null;
                 if (r.ReachesGoal && tail != null && goal.Steps.TryGetValue(r.End, out int at))
                 {
                     Steps = r.Steps; Steps.AddRange(tail.GetRange(at + 1, tail.Count - at - 1));
@@ -290,6 +304,14 @@ namespace TerraBot.Core
                 return;
             }
             emptyPlans = gains ? 0 : emptyPlans + 1;
+            // Back to where it just came from: pacing. Those places don't count as progress any more.
+            if (!r.ReachesGoal && !planAppends && Tune.Hold > 0f)
+            {
+                starts.RemoveAll(q => Main.GameUpdateCount - q.When > 1800);
+                if (starts.Exists(q => Math.Abs(q.At.X - r.End.X) + Math.Abs(q.At.Y - r.End.Y) < 5)) { Pacing++; if (stale.Count < 24) { stale.Add(r.End); stale.Add(planStart); } }
+                starts.Add((planStart, Main.GameUpdateCount));
+            }
+            else if (r.ReachesGoal) { Pacing = 0; stale.Clear(); starts.Clear(); }
             if (planAppends && Steps.Count > 0 && Steps[^1].To.Equals(planStart)) Steps.AddRange(r.Steps);
             else { Steps = r.Steps; Index = 0; stepTicks = 0; jumping = false; }
             pathReachesGoal = r.ReachesGoal;

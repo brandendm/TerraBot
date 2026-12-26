@@ -41,6 +41,8 @@ namespace TerraBot.Core
         public static float Trail = 1f;
         /// <summary>1 looks over the land roughly before planning a long trip, and how firmly it then goes by that.</summary>
         public static float Flow = 1f, FlowGreed = 1.3f;
+        /// <summary>1 keeps to its path through a dodge, and notices when it is pacing up and down.</summary>
+        public static float Hold = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

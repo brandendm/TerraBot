@@ -135,6 +135,8 @@ namespace TerraBot.Core
         public int Pick = 35, DigTime = 15, Blocks, MaxNodes = 14000;
         public int SafeFall = 22;
         public bool Rough = true;
+        /// <summary>Ends of partial paths that only led back again.</summary>
+        public List<Spot> Stale;
         /// <summary>Ticks already spent without air.</summary>
         public int AirUsed;
         /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
@@ -270,7 +272,7 @@ namespace TerraBot.Core
                 if (rq.Goal.Done(n.Spot)) { goal = n; break; }
                 // Best partial result: closest to the goal, with a little weight on what it took to get there.
                 float score = n.H + n.G * 0.3f / greed;
-                if (score < bestScore && Far(n.Spot)) { best = n; bestScore = score; }
+                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot)) { best = n; bestScore = score; }
                 expanded++;
                 // The goal is far off and this already leads well towards it: walk that and look further on the way.
                 if (expanded >= 3000 && expanded % 200 == 0 && start.H - best.H > 600f && Math.Abs(best.Spot.X - rq.Start.X) + Math.Abs(best.Spot.Y - rq.Start.Y) > 45) break;
@@ -286,6 +288,8 @@ namespace TerraBot.Core
 
         /// <summary>A partial path has to actually go somewhere, or the bot would sit in a dip forever.</summary>
         bool Far(Spot s) => Math.Abs(s.X - rq.Start.X) + Math.Abs(s.Y - rq.Start.Y) >= 6;
+
+        bool Stale(Spot s) { if (rq.Stale != null) foreach (Spot q in rq.Stale) if (Math.Abs(q.X - s.X) + Math.Abs(q.Y - s.Y) < 5) return true; return false; }
 
         // ---- moves ----
 
