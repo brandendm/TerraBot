@@ -80,7 +80,7 @@ namespace TerraBot.Core
         static bool Choose(out Point site)
         {
             site = default; float best = float.MaxValue;
-            for (int x = Main.spawnTileX - 260; x < Main.spawnTileX + 260 - Wide; x += 1)
+            for (int x = Main.spawnTileX - 380; x < Main.spawnTileX + 380 - Wide; x += 1)
             {
                 var tops = new int[Wide]; bool ok = true; int trees = 0;
                 for (int k = 0; k < Wide && ok; k++)
@@ -97,7 +97,7 @@ namespace TerraBot.Core
                 if (!ok) continue;
                 int lined = 0; for (int k = 1; k < Wide - 1; k++) for (int h = 1; h <= High; h++) { int w = Main.tile[x + k, f - h].WallType; if (w > 0 && !Main.wallHouse[w]) lined++; }
                 float score = lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
-                if (score < best) { best = score; site = new Point(x, f); }
+                if (score < best && !Evil(x, f)) { best = score; site = new Point(x, f); }
             }
             return best < 60f + 65f * Rooms;
         }
@@ -128,6 +128,27 @@ namespace TerraBot.Core
         }
         /// <summary>Townspeople with a room of their own.</summary>
         public static int Settled() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.townNPC && !q.homeless && q.type != NPCID.OldMan && q.type != NPCID.TravellingMerchant) n++; return n; }
+        /// <summary>How much each room is liked, the way the game scores it. Nobody moves into one with 0 or less.</summary>
+        public static string Scores()
+        {
+            var l = new List<string>(); if (Site == default) return "none";
+            for (int r = 0; r < Rooms; r++) if (!Livable(r)) l.Add("not livable"); else { WorldGen.ScoreRoom(-1, NPCID.Demolitionist); l.Add($"{WorldGen.hiScore}"); }
+            return string.Join("/", l);
+        }
+        /// <summary>Is there a room somebody new would take?</summary>
+        public static bool Vacancy() { if (Site != default) for (int r = 0; r < Rooms; r++) if (Livable(r)) { WorldGen.ScoreRoom(-1, NPCID.Demolitionist); if (WorldGen.hiScore > 0) return true; } return false; }
+        /// <summary>Corruption or crimson this close, and nobody ever moves in.</summary>
+        static bool Evil(int x, int f)
+        {
+            int n = 0;
+            for (int i = x - 46; i < x + Wide + 46; i++) for (int j = f - 50; j < f + 46; j++)
+            {
+                if (!Grid.InBounds(i, j) || !Main.tile[i, j].HasTile) continue;
+                int t = Main.tile[i, j].TileType;
+                if ((TileID.Sets.Corrupt[t] || TileID.Sets.Crimson[t]) && ++n > 40) return true;
+            }
+            return false;
+        }
         public static int Count() { int n = 0; if (Site != default) for (int r = 0; r < Rooms; r++) if (Livable(r)) n++; return n; }
 
         static int Slot(Player p, Do w) => w switch
@@ -156,7 +177,7 @@ namespace TerraBot.Core
             };
         }
 
-        Inputs End(string why, bool ok) { Finished = true; Done = Standing = ok; BotLog.Write($"village: {why}, {Count()} of {Rooms} rooms livable, {ticks / 60}s", true); return default; }
+        Inputs End(string why, bool ok) { Finished = true; Done = Standing = ok; BotLog.Write($"village: {why}, {Count()} of {Rooms} rooms livable, scores {Scores()}, {ticks / 60}s", true); return default; }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {

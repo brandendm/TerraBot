@@ -99,7 +99,7 @@ namespace TerraBot.Core.Bosses
             return distance<target?Direction:0;
         }
         /// <summary>How many columns of open lava the launch needs behind it.</summary>
-        public int Span=10;
+        public int Span=10, Reach=110;
         int launch, floor; readonly int[] lipTicks=new int[6];
         bool Shaft(int x,int y)
         {
@@ -161,7 +161,7 @@ namespace TerraBot.Core.Bosses
                     }
                 }
                 // The rest of the bridge is the runway. Better from the other end than to spend it looking.
-                if(launch==0 && (x-Bank)*Direction>110){End("no lava near this end");return default;}
+                if(launch==0 && (x-Bank)*Direction>Reach){End("no lava near this end");return default;}
                 if(launch==0)return new Inputs {Dir=Direction,Jump=p.velocity.X==0 && p.releaseJump || p.jump>0};
             }
             float mark=launch*16+8;

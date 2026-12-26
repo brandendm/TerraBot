@@ -55,6 +55,25 @@ namespace TerraBot.Core
         }
     }
 
+    /// <summary>At home until the Guide has moved back in. He dies every time the Wall wakes up, and it only wakes for a living one.</summary>
+    public class AwaitGuide : IJob
+    {
+        int waited, ticks;
+        public Runner Legs { get; } = new();
+        public bool Finished { get; private set; }
+        public string Doing => "waiting for the Guide to move back in";
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            if (Main.dayTime) waited++;
+            if (NPC.AnyNPCs(NPCID.Guide) || waited > 60 * 60 * 9 || ++ticks > 60 * 60 * 18)
+            {
+                Finished = true;
+                if (ticks > 0) BotLog.Write($"waited {ticks / 60}s for the Guide, {(NPC.AnyNPCs(NPCID.Guide) ? "he is back" : "he never came")}, rooms {Village.Scores()}", true);
+            }
+            return default;
+        }
+    }
+
     /// <summary>
     /// Finds the Demolitionist, sells him what the bot has no use for, and buys dynamite for the Wall of Flesh.
     /// Same prices and the same purse as the shop window: talk to him from arm's reach, pay the listed price.
@@ -77,7 +96,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         public static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
 
-        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
+        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, rooms {Village.Scores()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
 
         /// <summary>Loot the bot never uses. Weapons other than the best bow, spare tools, gems, herbs, statues, bars that make nothing.</summary>
         public static bool Spare(Player p, Item i, int slot)
@@ -157,14 +176,14 @@ namespace TerraBot.Core
             if (seller == null)
             {
                 // No houses, or all of them taken before he could have one: build some more. Without him there is no dynamite.
-                if (patience > 0 && !Rebuilt && (Village.Count() == 0 || Village.Settled() >= Village.Count()))
+                if (patience > 0 && !Rebuilt && !Village.Vacancy())
                 {
                     var bot = p.GetModPlayer<BotPlayer>();
                     var rest = bot.Later.ToArray(); bot.Later.Clear();
                     bot.Later.Enqueue(new Chop(150)); bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village());
                     bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips, Rebuilt = true });
                     foreach (var j in rest) bot.Later.Enqueue(j);
-                    return End($"{Village.Count()} rooms and {Village.Settled()} people in them, building more");
+                    return End($"{Village.Count()} rooms, none that he would take, building more");
                 }
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
                 // The Merchant only comes to someone with 50 silver on them, and without him nobody sells dynamite. Dying costs coins.
