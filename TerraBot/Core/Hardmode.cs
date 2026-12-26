@@ -953,6 +953,13 @@ namespace TerraBot.Core
                 }
             }
             if(moltenPhase==MoltenPhase.Home)return MoltenHome(p);
+            // Preserve the existing IJob's ordinary life-crystal use, but only
+            // after the first return and never while waiting for an explosive.
+            if(!InHell(p)&&p.ConsumedLifeCrystals<Player.LifeCrystalMax&&Has(p,ItemID.LifeCrystal))
+            {
+                if(Pack.Hold(p,Pack.Slot(p,i=>i.type==ItemID.LifeCrystal)))return new Inputs{Use=p.releaseUseItem};
+                return default;
+            }
             if(moltenPhase==MoltenPhase.Shop)return MoltenShop(p,obs);
             if(needed==0)
             {
