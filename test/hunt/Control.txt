@@ -1,0 +1,37 @@
+        // Frozen 0.9.4 Hunt for side-by-side checkpoint tests only.
+        Inputs ControlHunt(Player p, Spot here, in MoveStats stats)
+        {
+            int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
+            bool on = OnDeck(done, here);
+            if (HasDoll(p) && on && Dynamite(p) >= Sticks && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
+            {
+                // Start from an end, so all of it is runway, and in good health.
+                Doing = "getting ready for the Wall";
+                int end = here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;
+                if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
+                if (p.statLife < p.statLifeMax2 * 0.9f && ++resting < 60 * 60) return default;
+                resting = 0; fights++;
+                Fight = Bosses.WallFight.Create(p, done);
+                return default;
+            }
+            if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide) || fights >= 5))
+            {
+                Finished = true;
+                BotLog.Write($"ready for the Wall after {ticks / 3600} min: doll, bridge of {done.Length} tiles, {Pack.FillerCount(p)} blocks, life {p.statLife}/{p.statLifeMax2}, defense {p.statDefense}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, Guide {(NPC.AnyNPCs(NPCID.Guide) ? "alive" : "dead")}", true);
+                return default;
+            }
+            if (!on) return Return(done, p, here, 40);
+            p.GetModPlayer<BotPlayer>().Fighter.LongShots = true;
+            hunted++;
+            Doing = "hunting for a Voodoo Demon";
+            if (walk == 0) walk = 1;
+            if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
+            foreach (NPC n in Main.ActiveNPCs)
+                if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
+                { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : "over lava, holding fire")}", true); }
+            var io = new Inputs { Dir = walk };
+            // Steps in the deck.
+            if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump;
+            else if (p.jump > 0) io.Jump = true;
+            return io;
+        }
