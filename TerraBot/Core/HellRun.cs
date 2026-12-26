@@ -412,10 +412,15 @@ namespace TerraBot.Core
                 Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
             if (walk == 0) walk = 1;
-            // Whatever appears, appears just off screen. Running on for the length of the bridge leaves it behind until it is gone,
-            // so go up and down one stretch: everything that comes gets time to reach us.
-            if (Tune.Leg > 0f && planned == 0) { if (stretch != walk) { stretch = walk; stretchX = here.X; } else if (Math.Abs(here.X - stretchX) > Tune.Leg) walk = -walk; }
-            if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
+            // Whatever appears, appears just off screen, and what appears behind a runner never catches up. Staying in one place is no good
+            // either: then the room under the bridge fills up and nothing new comes. So on, a bit back, and on again.
+            if (stretch == 0) { stretch = walk; stretchX = here.X; }
+            if (Tune.Leg > 0f && planned == 0)
+            {
+                bool back = walk != stretch;
+                if ((here.X - stretchX) * walk > (back ? Tune.Back : Tune.Leg)) { walk = -walk; stretchX = here.X; if (Tune.Back <= 0f) stretch = walk; }
+            }
+            if (here.X >= hi) { if (walk > 0) stretchX = here.X; walk = stretch = -1; } else if (here.X <= lo) { if (walk < 0) stretchX = here.X; walk = stretch = 1; }
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : Ready ? "over lava, and that will do" : "over lava, holding fire")}", true); }
