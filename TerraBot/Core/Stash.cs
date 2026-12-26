@@ -160,6 +160,7 @@ namespace TerraBot.Core
 
         static bool Keep(Item i) => Explosive(i) || Carpenter.Wants(i) ||
             i.damage > 0 || i.defense > 0 || i.accessory || i.healLife > 0 || i.buffType > 0 || i.ammo > 0 || i.potion
+            || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is Village && (i.createWall > 0 || i.createTile is TileID.Platforms or TileID.Chairs)   // it only just made those
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
                 or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope
             || i.type is ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.CopperCoin or ItemID.SilverCoin or ItemID.GoldCoin

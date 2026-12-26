@@ -53,6 +53,7 @@ namespace TerraBot.Core
         public int Chests, Crystals, Pots, OreMined;
 
         readonly HashSet<Point> done = new();
+        readonly Dictionary<Point, int> tries = new(), later = new();
         Point target; int targetTile; bool hasTarget, arrived;
         int ticks, targetTicks, leg, looked = -999, chestWait;
         int dir;
@@ -207,7 +208,7 @@ namespace TerraBot.Core
                     }
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;
-                    if (dist > worth || done.Contains(new Point(x, y))) continue;
+                    if (dist > worth || done.Contains(new Point(x, y)) || later.TryGetValue(new Point(x, y), out int wait) && ticks < wait) continue;
                     if (Ore.IsTile(t.TileType) && (Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y))) continue;   // no ore is worth drowning for
                     if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3)) continue;   // lava, or deep under water
                     // A nearby pot is worth a step, a crystal is worth a detour.
@@ -253,7 +254,11 @@ namespace TerraBot.Core
             if (Ore.IsTile(targetTile))
                 for (int x = target.X - 5; x <= target.X + 5; x++) for (int y = target.Y - 5; y <= target.Y + 5; y++)
                     if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == targetTile) done.Add(new Point(x, y));
-            done.Add(target);             hasTarget = false; legs.Forget();
+            // Crystals and chests are worth another go: out of breath or cut off once doesn't mean it can't be had.
+            int n = tries[target] = tries.GetValueOrDefault(target) + 1;
+            if (targetTile == TileID.Heart && n < 4 || TileID.Sets.BasicChest[targetTile] && n < 2) later[target] = ticks + 60 * 8;
+            else done.Add(target);
+            hasTarget = false; legs.Forget();
         }
 
         void Got()
@@ -295,7 +300,7 @@ namespace TerraBot.Core
             Main.playerInventory = false;
             Chests++; chestWait = 0;
             BotLog.Write("chest: " + string.Join(", ", got), true);
-            Drop();
+            done.Add(target); hasTarget = false; legs.Forget();
             Gear.PutOnArmor(p); Stash.WearAccessories(p);
         }
     }

@@ -51,6 +51,13 @@ namespace TerraBot.Core.Bosses
         public int From => origin;
         public int To => edge;
         public int DeckAt(int column) => floors[Math.Clamp((column-origin)*dir,0,Length)];
+        int plugAt=-1,plugTicks,plugPause;
+        /// <summary>Lava behind rock is no trouble: only what has somewhere to run.</summary>
+        static bool Leaks(int x,int y)
+        {
+            bool Open(int a,int b)=>!Grid.Solid(a,b) && !Grid.BadLiquid(a,b);
+            return Open(x-1,y) || Open(x+1,y) || Open(x,y+1);
+        }
         static Inputs Work(Player p,Inputs io,int slot,int x,int y)
         {
             io.Aim=new Vector2(x*16+8,y*16+8);
@@ -234,7 +241,9 @@ namespace TerraBot.Core.Bosses
                 retreat=Math.Max(retreat,Math.Min(20,(edge-x)*dir+5));
             }
             // Lava leaks onto the deck where the bridge cuts through rock. Plug it before anything else, from a step away.
-            if(Length>4 && !p.lavaWet && Stone(p)>=0)
+            // The game takes no solid block in a cell with lava in it, so this only works once it has drained. Not worth waiting long.
+            if(Length!=plugAt || ++plugPause>1500){plugAt=Length;plugTicks=0;plugPause=0;}
+            if(Length>4 && !p.lavaWet && Stone(p)>=0 && plugTicks<300)
                 for(int k=1;k<=5;k++)
                     for(int side=-1;side<=1;side+=2)
                     {
@@ -242,7 +251,8 @@ namespace TerraBot.Core.Bosses
                         if(i<0 || i>Length)continue;
                         for(int b=floors[i]-1;b>=floors[i]-4;b--)
                         {
-                            if(!Grid.BadLiquid(a,b) || Main.tile[a,b].HasTile)continue;
+                            if(!Grid.BadLiquid(a,b) || Main.tile[a,b].HasTile || !Leaks(a,b))continue;
+                            plugTicks++;
                             Doing=$"plugging lava {Length}";
                             io.Dir=k<=2 && (x+side*-3-origin)*dir>=0 && (x+side*-3-origin)*dir<=Length?-side:Steer.To(p.Center.X,p.velocity.X,x*16+8,stats.Slow);
                             return Work(p,io,Stone(p),a,b);

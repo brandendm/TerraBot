@@ -95,6 +95,7 @@ namespace TerraBot.Core
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
         const int Enough = 420;
 
+        readonly Trail trail = new(); bool below; int arrivedAt, shortStays;
         readonly System.Collections.Generic.List<int> graves = new();
         int search, areas, died, lastX;
         /// <summary>While there is no bridge yet: dying again and again in one place, or finding no place at all, means somewhere else.</summary>
@@ -109,6 +110,7 @@ namespace TerraBot.Core
             int mid = Main.maxTilesX / 2, half = Main.maxTilesX / 2 - 480;
             // Far side, near side, and further out each time.
             int far = Math.Min(half, 350 + 220 * (areas / 2));
+            trail.Forget("off to another place");
             column = mid + (areas++ % 2 == 0 == here.X < mid ? far : -far);
             BotLog.Write($"{(cursed ? "keeps dying here" : "no good spot around here")}, heading for column {column}", true);
             legs.Begin(new BankGoal(column, bad));
@@ -118,7 +120,7 @@ namespace TerraBot.Core
         public void GiveUp()
         {
             if (Building != null || done != null) return;
-            fetch = null; tunnel = 0; noQuarry = ticks + 60 * 60;
+            fetch = null; tunnel = 0; noQuarry = ticks + 60 * 60; trail.Forget("stuck");
             column = Math.Clamp(column + (++moves % 2 == 0 ? 60 : -60) * (1 + moves / 2), 420, Main.maxTilesX - 420);
             legs.Begin(new BankGoal(column, bad));
         }
@@ -186,12 +188,13 @@ namespace TerraBot.Core
             int deathsNow = p.GetModPlayer<BotPlayer>().Runner.Deaths;
             if (deathsNow > died)
             {
-                died = deathsNow; shopped = false;
+                died = deathsNow; shopped = false; if (!below) trail.Close(false); else if (ticks - arrivedAt < 60 * 60 && ++shortStays >= 2) { shortStays = 0; trail.Forget("it leads somewhere deadly"); } else if (ticks - arrivedAt >= 60 * 60) shortStays = 0; below = false;
                 if (lastX > 0) graves.Add(lastX);
                 // Long enough already: no walking back for the last bit.
                 if (Building != null && Building.Length >= Enough) { done = Building; Building = null; legs.Forget(); BotLog.Write($"died, but {done.Length} tiles of bridge will do", true); BotLog.Write($"bridge done after {ticks / 3600} min", true); }
             }
             if (!p.dead) lastX = InHell(p) ? here.X : 0;
+            if (!p.dead) { if (!InHell(p)) { trail.Record(here); below = false; } else if (!below) { below = true; arrivedAt = ticks; trail.Close(true); } }
             Restless(p, here);
 
             if (Building != null && Building.Length > 30 && p.GetModPlayer<BotPlayer>().Runner.Deaths > deaths && resumes < 6)
@@ -270,6 +273,7 @@ namespace TerraBot.Core
             if (!InHell(p) || legs.Want is BankGoal && !legs.Finished || p.velocity.Y == 0f && !new BankGoal(here.X, bad).Done(here))
             {
                 Doing = InHell(p) ? "looking for solid ground in hell" : "digging down to hell";
+                if (!InHell(p) && trail.Follow(legs, p, here)) return legs.Tick(p);
                 if (legs.Want is not BankGoal || legs.Finished) legs.Begin(new BankGoal(column, bad));
                 return legs.Tick(p);
             }
@@ -327,6 +331,7 @@ namespace TerraBot.Core
             if (!InHell(p) && here.Y > Main.UnderworldLayer - 70 && p.statLife < p.statLifeMax2 * 0.85f && resting < 60 * 90 && p.velocity.Y == 0f && !p.wet && !LavaNear(here))
             { resting++; Doing = "catching its breath above hell"; return default; }
             if (InHell(p)) resting = 0;
+            if (!InHell(p) && trail.Follow(legs, p, here)) return legs.Tick(p);
             if (legs.Want is not SpotGoal g || legs.Finished || InHell(p) && Math.Abs(g.Target.X - x) > 60) legs.Begin(new SpotGoal(x, b.DeckAt(x) - 1, 1));
             return legs.Tick(p);
         }

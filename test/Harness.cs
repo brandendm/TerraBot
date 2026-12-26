@@ -78,6 +78,23 @@ namespace TerraBot
             foreach (var kv in (Environment.GetEnvironmentVariable("TB_SET") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
             { var q = kv.Split('='); typeof(Tune).GetField(q[0]).SetValue(null, float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture)); }
         }
+        static bool pooled;
+        static void PutPool(BotPlayer bp)
+        {
+                // The lava pool behind rock from a real report, put right in front of the bridge.
+                if (Environment.GetEnvironmentVariable("TB_POOL") != null && !pooled && bp.Job is HellRun { Building: { Length: >= 40 } pl } && pl.DeckAt(pl.To) > 100)
+                {
+                    pooled = true; int e = pl.To, dk = pl.DeckAt(pl.To), pd = Math.Sign(pl.To - pl.From);
+                    string[] rows = { "#####......,......###", "#####LLLLLLLLLLLLLL##", "######LLLLLLLLLLLLL##", "#######LLLLLLLLLLLL##", "########LLLLLLLLLLLL#", "#########LLLLLLLLLL##", "##########LLLLLLLLL##", "###########LLLLLLL###", "############LLLLL#..#", "##############L##....", "#################....", "##################..." };
+                    for (int rr = 0; rr < rows.Length; rr++) for (int cc = 0; cc <= 20; cc++)
+                    {
+                        int px = e + (17 - cc) * pd, py = dk - rows.Length + rr; Tile pt = Main.tile[px, py]; pt.ClearEverything();
+                        if (rows[rr][cc] == '#') { pt.HasTile = true; pt.TileType = TileID.Ash; }
+                        else if (rows[rr][cc] == 'L') { pt.LiquidAmount = 255; pt.LiquidType = LiquidID.Lava; }
+                    }
+                    BotLog.Write($"test: pool put at edge {e},{dk}");
+                }
+        }
         /// <summary>With TB_CMD set, run that by itself and quit. No typing into the console, so it works from any script.</summary>
         public static void Auto(string cmd)
         {
@@ -211,6 +228,7 @@ namespace TerraBot
 
         static void Run(string[] a)
         {
+            Runner.Clock = new();
             if (a[0] == "arena") { Settings(); Arena(a); return; }
             if (a[0] == "multi") { Multi(a); return; }
             Settings(); Player p = Make();
@@ -278,37 +296,56 @@ namespace TerraBot
             else if (a[0] == "deep") bp.Start(new SpotGoal(Main.spawnTileX + 60, (int)Main.rockLayer + 100, 3), new ColumnGoal(Main.spawnTileX, 3));
             if (a.Contains("ff")) { UI.FastForward.Speed = 4; try { new Terraria.Graphics.Light.TileLightScanner().GetTileLight(p.position.ToTileCoordinates().X, (int)Main.rockLayer + 50, out var lv); Console.WriteLine("min at light underground " + lv); } catch (Exception e) { Console.WriteLine("min at light " + e.Message); } }
             uint g0 = Main.GameUpdateCount;
-            if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
-            if(a[0]=="from" && a.Length>3 && a[3]=="hardmode")
+            if (a[0] == "from" && a.Length > 3 && a[3].StartsWith("worm"))
             {
-                // Fixture only: the finished bridge predates the Wall. Set the requested
-                // Hardmode flag and put its guaranteed hammer drop in the world, not the bag.
-                // No other gear, materials, enemies, ore tiles or altars are supplied.
+                Restore(p, a[2]); bp.Job = null; var g = (a[3].Contains(':') ? a[3][5..] : Environment.GetEnvironmentVariable("TB_WORM") ?? "436,51,mythril,200").Split(',');
+                Main.hardMode = true; Main.dayTime = true; Main.time = 45000; Main.raining = false;
+                foreach (var i in p.inventory) i.TurnToAir(); foreach (var i in p.armor) if (i.headSlot >= 0 || i.bodySlot >= 0 || i.legSlot >= 0) i.TurnToAir();
+                int[] set = g[2] == "mythril" ? new[] { (int)ItemID.MythrilHat, ItemID.MythrilChainmail, ItemID.MythrilGreaves } : new[] { (int)ItemID.OrichalcumHelmet, ItemID.OrichalcumBreastplate, ItemID.OrichalcumLeggings };
+                for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
+                (int, int)[] bag = { (int.Parse(g[0]), 1), (ItemID.MoltenPickaxe, 1), (ItemID.DirtBlock, 400), (ItemID.Wood, 60), (ItemID.MechanicalWorm, 1), (ItemID.GreaterHealingPotion, 6) };
+                for (int i = 0; i < bag.Length; i++) { p.inventory[i].SetDefaults(bag[i].Item1); p.inventory[i].stack = bag[i].Item2; }
+                p.inventory[54].SetDefaults(int.Parse(g[1])); p.inventory[54].stack = 1000;
+                p.statLifeMax = int.Parse(g[3]); p.statLife = p.statLifeMax; p.ConsumedLifeCrystals = (p.statLifeMax - 100) / 20;
+                p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16);
+                bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; bp.Job = new Core.Bosses.DestroyerFight();
+                BotLog.Write($"test: gear handed out for the bench: {string.Join(" ", g)}");
+            }
+            else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3]=="molten")
+            {
                 if(bp.Job is not HellRun h || F(h,"done").GetValue(h)==null)
-                    throw new Exception("hardmode requires a completed bridge checkpoint");
+                    throw new Exception("molten requires a completed bridge checkpoint");
+                // Only the requested Hardmode flag and job entry point differ from the save.
                 Main.hardMode=true;
                 int rep=a.Length>4?int.Parse(a[4]):1;
                 Main.rand=new Terraria.Utilities.UnifiedRandom(rep*7919+13);
-                if(Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
-                    Item.NewItem(new Terraria.DataStructures.EntitySource_Misc("Post-Wall checkpoint loot"),p.Hitbox,ItemID.Pwnhammer);
                 bp.Start(new ColumnGoal(Runner.Where(p).X,100000));
                 bp.Gear=null;
-                var route=new Hardmode(); bp.Job=route;
-                Runner.ThinkTicks=1f/2600f;
-                var phases=new Dictionary<Hardmode.Stage,int>();
+                var route=new Hardmode();
+                typeof(Hardmode).GetProperty(nameof(Hardmode.Current)).SetValue(route,Hardmode.Stage.Molten);
+                bp.Job=route; Runner.ThinkTicks=1f/2600f;
                 var clock=Stopwatch.StartNew();
-                int frames=0,start=errs;
-                while(frames<limit&&!p.dead&&!route.Finished&&bp.Mode==BotMode.Running&&errs==start&&clock.Elapsed.TotalSeconds<1000)
-                {
-                    var stage=route.Current;
-                    Tick(); frames++;
-                    phases[stage]=phases.GetValueOrDefault(stage)+1;
-                    if(frames%3600==0)Console.WriteLine($" {frames/3600}min at {Runner.Where(p)} hp {p.statLife} stage {route.Current} {bp.Doing}");
-                }
-                string cause=BotLog.Recent.LastOrDefault(x=>x.StartsWith("died at"))??(route.Failure??(route.Succeeded?"complete":errs>start?"harness error":p.dead?"death":frames>=limit?"game time limit":clock.Elapsed.TotalSeconds>=1000?"wall clock limit":"stopped"));
-                string stages=string.Join(",",Enum.GetValues<Hardmode.Stage>().Where(k=>k!=Hardmode.Stage.Complete).Select(k=>$"{k}:{phases.GetValueOrDefault(k)}:{(route.CompletedAt.ContainsKey(k)?1:0)}"));
-                string materials=$"pick={(Pack.BestPick(p)<0?0:p.inventory[Pack.BestPick(p)].pick)} hellstone={Pack.Count(p,i=>i.type==ItemID.Hellstone)} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} hellbars={Pack.Count(p,i=>i.type==ItemID.HellstoneBar)} bombs={Pack.Count(p,i=>i.type is ItemID.Bomb or ItemID.StickyBomb or ItemID.Dynamite or ItemID.StickyDynamite)}";
-                Console.WriteLine($"RESULT HARDMODE {a[2]} rep={rep} win={route.Succeeded} stage={route.Current} ticks={frames} active={route.ActiveTicks} stages={stages} altars={route.Altars} hp={p.statLife} def={p.statDefense} deaths={bp.Runner.Deaths} errs={errs-start} real={clock.Elapsed.TotalSeconds:0.0}s {materials} reason={cause} doing={route.Doing}");
+                int frames=0,start=errs,respawns=0,deadTicks=0;
+                bool wasDead=p.dead;
+                MoltenMeter.Active=true; MoltenMeter.Used=0;
+                bool won()=>Pack.Count(p,i=>i.type==ItemID.MoltenPickaxe)>0;
+                Console.WriteLine($"MOLTEN FIXTURE {a[2]} coins={Market.Purse(p)} NPCs={string.Join(",", Main.ActiveNPCs.Where(n=>n.townNPC).Select(n=>n.TypeName))}");
+                try {
+                    while(frames<limit&&!won()&&!route.Finished&&bp.Mode==BotMode.Running&&errs==start&&clock.Elapsed.TotalSeconds<1000)
+                    {
+                        Tick(); frames++;
+                        if(p.dead)deadTicks++;
+                        if(wasDead&&!p.dead)respawns++;
+                        wasDead=p.dead;
+                        if(frames%3600==0)Console.WriteLine($" {frames/3600}min at {Runner.Where(p)} hp {p.statLife} dead={p.dead} {route.Doing}");
+                    }
+                } finally { MoltenMeter.Active=false; }
+                string reason=won()?"complete":route.Failure??(errs!=start?"harness_error":frames>=limit?"game_time_limit":clock.Elapsed.TotalSeconds>=1000?"wall_clock_limit":"stopped");
+                BotLog.Close();
+                string log=System.IO.File.Exists(BotLog.FilePath)?System.IO.File.ReadAllText(BotLog.FilePath):"";
+                int bought=System.Text.RegularExpressions.Regex.Matches(log,@"hardmode bought (\d+) (?:bombs|dynamite)").Cast<System.Text.RegularExpressions.Match>().Sum(m=>int.Parse(m.Groups[1].Value));
+                Console.WriteLine($"RESULT MOLTEN {a[2]} rep={rep} win={(won()?1:0)} ticks={frames} deaths={bp.Runner.Deaths} respawns={respawns} deadTicks={deadTicks} bought={bought} used={MoltenMeter.Used} hp={p.statLife} hellstone={Pack.Count(p,i=>i.type==ItemID.Hellstone)} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} hellbars={Pack.Count(p,i=>i.type==ItemID.HellstoneBar)} coins={Market.Purse(p)} errs={errs-start} real={clock.Elapsed.TotalSeconds:0.0}s reason={reason} doing={route.Doing}");
                 return;
             }
             if(a[0]=="from" && a.Length>3 && a[3]=="measure")
@@ -442,6 +479,8 @@ namespace TerraBot
                 if (t == hotAt + 420) BotLog.Write($"test: life {p.statLife} seven seconds later");
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
+                if (t < 10) pooled = false; PutPool(bp);
+                if (Environment.GetEnvironmentVariable("TB_RUNWAY") != null && t == 5) { int ry = Main.spawnTileY - 32; for (int rx = Main.spawnTileX - 110; rx < Main.spawnTileX + 110; rx++) if (!Main.tile[rx, ry].HasTile) WorldGen.PlaceTile(rx, ry, TileID.Dirt, true, true); BotLog.Write($"test: runway at row {ry}"); }
                 if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
                 if (Environment.GetEnvironmentVariable("TB_DEMONS") == "wake" && t == 1800) { BotLog.Write("test: a doll falls into lava"); NPC.SpawnWOF(p.Center + new Vector2(200, 200)); }
@@ -468,10 +507,11 @@ namespace TerraBot
                 }
                 if (t % 60 == 0) { var hh = Runner.Where(p); if (Math.Abs(hh.X - stillX) + Math.Abs(hh.Y - stillY) > 8) { stillX = hh.X; stillY = hh.Y; stillT = t; } else if (t - stillT > 3600 && t - stillT < 3600 + 240 && !bp.Shelter.Active) dump = 40; }
                 if (dump > 0) { dump--; var L = bp.Legs; Console.WriteLine($"min at STILL {t} {Runner.Where(p)} v={p.velocity} doing={bp.Doing} want={L.Want} goal={L.Goal} step={L.Current?.Kind} {L.Current?.From}->{L.Current?.To} wait={L.Waiting} plans={L.Plans} rep={L.Replans} dodg={bp.Fighter.Dodging} near={bp.Fighter.Nearest?.TypeName} {bp.Fighter.NearestDistance:0} wet={p.wet} br={p.breath} item={p.HeldItem.Name}/{p.itemAnimation} dir={p.controlLeft}{p.controlRight}{p.controlJump}"); }
-                if (t % 1200 == 1199) { var gg = Goals.Now(bp); Console.WriteLine($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); }
+                if (t % 1200 == 1199) { var gg = Goals.Now(bp); BotLog.Write($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); }
                 if (t % 3600 == 3599) { Console.WriteLine($" {t / 3600 + 1}min at {Runner.Where(p)} hp {p.statLife} blocks {Pack.FillerCount(p)} replans {bp.Runner.Replans} deaths {bp.Runner.Deaths} doing {bp.Doing} max {p.statLifeMax2} def {p.statDefense} max {p.statLifeMax2} {(Main.dayTime?"day":"night")}"); }
             }
             foreach (var kv in Prof.T) Console.WriteLine($"PROF min at {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");
+            if (Runner.Clock != null) foreach (var kv in Runner.Clock.OrderByDescending(q => q.Value.t).Take(26)) Console.WriteLine($"CLOCK {kv.Key} n {kv.Value.n} ticks {kv.Value.t} each {kv.Value.t / (double)Math.Max(1, kv.Value.n):0.0}");
             foreach (var kv in tally.OrderByDescending(q => q.Value).Take(24)) Console.WriteLine($"TALLY {kv.Value} {kv.Key}");
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");
@@ -721,6 +761,16 @@ namespace TerraBot
         {
             if(Active(q) && (n.type==NPCID.WallofFlesh || n.type==NPCID.WallofFleshEye))
                 BotLog.Write($"stick hit {q.identity} {n.TypeName} {damageDone}");
+        }
+    }
+    // Test-only observation of actual explosives released by the local player.
+    public sealed class MoltenMeter : GlobalProjectile
+    {
+        public static bool Active;
+        public static int Used;
+        public override void OnSpawn(Projectile q, Terraria.DataStructures.IEntitySource source)
+        {
+            if(Active && q.owner==Main.myPlayer && q.type is ProjectileID.Bomb or ProjectileID.StickyBomb or ProjectileID.BouncyBomb or ProjectileID.Dynamite or ProjectileID.StickyDynamite or ProjectileID.BouncyDynamite) Used++;
         }
     }
 }
