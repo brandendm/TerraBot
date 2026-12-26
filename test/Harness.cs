@@ -406,6 +406,8 @@ namespace TerraBot
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
                 if (a[0] is "from" or "all" or "hell") Census(p, t);
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
+                if (Environment.GetEnvironmentVariable("TB_HOT") != null && t % 1800 == 300 && p.velocity.Y == 0f && !p.dead) { var hs = Runner.Where(p); for (int hx = hs.X - 9; hx < hs.X + 10; hx++) if (Grid.Solid(hx, hs.Y + 1)) Main.tile[hx, hs.Y + 1].ResetToType(TileID.Hellstone); BotLog.Write($"test: hot floor at {hs}, life {p.statLife}"); hotAt = t; }
+                if (t == hotAt + 420) BotLog.Write($"test: life {p.statLife} seven seconds later");
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
                 if (Environment.GetEnvironmentVariable("TB_DEMONS") == "wake" && t == 1800) { BotLog.Write("test: a doll falls into lava"); NPC.SpawnWOF(p.Center + new Vector2(200, 200)); }
                 if (Demons && Environment.GetEnvironmentVariable("TB_DEMONS") != "wake" && t % 3600 == 1800 && bp.Job is HellRun { Ready: true } && !NPC.AnyNPCs(NPCID.VoodooDemon))
@@ -442,6 +444,7 @@ namespace TerraBot
 
         static readonly int[] was = new int[201]; static int births; static float load; static int loadN; static readonly Dictionary<string,float> stay = new();
         static readonly Dictionary<string,int> born = new();
+        static int hotAt = -9999;
         class Carrier { public int born, life, near, sight, below, alive; public float close, dx, dy; }
         static readonly Carrier[] carriers = new Carrier[201];
         static void Census(Player p, int t)

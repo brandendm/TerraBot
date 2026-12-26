@@ -186,7 +186,8 @@ namespace TerraBot.Core
                 {
                     var bot = p.GetModPlayer<BotPlayer>();
                     var rest = bot.Later.ToArray(); bot.Later.Clear();
-                    bot.Later.Enqueue(new Chop(120)); bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village { Limit = 3 });
+                    int rooms = Village.Count() == 0 ? 4 : 3;
+                    bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Chop(rooms * 45)); bot.Later.Enqueue(new Village { Limit = rooms });
                     bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips, Rebuilt = true });
                     foreach (var j in rest) bot.Later.Enqueue(j);
                     return End($"{Village.Count()} rooms, none that he would take, building more");
@@ -207,7 +208,7 @@ namespace TerraBot.Core
                 // Nobody moves in at night, so that doesn't count. Without anything explosive in the bag he never will.
                 bool pointless = Pack.Count(p, Stash.Explosive) == 0;
                 if (Main.dayTime || pointless) waited++;
-                if (waited > patience || pointless && waited > 60 * 60 * 2 || ticks > patience + 60 * 60 * 12) return End($"he never came, bombs {Pack.Count(p, Stash.Explosive)}, Merchant {(NPC.AnyNPCs(NPCID.Merchant) ? "here" : "missing")}");
+                if (waited > patience + (NPC.AnyNPCs(NPCID.Merchant) && !pointless ? 60 * 60 * 9 : 0) || pointless && waited > 60 * 60 * 2 || ticks > patience + 60 * 60 * 12) return End($"he never came, bombs {Pack.Count(p, Stash.Explosive)}, Merchant {(NPC.AnyNPCs(NPCID.Merchant) ? "here" : "missing")}");
                 return default;
             }
             if (++walking > 3600 * 5) return End("could not get to him");

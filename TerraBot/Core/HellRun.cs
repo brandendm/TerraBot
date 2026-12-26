@@ -368,7 +368,7 @@ namespace TerraBot.Core
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = endTotal = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
-                Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 230;
+                Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420;
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide)))

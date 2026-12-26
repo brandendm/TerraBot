@@ -205,6 +205,33 @@ namespace TerraBot.Core
             return true;
         }
 
+        int hotRow, hotTicks;
+        static bool Hot(int x, int y) => Grid.InBounds(x, y) && Grid.Solid(x, y) && Terraria.ID.TileID.Sets.TouchDamageHot[Main.tile[x, y].TileType];
+        /// <summary>Standing on hellstone burns a life away in seconds. Hop, and put plain blocks between it and the feet.</summary>
+        bool HotFeet(ref Inputs io)
+        {
+            Player p = Player;
+            if (p.fireWalk || p.wet) { hotTicks = 0; return false; }
+            Spot s = Runner.Where(p);
+            if (p.velocity.Y == 0f && (Hot(s.X, s.Y + 1) || Hot(s.X + 1, s.Y + 1))) { if (hotRow != s.Y) { hotRow = s.Y; hotTicks = 60 * 7; } }
+            if (hotTicks <= 0) { if (p.velocity.Y == 0f) hotRow = 0; return false; }
+            hotTicks--;
+            int slot = Pack.FillerSlot(p);
+            bool need = Hot(s.X, hotRow + 1) && !Grid.Blocks(s.X, hotRow) || Hot(s.X + 1, hotRow + 1) && !Grid.Blocks(s.X + 1, hotRow);
+            if (slot < 0 || !need) { hotTicks = 0; return false; }
+            if (Pack.Hold(p, slot) && p.Bottom.Y <= hotRow * 16 + 1)
+            {
+                int x = Hot(s.X, hotRow + 1) && !Grid.Blocks(s.X, hotRow) ? s.X : s.X + 1;
+                io.Aim = new Vector2(x * 16 + 8, hotRow * 16 + 8); io.Use = true;
+            }
+            // No room to hop: the ceiling goes first.
+            else for (int x = s.X; x <= s.X + 1; x++)
+                if (Grid.Blocks(x, hotRow - 3)) { if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(x * 16 + 8, (hotRow - 3) * 16 + 8); io.Use = true; } return true; }
+            io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(s.X), seen.Slow);
+            io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+            return true;
+        }
+
         /// <summary>Order of business: don't die, get equipped, then travel.</summary>
         Inputs Think()
         {
@@ -216,6 +243,7 @@ namespace TerraBot.Core
 
             Trail();
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
+            if (HotFeet(ref io)) { Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
