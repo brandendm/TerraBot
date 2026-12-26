@@ -75,7 +75,7 @@ namespace TerraBot.Core
         Camp camp; bool camped;
         int launchFails; bool launchEnd;
         int errands, roof, planned, paceTicks, paceX, paceWas;
-        int fights, missed, endX, endTicks, endTotal;
+        readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endTotal;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
@@ -216,7 +216,7 @@ namespace TerraBot.Core
             bool doll = HasDoll(p);
             if (doll && fetch != null) { BotLog.Write("got the Guide Voodoo Doll", true); fetch = null; legs.Forget(); }
             // Its own doll on the way into the lava is not one to go after. Only when it missed.
-            if (Fight is { Dropped: true } && Main.wofNPCIndex < 0 && !doll && Doll(p) >= 0) { if (++missed > 60 * 15) { missed = 0; Fight = null; BotLog.Write("the doll missed the lava, picking it up again", true); } } else missed = 0;
+            if (Fight is { Dropped: true } && Main.wofNPCIndex < 0 && !doll && Doll(p) >= 0) { if (++missed > 60 * 15) { missed = 0; lips.Add(Fight.Lip); launchFails++; if (fights > 0) fights--; Fight = null; var it = Main.item[Doll(p)]; int ix = (int)(it.Center.X / 16f), iy = (int)(it.Center.Y / 16f); BotLog.Write($"the doll missed the lava, picking it up again, it is at ({ix},{iy}) v {it.velocity} wet {it.wet} lava {it.lavaWet}", true); BotLog.Map("missed", ix, iy, 14, 8); } } else missed = 0;
             if (Fight == null && fetch == null && !doll && Doll(p) >= 0) { fetch = new PickUp(); BotLog.Write("a doll dropped, going for it", true); }
             if (fetch != null)
             {
@@ -345,7 +345,7 @@ namespace TerraBot.Core
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = endTotal = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
-                Fight = Bosses.WallFight.Create(p, done); Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 230;
+                Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 230;
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide)))

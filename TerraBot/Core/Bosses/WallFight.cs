@@ -99,8 +99,11 @@ namespace TerraBot.Core.Bosses
             return distance<target?Direction:0;
         }
         /// <summary>How many columns of open lava the launch needs behind it.</summary>
+        /// <summary>Lips where a doll already missed.</summary>
+        public List<int> Avoid=new();
+        public int Lip=>launch;
         public int Span=10, Reach=110;
-        int launch, floor; readonly int[] lipTicks=new int[6];
+        int launch, floor; readonly int[] lipTicks=new int[7];
         bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
@@ -150,8 +153,13 @@ namespace TerraBot.Core.Bosses
                     {
                         int a=x+d*Direction;
                         if(!Grid.Solid(a,y))continue;
-                        int i=1;
-                        int span=Span;
+                        // On a step the doll lands on the next one up: it has to be level from the feet to where the doll comes down.
+                        bool level=true;
+                        for(int k=0;k<=7;k++)for(int h=1;h<=3;h++)if(Grid.Blocks(a-k*Direction,y-h))level=false;
+                        if(!level)continue;
+                        if(Avoid.Exists(q=>Math.Abs(q-a)<8))continue;
+                        // A thrown doll comes down four to six columns behind the feet. That much is always needed.
+                        int i=Span>=10?1:Span>=5?3:4, span=Math.Max(6,Span);
                         for(;i<=span;i++)
                             if(!Shaft(a-i*Direction,y))break;
                         if(i<=span)continue;
@@ -171,10 +179,11 @@ namespace TerraBot.Core.Bosses
                 bool step=Math.Abs(mark-p.Center.X)>20 && Math.Abs(p.velocity.X)<0.1f;
                 return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow), Jump=p.velocity.Y==0?step && p.releaseJump:p.jump>0 };
             }
-            for(int i=5;i>0;i--)
+            if(y!=floor){Avoid.Add(launch);launch=0;return default;}
+            for(int i=6;i>0;i--)
             {
                 int a=launch-Direction*i;
-                if(!Grid.Blocks(a,floor) || lipTicks[i]>200)continue;   // some won't budge, the rest is wide enough
+                if(!Grid.Blocks(a,floor) || lipTicks[i]>200 || !Shaft(a,floor))continue;   // some won't budge, the rest is wide enough
                 lipTicks[i]++;
                 Doing=$"opening lip {a}";
                 return new Inputs {Aim=new Vector2(a*16+8,floor*16+8), Use=Pack.Hold(p,Pack.BestPick(p))};

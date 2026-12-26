@@ -15,6 +15,7 @@ namespace TerraBot.Core
     {
         public const int Step = 9, High = 4, Want = 5;
         /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
+        public int Limit = Want;
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
         /// <summary>Shut in by its own shelter blocks in one of the rooms: digging is allowed for a little while.</summary>
@@ -82,12 +83,13 @@ namespace TerraBot.Core
             site = default; float best = float.MaxValue;
             for (int x = Main.spawnTileX - 380; x < Main.spawnTileX + 380 - Wide; x += 1)
             {
-                var tops = new int[Wide]; bool ok = true; int trees = 0;
+                var tops = new int[Wide]; bool ok = true; int trees = 0, sand = 0;
                 for (int k = 0; k < Wide && ok; k++)
                 {
                     tops[k] = Grid.SurfaceY(x + k);
                     ok = Grid.InBounds(x + k, tops[k]) && !Grid.Wet(x + k, tops[k] - 1);
-                    if (ok && Main.tile[x + k, tops[k] - 1].HasTile && Main.tile[x + k, tops[k] - 1].TileType == TileID.Trees) trees++;
+                    if (ok && Main.tile[x + k, tops[k] - 1].HasTile && Main.tile[x + k, tops[k] - 1].TileType is TileID.Trees or TileID.Cactus) trees++;
+                    if (ok && Main.tile[x + k, tops[k]].TileType is TileID.Sand or TileID.Ebonsand or TileID.Crimsand) sand++;
                 }
                 if (!ok) continue;
                 var sorted = (int[])tops.Clone(); Array.Sort(sorted); int f = sorted[Wide / 2], work = 0, worst = 0;
@@ -96,7 +98,7 @@ namespace TerraBot.Core
                 for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && !Main.tileAxe[t.TileType] && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
                 if (!ok) continue;
                 int lined = 0; for (int k = 1; k < Wide - 1; k++) for (int h = 1; h <= High; h++) { int w = Main.tile[x + k, f - h].WallType; if (w > 0 && !Main.wallHouse[w]) lined++; }
-                float score = lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
+                float score = sand * 2.5f + lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
                 if (score < best && !Evil(x, f)) { best = score; site = new Point(x, f); }
             }
             return best < 60f + 65f * Rooms;
@@ -187,7 +189,7 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p);
             if (plan == null)
             {
-                bool found = false; for (Rooms = Want; Rooms >= 3 && !found; Rooms--) { found = Choose(out Site); if (found) break; }
+                bool found = false; for (Rooms = Limit; Rooms >= 3 && !found; Rooms--) { found = Choose(out Site); if (found) break; }
                 if (!found) return End("no level ground near spawn", false);
                 BotLog.Write($"building {Rooms} rooms at {Site}", true);
                 Draw();

@@ -180,7 +180,7 @@ namespace TerraBot.Core
                 {
                     var bot = p.GetModPlayer<BotPlayer>();
                     var rest = bot.Later.ToArray(); bot.Later.Clear();
-                    bot.Later.Enqueue(new Chop(150)); bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village());
+                    bot.Later.Enqueue(new Chop(120)); bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village { Limit = 3 });
                     bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips, Rebuilt = true });
                     foreach (var j in rest) bot.Later.Enqueue(j);
                     return End($"{Village.Count()} rooms, none that he would take, building more");
