@@ -78,6 +78,23 @@ namespace TerraBot
             foreach (var kv in (Environment.GetEnvironmentVariable("TB_SET") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
             { var q = kv.Split('='); typeof(Tune).GetField(q[0]).SetValue(null, float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture)); }
         }
+        static bool pooled;
+        static void PutPool(BotPlayer bp)
+        {
+                // The lava pool behind rock from a real report, put right in front of the bridge.
+                if (Environment.GetEnvironmentVariable("TB_POOL") != null && !pooled && bp.Job is HellRun { Building: { Length: >= 40 } pl } && pl.DeckAt(pl.To) > 100)
+                {
+                    pooled = true; int e = pl.To, dk = pl.DeckAt(pl.To), pd = Math.Sign(pl.To - pl.From);
+                    string[] rows = { "#####......,......###", "#####LLLLLLLLLLLLLL##", "######LLLLLLLLLLLLL##", "#######LLLLLLLLLLLL##", "########LLLLLLLLLLLL#", "#########LLLLLLLLLL##", "##########LLLLLLLLL##", "###########LLLLLLL###", "############LLLLL#..#", "##############L##....", "#################....", "##################..." };
+                    for (int rr = 0; rr < rows.Length; rr++) for (int cc = 0; cc <= 20; cc++)
+                    {
+                        int px = e + (17 - cc) * pd, py = dk - rows.Length + rr; Tile pt = Main.tile[px, py]; pt.ClearEverything();
+                        if (rows[rr][cc] == '#') { pt.HasTile = true; pt.TileType = TileID.Ash; }
+                        else if (rows[rr][cc] == 'L') { pt.LiquidAmount = 255; pt.LiquidType = LiquidID.Lava; }
+                    }
+                    BotLog.Write($"test: pool put at edge {e},{dk}");
+                }
+        }
         /// <summary>With TB_CMD set, run that by itself and quit. No typing into the console, so it works from any script.</summary>
         public static void Auto(string cmd)
         {
@@ -426,6 +443,7 @@ namespace TerraBot
                 if (t == hotAt + 420) BotLog.Write($"test: life {p.statLife} seven seconds later");
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
+                if (t < 10) pooled = false; PutPool(bp);
                 if (Environment.GetEnvironmentVariable("TB_RUNWAY") != null && t == 5) { int ry = Main.spawnTileY - 32; for (int rx = Main.spawnTileX - 110; rx < Main.spawnTileX + 110; rx++) if (!Main.tile[rx, ry].HasTile) WorldGen.PlaceTile(rx, ry, TileID.Dirt, true, true); BotLog.Write($"test: runway at row {ry}"); }
                 if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
