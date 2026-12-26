@@ -404,7 +404,7 @@ namespace TerraBot
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
-                if (Environment.GetEnvironmentVariable("TB_CENSUS") != null) Census(p, t);
+                if (a[0] is "from" or "all" or "hell") Census(p, t);
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
                 if (Environment.GetEnvironmentVariable("TB_DEMONS") == "wake" && t == 1800) { BotLog.Write("test: a doll falls into lava"); NPC.SpawnWOF(p.Center + new Vector2(200, 200)); }
@@ -440,7 +440,7 @@ namespace TerraBot
             if (!r.Finished) { var h = Runner.Where(p); Map(h.X, h.Y, 45, 16); if (r.Current != null) Console.WriteLine($"step {r.Current.Kind} {r.Current.From}->{r.Current.To}"); }
         }
 
-        static readonly int[] was = new int[201]; static int births; static float load; static int loadN; static readonly Dictionary<string,int> stay = new();
+        static readonly int[] was = new int[201]; static int births; static float load; static int loadN; static readonly Dictionary<string,float> stay = new();
         static readonly Dictionary<string,int> born = new();
         class Carrier { public int born, life, near, sight, below, alive; public float close, dx, dy; }
         static readonly Carrier[] carriers = new Carrier[201];
@@ -458,9 +458,9 @@ namespace TerraBot
                 if (Math.Abs(c.dx) < 960 && Math.Abs(c.dy) < 540) { c.near++; if (Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) c.sight++; }
                 if (n.Center.Y > p.Bottom.Y + 8) c.below++; if (!p.dead) c.alive++;
             }
-            for (int i = 0; i < 200; i++) { var n = Main.npc[i]; int ty = n.active && !n.townNPC && n.realLife < 0 ? n.type : 0; if (ty != was[i] && ty != 0 && hell) { births++; born[n.TypeName] = born.GetValueOrDefault(n.TypeName) + 1; } was[i] = ty; }
-            if (hell && !p.dead) { load += p.nearbyActiveNPCs; loadN++; if (t % 60 == 0) foreach (var n in Main.npc) if (n.active && !n.townNPC && n.realLife < 0 && Math.Abs(n.Center.X - p.Center.X) < 2100 && Math.Abs(n.Center.Y - p.Center.Y) < 1200) { string k = n.TypeName + (n.Center.Y > p.Bottom.Y + 8 ? " below" : ""); stay[k] = stay.GetValueOrDefault(k) + 1; } }
-            if (loadN > 0 && loadN % 18000 == 0 && hell) { BotLog.Write($"census: {loadN / 3600.0:0.0} min in hell, {births} births ({births / (loadN / 3600f):0.0}/min), load {load / loadN:0.0} of 10, born: {string.Join(", ", born.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value))}; around on average: {string.Join(", ", stay.OrderByDescending(k => k.Value).Take(12).Select(k => $"{k.Key} {k.Value / (loadN / 60f):0.0}"))}"); loadN++; }
+            for (int i = 0; i < 200; i++) { var n = Main.npc[i]; int ty = n.active && !n.townNPC && (n.realLife < 0 || n.realLife == n.whoAmI) && !n.dontCountMe ? n.type : 0; if (ty != was[i] && ty != 0 && hell) { births++; born[n.TypeName] = born.GetValueOrDefault(n.TypeName) + 1; } was[i] = ty; }
+            if (hell && !p.dead) { load += p.nearbyActiveNPCs; loadN++; if (t % 60 == 0) foreach (var n in Main.npc) if (n.active && !n.townNPC && (n.realLife < 0 || n.realLife == n.whoAmI) && !n.dontCountMe && Math.Abs(n.Center.X - p.Center.X) < NPC.sWidth * 2.1 && Math.Abs(n.Center.Y - p.Center.Y) < NPC.sHeight * 2.1) { string k = n.TypeName + (n.Center.Y > p.Bottom.Y + 8 ? " below" : ""); stay[k] = stay.GetValueOrDefault(k) + n.npcSlots; } }
+            if (loadN > 0 && loadN % 36000 == 0 && hell) { BotLog.Write($"census: {loadN / 3600.0:0.0} min in hell, {births} births ({births / (loadN / 3600f):0.0}/min), load {load / loadN:0.0} of 10, born: {string.Join(", ", born.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value))}; slots taken: {string.Join(", ", stay.OrderByDescending(k => k.Value).Take(12).Select(k => $"{k.Key} {k.Value / (loadN / 60f):0.0}"))}"); loadN++; }
         }
 
         static void Map(int cx, int cy, int w, int h)

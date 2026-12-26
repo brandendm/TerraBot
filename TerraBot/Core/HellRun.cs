@@ -421,6 +421,7 @@ namespace TerraBot.Core
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : Ready ? "over lava, and that will do" : "over lava, holding fire")}", true); }
             var patch = new Inputs();
             if (Mend(p, here, ref patch)) return patch;
+            if (Glaze(p, here, stats, out Inputs glaze)) return glaze;
             if (Window(p, here, stats, out Inputs window)) return window;
             // Keep sweeping to turn over spawns. Follow visible carriers until
             // they reach the deck. Never chase one past the end of the bridge.
@@ -501,6 +502,7 @@ namespace TerraBot.Core
             for (int k = -4; k <= 5; k++)
             {
                 int x = here.X + k, y = done.DeckAt(x);
+                if (glazing > 0 && x >= glazing && x < glazing + Glass) continue;
                 if (windowAt > 0 && !windowDone && x >= windowAt && x < windowAt + Pane) continue;   // that one is on purpose
                 if (x <= Math.Min(done.From, done.To) + 1 || x >= Math.Max(done.From, done.To) - 1 || Math.Abs(y - here.Y - 1) > 3) continue;
                 if (Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType] || Main.tile[x, y].LiquidAmount > 0 && Main.tile[x, y].LiquidType != LiquidID.Water) continue;
@@ -515,12 +517,82 @@ namespace TerraBot.Core
             return false;
         }
         int mend, mendTicks;
+        const int Glass = 5;
+        int glazing, glazeTicks; bool planned8; readonly System.Collections.Generic.List<int> panes = new(), finished = new();
+        /// <summary>Is the deck level and free around these columns, above and below?</summary>
+        bool Clear(int x, int wide)
+        {
+            int y = done.DeckAt(x);
+            if (x < Math.Min(done.From, done.To) + 12 || x + wide > Math.Max(done.From, done.To) - 12) return false;
+            for (int k = -1; k <= wide; k++)
+            {
+                if (done.DeckAt(x + k) != y || !Grid.Support(x + k, y)) return false;
+                for (int h = 1; h <= 3; h++) if (Grid.Blocks(x + k, y - h)) return false;
+                for (int h = 1; h <= 5 && k >= 0 && k < wide; h++) if (Grid.Blocks(x + k, y + h)) return false;
+            }
+            return true;
+        }
+        /// <summary>Small platform windows all along the bridge, put in on the way past.</summary>
+        bool Glaze(Player p, Spot here, in MoveStats stats, out Inputs io)
+        {
+            io = default;
+            if (Tune.Glass <= 0f || HasDoll(p)) { glazing = 0; return false; }
+            if (!planned8)
+            {
+                planned8 = true; int lo = Math.Min(done.From, done.To) + 45, hi = Math.Max(done.From, done.To) - 45, n = (int)Tune.Glass;
+                for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 20; k++) if (Clear(c + k, Glass)) { panes.Add(c + k); break; } else if (Clear(c - k, Glass)) { panes.Add(c - k); break; } }
+            }
+            if (glazing == 0) foreach (int x in panes) if (!finished.Contains(x) && Math.Abs(x + 2 - here.X) < 6 && OnDeck(done, here) && p.velocity.Y == 0f) { glazing = x; glazeTicks = 0; break; }
+            if (glazing == 0) return false;
+            int deck = done.DeckAt(glazing), next = -1;
+            for (int k = 0; k < Glass; k++) if (!Grid.Platform(glazing + k, deck)) { next = glazing + k; break; }
+            int planks = Pack.Slot(p, i => i.createTile == TileID.Platforms);
+            if (next < 0 || ++glazeTicks > 60 * 15 || Math.Abs(here.X - glazing) > 25 || planks < 0 && (Gear.Wood(p) < 5 || !Gear.Make(p, r => r.createItem.createTile == TileID.Platforms)))
+            { finished.Add(glazing); if (next >= 0) BotLog.Write($"no window at {glazing}, {Gear.Wood(p)} wood"); glazing = 0; return false; }
+            Doing = "hunting, putting in a window";
+            float stand = Steer.ColumnX(next - 3);
+            if (Math.Abs(p.position.X - stand) > 10f || p.velocity.Y != 0f)
+            {
+                io.Dir = Steer.To(p.position.X, p.velocity.X, stand, stats.Slow);
+                io.Jump = Hop(p, here, io.Dir);
+                return true;
+            }
+            io.Aim = new Vector2(next * 16 + 8, deck * 16 + 8);
+            io.Use = Pack.Hold(p, Grid.Blocks(next, deck) ? Pack.BestPick(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms));
+            return true;
+        }
+
         /// <summary>Close under the deck, wanting up.</summary>
         bool Pinned(NPC n) { float gap = n.position.Y - (done.DeckAt((int)(n.Center.X / 16f)) + 1) * 16f; return gap > -20f && gap < 70f; }
 
+        /// <summary>Only a real step in the way is worth a jump: hopping under a low beam goes nowhere.</summary>
+        static bool Hop(Player p, Spot here, int dir)
+        {
+            if (p.velocity.Y != 0f) return p.jump > 0;
+            int x = dir > 0 ? here.X + 2 : here.X - 1;
+            return p.releaseJump && dir != 0 && Math.Abs(p.velocity.X) < 0.5f && (Grid.Blocks(x, here.Y) || Grid.Blocks(x, here.Y - 1));
+        }
+        readonly System.Collections.Generic.HashSet<Point> air = new(); readonly System.Collections.Generic.Queue<Point> flood = new();
+        /// <summary>The open air around that one, as far as the screen goes: a window is only good if it opens into it.</summary>
+        void Flood(NPC n)
+        {
+            air.Clear(); flood.Clear(); var c = new Point((int)(n.Center.X / 16f), (int)(n.Center.Y / 16f)); flood.Enqueue(c); air.Add(c);
+            int w = Main.screenWidth / 32, h = Main.screenHeight / 32 + 10;
+            while (flood.Count > 0)
+            {
+                Point q = flood.Dequeue();
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var r = new Point(q.X + dx, q.Y + dy);
+                    if (Math.Abs(r.X - c.X) > w || Math.Abs(r.Y - c.Y) > h || !Grid.InBounds(r.X, r.Y) || Grid.Blocks(r.X, r.Y) || Grid.Platform(r.X, r.Y) || r.Y == done.DeckAt(r.X) || !air.Add(r)) continue;
+                    flood.Enqueue(r);
+                }
+            }
+        }
+
         const int Pane = 8;
         /// <summary>Busy putting the window in. Hands off the bow, except for what is right on top of it.</summary>
-        public bool Glazing => Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
+        public bool Glazing => glazing > 0 || Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
         readonly System.Collections.Generic.List<int> blind = new(); int noShot;
         int stretch, stretchX, paceLo, paceHi;
         int windowAt, windowTicks, windowRest; bool windowDone;
@@ -565,8 +637,10 @@ namespace TerraBot.Core
                 windowAt = 0; windowDone = false;
                 // Right over it: it presses up against the deck and comes through by itself.
                 int over = Pinned(below) ? (int)(below.Center.X / 16f) - Pane / 2 : here.X;
-                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k)) windowAt = over + k; else if (Fits(over - k)) windowAt = over - k; }
+                Flood(below); bool Opens(int x) => air.Contains(new Point(x + 3, done.DeckAt(x) + 2)) && air.Contains(new Point(x + 5, done.DeckAt(x) + 2));
+                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k) && Opens(over + k)) windowAt = over + k; else if (Fits(over - k) && Opens(over - k)) windowAt = over - k; }
                 if (windowAt == 0) { if (blind.Count > 0) Leave(); else windowRest = 900; return false; }
+                foreach (int g in finished) if (Math.Abs(g - windowAt) < 35 && !blind.Exists(o => Math.Abs(o - g) < Pane) && Grid.Platform(g + 2, done.DeckAt(g)) && Opens(g - 1)) { windowAt = g - 1; break; }
                 BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
             }
             Doing = "hunting through a window in the bridge";
@@ -580,7 +654,7 @@ namespace TerraBot.Core
             if (Math.Abs(p.position.X - stand) > 10f || p.velocity.Y != 0f)
             {
                 io.Dir = Steer.To(p.position.X, p.velocity.X, stand, stats.Slow);
-                if (Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f && hunted % 20 > 10) io.Jump = p.releaseJump; else if (p.jump > 0) io.Jump = true;
+                io.Jump = Hop(p, here, io.Dir);
                 return true;
             }
             if (windowDone) return true;   // the aim is DollAim's business

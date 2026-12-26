@@ -29,7 +29,9 @@ namespace TerraBot.Core
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>
         public static float Bow = 1f, Lead = 0f, Slack = 110f;
         /// <summary>Tiles it patrols on the bridge before turning around. 0 is the whole length.</summary>
-        public static float Leg = 110f;
+        public static float Leg = 0f;
+        /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
+        public static float Glass = 8f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }
