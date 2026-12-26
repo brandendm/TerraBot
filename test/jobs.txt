@@ -1,73 +1,71 @@
-# Doll hunt: on and a bit back, again with the right separator
-leg150b75-1|303-bridge|multi leg150b75-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-1|303-bridge|multi leg90b45-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-1|303-bridge|multi leg200b70-1 30 hunt 121 121 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-2|303-bridge|multi leg150b75-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-2|303-bridge|multi leg90b45-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-2|303-bridge|multi leg200b70-2 30 hunt 122 122 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-3|303-bridge|multi leg150b75-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-3|303-bridge|multi leg90b45-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-3|303-bridge|multi leg200b70-3 30 hunt 123 123 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-4|303-bridge|multi leg150b75-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-4|303-bridge|multi leg90b45-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-4|303-bridge|multi leg200b70-4 30 hunt 124 124 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-5|303-bridge|multi leg150b75-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-5|303-bridge|multi leg90b45-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-5|303-bridge|multi leg200b70-5 30 hunt 125 125 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-6|303-bridge|multi leg150b75-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-6|303-bridge|multi leg90b45-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-6|303-bridge|multi leg200b70-6 30 hunt 126 126 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-7|303-bridge|multi leg150b75-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-7|303-bridge|multi leg90b45-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-7|303-bridge|multi leg200b70-7 30 hunt 127 127 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-8|303-bridge|multi leg150b75-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-8|303-bridge|multi leg90b45-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-8|303-bridge|multi leg200b70-8 30 hunt 128 128 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-9|303-bridge|multi leg150b75-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-9|303-bridge|multi leg90b45-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-9|303-bridge|multi leg200b70-9 30 hunt 129 129 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-10|303-bridge|multi leg150b75-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-10|303-bridge|multi leg90b45-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-10|303-bridge|multi leg200b70-10 30 hunt 130 130 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-11|303-bridge|multi leg150b75-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-11|303-bridge|multi leg90b45-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-11|303-bridge|multi leg200b70-11 30 hunt 131 131 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-12|303-bridge|multi leg150b75-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-12|303-bridge|multi leg90b45-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-12|303-bridge|multi leg200b70-12 30 hunt 132 132 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-13|303-bridge|multi leg150b75-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-13|303-bridge|multi leg90b45-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-13|303-bridge|multi leg200b70-13 30 hunt 133 133 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-14|303-bridge|multi leg150b75-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-14|303-bridge|multi leg90b45-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-14|303-bridge|multi leg200b70-14 30 hunt 134 134 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-15|303-bridge|multi leg150b75-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-15|303-bridge|multi leg90b45-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-15|303-bridge|multi leg200b70-15 30 hunt 135 135 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-16|303-bridge|multi leg150b75-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-16|303-bridge|multi leg90b45-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-16|303-bridge|multi leg200b70-16 30 hunt 136 136 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-17|303-bridge|multi leg150b75-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-17|303-bridge|multi leg90b45-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-17|303-bridge|multi leg200b70-17 30 hunt 137 137 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-18|303-bridge|multi leg150b75-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-18|303-bridge|multi leg90b45-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-18|303-bridge|multi leg200b70-18 30 hunt 138 138 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-19|303-bridge|multi leg150b75-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-19|303-bridge|multi leg90b45-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-19|303-bridge|multi leg200b70-19 30 hunt 139 139 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-20|303-bridge|multi leg150b75-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-20|303-bridge|multi leg90b45-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-20|303-bridge|multi leg200b70-20 30 hunt 140 140 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-21|303-bridge|multi leg150b75-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-21|303-bridge|multi leg90b45-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-21|303-bridge|multi leg200b70-21 30 hunt 141 141 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-22|303-bridge|multi leg150b75-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-22|303-bridge|multi leg90b45-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-22|303-bridge|multi leg200b70-22 30 hunt 142 142 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-23|303-bridge|multi leg150b75-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-23|303-bridge|multi leg90b45-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-23|303-bridge|multi leg200b70-23 30 hunt 143 143 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
-leg150b75-24|303-bridge|multi leg150b75-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800|Leg=150;Back=75|
-leg90b45-24|303-bridge|multi leg90b45-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800|Leg=90;Back=45|
-leg200b70-24|303-bridge|multi leg200b70-24 30 hunt 144 144 303-bridge,612-bridge,613-bridge|800|Leg=200;Back=70|
+# 0.10.3-pre: healing potions first, and again after every death
+all-4751|4751|all 150|1100|
+all-4752|4752|all 150|1100|
+all-4753|4753|all 150|1100|
+all-4754|4754|all 150|1100|
+all-4755|4755|all 150|1100|
+all-4756|4756|all 150|1100|
+all-4757|4757|all 150|1100|
+all-4758|4758|all 150|1100|
+all-4759|4759|all 150|1100|
+all-4760|4760|all 150|1100|
+all-4761|4761|all 150|1100|
+all-4762|4762|all 150|1100|
+all-4763|4763|all 150|1100|
+all-4764|4764|all 150|1100|
+all-4765|4765|all 150|1100|
+all-4766|4766|all 150|1100|
+all-4767|4767|all 150|1100|
+all-4768|4768|all 150|1100|
+all-4769|4769|all 150|1100|
+all-4770|4770|all 150|1100|
+all-4771|4771|all 150|1100|
+all-4772|4772|all 150|1100|
+all-4773|4773|all 150|1100|
+all-4774|4774|all 150|1100|
+all-4775|4775|all 150|1100|
+all-4776|4776|all 150|1100|
+all-4777|4777|all 150|1100|
+all-4778|4778|all 150|1100|
+all-4779|4779|all 150|1100|
+all-4780|4780|all 150|1100|
+all-4781|4781|all 150|1100|
+all-4782|4782|all 150|1100|
+all-4783|4783|all 150|1100|
+all-4784|4784|all 150|1100|
+all-4785|4785|all 150|1100|
+all-4786|4786|all 150|1100|
+all-4787|4787|all 150|1100|
+all-4788|4788|all 150|1100|
+all-4789|4789|all 150|1100|
+all-4790|4790|all 150|1100|
+all-4791|4791|all 150|1100|
+all-4792|4792|all 150|1100|
+all-4793|4793|all 150|1100|
+all-4794|4794|all 150|1100|
+all-4795|4795|all 150|1100|
+all-4796|4796|all 150|1100|
+all-4797|4797|all 150|1100|
+all-4798|4798|all 150|1100|
+all-4799|4799|all 150|1100|
+all-4800|4800|all 150|1100|
+med-3601|m3601|all 150|1100|
+med-3602|m3602|all 150|1100|
+med-3603|m3603|all 150|1100|
+med-3604|m3604|all 150|1100|
+med-3605|m3605|all 150|1100|
+med-3606|m3606|all 150|1100|
+med-3607|m3607|all 150|1100|
+med-3608|m3608|all 150|1100|
+med-3609|m3609|all 150|1100|
+med-3610|m3610|all 150|1100|
+med-3611|m3611|all 150|1100|
+med-3612|m3612|all 150|1100|
+med-3613|m3613|all 150|1100|
+med-3614|m3614|all 150|1100|
+med-3615|m3615|all 150|1100|
+med-3616|m3616|all 150|1100|
+med-3617|m3617|all 150|1100|
+med-3618|m3618|all 150|1100|
+med-3619|m3619|all 150|1100|
+med-3620|m3620|all 150|1100|

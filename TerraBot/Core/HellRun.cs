@@ -79,7 +79,7 @@ namespace TerraBot.Core
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
-        public Runner Legs => wood?.Legs ?? fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
+        public Runner Legs => shop?.Legs ?? wood?.Legs ?? fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "heading for the underworld";
         int ticks, column = -1, tries, deaths, resumes, resting, hunted, walk, moves, lastSay, quarry, tunnel, noQuarry, quarryHad, quarryGain;
@@ -183,7 +183,7 @@ namespace TerraBot.Core
             int deathsNow = p.GetModPlayer<BotPlayer>().Runner.Deaths;
             if (deathsNow > died)
             {
-                died = deathsNow;
+                died = deathsNow; shopped = false;
                 if (lastX > 0) graves.Add(lastX);
                 // Long enough already: no walking back for the last bit.
                 if (Building != null && Building.Length >= Enough) { done = Building; Building = null; legs.Forget(); BotLog.Write($"died, but {done.Length} tiles of bridge will do", true); BotLog.Write($"bridge done after {ticks / 3600} min", true); }
@@ -285,6 +285,7 @@ namespace TerraBot.Core
         static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
+        Market shop; bool shopped; int shopTicks;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         Inputs Return(Bosses.WallBridge b, Player p, Spot here, int margin)
         {
@@ -296,6 +297,19 @@ namespace TerraBot.Core
             {
                 if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }
                 else { Doing = wood.Doing; return wood.Tick(p, legs.Stats, legs.Synchronous); }
+            }
+            // At home anyway, with coins from hell: the Merchant is right here. Not at the price of a long walk.
+            if (shop == null && !shopped && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60)
+            {
+                shopped = true;
+                NPC m = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Merchant && Math.Abs(n.Center.X / 16f - here.X) < 130f) m = n;
+                int drinks = Pack.Count(p, i => i.healLife > 0 && i.potion), shots = Pack.Count(p, i => i.ammo == AmmoID.Arrow);
+                if (m != null && (drinks < 6 || shots < 120)) { shop = new Market(0) { OnlyGroceries = true }; shopTicks = 0; BotLog.Write($"stopping by the Merchant with {drinks} potions, {shots} arrows and {Market.Purse(p) / 100} silver", true); }
+            }
+            if (shop != null)
+            {
+                if (shop.Finished || ++shopTicks > 60 * 60 || InHell(p)) { shop = null; legs.Forget(); }
+                else { var io = shop.Tick(p, legs.Stats, legs.Synchronous); Doing = shop.Doing; return io; }
             }
             // Arrived, and still not quite on the deck (a step, a block on top of it): walk on towards the middle.
             if (nudge > 0)

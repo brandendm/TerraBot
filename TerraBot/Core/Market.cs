@@ -88,6 +88,9 @@ namespace TerraBot.Core
         /// <summary>Enough of everything for the Wall already.</summary>
         public static bool Stocked() => Have(Main.LocalPlayer) >= HellRun.Sticks && Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) >= 6;
         public Func<bool> Unless;
+        const long Drinks = 7000;
+        /// <summary>Just potions and arrows, from the Merchant.</summary>
+        public bool OnlyGroceries;
         public int CoinTrips; public bool Rebuilt;
         /// <param name="minutes">How long to wait for him to move in. 0 is only when he is already here.</param>
         public Market(int minutes) => patience = minutes * 3600;
@@ -131,6 +134,8 @@ namespace TerraBot.Core
                 p.SetTalkNPC(seller.whoAmI);
                 long arrow = Price(p, seller, ItemID.WoodenArrow), drink = Price(p, seller, ItemID.LesserHealingPotion);
                 int arrows = 0, drinks = 0;
+                for (int i = 0; i < 50 && Purse(p) < Drinks + 3500; i++)
+                    if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
                 void Buy(int type, long price, int upTo, Func<int> have, ref int count, int lot)
                 {
                     while (price > 0 && have() < upTo && p.BuyItem(price * lot)) { p.GetItem(p.whoAmI, new Item(type, lot), GetItemSettings.NPCEntityToPlayerInventorySettings); count += lot; }
@@ -160,7 +165,8 @@ namespace TerraBot.Core
             int sold = 0, bought = 0; long before = Purse(p);
             for (int i = 0; i < 50 && Purse(p) < price * (Sticks - Have(p)); i++)
                 if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { sold++; BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
-            while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+            // The last few sticks are worth less than twenty healing potions, and cost more.
+            while (Have(p) < Sticks && (Have(p) < 27 || Purse(p) >= price + Drinks) && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
             sticksDone = true; Legs.Forget();   // then on to the Merchant
@@ -170,7 +176,7 @@ namespace TerraBot.Core
         {
             if (ticks++ == 0 && Unless != null && Unless()) { Finished = true; return default; }
             Legs.Stats = stats; Legs.Synchronous = sync;
-            if (Have(p) >= Sticks) sticksDone = true;
+            if (Have(p) >= Sticks || OnlyGroceries) sticksDone = true;
             if (sticksDone) return Groceries(p);
             NPC seller = Seller();
             if (seller == null)
