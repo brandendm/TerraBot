@@ -28,7 +28,7 @@ namespace TerraBot.Core.Bosses
             if(bot.Mode!=BotMode.Running || bot.Job!=owner || bot.Gear!=null || bot.Wall!=null ||
                 !owner.Doing.StartsWith("hunting") || HellRun.HasDoll(p))return true;
             int bow=Pack.BowSlot(p);
-            if(bow<0)return true;
+            if(bow<0 || Pack.Slot(p,i=>i.ammo==AmmoID.Arrow)<0)return true;   // an empty bow only keeps the pickaxe out of its hands
             float best=float.MaxValue;
             NPC target=null;
             foreach(var n in Main.ActiveNPCs)
@@ -39,6 +39,7 @@ namespace TerraBot.Core.Bosses
                 bool carrier=n.type==NPCID.VoodooDemon;
                 float range=carrier?850:n.type==NPCID.Demon || n.type==NPCID.FireImp?435:255;
                 float dist=d.Length()-n.width*0.5f;
+                if(!carrier && owner.Glazing && dist>110)continue;   // finish the window first
                 if(dist>range || !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
                 if(carrier && !HellRun.Shoot(n))continue;
                 float score=dist-(carrier?900:0);
@@ -46,7 +47,7 @@ namespace TerraBot.Core.Bosses
             }
             if(target==null)
             {
-                if(p.HeldItem.useAmmo==AmmoID.Arrow)p.controlUseItem=false;
+                if(p.HeldItem.useAmmo==AmmoID.Arrow && !owner.Glazing)p.controlUseItem=false;
                 return true;
             }
             if(!Pack.Hold(p,bow))return true;

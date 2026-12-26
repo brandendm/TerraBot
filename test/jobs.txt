@@ -1,71 +1,65 @@
-# 0.10.2: bench found before another is made, a planned way to the end of the bridge, other lips
-all-4701|4701|all 150|1100|
-all-4702|4702|all 150|1100|
-all-4703|4703|all 150|1100|
-all-4704|4704|all 150|1100|
-all-4705|4705|all 150|1100|
-all-4706|4706|all 150|1100|
-all-4707|4707|all 150|1100|
-all-4708|4708|all 150|1100|
-all-4709|4709|all 150|1100|
-all-4710|4710|all 150|1100|
-all-4711|4711|all 150|1100|
-all-4712|4712|all 150|1100|
-all-4713|4713|all 150|1100|
-all-4714|4714|all 150|1100|
-all-4715|4715|all 150|1100|
-all-4716|4716|all 150|1100|
-all-4717|4717|all 150|1100|
-all-4718|4718|all 150|1100|
-all-4719|4719|all 150|1100|
-all-4720|4720|all 150|1100|
-all-4721|4721|all 150|1100|
-all-4722|4722|all 150|1100|
-all-4723|4723|all 150|1100|
-all-4724|4724|all 150|1100|
-all-4725|4725|all 150|1100|
-all-4726|4726|all 150|1100|
-all-4727|4727|all 150|1100|
-all-4728|4728|all 150|1100|
-all-4729|4729|all 150|1100|
-all-4730|4730|all 150|1100|
-all-4731|4731|all 150|1100|
-all-4732|4732|all 150|1100|
-all-4733|4733|all 150|1100|
-all-4734|4734|all 150|1100|
-all-4735|4735|all 150|1100|
-all-4736|4736|all 150|1100|
-all-4737|4737|all 150|1100|
-all-4738|4738|all 150|1100|
-all-4739|4739|all 150|1100|
-all-4740|4740|all 150|1100|
-all-4741|4741|all 150|1100|
-all-4742|4742|all 150|1100|
-all-4743|4743|all 150|1100|
-all-4744|4744|all 150|1100|
-all-4745|4745|all 150|1100|
-all-4746|4746|all 150|1100|
-all-4747|4747|all 150|1100|
-all-4748|4748|all 150|1100|
-all-4749|4749|all 150|1100|
-all-4750|4750|all 150|1100|
-med-3581|m3581|all 150|1100|
-med-3582|m3582|all 150|1100|
-med-3583|m3583|all 150|1100|
-med-3584|m3584|all 150|1100|
-med-3585|m3585|all 150|1100|
-med-3586|m3586|all 150|1100|
-med-3587|m3587|all 150|1100|
-med-3588|m3588|all 150|1100|
-med-3589|m3589|all 150|1100|
-med-3590|m3590|all 150|1100|
-med-3591|m3591|all 150|1100|
-med-3592|m3592|all 150|1100|
-med-3593|m3593|all 150|1100|
-med-3594|m3594|all 150|1100|
-med-3595|m3595|all 150|1100|
-med-3596|m3596|all 150|1100|
-med-3597|m3597|all 150|1100|
-med-3598|m3598|all 150|1100|
-med-3599|m3599|all 150|1100|
-med-3600|m3600|all 150|1100|
+# How far to patrol while waiting for the doll: 0 (whole bridge), 60, 110, 180 tiles
+leg0-1|303-bridge|multi leg0-1 30 hunt 51 51 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-1|303-bridge|multi leg60-1 30 hunt 51 51 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-1|303-bridge|multi leg110-1 30 hunt 51 51 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-1|303-bridge|multi leg180-1 30 hunt 51 51 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-2|303-bridge|multi leg0-2 30 hunt 52 52 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-2|303-bridge|multi leg60-2 30 hunt 52 52 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-2|303-bridge|multi leg110-2 30 hunt 52 52 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-2|303-bridge|multi leg180-2 30 hunt 52 52 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-3|303-bridge|multi leg0-3 30 hunt 53 53 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-3|303-bridge|multi leg60-3 30 hunt 53 53 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-3|303-bridge|multi leg110-3 30 hunt 53 53 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-3|303-bridge|multi leg180-3 30 hunt 53 53 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-4|303-bridge|multi leg0-4 30 hunt 54 54 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-4|303-bridge|multi leg60-4 30 hunt 54 54 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-4|303-bridge|multi leg110-4 30 hunt 54 54 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-4|303-bridge|multi leg180-4 30 hunt 54 54 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-5|303-bridge|multi leg0-5 30 hunt 55 55 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-5|303-bridge|multi leg60-5 30 hunt 55 55 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-5|303-bridge|multi leg110-5 30 hunt 55 55 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-5|303-bridge|multi leg180-5 30 hunt 55 55 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-6|303-bridge|multi leg0-6 30 hunt 56 56 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-6|303-bridge|multi leg60-6 30 hunt 56 56 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-6|303-bridge|multi leg110-6 30 hunt 56 56 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-6|303-bridge|multi leg180-6 30 hunt 56 56 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-7|303-bridge|multi leg0-7 30 hunt 57 57 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-7|303-bridge|multi leg60-7 30 hunt 57 57 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-7|303-bridge|multi leg110-7 30 hunt 57 57 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-7|303-bridge|multi leg180-7 30 hunt 57 57 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-8|303-bridge|multi leg0-8 30 hunt 58 58 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-8|303-bridge|multi leg60-8 30 hunt 58 58 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-8|303-bridge|multi leg110-8 30 hunt 58 58 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-8|303-bridge|multi leg180-8 30 hunt 58 58 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-9|303-bridge|multi leg0-9 30 hunt 59 59 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-9|303-bridge|multi leg60-9 30 hunt 59 59 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-9|303-bridge|multi leg110-9 30 hunt 59 59 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-9|303-bridge|multi leg180-9 30 hunt 59 59 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-10|303-bridge|multi leg0-10 30 hunt 60 60 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-10|303-bridge|multi leg60-10 30 hunt 60 60 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-10|303-bridge|multi leg110-10 30 hunt 60 60 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-10|303-bridge|multi leg180-10 30 hunt 60 60 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-11|303-bridge|multi leg0-11 30 hunt 61 61 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-11|303-bridge|multi leg60-11 30 hunt 61 61 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-11|303-bridge|multi leg110-11 30 hunt 61 61 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-11|303-bridge|multi leg180-11 30 hunt 61 61 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-12|303-bridge|multi leg0-12 30 hunt 62 62 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-12|303-bridge|multi leg60-12 30 hunt 62 62 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-12|303-bridge|multi leg110-12 30 hunt 62 62 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-12|303-bridge|multi leg180-12 30 hunt 62 62 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-13|303-bridge|multi leg0-13 30 hunt 63 63 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-13|303-bridge|multi leg60-13 30 hunt 63 63 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-13|303-bridge|multi leg110-13 30 hunt 63 63 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-13|303-bridge|multi leg180-13 30 hunt 63 63 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-14|303-bridge|multi leg0-14 30 hunt 64 64 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-14|303-bridge|multi leg60-14 30 hunt 64 64 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-14|303-bridge|multi leg110-14 30 hunt 64 64 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-14|303-bridge|multi leg180-14 30 hunt 64 64 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-15|303-bridge|multi leg0-15 30 hunt 65 65 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-15|303-bridge|multi leg60-15 30 hunt 65 65 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-15|303-bridge|multi leg110-15 30 hunt 65 65 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-15|303-bridge|multi leg180-15 30 hunt 65 65 303-bridge,612-bridge,613-bridge|800|Leg=180|
+leg0-16|303-bridge|multi leg0-16 30 hunt 66 66 303-bridge,612-bridge,613-bridge|800|Leg=0|
+leg60-16|303-bridge|multi leg60-16 30 hunt 66 66 303-bridge,612-bridge,613-bridge|800|Leg=60|
+leg110-16|303-bridge|multi leg110-16 30 hunt 66 66 303-bridge,612-bridge,613-bridge|800|Leg=110|
+leg180-16|303-bridge|multi leg180-16 30 hunt 66 66 303-bridge,612-bridge,613-bridge|800|Leg=180|

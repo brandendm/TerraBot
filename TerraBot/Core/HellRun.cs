@@ -412,6 +412,9 @@ namespace TerraBot.Core
                 Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
             if (walk == 0) walk = 1;
+            // Whatever appears, appears just off screen. Running on for the length of the bridge leaves it behind until it is gone,
+            // so go up and down one stretch: everything that comes gets time to reach us.
+            if (Tune.Leg > 0f && planned == 0) { if (stretch != walk) { stretch = walk; stretchX = here.X; } else if (Math.Abs(here.X - stretchX) > Tune.Leg) walk = -walk; }
             if (here.X >= hi) walk = -1; else if (here.X <= lo) walk = 1;
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
@@ -435,6 +438,7 @@ namespace TerraBot.Core
                 if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
             }
             // Steps and holes in the deck can keep it going back and forth on the same few tiles, and then nothing new ever spawns.
+            if (paceTicks == 0) paceLo = paceHi = here.X; paceLo = Math.Min(paceLo, here.X); paceHi = Math.Max(paceHi, here.X);
             if (best < float.MaxValue) { paceTicks = 0; paceX = here.X; }
             else if (planned > 0)
             {
@@ -450,7 +454,7 @@ namespace TerraBot.Core
             }
             else if (++paceTicks >= 60 * 15)
             {
-                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; walk = hi - here.X > here.X - lo ? 1 : -1; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge, deck {done.DeckAt(here.X)}, going {(walk > 0 ? "right" : "left")}"); if (Math.Abs(here.X - paceWas) < 25) BotLog.Map("again no progress on the bridge", here.X, here.Y, 16, 12); paceWas = here.X; }
+                if (paceHi - paceLo < 25) { planned = 60 * 60; walk = hi - here.X > here.X - lo ? 1 : -1; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge, deck {done.DeckAt(here.X)}, going {(walk > 0 ? "right" : "left")}"); if (Math.Abs(here.X - paceWas) < 25) BotLog.Map("again no progress on the bridge", here.X, here.Y, 16, 12); paceWas = here.X; }
                 paceTicks = 0; paceX = here.X;
             }
             // One that can't be reached (under the deck, inside a house) is not worth the rest of the day.
@@ -515,7 +519,10 @@ namespace TerraBot.Core
         bool Pinned(NPC n) { float gap = n.position.Y - (done.DeckAt((int)(n.Center.X / 16f)) + 1) * 16f; return gap > -20f && gap < 70f; }
 
         const int Pane = 8;
+        /// <summary>Busy putting the window in. Hands off the bow, except for what is right on top of it.</summary>
+        public bool Glazing => Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
         readonly System.Collections.Generic.List<int> blind = new(); int noShot;
+        int stretch, stretchX, paceLo, paceHi;
         int windowAt, windowTicks, windowRest; bool windowDone;
         /// <summary>
         /// A Voodoo Demon that got under the bridge can't come up and can't be hit. So eight blocks of the deck become platforms:
@@ -537,7 +544,7 @@ namespace TerraBot.Core
                 windowTicks = noShot = 0; windowRest = 60 * 60 * 3; blind.Clear(); windowAt = 0;
                 walk = here.X - Math.Min(done.From, done.To) > Math.Abs(done.To - done.From) / 2 ? -1 : 1; planned = 60 * 60; following = 60 * 25 + 1; givenUp = -60 * 60 * 2; legs.Forget();
             }
-            if (++windowTicks > 60 * 240) { Leave(); return false; }
+            if (++windowTicks > 60 * 110) { Leave(); return false; }
             if (windowDone && Collision.CanHitLine(p.position, p.width, p.height, below.position, below.width, below.height)) noShot = Math.Max(0, noShot - 20);
             else if (windowDone && ++noShot > (Pinned(below) && Math.Abs(below.Center.X / 16f - windowAt - Pane / 2) > 9 ? 60 * 8 : 60 * 35)) { noShot = 0; blind.Add(windowAt); windowAt = 0; if (blind.Count >= 6) { Leave(); return false; } }
             bool Fits(int x)
