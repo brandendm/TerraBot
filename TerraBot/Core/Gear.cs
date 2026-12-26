@@ -80,7 +80,8 @@ namespace TerraBot.Core
         public static Gear ForArrows(Player p)
         {
             if (Core.Pack.Slot(p, i => i.useAmmo == AmmoID.Arrow) < 0 || Core.Pack.Count(p, i => i.ammo == AmmoID.Arrow) > 60) return null;
-            if (Stones(p) < 3 || Wood(p) < 3 || Core.Pack.Slot(p, IsBench) < 0) return null;
+            // A workbench that got left behind is only ten wood. Without this it once stood in hell with hundreds of stone, and no arrows.
+            if (Stones(p) < 3 || Wood(p) < (Core.Pack.Slot(p, IsBench) < 0 ? 13 : 3)) return null;
             return new Gear { phase = Phase.Bench };
         }
 
@@ -223,7 +224,7 @@ namespace TerraBot.Core
         public static bool ArmorFirst;
         public static bool Armored(Player p) => ArmorFirst ? p.statDefense >= Caver.StrongDefense : p.armor[0].defense >= 2 && p.armor[1].defense >= 3 && p.armor[2].defense >= 2;
 
-        public const int ArrowsWanted = 300;
+        public const int ArrowsWanted = 400;
 
         public static bool CraftNext(Player p)
         {

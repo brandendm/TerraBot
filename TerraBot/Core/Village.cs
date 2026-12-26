@@ -66,6 +66,13 @@ namespace TerraBot.Core
             _ => Has(o.X, o.Y, TileID.Torches)
         };
 
+        static bool Placeable(Op o)
+        {
+            if (Main.tile[o.X, o.Y].WallType != 0) return WorldGen.NearFriendlyWall(o.X, o.Y);
+            bool By(int x, int y) => Main.tile[x, y].HasTile || Main.tile[x, y].WallType > 0;
+            return By(o.X - 1, o.Y) || By(o.X + 1, o.Y) || By(o.X, o.Y - 1) || By(o.X, o.Y + 1);
+        }
+
         /// <summary>Part of the outer or inner walls or the roof: whatever solid is there may stay.</summary>
         bool Frame(int x, int y) => y == Site.Y - High - 1 || x == Site.X || x == Site.X + Wide - 1 || open && (x - Site.X) % Step == 0;
 
@@ -88,7 +95,8 @@ namespace TerraBot.Core
                 if (worst > 12 || pit > 3 || Math.Abs(f - Main.spawnTileY) > 45) continue;   // and not on a floating island
                 for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && !Main.tileAxe[t.TileType] && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
                 if (!ok) continue;
-                float score = work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
+                int lined = 0; for (int k = 1; k < Wide - 1; k++) for (int h = 1; h <= High; h++) { int w = Main.tile[x + k, f - h].WallType; if (w > 0 && !Main.wallHouse[w]) lined++; }
+                float score = lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
                 if (score < best) { best = score; site = new Point(x, f); }
             }
             return best < 60f + 65f * Rooms;
@@ -118,6 +126,8 @@ namespace TerraBot.Core
             int x = Site.X + room * Step + 4, y = Site.Y - 2;
             return WorldGen.StartRoomCheck(x, y) && WorldGen.RoomNeeds(NPCID.Guide);
         }
+        /// <summary>Townspeople with a room of their own.</summary>
+        public static int Settled() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.townNPC && !q.homeless && q.type != NPCID.OldMan && q.type != NPCID.TravellingMerchant) n++; return n; }
         public static int Count() { int n = 0; if (Site != default) for (int r = 0; r < Rooms; r++) if (Livable(r)) n++; return n; }
 
         static int Slot(Player p, Do w) => w switch
@@ -173,6 +183,13 @@ namespace TerraBot.Core
                 return End("built, but not all of it is livable", Count() > 0);
             }
             Op o = plan[at];
+            // The game only swaps a natural wall for ours next to a gap or one of ours, so work inwards from wherever that is.
+            if (o.What == Do.Wall && !Placeable(o))
+            {
+                int other = plan.FindIndex(at, q => q.What == Do.Wall && !Met(q) && tries.GetValueOrDefault(q) < 2 && Placeable(q));
+                if (other < 0) { tries[o] = 2; return io; }
+                (plan[at], plan[other]) = (plan[other], plan[at]); o = plan[at];
+            }
             if (o != last) { last = o; opTicks = away = 0; }
             if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
 

@@ -44,7 +44,7 @@ namespace TerraBot.Core
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)"), Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
@@ -126,7 +126,7 @@ namespace TerraBot.Core
         void Watchdog()
         {
             Spot now = Runner.Where(Player);
-            bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null || Wall != null || Player.dead || Doing.StartsWith("waiting");
+            bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null && !Doing.StartsWith("going back") || Wall != null || Player.dead || Doing.StartsWith("waiting");
             // Dithering in front of something that isn't coming: after a while, just go.
             if (stillTicks == 60 * 25 && Doing.StartsWith("dodging")) Fighter.Brave = (int)Main.GameUpdateCount + 300;
             if (busy || Math.Abs(now.X - still.X) + Math.Abs(now.Y - still.Y) > 10) { still = now; stillTicks = 0; return; }
@@ -211,7 +211,7 @@ namespace TerraBot.Core
             var io = new Inputs();
             if (Main.GameUpdateCount % 20 == 0) { Gear.PutOnArmor(Player); Stash.DropStones(Player); }
             Stash.Drink(Player, Fighter);
-            if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > 400f) Gear = Gear.ForArrows(Player);
+            if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > (Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow) == 0 ? 200f : 400f) && Wall == null) Gear = Gear.ForArrows(Player);
             Fighter.Look4Threats(Player);
 
             Trail();

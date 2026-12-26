@@ -75,11 +75,11 @@ namespace TerraBot.Core
         Camp camp; bool camped;
         int launchFails; bool launchEnd;
         int errands, roof, planned, paceTicks, paceX, paceWas;
-        int fights;
+        int fights, missed;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
-        public Runner Legs => fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
+        public Runner Legs => wood?.Legs ?? fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "heading for the underworld";
         int ticks, column = -1, tries, deaths, resumes, resting, hunted, walk, moves, lastSay, quarry, tunnel, noQuarry, quarryHad, quarryGain;
@@ -215,7 +215,9 @@ namespace TerraBot.Core
 
             bool doll = HasDoll(p);
             if (doll && fetch != null) { BotLog.Write("got the Guide Voodoo Doll", true); fetch = null; legs.Forget(); }
-            if (fetch == null && !doll && Doll(p) >= 0) { fetch = new PickUp(); BotLog.Write("a doll dropped, going for it", true); }
+            // Its own doll on the way into the lava is not one to go after. Only when it missed.
+            if (Fight is { Dropped: true } && Main.wofNPCIndex < 0 && !doll && Doll(p) >= 0) { if (++missed > 60 * 4) { missed = 0; Fight = null; BotLog.Write("the doll missed the lava, picking it up again", true); } } else missed = 0;
+            if (Fight == null && fetch == null && !doll && Doll(p) >= 0) { fetch = new PickUp(); BotLog.Write("a doll dropped, going for it", true); }
             if (fetch != null)
             {
                 Doing = "fetching the doll";
@@ -283,9 +285,26 @@ namespace TerraBot.Core
         static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
+        Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         Inputs Return(Bosses.WallBridge b, Player p, Spot here, int margin)
         {
             Doing = "going back to the bridge";
+            // Woke up at home without arrows, or anything to make them from: a few trees first. Unarmed, the way down is hopeless.
+            if (wood == null && !InHell(p) && here.Y < Main.worldSurface && Main.dayTime && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && Gear.Wood(p) < 16 && woodTrips < 5)
+            { woodTrips++; woodTicks = 0; wood = Gear.ForWood(45); BotLog.Write("out of arrows, chopping some wood first", true); }
+            if (wood != null)
+            {
+                if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }
+                else { Doing = wood.Doing; return wood.Tick(p, legs.Stats, legs.Synchronous); }
+            }
+            // Arrived, and still not quite on the deck (a step, a block on top of it): walk on towards the middle.
+            if (nudge > 0)
+            {
+                nudge--;
+                int dir = Math.Sign((b.From + b.To) / 2 - here.X); if (dir == 0) dir = 1;
+                return new Inputs { Dir = dir, Jump = Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f ? p.releaseJump : p.jump > 0 };
+            }
+            if (InHell(p) && legs.Want is SpotGoal && legs.Finished && ++arrivals >= 3) { arrivals = 0; nudge = 60; legs.Forget(); return default; }
             int lo = Math.Min(b.From, b.To) + margin, hi = Math.Max(b.From, b.To) - margin;
             int x = InHell(p) ? Math.Clamp(here.X, lo, hi) : b.From < b.To ? lo : hi;
             if (!InHell(p) && here.Y > Main.UnderworldLayer - 70 && p.statLife < p.statLifeMax2 * 0.85f && resting < 60 * 90 && p.velocity.Y == 0f && !p.wet && !LavaNear(here))
@@ -322,7 +341,7 @@ namespace TerraBot.Core
                 if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
-                Fight = Bosses.WallFight.Create(p, done);
+                Fight = Bosses.WallFight.Create(p, done); Fight.Span = Math.Max(4, 10 - 3 * (launchFails / 2));
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide)))
@@ -369,7 +388,7 @@ namespace TerraBot.Core
             if (!on) return Return(done, p, here, 40);
             if (camp is { Slept: true } && !camp.Inside(here)) resting = 0;
             var bot=p.GetModPlayer<BotPlayer>();
-            bot.Fighter.LongShots=true;
+            bot.Fighter.LongShots = Pack.Count(p, i => i.ammo == AmmoID.Arrow) > 120;   // running dry down here ends the hunt
             p.GetModPlayer<Bosses.DollAim>().Patrol(this);
             hunted++;
             if (hunted % 60 == 0) { Stash.Sip(p, BuffID.Battle); Stash.Sip(p, BuffID.ObsidianSkin); }   // twice the monsters, and none of the lava

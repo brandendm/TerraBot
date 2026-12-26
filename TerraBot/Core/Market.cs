@@ -69,7 +69,7 @@ namespace TerraBot.Core
         /// <summary>Enough of everything for the Wall already.</summary>
         public static bool Stocked() => Have(Main.LocalPlayer) >= HellRun.Sticks && Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) >= 6;
         public Func<bool> Unless;
-        public int CoinTrips;
+        public int CoinTrips; public bool Rebuilt;
         /// <param name="minutes">How long to wait for him to move in. 0 is only when he is already here.</param>
         public Market(int minutes) => patience = minutes * 3600;
 
@@ -156,6 +156,16 @@ namespace TerraBot.Core
             NPC seller = Seller();
             if (seller == null)
             {
+                // No houses, or all of them taken before he could have one: build some more. Without him there is no dynamite.
+                if (patience > 0 && !Rebuilt && (Village.Count() == 0 || Village.Settled() >= Village.Count()))
+                {
+                    var bot = p.GetModPlayer<BotPlayer>();
+                    var rest = bot.Later.ToArray(); bot.Later.Clear();
+                    bot.Later.Enqueue(new Chop(150)); bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village());
+                    bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips, Rebuilt = true });
+                    foreach (var j in rest) bot.Later.Enqueue(j);
+                    return End($"{Village.Count()} rooms and {Village.Settled()} people in them, building more");
+                }
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
                 // The Merchant only comes to someone with 50 silver on them, and without him nobody sells dynamite. Dying costs coins.
                 if (!NPC.AnyNPCs(NPCID.Merchant) && Purse(p) < 5000 && CoinTrips < 2)
@@ -164,7 +174,7 @@ namespace TerraBot.Core
                     var rest = bot.Later.ToArray(); bot.Later.Clear();
                     bot.Later.Enqueue(new Caver { Strong = true, Coins = 9000, MaxTicks = 60 * 60 * 14 });
                     bot.Later.Enqueue(Trips.WalkHome());
-                    bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips + 1 });
+                    bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips + 1, Rebuilt = Rebuilt });
                     foreach (var j in rest) bot.Later.Enqueue(j);
                     return End($"only {Purse(p) / 100} silver, the Merchant wants to see 50. Back down for coins");
                 }

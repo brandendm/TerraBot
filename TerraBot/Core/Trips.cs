@@ -66,6 +66,7 @@ namespace TerraBot.Core
             next.Enqueue(new Chop(Carpenter.Timber) { Unless = () => !Carpenter.Possible(Main.LocalPlayer) });
             next.Enqueue(new Carpenter());
             next.Enqueue(new Market(12) { Unless = Market.Stocked });
+            next.Enqueue(new Chop(60));   // arrows for the whole hunt
             next.Enqueue(new HellRun());
         }
 
