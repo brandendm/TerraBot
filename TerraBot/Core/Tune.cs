@@ -55,6 +55,12 @@ namespace TerraBot.Core
         public static float Point = 1f, Aim = 1f, Hands = 190f, Weak = 0.5f;
         /// <summary>1 weighs dodges of two moves in a row as well.</summary>
         public static float Plans = 1f;
+        /// <summary>Extra cost of a step through a spider nest. 1 doesn't try to dodge while stuck in cobweb.</summary>
+        public static float Nest = 45f, Web = 1f;
+        /// <summary>1 digs itself out of sand first. 1 sticks to one way off hot ground (off: it changes nothing).</summary>
+        public static float Sand = 1f, Steady = 0f;
+        /// <summary>Part of its life below which it drinks a potion.</summary>
+        public static float Drink = 0.5f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

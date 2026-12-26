@@ -90,9 +90,19 @@ namespace TerraBot.Core
                     threats.Add(Of(q));
         }
 
+        /// <summary>Stuck in cobweb: it hardly moves, whatever keys are down.</summary>
+        static bool InWeb(Player p)
+        {
+            for (int x = (int)(p.position.X / 16f); x <= (int)((p.position.X + p.width) / 16f); x++)
+                for (int y = (int)(p.position.Y / 16f); y <= (int)((p.position.Y + p.height) / 16f); y++)
+                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Cobweb) return true;
+            return false;
+        }
+
         /// <summary>Overrides the movement in io if following it would get the player hit. Returns true if it did.</summary>
         public bool Dodge(Player p, in MoveStats stats, ref Inputs io, int heading)
         {
+            if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             if (hold > 0)
             {

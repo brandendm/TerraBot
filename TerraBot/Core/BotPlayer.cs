@@ -219,6 +219,34 @@ namespace TerraBot.Core
         /// <summary>Standing on hellstone burns a life away in seconds. Hop, and put plain blocks between it and the feet.</summary>
         bool HotFeet(ref Inputs io)
         {
+            if (!Hotfoot(ref io)) { if (hotDir != 0 && --hotCool <= 0) hotDir = 0; return false; }
+            hotCool = 50;
+            // One way and no other, or it shuffles about on the edge until it is cooked.
+            if (Tune.Steady > 0f && io.Dir != 0 && !io.Use)
+            {
+                if (hotDir != 0 && hotKeep > 0 && io.Dir != hotDir && !Player.wet) { Spot h = Runner.Where(Player); if (!Grid.Blocks(h.X + (hotDir > 0 ? 2 : -1), h.Y - 1)) io.Dir = hotDir; }
+                else if (io.Dir != hotDir) { hotDir = io.Dir; hotKeep = 200; }
+                hotKeep--;
+            }
+            return true;
+        }
+        int hotDir, hotKeep, hotCool;
+
+        /// <summary>Sand came down on its head: that kills in seconds, so out of there before anything else.</summary>
+        bool Buried(ref Inputs io)
+        {
+            Player p = Player;
+            if (Tune.Sand <= 0f || !p.HasBuff(Terraria.ID.BuffID.Suffocation)) return false;
+            int pick = Pack.BestPick(p); if (pick < 0) return false;
+            int l = (int)(p.position.X / 16f), r = (int)((p.position.X + p.width - 1f) / 16f), top = (int)(p.position.Y / 16f), feet = (int)((p.position.Y + p.height - 1f) / 16f);
+            for (int y = top; y <= feet; y++)
+                for (int x = l; x <= r; x++)
+                    if (Grid.InBounds(x, y) && Grid.Blocks(x, y)) { if (Pack.Hold(p, pick)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } return true; }
+            return false;
+        }
+
+        bool Hotfoot(ref Inputs io)
+        {
             Player p = Player;
             if (p.fireWalk || p.wet) { hotTicks = 0; return false; }
             Spot s = Runner.Where(p);
@@ -263,6 +291,7 @@ namespace TerraBot.Core
             Fighter.Look4Threats(Player);
 
             Trail();
+            if (Buried(ref io)) { Doing = "digging itself out"; wasInterrupted = true; return io; }
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
             if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }

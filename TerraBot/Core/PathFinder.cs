@@ -507,6 +507,8 @@ namespace TerraBot.Core
             if (under > MaxUnderwater && under > rq.AirUsed + 200) return;
             if (rq.Penalties.TryGetValue((from.Spot, to), out float extra)) cost += extra;
             if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
+            // A spider nest: webs to get stuck in and what lives there. Only when there is no way around.
+            if (Tune.Nest > 0f && Main.tile[to.X, to.Y - 1].WallType == Terraria.ID.WallID.SpiderUnsafe) cost += Tune.Nest * Math.Max(1, Math.Max(Math.Abs(to.X - from.Spot.X), Math.Abs(to.Y - from.Spot.Y)));
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
             if (rq.Danger.Count > 0)
                 foreach (Point d in rq.Danger) if (Math.Abs(d.X - to.X) < 7 && Math.Abs(d.Y - to.Y) < 9) { cost += 45f; break; }

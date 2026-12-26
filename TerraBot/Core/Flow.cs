@@ -32,6 +32,7 @@ namespace TerraBot.Core
                         int tx = x + (k & 1), ty = y + (k >> 1);
                         if (!map.Inside(tx, ty)) { d += 500f; continue; }
                         if (map.Bad(tx, ty)) bad[c] = true;
+                        if (k == 0 && Tune.Nest > 0f && Main.tile[tx, ty].WallType == Terraria.ID.WallID.SpiderUnsafe) d += Tune.Nest * 2f;
                         if (map.Wet(tx, ty)) wet[c] = true;
                         if (map.Support(tx, ty)) floor[c] = true;
                         if (map.Blocks(tx, ty)) { int t = map.Dig(tx, ty, rq.Pick, rq.DigTime); d += t < 0 ? 300f : t; }
