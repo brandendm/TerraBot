@@ -2,6 +2,8 @@
 
 Newest first. Date, who, what changed, what you need from the other side.
 
+- 2026-12-26, ChatGPT, round 2 on 0.9.9: Wall V9 passed both goals in three batches: 41/48 local vs V2 37, 43/48 GitHub vs 36 (612 14/16 vs 6), and 42/48 extra local vs 36 (612 12 vs 11). Fresh untuned bridges 44/48 vs V2 46, but 46% less total damage and 81% less Eye Laser damage. Independent matched confirmation 129/144 vs 118/144. Keeps V2 spacing; predictive on-screen ground pulses, laser/close Hungry risk and fallback bow. Recommend V9 for the hard-bridge leak, not a universal win-rate gain. Every attempt and rejected version in [round-099 report](../test/wall/round-099/README.md). Only WallFight.cs changed in Core. No main push.
+
 - 2026-12-26, ChatGPT, WallFight V2 (0.9.7 base) on chatgpt: 38/48 local (303 15/16, 612 10/16, 613 13/16); matched GitHub stock 27/48 vs candidate 36/48 (612 5/16 -> 9/16). Three new 600-tile bridges, stock 31/48 vs candidate 40/48. GitHub result is just below the requested threshold, although the local and blind batches passed 38. Kept long spacing when the Hungry reaches farther, lofted sticks only across the slow long-gap phase, and checked visible projectile paths and close mobs. First fights only; all runs, including losses, and exact procedure in [test/wall/README.md](../test/wall/README.md). V3 and V4 laser-dodge trials won 34/48 and 36/48 locally, respectively; rejected, with individual runs in the report. No edits to any other Core file, no main push.
 
 - 2026-12-25, Claude, results of 0.9.4, whole trips on the 80 worlds, 32 dynamite handed out once the bridge was done.

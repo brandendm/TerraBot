@@ -630,3 +630,32 @@ namespace TerraBot
         }
     }
 }
+
+// Combat-test observer: never changes a projectile, player, or NPC.
+namespace TerraBot
+{
+    public sealed class WallStickMeter : GlobalProjectile
+    {
+        static bool Active(Projectile q) => q.type==ProjectileID.Dynamite
+            && q.owner==Main.myPlayer && Main.LocalPlayer.GetModPlayer<BotPlayer>().Wall is {Dropped:true,Finished:false};
+        static string Context(Projectile q)
+        {
+            var p=Main.LocalPlayer;
+            NPC w=null; foreach(var n in Main.ActiveNPCs)if(n.type==NPCID.WallofFlesh){w=n;break;}
+            return $"p {p.Center.X:F0},{p.Center.Y:F0} wall {(w==null?0:w.Center.X):F0},{(w==null?0:w.Center.Y):F0} hp {w?.life ?? 0}";
+        }
+        public override void OnSpawn(Projectile q,Terraria.DataStructures.IEntitySource source)
+        {
+            if(Active(q))BotLog.Write($"stick spawn {q.identity} pos {q.Center.X:F0},{q.Center.Y:F0} vel {q.velocity.X:F2},{q.velocity.Y:F2} {Context(q)}");
+        }
+        public override void OnKill(Projectile q,int timeLeft)
+        {
+            if(Active(q))BotLog.Write($"stick blast {q.identity} pos {q.Center.X:F0},{q.Center.Y:F0} {Context(q)}");
+        }
+        public override void OnHitNPC(Projectile q,NPC n,NPC.HitInfo hit,int damageDone)
+        {
+            if(Active(q) && (n.type==NPCID.WallofFlesh || n.type==NPCID.WallofFleshEye))
+                BotLog.Write($"stick hit {q.identity} {n.TypeName} {damageDone}");
+        }
+    }
+}
