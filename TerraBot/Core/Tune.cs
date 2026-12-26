@@ -20,8 +20,8 @@ namespace TerraBot.Core
         public static float Swing = 0f;
         /// <summary>1 swings the sword up close when that does clearly more damage than the bow.</summary>
         public static float Blade = 1f;
-        /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks.</summary>
-        public static float Breath = 1f;
+        /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks. Off: it ended up building its way up more often.</summary>
+        public static float Breath = 0f;
         /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
         public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
         /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>

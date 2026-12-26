@@ -241,6 +241,7 @@ namespace TerraBot
             Console.WriteLine($"spawned {Runner.Where(p)} vel {p.velocity} surface {Grid.SurfaceY(Main.spawnTileX)}");
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
+            if (a[0] == "moments") { Moments.Replay(a, p, bp, Tick); return; }
             if (a[0] == "act1")
             {
                 // Everything earned from scratch except the summoning item, which takes an altar it can't look for yet.
@@ -471,6 +472,7 @@ namespace TerraBot
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
                 if (t < 10) pooled = false; PutPool(bp);
+                if (a[0] is "all" or "from" or "hell") Moments.Watch(p, bp, t, Home);
                 if (Environment.GetEnvironmentVariable("TB_RUNWAY") != null && t == 5) { int ry = Main.spawnTileY - 32; for (int rx = Main.spawnTileX - 110; rx < Main.spawnTileX + 110; rx++) if (!Main.tile[rx, ry].HasTile) WorldGen.PlaceTile(rx, ry, TileID.Dirt, true, true); BotLog.Write($"test: runway at row {ry}"); }
                 if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();

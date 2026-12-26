@@ -67,8 +67,8 @@ namespace TerraBot.Core
 
         public static bool Wet(int x, int y) => Main.tile[x, y].LiquidAmount > 60;
 
-        /// <summary>The game drowns you if there is any real amount of water in the row your head is in.</summary>
-        public static bool Damp(int x, int y) => Main.tile[x, y].LiquidAmount > 15;
+        /// <summary>The game drowns you if there is any water at all in the row your head is in.</summary>
+        public static bool Damp(int x, int y) => Main.tile[x, y].LiquidAmount > 0;   // a film of water at head height is enough to drown in
         public static bool HeadUnder(int col, int feet) => Damp(col, feet - 2) || Damp(col + 1, feet - 2);
 
         /// <summary>Hurts to touch: spikes, thorns, hot tiles.</summary>
