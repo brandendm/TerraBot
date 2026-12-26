@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -10,7 +11,7 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing => "picking up the loot";
-        int ticks, target = -1, chasing, nothing;
+        int ticks, target = -1, chasing, nothing, full;
         readonly HashSet<int> skip = new();
 
         static bool Good(Item i) => i.active && !i.IsAir && (Ore.IsOreOrBar(i.type) || i.accessory || i.defense > 0 || i.damage > 0 || i.healLife > 0 || i.type == Terraria.ID.ItemID.GuideVoodooDoll || i.IsACoin);
@@ -38,6 +39,8 @@ namespace TerraBot.Core
                 nothing = 0;
             }
             Item t = Main.item[target];
+            // Standing on it and still not picked up: the bag is full.
+            if (Vector2.Distance(t.Center, p.Center) < 44f && p.velocity.Y == 0f && ++full > 45) { full = 0; Stash.TossOne(p); }
             int x = (int)(t.Center.X / 16f), y = (int)(t.Center.Y / 16f);
             if (Legs.Want is not SpotGoal g || Math.Abs(g.Target.X - x) > 1 || Math.Abs(g.Target.Y - y) > 1 || Legs.Finished) Legs.Begin(new SpotGoal(x, y, 1));
             return Legs.Tick(p);

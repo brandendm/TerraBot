@@ -62,7 +62,7 @@ namespace TerraBot.Core
     public class Market : IJob
     {
         public const int Sticks = 34;
-        readonly int patience; int ticks, waited, near, late; bool sticksDone;
+        readonly int patience; int ticks, waited, near, late, walking; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "going shopping";
@@ -79,7 +79,7 @@ namespace TerraBot.Core
         Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
 
         /// <summary>Loot the bot never uses. Weapons other than the best bow, spare tools, gems, herbs, statues, bars that make nothing.</summary>
-        static bool Spare(Player p, Item i, int slot)
+        public static bool Spare(Player p, Item i, int slot)
         {
             if (i.IsAir || i.favorited || i.value <= 0 || i.IsACoin || Pack.IsFiller(i) || i.ammo > 0 || i.potion || i.healLife > 0 || i.buffType > 0) return false;
             if (Gear.IsWood(i) || Carpenter.Wants(i) || Stash.Explosive(i) || i.type is ItemID.Torch or ItemID.LifeCrystal or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion or ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.Gel or ItemID.FallenStar) return false;
@@ -157,10 +157,13 @@ namespace TerraBot.Core
             {
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
                 Doing = "waiting for the Demolitionist to move in";
-                if (++waited > patience) return End($"he never came, bombs {Pack.Count(p, Stash.Explosive)}, Merchant {(NPC.AnyNPCs(NPCID.Merchant) ? "here" : "missing")}");
+                // Nobody moves in at night, so that doesn't count. Without anything explosive in the bag he never will.
+                bool pointless = Pack.Count(p, Stash.Explosive) == 0;
+                if (Main.dayTime || pointless) waited++;
+                if (waited > patience || pointless && waited > 60 * 60 * 2 || ticks > patience + 60 * 60 * 12) return End($"he never came, bombs {Pack.Count(p, Stash.Explosive)}, Merchant {(NPC.AnyNPCs(NPCID.Merchant) ? "here" : "missing")}");
                 return default;
             }
-            if (ticks > patience + 3600 * 6) return End("could not get to him");
+            if (++walking > 3600 * 5) return End("could not get to him");
             Doing = "going to the Demolitionist";
             int x = (int)(seller.Center.X / 16f), y = (int)(seller.Bottom.Y / 16f) - 1;
             if (p.velocity.Y == 0f && Vector2.Distance(p.Center, seller.Center) < 80f) { if (++near > 20) Trade(p, seller); return default; }

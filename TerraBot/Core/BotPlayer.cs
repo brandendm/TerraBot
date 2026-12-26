@@ -138,6 +138,26 @@ namespace TerraBot.Core
             (Job as Caver)?.GiveUp();
             (Job as HellRun)?.GiveUp();
             Fighter.Brave = (int)Main.GameUpdateCount + 600;
+            // The second time in the same spot, talking to the planner again won't help.
+            if (Math.Abs(now.X - stuckAt.X) + Math.Abs(now.Y - stuckAt.Y) < 6) shake = 60 * 6;
+            stuckAt = now;
+        }
+        Spot stuckAt; int shake;
+        /// <summary>Wedged on some corner: wriggle, and dig away whatever touches it.</summary>
+        bool Shake(ref Inputs io)
+        {
+            if (shake <= 0) return false;
+            shake--;
+            Doing = "wriggling free";
+            int d = shake / 60 % 2 == 0 ? 1 : -1; Spot s = Runner.Where(Player);
+            io = new Inputs { Dir = d, Jump = shake % 40 < 14, Down = shake % 60 > 45 };
+            int pick = Pack.BestPick(Player);
+            if (pick < 0) return true;
+            foreach (int y in new[] { s.Y - 2, s.Y - 1, s.Y, s.Y - 3, s.Y + 1 })
+                foreach (int x in d > 0 ? new[] { s.X + 2, s.X + 1 } : new[] { s.X - 1, s.X })
+                    if (Grid.InBounds(x, y) && Grid.Blocks(x, y) && Grid.DigTicks(x, y, Player.inventory[pick].pick, 15) > 0)
+                    { if (Pack.Hold(Player, pick)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } return true; }
+            return true;
         }
 
         bool burning; int outDir;
@@ -202,6 +222,7 @@ namespace TerraBot.Core
 
             if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
             Watchdog();
+            if (Shake(ref io)) { wasInterrupted = true; return io; }
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
             if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }

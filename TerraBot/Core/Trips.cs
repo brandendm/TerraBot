@@ -32,7 +32,7 @@ namespace TerraBot.Core
 
         /// <summary>From wherever it stands to strong enough for the underworld: life, armor, and a bow out of the Eye's ore.</summary>
         public static void Strong() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = Toughen; }
-        static IJob Toughen => new Caver { Strong = true, MaxTicks = 60 * 60 * 40 };
+        static IJob Toughen => new Caver { Strong = true, MaxTicks = (int)(3600 * Tune.Cave) };
 
         /// <summary>Down to hell with blocks for the bridge, and a Guide Voodoo Doll.</summary>
         public static void Hell() { Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000)); Bot.Job = new HellRun(); }

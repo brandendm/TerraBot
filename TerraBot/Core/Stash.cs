@@ -100,6 +100,20 @@ namespace TerraBot.Core
             }
         }
 
+        /// <summary>Room for something that matters: the cheapest thing in the bag that has no job goes in the trash.</summary>
+        public static void TossOne(Player p)
+        {
+            if (FreeSlots(p) > 0) return;
+            int worst = -1; long low = long.MaxValue;
+            for (int i = 10; i < 50; i++)
+                if (Market.Spare(p, p.inventory[i], i) || p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll)
+                { long v = (long)p.inventory[i].value * p.inventory[i].stack; if (v < low) { low = v; worst = i; } }
+            if (worst < 0) for (int i = 49; i >= 10; i--) if (Pack.IsFiller(p.inventory[i]) && Pack.FillerCount(p) > 400) { worst = i; break; }
+            if (worst < 0) { BotLog.Write("bag full and nothing to spare", true); return; }
+            BotLog.Write($"bag full, trashed {p.inventory[worst].Name} x{p.inventory[worst].stack} to make room", true);
+            p.trashItem = p.inventory[worst].Clone(); p.inventory[worst].TurnToAir();
+        }
+
         public static int FreeSlots(Player p)
         {
             int n = 0;

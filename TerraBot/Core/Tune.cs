@@ -22,6 +22,8 @@ namespace TerraBot.Core
         public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
         /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>
         public static float Eye = 0f;
+        /// <summary>Minutes at most in the caves before going to hell.</summary>
+        public static float Cave = 40f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
         public static float Bed = 0f;
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>

@@ -256,6 +256,7 @@ namespace TerraBot.Core
                 }
                 return;   // otherwise the next tick plans from scratch
             }
+            if (r.Steps.Count == 0 && r.Expanded <= 8 && !r.ReachesGoal && Village.Home(planStart.X, planStart.Y)) Village.LetOut();
             BotLog.Write($"plan {(planAppends ? "ahead " : "")}{planStart}->{r.End} steps={r.Steps.Count} nodes={r.Expanded} {r.Millis:0}ms goal={r.ReachesGoal}");
             // A partial path only counts if it ends up closer, otherwise it is just pacing back and forth.
             bool gains = r.ReachesGoal || (r.Steps.Count > 0 && Goal.Estimate(r.End) < Goal.Estimate(planStart) - 10f);

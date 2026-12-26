@@ -17,7 +17,10 @@ namespace TerraBot.Core
         /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
-        public static bool Home(int x, int y) => Standing && x >= Site.X && x < Site.X + Wide && y >= Site.Y - High - 1 && y <= Site.Y + 1;
+        /// <summary>Shut in by its own shelter blocks in one of the rooms: digging is allowed for a little while.</summary>
+        public static void LetOut() { if (Main.GameUpdateCount > letOut) BotLog.Write("locked in at home, digging out", true); letOut = Main.GameUpdateCount + 60 * 12; }
+        static uint letOut;
+        public static bool Home(int x, int y) => Standing && Main.GameUpdateCount >= letOut && x >= Site.X && x < Site.X + Wide && y >= Site.Y - High - 1 && y <= Site.Y + 1;
         /// <summary>A townsperson is standing there, and nothing can be built on top of them. They hardly move at night.</summary>
         public static bool SomeoneAt(int x, int y)
         {
