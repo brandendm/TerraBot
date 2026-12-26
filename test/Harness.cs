@@ -311,6 +311,33 @@ namespace TerraBot
                 bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; bp.Job = new Core.Bosses.DestroyerFight();
                 BotLog.Write($"test: gear handed out for the bench: {string.Join(" ", g)}");
             }
+            else if (a[0] == "route")
+            {
+                // Planner only: how long is the way down it would take, as it adds it up itself, and how long does it think?
+                foreach (int side in new[] { -300, 300, -700, 700 })
+                {
+                    var at = new Spot(Main.spawnTileX, Main.spawnTileY - 1); int column = Main.maxTilesX / 2 + side; var was = new Dictionary<Point, (bool, ushort)>(); double ms = 0, worst = 0, total = 0; int plans = 0, nodes = 0, empty = 0, digs = 0; bool ok = false;
+                    var goal = new SpotGoal(column, Main.UnderworldLayer - 20, 25);
+                    while (plans < 60 && empty < 5)
+                    {
+                        var res = new PathFinder(new PathRequest { Start = at, Goal = goal, Pick = 55, DigTime = 17, Blocks = 900, Greed = goal.Greed * (1 << empty), Rough = empty == 0 }).Find();
+                        plans++; ms += res.Millis; worst = Math.Max(worst, res.Millis); nodes += res.Expanded;
+                        if (res.Steps.Count > 0 && !res.ReachesGoal && goal.Estimate(res.End) >= goal.Estimate(at) - 10f && empty < 4) { empty++; continue; }
+                        if (res.Steps.Count == 0) { empty++; if (empty == 5) { Console.WriteLine($"DEAD {at} expanded {res.Expanded} flow {new Flow(new PathRequest { Start = at, Goal = goal, Pick = 55, DigTime = 17 }, new TileMap(at.X, at.Y)).At(at):0} est {goal.Estimate(at):0} left {Main.UnderworldLayer - 20 - at.Y}"); for (int ry = at.Y - 7; ry < at.Y + 6; ry++) { string row = ""; for (int rx = at.X - 14; rx < at.X + 16; rx++) row += rx >= at.X && rx <= at.X + 1 && ry <= at.Y && ry > at.Y - 3 ? "@" : Grid.Lava(rx, ry) ? "L" : Grid.Solid(rx, ry) ? (Grid.DigTicks(rx, ry, 55, 17) < 0 ? "X" : "#") : Grid.Hurts(rx, ry) ? "!" : Grid.Wet(rx, ry) ? "~" : Main.tile[rx, ry].HasTile ? "," : "."; Console.WriteLine("  " + row); } } continue; }
+                        empty = 0; foreach (var st in res.Steps)
+                        {
+                            total += st.Cost; digs += st.Digs.Length;
+                            void Keep(Point k) { if (!was.ContainsKey(k)) was[k] = (Main.tile[k.X, k.Y].HasTile, Main.tile[k.X, k.Y].TileType); }
+                            foreach (Point k in st.Digs) { Keep(k); Main.tile[k.X, k.Y].Get<TileWallWireStateData>().HasTile = false; }
+                            if (st.Place is Point pk && !Main.tile[pk.X, pk.Y].HasTile) { Keep(pk); var pt = Main.tile[pk.X, pk.Y]; pt.HasTile = true; pt.TileType = TileID.Dirt; }
+                        }
+                        at = res.End;
+                        if (res.ReachesGoal) { ok = true; break; }
+                    }
+                    foreach (var kv in was) { var rt = Main.tile[kv.Key.X, kv.Key.Y]; rt.HasTile = kv.Value.Item1; rt.TileType = kv.Value.Item2; }
+                    Console.WriteLine($"ROUTE side {side} ok {ok} sec {total / 60:0} digs {digs} plans {plans} nodes {nodes} ms {ms:0} worst {worst:0} flows {Flow.Built} {Flow.Spent / Math.Max(1, Flow.Built):0} end {at}");
+                }
+            }
             else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
             if(a[0]=="from" && a.Length>3 && a[3]=="measure")
             {

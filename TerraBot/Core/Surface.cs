@@ -10,6 +10,7 @@ namespace TerraBot.Core
     public class Surface
     {
         const int Highest = 24;
+        int blind;
         bool active; int column, ticks, quiet, lowest; uint again;
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
@@ -47,11 +48,12 @@ namespace TerraBot.Core
                     if (r >= 0 && r + System.Math.Abs(k) < cost) { cost = r + System.Math.Abs(k); best = here.X + k; }
                 }
                 // Swimming on is quicker as long as the path comes out before the air is gone. Building up takes about forty ticks a row.
-                if (best >= 0 && Tune.Breath > 0f && legs != null && p.breath > p.breathMax * 0.15f)
+                if (best >= 0 && Tune.Breath > 0f && legs != null)
                 {
-                    int dry = legs.DryIn(), left = Runner.AirLeft(p);
-                    if (dry * 1.3f + 100f < left && dry < cost * 45 + 60) return false;
-                    if (dry * 1.3f + 100f < left && left > cost * 60 + 420) return false;
+                    int dry = legs.DryIn(), left = Runner.AirLeft(p); bool hurry = left < cost * 60 + 300;
+                    // Between two paths for a moment: no reason to panic with air to spare.
+                    blind = dry > 9999 ? blind + 1 : 0;
+                    if (dry * 1.3f + 100f < left && dry < cost * 60 + 240 || !hurry && blind < 90) return false;
                 }
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;

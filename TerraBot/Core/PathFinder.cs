@@ -134,6 +134,7 @@ namespace TerraBot.Core
         public Goal Goal;
         public int Pick = 35, DigTime = 15, Blocks, MaxNodes = 14000;
         public int SafeFall = 22;
+        public bool Rough = true;
         /// <summary>Ticks already spent without air.</summary>
         public int AirUsed;
         /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
@@ -246,10 +247,16 @@ namespace TerraBot.Core
             return new Arc { Hold = hold, Events = events.ToArray() };
         }
 
+        Flow flow; float greed;
+        float Guess(Spot s) { float f = flow?.At(s) ?? -1f; return f >= 0f ? f : rq.Goal.Estimate(s); }
+
         public PathResult Find()
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var start = new Node { Spot = rq.Start, H = rq.Goal.Estimate(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
+            // Rough is rough: once that led nowhere, the plain estimate gets its turn.
+            if (Tune.Flow > 0f && rq.Rough && rq.Goal is SpotGoal or BankGoal or TrailGoal or CaveGoal or ReachGoal && rq.Goal.Estimate(rq.Start) > 350f) { flow = new Flow(rq, map); greed = Tune.FlowGreed * Math.Max(1f, rq.Greed / rq.Goal.Greed); }
+            else greed = rq.Greed;
+            var start = new Node { Spot = rq.Start, H = Guess(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
             nodes[start.Spot] = start;
             open.Enqueue(start, start.H);
             Node best = start, goal = null;
@@ -262,7 +269,7 @@ namespace TerraBot.Core
                 n.Closed = true;
                 if (rq.Goal.Done(n.Spot)) { goal = n; break; }
                 // Best partial result: closest to the goal, with a little weight on what it took to get there.
-                float score = n.H + n.G * 0.3f / rq.Greed;
+                float score = n.H + n.G * 0.3f / greed;
                 if (score < bestScore && Far(n.Spot)) { best = n; bestScore = score; }
                 expanded++;
                 // The goal is far off and this already leads well towards it: walk that and look further on the way.
@@ -504,7 +511,7 @@ namespace TerraBot.Core
             {
                 if (n.Closed || n.G <= g) return;
             }
-            else nodes[to] = n = new Node { Spot = to, H = rq.Goal.Estimate(to) };
+            else nodes[to] = n = new Node { Spot = to, H = Guess(to) };
             int dir = Math.Sign(to.X - from.Spot.X);
             n.Parent = from; n.G = g; n.Under = under;
             n.Blocks = from.Blocks - (place.HasValue ? 1 : 0) + (kind == Move.Jump ? 0 : digs.Count);
@@ -515,7 +522,7 @@ namespace TerraBot.Core
                 Kind = kind, From = from.Spot, To = to, Cost = cost, Place = place, JumpHold = hold,
                 Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
             };
-            open.Enqueue(n, g + n.H * rq.Greed);
+            open.Enqueue(n, g + n.H * greed);
         }
     }
 }

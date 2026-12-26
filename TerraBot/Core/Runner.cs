@@ -211,6 +211,7 @@ namespace TerraBot.Core
             for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Cost; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
             return 99999;
         }
+        int blind;
         /// <summary>Air left, in ticks: one breath every seven.</summary>
         public static int AirLeft(Player p) => p.breath * 7;
         /// <summary>Time to look for air? Not while the way ahead comes out in time.</summary>
@@ -218,7 +219,10 @@ namespace TerraBot.Core
         {
             if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
             if (p.breath >= p.breathMax * 0.75f) return false;
-            return p.breath < p.breathMax * 0.2f || DryIn() * 1.3f + 150f > AirLeft(p);
+            int dry = DryIn();
+            if (dry > 9999) return ++blind > 45;   // no path for a moment, or one that stays under
+            blind = 0;
+            return dry * 1.3f + 150f > AirLeft(p);
         }
 
         // ---- planning ----
@@ -232,6 +236,7 @@ namespace TerraBot.Core
                 Pick = pick < 0 ? 0 : p.inventory[pick].pick,
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),
+                Rough = emptyPlans == 0,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
                 MaxNodes = 14000 << (Want is BankGoal ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
