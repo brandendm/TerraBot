@@ -1,71 +1,21 @@
-# 0.10.4: goal panel, full bags
-all-5051|5051|all 150|1100|
-all-5052|5052|all 150|1100|
-all-5053|5053|all 150|1100|
-all-5054|5054|all 150|1100|
-all-5055|5055|all 150|1100|
-all-5056|5056|all 150|1100|
-all-5057|5057|all 150|1100|
-all-5058|5058|all 150|1100|
-all-5059|5059|all 150|1100|
-all-5060|5060|all 150|1100|
-all-5061|5061|all 150|1100|
-all-5062|5062|all 150|1100|
-all-5063|5063|all 150|1100|
-all-5064|5064|all 150|1100|
-all-5065|5065|all 150|1100|
-all-5066|5066|all 150|1100|
-all-5067|5067|all 150|1100|
-all-5068|5068|all 150|1100|
-all-5069|5069|all 150|1100|
-all-5070|5070|all 150|1100|
-all-5071|5071|all 150|1100|
-all-5072|5072|all 150|1100|
-all-5073|5073|all 150|1100|
-all-5074|5074|all 150|1100|
-all-5075|5075|all 150|1100|
-all-5076|5076|all 150|1100|
-all-5077|5077|all 150|1100|
-all-5078|5078|all 150|1100|
-all-5079|5079|all 150|1100|
-all-5080|5080|all 150|1100|
-all-5081|5081|all 150|1100|
-all-5082|5082|all 150|1100|
-all-5083|5083|all 150|1100|
-all-5084|5084|all 150|1100|
-all-5085|5085|all 150|1100|
-all-5086|5086|all 150|1100|
-all-5087|5087|all 150|1100|
-all-5088|5088|all 150|1100|
-all-5089|5089|all 150|1100|
-all-5090|5090|all 150|1100|
-all-5091|5091|all 150|1100|
-all-5092|5092|all 150|1100|
-all-5093|5093|all 150|1100|
-all-5094|5094|all 150|1100|
-all-5095|5095|all 150|1100|
-all-5096|5096|all 150|1100|
-all-5097|5097|all 150|1100|
-all-5098|5098|all 150|1100|
-all-5099|5099|all 150|1100|
-all-5100|5100|all 150|1100|
-med-3721|m3721|all 150|1100|
-med-3722|m3722|all 150|1100|
-med-3723|m3723|all 150|1100|
-med-3724|m3724|all 150|1100|
-med-3725|m3725|all 150|1100|
-med-3726|m3726|all 150|1100|
-med-3727|m3727|all 150|1100|
-med-3728|m3728|all 150|1100|
-med-3729|m3729|all 150|1100|
-med-3730|m3730|all 150|1100|
-med-3731|m3731|all 150|1100|
-med-3732|m3732|all 150|1100|
-med-3733|m3733|all 150|1100|
-med-3734|m3734|all 150|1100|
-med-3735|m3735|all 150|1100|
-med-3736|m3736|all 150|1100|
-med-3737|m3737|all 150|1100|
-med-3738|m3738|all 150|1100|
-med-3739|m3739|all 150|1100|
-med-3740|m3740|all 150|1100|
+# Hardmode baseline: 5 independent RNG repetitions of each of 4 completed bridges; enemies enabled.
+hardmode-303-bridge-1|303-bridge|from 180 303-bridge hardmode 1|1100|
+hardmode-310-bridge-1|310-bridge|from 180 310-bridge hardmode 1|1100|
+hardmode-612-bridge-1|612-bridge|from 180 612-bridge hardmode 1|1100|
+hardmode-613-bridge-1|613-bridge|from 180 613-bridge hardmode 1|1100|
+hardmode-303-bridge-2|303-bridge|from 180 303-bridge hardmode 2|1100|
+hardmode-310-bridge-2|310-bridge|from 180 310-bridge hardmode 2|1100|
+hardmode-612-bridge-2|612-bridge|from 180 612-bridge hardmode 2|1100|
+hardmode-613-bridge-2|613-bridge|from 180 613-bridge hardmode 2|1100|
+hardmode-303-bridge-3|303-bridge|from 180 303-bridge hardmode 3|1100|
+hardmode-310-bridge-3|310-bridge|from 180 310-bridge hardmode 3|1100|
+hardmode-612-bridge-3|612-bridge|from 180 612-bridge hardmode 3|1100|
+hardmode-613-bridge-3|613-bridge|from 180 613-bridge hardmode 3|1100|
+hardmode-303-bridge-4|303-bridge|from 180 303-bridge hardmode 4|1100|
+hardmode-310-bridge-4|310-bridge|from 180 310-bridge hardmode 4|1100|
+hardmode-612-bridge-4|612-bridge|from 180 612-bridge hardmode 4|1100|
+hardmode-613-bridge-4|613-bridge|from 180 613-bridge hardmode 4|1100|
+hardmode-303-bridge-5|303-bridge|from 180 303-bridge hardmode 5|1100|
+hardmode-310-bridge-5|310-bridge|from 180 310-bridge hardmode 5|1100|
+hardmode-612-bridge-5|612-bridge|from 180 612-bridge hardmode 5|1100|
+hardmode-613-bridge-5|613-bridge|from 180 613-bridge hardmode 5|1100|

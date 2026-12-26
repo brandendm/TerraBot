@@ -279,6 +279,37 @@ namespace TerraBot
             if (a.Contains("ff")) { UI.FastForward.Speed = 4; try { new Terraria.Graphics.Light.TileLightScanner().GetTileLight(p.position.ToTileCoordinates().X, (int)Main.rockLayer + 50, out var lv); Console.WriteLine("min at light underground " + lv); } catch (Exception e) { Console.WriteLine("min at light " + e.Message); } }
             uint g0 = Main.GameUpdateCount;
             if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3]=="hardmode")
+            {
+                // Fixture only: the finished bridge predates the Wall. Set the requested
+                // Hardmode flag and put its guaranteed hammer drop in the world, not the bag.
+                // No other gear, materials, enemies, ore tiles or altars are supplied.
+                if(bp.Job is not HellRun h || F(h,"done").GetValue(h)==null)
+                    throw new Exception("hardmode requires a completed bridge checkpoint");
+                Main.hardMode=true;
+                int rep=a.Length>4?int.Parse(a[4]):1;
+                Main.rand=new Terraria.Utilities.UnifiedRandom(rep*7919+13);
+                if(Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
+                    Item.NewItem(new Terraria.DataStructures.EntitySource_Misc("Post-Wall checkpoint loot"),p.Hitbox,ItemID.Pwnhammer);
+                bp.Start(new ColumnGoal(Runner.Where(p).X,100000));
+                bp.Gear=null;
+                var route=new Hardmode(); bp.Job=route;
+                Runner.ThinkTicks=1f/2600f;
+                var phases=new Dictionary<Hardmode.Stage,int>();
+                var clock=Stopwatch.StartNew();
+                int frames=0,start=errs;
+                while(frames<limit&&!p.dead&&!route.Finished&&bp.Mode==BotMode.Running&&errs==start&&clock.Elapsed.TotalSeconds<1000)
+                {
+                    var stage=route.Current;
+                    Tick(); frames++;
+                    phases[stage]=phases.GetValueOrDefault(stage)+1;
+                    if(frames%3600==0)Console.WriteLine($" {frames/3600}min at {Runner.Where(p)} hp {p.statLife} stage {route.Current} {bp.Doing}");
+                }
+                string cause=BotLog.Recent.LastOrDefault(x=>x.StartsWith("died at"))??(route.Failure??(route.Succeeded?"complete":errs>start?"harness error":p.dead?"death":frames>=limit?"game time limit":clock.Elapsed.TotalSeconds>=1000?"wall clock limit":"stopped"));
+                string stages=string.Join(",",Enum.GetValues<Hardmode.Stage>().Where(k=>k!=Hardmode.Stage.Complete).Select(k=>$"{k}:{phases.GetValueOrDefault(k)}:{(route.CompletedAt.ContainsKey(k)?1:0)}"));
+                Console.WriteLine($"RESULT HARDMODE {a[2]} rep={rep} win={route.Succeeded} stage={route.Current} ticks={frames} active={route.ActiveTicks} stages={stages} altars={route.Altars} hp={p.statLife} def={p.statDefense} deaths={bp.Runner.Deaths} errs={errs-start} real={clock.Elapsed.TotalSeconds:0.0}s reason={cause} doing={route.Doing}");
+                return;
+            }
             if(a[0]=="from" && a.Length>3 && a[3]=="measure")
             {
                 bool removed=HellRun.HasDoll(p);
