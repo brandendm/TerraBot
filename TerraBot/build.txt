@@ -1,6 +1,6 @@
 displayName = TerraBot
 author = Branden
-version = 0.12.0
+version = 0.13.0
 side = Client
 buildIgnore = *.csproj, *.md, *.sln, *.user, bin\*, obj\*, .vs\*, *.md
 includeSource = false

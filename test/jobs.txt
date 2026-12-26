@@ -1,57 +1,73 @@
-# tuner 5 and exam against 0.12.0
-base-0|303-hell|moments LIB 20 2 0 8|1500||
-base-1|303-hell|moments LIB 20 2 2 8|1500||
-base-2|303-hell|moments LIB 20 2 4 8|1500||
-base-3|303-hell|moments LIB 20 2 6 8|1500||
-drink35-0|303-hell|moments LIB 20 2 0 8|1500|Drink=0.35|
-drink35-1|303-hell|moments LIB 20 2 2 8|1500|Drink=0.35|
-drink35-2|303-hell|moments LIB 20 2 4 8|1500|Drink=0.35|
-drink35-3|303-hell|moments LIB 20 2 6 8|1500|Drink=0.35|
-drink65-0|303-hell|moments LIB 20 2 0 8|1500|Drink=0.65|
-drink65-1|303-hell|moments LIB 20 2 2 8|1500|Drink=0.65|
-drink65-2|303-hell|moments LIB 20 2 4 8|1500|Drink=0.65|
-drink65-3|303-hell|moments LIB 20 2 6 8|1500|Drink=0.65|
-web0-0|303-hell|moments LIB 20 2 0 8|1500|Web=0|
-web0-1|303-hell|moments LIB 20 2 2 8|1500|Web=0|
-web0-2|303-hell|moments LIB 20 2 4 8|1500|Web=0|
-web0-3|303-hell|moments LIB 20 2 6 8|1500|Web=0|
-nest0-0|303-hell|moments LIB 20 2 0 8|1500|Nest=0|
-nest0-1|303-hell|moments LIB 20 2 2 8|1500|Nest=0|
-nest0-2|303-hell|moments LIB 20 2 4 8|1500|Nest=0|
-nest0-3|303-hell|moments LIB 20 2 6 8|1500|Nest=0|
-nest100-0|303-hell|moments LIB 20 2 0 8|1500|Nest=100|
-nest100-1|303-hell|moments LIB 20 2 2 8|1500|Nest=100|
-nest100-2|303-hell|moments LIB 20 2 4 8|1500|Nest=100|
-nest100-3|303-hell|moments LIB 20 2 6 8|1500|Nest=100|
-sand0-0|303-hell|moments LIB 20 2 0 8|1500|Sand=0|
-sand0-1|303-hell|moments LIB 20 2 2 8|1500|Sand=0|
-sand0-2|303-hell|moments LIB 20 2 4 8|1500|Sand=0|
-sand0-3|303-hell|moments LIB 20 2 6 8|1500|Sand=0|
-heal80-0|303-hell|moments LIB 20 2 0 8|1500|HealAt=80|
-heal80-1|303-hell|moments LIB 20 2 2 8|1500|HealAt=80|
-heal80-2|303-hell|moments LIB 20 2 4 8|1500|HealAt=80|
-heal80-3|303-hell|moments LIB 20 2 6 8|1500|HealAt=80|
-heal140-0|303-hell|moments LIB 20 2 0 8|1500|HealAt=140;HealTo=180|
-heal140-1|303-hell|moments LIB 20 2 2 8|1500|HealAt=140;HealTo=180|
-heal140-2|303-hell|moments LIB 20 2 4 8|1500|HealAt=140;HealTo=180|
-heal140-3|303-hell|moments LIB 20 2 6 8|1500|HealAt=140;HealTo=180|
-open0-0|303-hell|moments LIB 20 2 0 8|1500|Open=0|
-open0-1|303-hell|moments LIB 20 2 2 8|1500|Open=0|
-open0-2|303-hell|moments LIB 20 2 4 8|1500|Open=0|
-open0-3|303-hell|moments LIB 20 2 6 8|1500|Open=0|
-look70-0|303-hell|moments LIB 20 2 0 8|1500|Look=70|
-look70-1|303-hell|moments LIB 20 2 2 8|1500|Look=70|
-look70-2|303-hell|moments LIB 20 2 4 8|1500|Look=70|
-look70-3|303-hell|moments LIB 20 2 6 8|1500|Look=70|
-look130-0|303-hell|moments LIB 20 2 0 8|1500|Look=130|
-look130-1|303-hell|moments LIB 20 2 2 8|1500|Look=130|
-look130-2|303-hell|moments LIB 20 2 4 8|1500|Look=130|
-look130-3|303-hell|moments LIB 20 2 6 8|1500|Look=130|
-xnew-0|303-hell|moments LIB 20 3 1 8|1500||
-xnew-1|303-hell|moments LIB 20 3 3 8|1500||
-xnew-2|303-hell|moments LIB 20 3 5 8|1500||
-xnew-3|303-hell|moments LIB 20 3 7 8|1500||
-xold-0|303-hell|moments LIB 20 3 1 8|1500|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
-xold-1|303-hell|moments LIB 20 3 3 8|1500|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
-xold-2|303-hell|moments LIB 20 3 5 8|1500|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
-xold-3|303-hell|moments LIB 20 3 7 8|1500|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+# 0.13.0 against 0.12.0 in full games
+new-5701|5701|all 150|1100||
+old-5701|5701|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5702|5702|all 150|1100||
+old-5702|5702|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5703|5703|all 150|1100||
+old-5703|5703|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5704|5704|all 150|1100||
+old-5704|5704|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5705|5705|all 150|1100||
+old-5705|5705|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5706|5706|all 150|1100||
+old-5706|5706|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5707|5707|all 150|1100||
+old-5707|5707|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5708|5708|all 150|1100||
+old-5708|5708|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5709|5709|all 150|1100||
+old-5709|5709|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5710|5710|all 150|1100||
+old-5710|5710|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5711|5711|all 150|1100||
+old-5711|5711|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5712|5712|all 150|1100||
+old-5712|5712|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5713|5713|all 150|1100||
+old-5713|5713|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5714|5714|all 150|1100||
+old-5714|5714|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5715|5715|all 150|1100||
+old-5715|5715|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5716|5716|all 150|1100||
+old-5716|5716|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5717|5717|all 150|1100||
+old-5717|5717|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5718|5718|all 150|1100||
+old-5718|5718|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5719|5719|all 150|1100||
+old-5719|5719|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5720|5720|all 150|1100||
+old-5720|5720|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5721|5721|all 150|1100||
+old-5721|5721|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5722|5722|all 150|1100||
+old-5722|5722|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5723|5723|all 150|1100||
+old-5723|5723|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5724|5724|all 150|1100||
+old-5724|5724|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5725|5725|all 150|1100||
+old-5725|5725|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5726|5726|all 150|1100||
+old-5726|5726|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5727|5727|all 150|1100||
+old-5727|5727|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5728|5728|all 150|1100||
+old-5728|5728|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5729|5729|all 150|1100||
+old-5729|5729|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5730|5730|all 150|1100||
+old-5730|5730|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5731|5731|all 150|1100||
+old-5731|5731|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5732|5732|all 150|1100||
+old-5732|5732|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5733|5733|all 150|1100||
+old-5733|5733|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5734|5734|all 150|1100||
+old-5734|5734|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5735|5735|all 150|1100||
+old-5735|5735|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
+new-5736|5736|all 150|1100||
+old-5736|5736|all 150|1100|Point=0;Aim=0;Plans=0;Nest=0;Web=0;Sand=0|
