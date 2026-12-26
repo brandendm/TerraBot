@@ -213,6 +213,7 @@ namespace TerraBot.Core
 
         int hotRow, hotTicks;
         /// <summary>When it last stood on something burning.</summary>
+        static readonly int[] awayLeft = { -1, 1 }, awayRight = { 1, -1 };
         public uint LastHot;
         static bool Hot(int x, int y) => Grid.InBounds(x, y) && Grid.Solid(x, y) && Terraria.ID.TileID.Sets.TouchDamageHot[Main.tile[x, y].TileType];
         /// <summary>Standing on hellstone burns a life away in seconds. Hop, and put plain blocks between it and the feet.</summary>
@@ -228,7 +229,7 @@ namespace TerraBot.Core
             // Cool ground a few steps away is quicker than building, and the only way out when building doesn't work.
             int walk = 0, far = hotTicks < 60 * 7 - 100 ? 30 : 5;
             for (int k = 1; k <= far && walk == 0; k++)
-                foreach (int d in new[] { 1, -1 })
+                foreach (int d in Tune.HotFight > 0f && Fighter.Nearest is NPC foe && foe.Center.X > p.Center.X ? awayLeft : awayRight)
                 {
                     bool ok = true;
                     for (int q = 1; q <= k && ok; q++) ok = !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 1) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 2) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y) && !Grid.BadLiquid(s.X + (d > 0 ? q + 1 : -q), s.Y + 1);
@@ -263,7 +264,7 @@ namespace TerraBot.Core
 
             Trail();
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
-            if (HotFeet(ref io)) { Doing = "off the hot floor"; wasInterrupted = true; return io; }
+            if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;

@@ -61,12 +61,14 @@ namespace TerraBot.Core
         public NPC Nearest { get; private set; }
         /// <summary>How many enemies are close enough to matter.</summary>
         public int Crowd { get; private set; }
+        /// <summary>Of those within sight, how many come straight through walls.</summary>
+        public int Diggers { get; private set; }
         public float NearestDistance { get; private set; } = float.MaxValue;
 
         public void Look4Threats(Player p)
         {
             threats.Clear();
-            boss = false;
+            boss = false; Diggers = 0;
             Nearest = null; NearestDistance = float.MaxValue; Crowd = 0;
             foreach (NPC n in Main.ActiveNPCs)
             {
@@ -75,6 +77,7 @@ namespace TerraBot.Core
                 boss |= n.boss;
                 if (d > (n.boss ? 1100f : LongShots ? 800f : 700f)) continue;
                 if (d < 500f) Crowd++;
+                if (n.noTileCollide || n.aiStyle == NPCAIStyleID.Worm) Diggers++;
                 if (!n.dontTakeDamage && d < NearestDistance) { NearestDistance = d; Nearest = n; }
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
                 bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);

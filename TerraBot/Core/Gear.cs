@@ -338,6 +338,7 @@ namespace TerraBot.Core
                 bool dark = SitOutNights && !Main.dayTime && Main.time < 28000 && p.position.Y / 16f < Main.worldSurface;
                 if ((!dark && hp > Math.Min(f.NearestDistance > 220f ? 0.6f : 0.45f, Tune.HealAt / p.statLifeMax2)) || p.velocity.Y != 0f || p.wet || Pack.FillerCount(p) < 9 || Main.GameUpdateCount < noBlocks) return false;
                 if (f.NearestDistance < 70f) return false;         // too late to build, dodge first
+                if (Tune.Open > 0f && f.Diggers > 0) return false;   // walls keep no worm out, they only keep it in
                 Spot s = Runner.Where(p);
                 for (int x = s.X - 1; x <= s.X + 2; x++) for (int y = s.Y - 3; y <= s.Y + 1; y++) if (Grid.Hurts(x, y)) return false;
                 for (int x = s.X - 6; x <= s.X + 7; x++) for (int y = s.Y - 7; y <= s.Y + 3; y++) if (Grid.InBounds(x, y) && Grid.BadLiquid(x, y)) return false;   // lava finds its way in
@@ -359,7 +360,7 @@ namespace TerraBot.Core
             if (p.statLife > best) best = p.statLife;
             else if (p.statLife < best - 4) { if (closed) lost += best - p.statLife; best = p.statLife; }
             bool leaky = lost > 25;
-            bool broken = p.wet || leaky || open > 60 * (int)Tune.BoxTime || Pack.FillerCount(p) == 0 && !closed;
+            bool broken = p.wet || leaky || Tune.Open > 0f && !night && f.Diggers > 0 || open > 60 * (int)Tune.BoxTime || Pack.FillerCount(p) == 0 && !closed;
             bool enough = night ? Main.dayTime && hp > 0.6f : hp > (full ? 0.92f : Math.Min(0.85f, Tune.HealTo / p.statLifeMax2)) || ticks > 60 * 120;
             if (enough || broken)
             {

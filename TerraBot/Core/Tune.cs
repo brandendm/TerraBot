@@ -46,9 +46,11 @@ namespace TerraBot.Core
         /// <summary>1 knows how worms, bats and slimes move, 0 guesses the same for all.</summary>
         public static float Models = 1f;
         /// <summary>How many ticks ahead a dodge is weighed, and how long it sticks to one.</summary>
-        public static float Look = 48f, Commit = 9f;
+        public static float Look = 100f, Commit = 9f;
         /// <summary>Seconds of walking and digging a bit of ore or a pot is worth. 0 finds out the hard way.</summary>
         public static float Weigh = 9f;
+        /// <summary>1 doesn't wall itself in with a worm around. 1 keeps shooting while it gets off hot ground, and walks away from whatever is there.</summary>
+        public static float Open = 1f, HotFight = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;
