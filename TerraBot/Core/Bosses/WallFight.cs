@@ -103,7 +103,7 @@ namespace TerraBot.Core.Bosses
         public List<int> Avoid=new();
         public int Lip=>launch;
         public int Span=10, Reach=110;
-        int launch, floor; readonly int[] lipTicks=new int[7];
+        int launch, floor, lipWait; readonly int[] lipTicks=new int[7];
         bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
@@ -163,7 +163,7 @@ namespace TerraBot.Core.Bosses
                         for(;i<=span;i++)
                             if(!Shaft(a-i*Direction,y))break;
                         if(i<=span)continue;
-                        launch=a; floor=y;
+                        launch=a; floor=y; lipWait=0; Array.Clear(lipTicks,0,lipTicks.Length);
                         BotLog.Write($"Lava lip {launch},{floor}",true);
                         break;
                     }
@@ -175,6 +175,7 @@ namespace TerraBot.Core.Bosses
             float mark=launch*16+8;
             if(Math.Abs(mark-p.Center.X)>5 || Math.Abs(p.velocity.X)>0.4f || p.velocity.Y!=0)
             {
+                if(++lipWait>900){BotLog.Write($"can't get to the lip at {launch}, looking for another");Avoid.Add(launch);launch=lipWait=0;return default;}
                 // A step in the deck on the way there.
                 bool step=Math.Abs(mark-p.Center.X)>20 && Math.Abs(p.velocity.X)<0.1f;
                 return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow), Jump=p.velocity.Y==0?step && p.releaseJump:p.jump>0 };

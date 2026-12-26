@@ -150,8 +150,9 @@ namespace TerraBot.Core
                 case Phase.Bench:
                     Doing = "setting up a workbench";
                     if (phaseTicks > 900) { Go(Phase.Done); break; }
-                    if (Core.Pack.Slot(p, IsBench) < 0 && !Make(p, r => IsBench(r.createItem))) { Go(Phase.Done); break; }
+                    // Look first: the one just put down is not in the bag any more, and making another eats the wood for the arrows.
                     if (FindBench(here) is Point b) { bench = b; Go(Phase.Craft); break; }
+                    if (Core.Pack.Slot(p, IsBench) < 0 && !Make(p, r => IsBench(r.createItem))) { Go(Phase.Done); break; }
                     if (!ground) break;
                     if (BenchSpot(here) is Point at)
                     {

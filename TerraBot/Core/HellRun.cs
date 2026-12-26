@@ -75,7 +75,7 @@ namespace TerraBot.Core
         Camp camp; bool camped;
         int launchFails; bool launchEnd;
         int errands, roof, planned, paceTicks, paceX, paceWas;
-        readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endTotal;
+        readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
@@ -338,10 +338,19 @@ namespace TerraBot.Core
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
                 int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : (launchFails == 0 ? here.X < Main.maxTilesX / 2 : launchEnd) ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
-                if (here.X != endX) { endX = here.X; endTicks = 0; } else endTicks++;
+                if (Math.Abs(here.X - endX) > 3) { endX = here.X; endTicks = 0; } else endTicks++;
                 if (Math.Abs(here.X - end) < 60) endTotal++;
                 // Something in the way at the very end (lava, a house): from here is fine too.
                 bool closeEnough = p.velocity.Y == 0f && Math.Abs(here.X - end) < 60 && (endTicks > 60 * 5 || endTotal > 60 * 40);
+                // A step too high to hop: let the planner find the way.
+                if (Math.Abs(here.X - end) >= 60 && endTicks > 60 * 4) endPlan = 60 * 20;
+                if (endPlan > 0 && Math.Abs(here.X - end) > 4)
+                {
+                    endPlan--; int goalX = Math.Clamp(end, Math.Min(done.From, done.To) + 4, Math.Max(done.From, done.To) - 4);
+                    if (legs.Want is not SpotGoal eg || legs.Finished || eg.Target.X != goalX) legs.Begin(new SpotGoal(goalX, done.DeckAt(goalX) - 1, 2));
+                    if (endPlan == 0) legs.Forget();
+                    return legs.Tick(p);
+                }
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = endTotal = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
