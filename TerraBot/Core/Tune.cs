@@ -25,7 +25,7 @@ namespace TerraBot.Core
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
         public static float Bed = 0f;
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>
-        public static float Lead = 0f, Slack = 110f;
+        public static float Bow = 1f, Lead = 0f, Slack = 110f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }

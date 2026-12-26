@@ -95,7 +95,7 @@ namespace TerraBot.Core.Bosses
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
         }
-        int launch, floor;
+        int launch, floor; readonly int[] lipTicks=new int[6];
         bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
@@ -135,6 +135,7 @@ namespace TerraBot.Core.Bosses
             if(slot<0){End("missing doll");return default;}
             if(!NPC.AnyNPCs(NPCID.Guide)){End("missing Guide");return default;}
             int x=(int)(p.Center.X/16), y=(int)Math.Round(p.Bottom.Y/16);
+            if(Deck!=null && y-Deck.DeckAt(x)>8 && p.velocity.Y==0){End("off the bridge");return default;}
             if(launch==0)
             {
                 Doing="looking for lava";
@@ -158,11 +159,16 @@ namespace TerraBot.Core.Bosses
             }
             float mark=launch*16+8;
             if(Math.Abs(mark-p.Center.X)>5 || Math.Abs(p.velocity.X)>0.4f || p.velocity.Y!=0)
-                return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow) };
+            {
+                // A step in the deck on the way there.
+                bool step=Math.Abs(mark-p.Center.X)>20 && Math.Abs(p.velocity.X)<0.1f;
+                return new Inputs { Dir=Steer.To(p.Center.X,p.velocity.X,mark,stats.Slow), Jump=p.velocity.Y==0?step && p.releaseJump:p.jump>0 };
+            }
             for(int i=5;i>0;i--)
             {
                 int a=launch-Direction*i;
-                if(!Grid.Blocks(a,floor))continue;
+                if(!Grid.Blocks(a,floor) || lipTicks[i]>200)continue;   // some won't budge, the rest is wide enough
+                lipTicks[i]++;
                 Doing=$"opening lip {a}";
                 return new Inputs {Aim=new Vector2(a*16+8,floor*16+8), Use=Pack.Hold(p,Pack.BestPick(p))};
             }
@@ -215,7 +221,9 @@ namespace TerraBot.Core.Bosses
         {
             var f=Current;
             var p=Player;
-            if(f==null || p.itemAnimation>0 || p.reuseDelay>0)return true;
+            if(f==null)return true;
+            // A held button starts the next bow shot in the very tick the last one ends, before this gets a say. Let go first.
+            if(p.itemAnimation>0 || p.reuseDelay>0){p.controlUseItem=false;return true;}
             var wall=f.Observe(p);
             if(wall==null)return true;
             float behind=(p.Center.X-wall.Center.X)*f.Direction;
@@ -244,7 +252,7 @@ namespace TerraBot.Core.Bosses
             else
             {
                 slot=Pack.BowSlot(p);
-                if(slot<0 || Tune.Lead>0f && f.Weapon==ItemID.Dynamite && Pack.Slot(p,i=>i.type==f.Weapon)>=0 && behind>330 && behind<maxGap+60){p.controlUseItem=false;return true;}   // a bow shot now would cost the next throw
+                if(slot<0 || Tune.Bow<=0f && f.Weapon==ItemID.Dynamite && Pack.Slot(p,i=>i.type==f.Weapon)>=0 && behind>330 && behind<maxGap+60){p.controlUseItem=false;return true;}   // a bow shot now would cost the next throw
                 NPC target=wall;
                 foreach(var n in Main.ActiveNPCs)
                     if(n.type==NPCID.WallofFleshEye && Math.Abs(n.Center.X-p.Center.X)<Main.screenWidth/2 &&

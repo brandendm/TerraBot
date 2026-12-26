@@ -84,7 +84,7 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.HashSet<Point> no = new();
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
-        public bool AllowShelter => Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45;
+        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45);
 
         /// <summary>Stuck for too long: try a bit to the side.</summary>
         public void GiveUp()
@@ -283,7 +283,7 @@ namespace TerraBot.Core
                 Doing = "getting ready for the Wall";
                 int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : here.X < Main.maxTilesX / 2 ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
                 if (Math.Abs(here.X - end) > 4) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
-                if (p.statLife < p.statLifeMax2 * 0.9f && ++resting < 60 * 60) return default;
+                if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = 0; fights++;
                 Fight = Bosses.WallFight.Create(p, done);
                 return default;
