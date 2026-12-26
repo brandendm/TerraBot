@@ -351,6 +351,8 @@ namespace TerraBot.Core
             }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
+                // Dynamite falls straight through the windows, so they are bricked up first.
+                if (closing < 60 * 100 && Brick(p, here, stats, out Inputs brick)) { closing++; return brick; }
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
                 int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : (launchFails == 0 ? here.X < Main.maxTilesX / 2 : launchEnd) ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
@@ -369,7 +371,7 @@ namespace TerraBot.Core
                 }
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
-                resting = endTotal = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
+                resting = endTotal = closing = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
                 Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420;
                 return default;
             }
@@ -582,6 +584,26 @@ namespace TerraBot.Core
             }
             io.Aim = new Vector2(next * 16 + 8, deck * 16 + 8);
             io.Use = Pack.Hold(p, Grid.Blocks(next, deck) ? Pack.BestPick(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms));
+            return true;
+        }
+
+        int closing;
+        /// <summary>Every bit of platform in the deck becomes a block again.</summary>
+        bool Brick(Player p, Spot here, in MoveStats stats, out Inputs io)
+        {
+            io = default; windowAt = 0; windowDone = false;
+            if (Pack.FillerCount(p) < 20) return false;
+            Doing = "bricking up the windows";
+            if (Mend(p, here, ref io)) { Doing = "bricking up the windows"; return true; }
+            int x = 0;
+            for (int c = Math.Min(done.From, done.To) + 2; c < Math.Max(done.From, done.To) - 1; c++)
+                if (Grid.Platform(c, done.DeckAt(c)) && (x == 0 || Math.Abs(c - here.X) < Math.Abs(x - here.X))) x = c;
+            if (x == 0) { if (closing > 0) BotLog.Write($"windows bricked up in {closing / 60}s"); closing = 60 * 100; return false; }
+            // From the side, on something solid.
+            int side = here.X <= x ? -1 : 1, stand = side < 0 ? x - 3 : x + 2;
+            float to = Steer.ColumnX(stand);
+            if (Math.Abs(p.position.X - to) > 10f || p.velocity.Y != 0f) { io.Dir = Steer.To(p.position.X, p.velocity.X, to, stats.Slow); io.Jump = Hop(p, here, io.Dir); return true; }
+            if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(x * 16 + 8, done.DeckAt(x) * 16 + 8); io.Use = true; }
             return true;
         }
 
