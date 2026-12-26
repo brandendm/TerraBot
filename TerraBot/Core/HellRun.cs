@@ -383,6 +383,8 @@ namespace TerraBot.Core
             foreach (NPC n in Main.ActiveNPCs)
                 if (n.type == NPCID.VoodooDemon && ticks - lastSay > 1200 && Vector2.Distance(n.Center, p.Center) < 900f)
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : Ready ? "over lava, and that will do" : "over lava, holding fire")}", true); }
+            var patch = new Inputs();
+            if (Mend(p, here, ref patch)) return patch;
             if (Window(p, here, stats, out Inputs window)) return window;
             // Keep sweeping to turn over spawns. Follow visible carriers until
             // they reach the deck. Never chase one past the end of the bridge.
@@ -415,7 +417,7 @@ namespace TerraBot.Core
             }
             else if (++paceTicks >= 60 * 15)
             {
-                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge, deck {done.DeckAt(here.X)}, going {(walk > 0 ? "right" : "left")}"); if (Math.Abs(here.X - paceWas) < 25) BotLog.Map("again no progress on the bridge", here.X, here.Y, 16, 12); paceWas = here.X; }
+                if (Math.Abs(here.X - paceX) < 25) { planned = 60 * 60; walk = hi - here.X > here.X - lo ? 1 : -1; BotLog.Write($"not getting anywhere at {here}, planning a route along the bridge, deck {done.DeckAt(here.X)}, going {(walk > 0 ? "right" : "left")}"); if (Math.Abs(here.X - paceWas) < 25) BotLog.Map("again no progress on the bridge", here.X, here.Y, 16, 12); paceWas = here.X; }
                 paceTicks = 0; paceX = here.X;
             }
             // One that can't be reached (under the deck, inside a house) is not worth the rest of the day.
@@ -446,7 +448,41 @@ namespace TerraBot.Core
             return io;
         }
 
+        /// <summary>The finished deck. The route planner may not dig through it.</summary>
+        public static bool Deck(int x, int y)
+        {
+            if (Main.gameMenu || !Main.LocalPlayer.active || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is not HellRun { done: { } b }) return false;
+            return x > Math.Min(b.From, b.To) && x < Math.Max(b.From, b.To) && y == b.DeckAt(x);
+        }
+
+        /// <summary>Holes in the deck within reach. Falling through one costs minutes, during the Wall it costs the fight.</summary>
+        bool Mend(Player p, Spot here, ref Inputs io)
+        {
+            if (p.velocity.Y != 0f || !OnDeck(done, here) || p.itemAnimation > 0 && p.HeldItem.createTile < 0) return false;
+            int slot = Pack.FillerSlot(p);
+            if (slot < 0) return false;
+            for (int k = -4; k <= 5; k++)
+            {
+                int x = here.X + k, y = done.DeckAt(x);
+                if (windowAt > 0 && !windowDone && x >= windowAt && x < windowAt + Pane) continue;   // that one is on purpose
+                if (x <= Math.Min(done.From, done.To) + 1 || x >= Math.Max(done.From, done.To) - 1 || Math.Abs(y - here.Y - 1) > 3) continue;
+                if (Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType] || Main.tile[x, y].LiquidAmount > 0 && Main.tile[x, y].LiquidType != LiquidID.Water) continue;
+                if (!Grid.Support(x - 1, y) && !Grid.Support(x + 1, y) && !Grid.Solid(x, y + 1)) continue;
+                if (x >= here.X && x <= here.X + 1 && p.Bottom.Y > y * 16 + 1) continue;
+                if (mend != x) { mend = x; mendTicks = 0; }
+                if (++mendTicks > 90) continue;
+                Doing = "mending the bridge";
+                if (Pack.Hold(p, slot)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; }
+                return true;
+            }
+            return false;
+        }
+        int mend, mendTicks;
+        /// <summary>Close under the deck, wanting up.</summary>
+        bool Pinned(NPC n) { float gap = n.position.Y - (done.DeckAt((int)(n.Center.X / 16f)) + 1) * 16f; return gap > -20f && gap < 70f; }
+
         const int Pane = 8;
+        readonly System.Collections.Generic.List<int> blind = new(); int noShot;
         int windowAt, windowTicks, windowRest; bool windowDone;
         /// <summary>
         /// A Voodoo Demon that got under the bridge can't come up and can't be hit. So eight blocks of the deck become platforms:
@@ -460,11 +496,21 @@ namespace TerraBot.Core
             if (OnDeck(done, here))
                 foreach (NPC n in Main.ActiveNPCs)
                     if (n.type == NPCID.VoodooDemon && Math.Abs(n.Center.X - p.Center.X) < Main.screenWidth / 2 && n.Center.Y > p.Bottom.Y + 8f && n.Center.Y - p.Center.Y < Main.screenHeight / 2) { below = n; break; }
-            if (below == null) { windowTicks = 0; return false; }
-            if (++windowTicks > 60 * 90) { windowTicks = 0; windowRest = 60 * 60; return false; }
+            if (below == null) { windowTicks = 0; noShot = 0; return false; }
+            void Leave()
+            {
+                // It follows from below. Far enough away the game lets go of it, and a new one can come.
+                BotLog.Write("can't get at that Voodoo Demon, leaving it", true);
+                windowTicks = noShot = 0; windowRest = 60 * 60 * 3; blind.Clear(); windowAt = 0;
+                walk = here.X - Math.Min(done.From, done.To) > Math.Abs(done.To - done.From) / 2 ? -1 : 1; planned = 60 * 60; following = 60 * 25 + 1; givenUp = -60 * 60 * 2; legs.Forget();
+            }
+            if (++windowTicks > 60 * 240) { Leave(); return false; }
+            if (windowDone && Collision.CanHitLine(p.position, p.width, p.height, below.position, below.width, below.height)) noShot = Math.Max(0, noShot - 20);
+            else if (windowDone && ++noShot > (Pinned(below) && Math.Abs(below.Center.X / 16f - windowAt - Pane / 2) > 9 ? 60 * 8 : 60 * 35)) { noShot = 0; blind.Add(windowAt); windowAt = 0; if (blind.Count >= 6) { Leave(); return false; } }
             bool Fits(int x)
             {
                 int y = done.DeckAt(x);
+                foreach (int o in blind) if (Math.Abs(o - x) < Pane) return false;
                 if (x < Math.Min(done.From, done.To) + 12 || x + Pane > Math.Max(done.From, done.To) - 12) return false;
                 for (int k = -1; k <= Pane; k++)
                 {
@@ -474,11 +520,13 @@ namespace TerraBot.Core
                 }
                 return true;
             }
-            if (windowAt == 0 || Math.Abs(windowAt - here.X) > 90)
+            if (windowAt == 0 || Math.Abs(windowAt - here.X) > 110)
             {
                 windowAt = 0; windowDone = false;
-                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(here.X + k)) windowAt = here.X + k; else if (Fits(here.X - k)) windowAt = here.X - k; }
-                if (windowAt == 0) { windowRest = 900; return false; }
+                // Right over it: it presses up against the deck and comes through by itself.
+                int over = Pinned(below) ? (int)(below.Center.X / 16f) - Pane / 2 : here.X;
+                for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k)) windowAt = over + k; else if (Fits(over - k)) windowAt = over - k; }
+                if (windowAt == 0) { if (blind.Count > 0) Leave(); else windowRest = 900; return false; }
                 BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
             }
             Doing = "hunting through a window in the bridge";

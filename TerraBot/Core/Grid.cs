@@ -93,7 +93,7 @@ namespace TerraBot.Core
         /// <summary>Ticks needed to mine a tile, or -1 if it can't or shouldn't be mined.</summary>
         public static int DigTicks(int x, int y, int pick, int useTime)
         {
-            if (!InBounds(x, y) || pick <= 0 || Village.Home(x, y)) return -1;
+            if (!InBounds(x, y) || pick <= 0 || Village.Home(x, y) || HellRun.Deck(x, y)) return -1;
             Tile t = Main.tile[x, y];
             int type = t.TileType;
             if (type == TileID.Cobweb) return useTime;
