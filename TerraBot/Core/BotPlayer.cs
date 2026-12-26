@@ -142,6 +142,21 @@ namespace TerraBot.Core
 
         bool burning; int outDir;
         /// <summary>In lava nothing else matters: swim up and to the nearest dry footing.</summary>
+        // The last two seconds, for the log when it ends up in lava.
+        readonly string[] trail = new string[24]; int trailAt;
+        void Trail()
+        {
+            if (Main.GameUpdateCount % 5 != 0) return;
+            Spot s = Runner.Where(Player);
+            trail[trailAt++ % trail.Length] = $"{s.X},{s.Y} v{Player.velocity.X:0.0},{Player.velocity.Y:0.0} {Doing}{(Player.controlJump ? " J" : "")}{(Player.controlDown ? " D" : "")}{(Player.controlLeft ? " <" : Player.controlRight ? " >" : "")}{(Player.immuneTime > 0 ? " hit" : "")}";
+        }
+        string LastSeconds()
+        {
+            string all = "", was = "";
+            for (int i = 0; i < trail.Length; i++) { string t = trail[(trailAt + i) % trail.Length]; if (t == null || t == was) continue; all += " | " + t; was = t; }
+            return all;
+        }
+
         bool LeaveLava(ref Inputs io)
         {
             Player p = Player;
@@ -163,6 +178,7 @@ namespace TerraBot.Core
                     }
                 }
                 BotLog.Map($"in lava while {Doing}, step {Legs.Current?.Kind} {Legs.Current?.From}->{Legs.Current?.To}, v {p.velocity}", s.X, s.Y, 16, 12);
+                BotLog.Write("before the lava:" + LastSeconds());
                 BotLog.Write($"in lava at {s}, life {p.statLife}, swimming {(outDir < 0 ? "left" : outDir > 0 ? "right" : "up")}", true);
             }
             io = new Inputs { Dir = outDir, Jump = p.jump > 0 || p.releaseJump };
@@ -178,6 +194,7 @@ namespace TerraBot.Core
             if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > 400f) Gear = Gear.ForArrows(Player);
             Fighter.Look4Threats(Player);
 
+            Trail();
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;

@@ -59,6 +59,7 @@ namespace TerraBot.Core
             io = new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(column), stats.Slow) };
             if (breathing) return true;
             // Overhead first.
+            if (p.velocity.Y == 0f)   // in the air it would let go of the block it is about to place
             for (int y = here.Y - 3; y >= here.Y - 4; y--)
                 for (int x = column; x <= column + 1; x++)
                     if (Grid.Blocks(x, y))
@@ -71,7 +72,7 @@ namespace TerraBot.Core
             if (filler < 0) { io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return true; }
             bool ready = Pack.Hold(p, filler);
             io.Jump = p.velocity.Y == 0f ? p.releaseJump && ready : p.jump > 0;
-            int below = (int)((p.position.Y + p.height + 1f) / 16f);
+            int below = (int)System.Math.Ceiling((p.position.Y + p.height) / 16f - 0.01f);   // the first row entirely under its feet
             if (p.velocity.Y != 0f && ready)
                 for (int x = column; x <= column + 1; x++)
                     if (!Grid.Blocks(x, below) && (Grid.Blocks(x, below + 1) || Grid.Blocks(x - 1, below) || Grid.Blocks(x + 1, below)) && p.position.Y + p.height <= below * 16)
