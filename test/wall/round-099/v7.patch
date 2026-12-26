@@ -1,0 +1,48 @@
+--- a/TerraBot/Core/Bosses/WallFight.cs
++++ b/TerraBot/Core/Bosses/WallFight.cs
+@@ -329,6 +329,33 @@
+             else if(p.jump>0 || dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump)
+                 p.controlJump=true;
+         }
++        // Estimate the short slide and low arc using the visible deck.
++        // The Wall moves 450/525/645 px over a fuse in its early speed bands.
++        // A straight up-back ray far past the apex wrongly rejects many
++        // viable low lofts; check just the part the stick actually traverses.
++        static float LobRise(Player p,WallFight f,NPC wall,float behind,float hp)
++        {
++            float need=behind-(WallFight.Lead(hp)-Tune.Lead);
++            if(behind<800 || hp<.25f || need<235)return f.Rise;
++            float best=10000, chosen=f.Rise;
++            foreach(var arc in new[]{(Rise:15f,Travel:248f,Apex:3f),(Rise:45f,Travel:285f,Apex:14f),(Rise:65f,Travel:300f,Apex:24f)})
++            {
++                var peak=p.Center+new Vector2(-f.Direction*55,-arc.Apex);
++                var beyond=p.Center+new Vector2(-f.Direction*105,0);
++                if(!Collision.CanHitLine(p.Center,1,1,peak,1,1) ||
++                   !Collision.CanHitLine(peak,1,1,beyond,1,1))continue;
++                int x=(int)((p.Center.X-arc.Travel*f.Direction)/16);
++                int y=(int)(p.Bottom.Y/16);
++                int depth=0;
++                for(;depth<=14;depth++)
++                    if(Grid.InBounds(x,y-2+depth) && Grid.Solid(x,y-2+depth))break;
++                // Avoid paying for a throw directly into an already blasted shaft.
++                // Allow a lower shelf, which can still reach the lower eye.
++                float cost=Math.Abs(need-arc.Travel)+Math.Max(0,depth-4)*10;
++                if(cost<best){best=cost;chosen=arc.Rise;}
++            }
++            return chosen;
++        }
+         public override bool PreItemCheck()
+         {
+             var f=Current;
+@@ -365,9 +392,8 @@
+                 float rise=fuse?f.Rise:145;
+                 // At long range against the still-slow Wall, loft the stick instead
+                 // of stopping it on the deck with a steep downward throw.
+-                if(f.Weapon==ItemID.Dynamite && hp>0.50f && behind>820 &&
+-                    Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
+-                    rise=behind>890?45:15;
++                if(f.Weapon==ItemID.Dynamite)
++                    rise=LobRise(p,f,wall,behind,hp);
+                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
+             }
+             else

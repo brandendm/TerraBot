@@ -16,11 +16,15 @@ sed -i 's/side = Client/side = NoSync/' "$S/TerraBot/build.txt"; sed -i '/Autolo
 cd "$S/TerraBot"; dotnet build -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
 cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/"; echo '["TerraBot"]' > "$OUT/mods/enabled.json"; ls -l "$OUT/mods"
 
-# In matched combat batches build the exact 0.9.7 WallFight against the
-# same copied mod and instrumented harness. Control never ships in the mod.
-if grep -q '|control$' "$HERE/jobs.txt"; then
-  cp "$HERE/wall/Control.txt" "$S/TerraBot/Core/Bosses/WallFight.cs"
-  mkdir -p "$OUT/mods/control"
-  dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
-  cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/control/TerraBot.tmod"
-fi
+# Matched combat controls use the same copied mod and instrumented harness.
+# Keep both historical controllers intact for reproducibility.
+for variant in control control-v2; do
+  if grep -q "|$variant$" "$HERE/jobs.txt"; then
+    stock=Control.txt
+    [ "$variant" != control-v2 ] || stock=ControlV2.txt
+    cp "$HERE/wall/$stock" "$S/TerraBot/Core/Bosses/WallFight.cs"
+    mkdir -p "$OUT/mods/$variant"
+    dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+    cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/$variant/TerraBot.tmod"
+  fi
+done

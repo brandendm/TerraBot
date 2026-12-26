@@ -4,7 +4,7 @@
 export HERE=$(cd "$(dirname "$0")" && pwd) TML=${TML:-$HOME/tml} OUT=${OUT:-$HOME/tb}
 P=${2:-$(nproc)}; SHARD=${3:-0}; SHARDS=${4:-1}
 mkdir -p $OUT/b $OUT/r $OUT/summary; [ -e $OUT/checkpoints ] || cp -r $HERE/checkpoints $OUT/checkpoints
-one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; if [ "$variant" = control ]; then cp "$OUT/mods/control/TerraBot.tmod" "$D/Mods/"; else cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"; fi
+one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; if [ "$variant" = control ] || [ "$variant" = control-v2 ]; then cp "$OUT/mods/$variant/TerraBot.tmod" "$D/Mods/"; else cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"; fi
   if [ -d "$OUT/checkpoints/$w" ]; then cp $OUT/checkpoints/$w/w.* $D/; A=""; else A="-autocreate ${SIZE:-1} -worldname s$w -seed $w"; [[ "$w" == m* ]] && A="-autocreate 2 -worldname s$w -seed ${w#m}"; fi
   local envargs=(); [ -z "$demons" ] || envargs+=("TB_DEMONS=$demons");
   cd $TML; env "${envargs[@]}" TB_HOME=$OUT TB_FAST=1 TB_CMD="$c" TB_SET="$s" timeout -k 5 $((l+200)) dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld $A -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 < /dev/null
