@@ -87,7 +87,7 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.HashSet<Point> no = new();
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
-        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45);
+        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 0 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Main.LocalPlayer)));
 
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
         const int Enough = 420;
@@ -426,6 +426,8 @@ namespace TerraBot.Core
                 Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
             if (walk == 0) walk = 1;
+            // Out of its own box again: the planner digs the way, running into the wall doesn't.
+            if (Grid.Blocks(here.X - 1, here.Y) && Grid.Blocks(here.X + 2, here.Y) && Grid.Blocks(here.X, here.Y - 3)) planned = Math.Max(planned, 60 * 6);
             // Whatever appears, appears just off screen, and what appears behind a runner never catches up. Staying in one place is no good
             // either: then the room under the bridge fills up and nothing new comes. So on, a bit back, and on again.
             if (stretch == 0) { stretch = walk; stretchX = here.X; }

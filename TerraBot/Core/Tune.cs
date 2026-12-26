@@ -30,6 +30,8 @@ namespace TerraBot.Core
         public static float Bow = 1f, Lead = 0f, Slack = 110f;
         /// <summary>Tiles it patrols on the bridge before turning around. 0 is the whole length.</summary>
         public static float Leg = 0f;
+        /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
+        public static float HellBox = 0f;
         /// <summary>After each leg it goes back this many tiles, then on again: what appeared behind it gets a chance to catch up. 0 turns around for good.</summary>
         public static float Back = 0f;
         /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
