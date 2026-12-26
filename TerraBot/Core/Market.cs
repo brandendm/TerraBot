@@ -80,7 +80,8 @@ namespace TerraBot.Core
     /// </summary>
     public class Market : IJob
     {
-        public const int Sticks = 34;
+        /// <summary>Most lost fights ended with the Wall nearly dead and the dynamite gone.</summary>
+        public const int Sticks = 40;
         readonly int patience; int ticks, waited, near, late, walking; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
@@ -165,8 +166,7 @@ namespace TerraBot.Core
             int sold = 0, bought = 0; long before = Purse(p);
             for (int i = 0; i < 50 && Purse(p) < price * (Sticks - Have(p)); i++)
                 if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { sold++; BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
-            // The last few sticks are worth less than twenty healing potions, and cost more.
-            while (Have(p) < Sticks && (Have(p) < 27 || Purse(p) >= price + Drinks) && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+            while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
             sticksDone = true; Legs.Forget();   // then on to the Merchant

@@ -76,6 +76,8 @@ namespace TerraBot.Core
         int launchFails; bool launchEnd;
         int errands, roof, planned, paceTicks, paceX, paceWas;
         readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
+        /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
+        int Needed(Player p) => errands < 2 && Dynamite(p) is >= Sticks and < 28 && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
@@ -347,7 +349,7 @@ namespace TerraBot.Core
                 if (camp.Open(p, stats, ref io2)) io2.Dir = camp.Out;
                 return io2;
             }
-            if (HasDoll(p) && on && Dynamite(p) >= Sticks && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
+            if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
@@ -371,10 +373,10 @@ namespace TerraBot.Core
                 Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420;
                 return default;
             }
-            if (HasDoll(p) && on && (Dynamite(p) < Sticks || !NPC.AnyNPCs(NPCID.Guide)))
+            if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))
             {
                 Finished = true;
-                string missing = Dynamite(p) < Sticks ? $"only {Dynamite(p)} dynamite" : "the Guide is dead";
+                string missing = Dynamite(p) < Needed(p) ? $"only {Dynamite(p)} dynamite" : "the Guide is dead";
                 if (errands >= 4) { BotLog.Write($"doll and bridge are ready but {missing}, and the shop was no help", true); return default; }
                 // Not a reason to stop: home, shop, wait for the Guide to move back in, and down again to the same bridge.
                 BotLog.Write($"doll and bridge are ready but {missing}: going home for it", true);
