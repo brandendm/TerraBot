@@ -154,6 +154,32 @@ namespace TerraBot
             if (t % Every == 0) ring[n++ % Keep].Take(p, bp, t);
         }
 
+        static readonly bool guess = Environment.GetEnvironmentVariable("TB_GUESS") != null;
+        static readonly List<(bool Shot, int Who, int Type, string Name, int Born, Fighter.Threat T, Vector2 From)> open = new();
+        static readonly Dictionary<string, List<(float Off, float Moved)>[]> off = new();
+        /// <summary>How far off is the bot's idea of where an enemy will be, 12, 24 and 40 ticks from now?</summary>
+        static void Guess(Player p, int t)
+        {
+            if (t == 0) open.Clear();
+            for (int i = open.Count - 1; i >= 0; i--)
+            {
+                var o = open[i]; Entity e = o.Shot ? Main.projectile[o.Who] : Main.npc[o.Who]; int age = t - o.Born;
+                if (!e.active || (o.Shot ? Main.projectile[o.Who].type : Main.npc[o.Who].type) != o.Type || age > 40 || p.dead || !o.Shot && Main.npc[o.Who].justHit) { open.RemoveAt(i); continue; }
+                var T = o.T; Vector2? head = null; if (T.Way == Fighter.Way.Segment) foreach (var q in open) if (q.Born == o.Born && !q.Shot && q.Who == T.Ahead) head = q.T.Pos + new Vector2(q.T.W, q.T.H) * 0.5f;
+                Fighter.Advance(ref T, p.Center, p.Bottom.Y, head); o.T = T; open[i] = o;
+                int k = age == 12 ? 0 : age == 24 ? 1 : age == 40 ? 2 : -1;
+                if (k >= 0) { if (!off.TryGetValue(o.Name, out var l)) off[o.Name] = l = new List<(float, float)>[] { new(), new(), new() }; l[k].Add((Vector2.Distance(T.Pos, e.position), Vector2.Distance(e.position, o.From))); }
+            }
+            if (t % 15 != 0 || p.dead) return;
+            foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 420f) open.Add((false, n.whoAmI, n.type, n.TypeName, t, Fighter.Of(n), n.position));
+            foreach (Projectile q in Main.ActiveProjectiles) if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f) open.Add((true, q.whoAmI, q.type, q.Name, t, Fighter.Of(q), q.position));
+        }
+        static void Guessed()
+        {
+            float Mid(IEnumerable<float> v) { var a = v.OrderBy(x => x).ToArray(); return a.Length == 0 ? 0 : a[a.Length / 2]; }
+            foreach (var kv in off.OrderByDescending(q => q.Value[1].Count).Take(30)) Console.WriteLine($"GUESS {kv.Value[1].Count,5} {kv.Key,-24} off by {Mid(kv.Value[0].Select(q => q.Off)):0} / {Mid(kv.Value[1].Select(q => q.Off)):0} / {Mid(kv.Value[2].Select(q => q.Off)):0} px, moved {Mid(kv.Value[0].Select(q => q.Moved)):0} / {Mid(kv.Value[1].Select(q => q.Moved)):0} / {Mid(kv.Value[2].Select(q => q.Moved)):0}");
+        }
+
         static void Show(Player p, BotPlayer bp, int t)
         {
             Spot s = Runner.Where(p); var L = bp.Legs;
@@ -166,6 +192,7 @@ namespace TerraBot
         public static void Replay(string[] a, Player p, BotPlayer bp, Action tick)
         {
             int secs = int.Parse(a[2]), reps = int.Parse(a[3]), shard = a.Length > 5 ? int.Parse(a[4]) : 0, shards = a.Length > 5 ? int.Parse(a[5]) : 1;
+            if (a[1] == "LIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/library";
             var files = Directory.GetFiles(a[1], "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
             var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true;
             foreach (string f in files)
@@ -175,11 +202,12 @@ namespace TerraBot
                 {
                     Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife; Vector2 from = p.position; float far = 0;
                     int show = int.TryParse(Environment.GetEnvironmentVariable("TB_SHOW"), out int sh) ? sh : 0;
-                    for (; t < secs * 60 && !p.dead; t++) { if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    for (; t < secs * 60 && !p.dead; t++) { if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
                     all++; if (!p.dead) lived++;
                     Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(p.dead ? "died" : "lived")} {t} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");
                 }
             }
+            if (guess) Guessed();
             Console.WriteLine($"RESULT moments lived {lived} of {all}, {ticks / 216000.0:0.00} game hours in {clock.Elapsed.TotalSeconds:0}s, {clock.Elapsed.TotalMilliseconds * 1000 / Math.Max(1, ticks):0} us a tick");
         }
     }

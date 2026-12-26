@@ -43,6 +43,10 @@ namespace TerraBot.Core
         public static float Flow = 1f, FlowGreed = 1.3f;
         /// <summary>1 keeps to its path through a dodge, and notices when it is pacing up and down.</summary>
         public static float Hold = 1f;
+        /// <summary>1 knows how worms, bats and slimes move, 0 guesses the same for all.</summary>
+        public static float Models = 1f;
+        /// <summary>How many ticks ahead a dodge is weighed, and how long it sticks to one.</summary>
+        public static float Look = 48f, Commit = 9f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

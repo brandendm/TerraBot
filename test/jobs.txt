@@ -1,73 +1,55 @@
-# 0.11.2: holds on to its path; two arms
-hold-5601|5601|all 150|1100|
-nohold-5601|5601|all 150|1100|Hold=0
-hold-5602|5602|all 150|1100|
-nohold-5602|5602|all 150|1100|Hold=0
-hold-5603|5603|all 150|1100|
-nohold-5603|5603|all 150|1100|Hold=0
-hold-5604|5604|all 150|1100|
-nohold-5604|5604|all 150|1100|Hold=0
-hold-5605|5605|all 150|1100|
-nohold-5605|5605|all 150|1100|Hold=0
-hold-5606|5606|all 150|1100|
-nohold-5606|5606|all 150|1100|Hold=0
-hold-5607|5607|all 150|1100|
-nohold-5607|5607|all 150|1100|Hold=0
-hold-5608|5608|all 150|1100|
-nohold-5608|5608|all 150|1100|Hold=0
-hold-5609|5609|all 150|1100|
-nohold-5609|5609|all 150|1100|Hold=0
-hold-5610|5610|all 150|1100|
-nohold-5610|5610|all 150|1100|Hold=0
-hold-5611|5611|all 150|1100|
-nohold-5611|5611|all 150|1100|Hold=0
-hold-5612|5612|all 150|1100|
-nohold-5612|5612|all 150|1100|Hold=0
-hold-5613|5613|all 150|1100|
-nohold-5613|5613|all 150|1100|Hold=0
-hold-5614|5614|all 150|1100|
-nohold-5614|5614|all 150|1100|Hold=0
-hold-5615|5615|all 150|1100|
-nohold-5615|5615|all 150|1100|Hold=0
-hold-5616|5616|all 150|1100|
-nohold-5616|5616|all 150|1100|Hold=0
-hold-5617|5617|all 150|1100|
-nohold-5617|5617|all 150|1100|Hold=0
-hold-5618|5618|all 150|1100|
-nohold-5618|5618|all 150|1100|Hold=0
-hold-5619|5619|all 150|1100|
-nohold-5619|5619|all 150|1100|Hold=0
-hold-5620|5620|all 150|1100|
-nohold-5620|5620|all 150|1100|Hold=0
-hold-5621|5621|all 150|1100|
-nohold-5621|5621|all 150|1100|Hold=0
-hold-5622|5622|all 150|1100|
-nohold-5622|5622|all 150|1100|Hold=0
-hold-5623|5623|all 150|1100|
-nohold-5623|5623|all 150|1100|Hold=0
-hold-5624|5624|all 150|1100|
-nohold-5624|5624|all 150|1100|Hold=0
-hold-5625|5625|all 150|1100|
-nohold-5625|5625|all 150|1100|Hold=0
-hold-5626|5626|all 150|1100|
-nohold-5626|5626|all 150|1100|Hold=0
-hold-5627|5627|all 150|1100|
-nohold-5627|5627|all 150|1100|Hold=0
-hold-5628|5628|all 150|1100|
-nohold-5628|5628|all 150|1100|Hold=0
-hold-5629|5629|all 150|1100|
-nohold-5629|5629|all 150|1100|Hold=0
-hold-5630|5630|all 150|1100|
-nohold-5630|5630|all 150|1100|Hold=0
-hold-5631|5631|all 150|1100|
-nohold-5631|5631|all 150|1100|Hold=0
-hold-5632|5632|all 150|1100|
-nohold-5632|5632|all 150|1100|Hold=0
-hold-5633|5633|all 150|1100|
-nohold-5633|5633|all 150|1100|Hold=0
-hold-5634|5634|all 150|1100|
-nohold-5634|5634|all 150|1100|Hold=0
-hold-5635|5635|all 150|1100|
-nohold-5635|5635|all 150|1100|Hold=0
-hold-5636|5636|all 150|1100|
-nohold-5636|5636|all 150|1100|Hold=0
+# tuner 1: one setting at a time, first half of the library
+base-0|303-hell|moments LIB 20 2 0 4|1500||
+base-1|303-hell|moments LIB 20 2 2 4|1500||
+oldmodel-0|303-hell|moments LIB 20 2 0 4|1500|Models=0|
+oldmodel-1|303-hell|moments LIB 20 2 2 4|1500|Models=0|
+dodge4-0|303-hell|moments LIB 20 2 0 4|1500|Dodge=4|
+dodge4-1|303-hell|moments LIB 20 2 2 4|1500|Dodge=4|
+dodge6-0|303-hell|moments LIB 20 2 0 4|1500|Dodge=6|
+dodge6-1|303-hell|moments LIB 20 2 2 4|1500|Dodge=6|
+dodge14-0|303-hell|moments LIB 20 2 0 4|1500|Dodge=14|
+dodge14-1|303-hell|moments LIB 20 2 2 4|1500|Dodge=14|
+dodge25-0|303-hell|moments LIB 20 2 0 4|1500|Dodge=25|
+dodge25-1|303-hell|moments LIB 20 2 2 4|1500|Dodge=25|
+nerve0-0|303-hell|moments LIB 20 2 0 4|1500|Nerve=0|
+nerve0-1|303-hell|moments LIB 20 2 2 4|1500|Nerve=0|
+nerve5-0|303-hell|moments LIB 20 2 0 4|1500|Nerve=5|
+nerve5-1|303-hell|moments LIB 20 2 2 4|1500|Nerve=5|
+look30-0|303-hell|moments LIB 20 2 0 4|1500|Look=30|
+look30-1|303-hell|moments LIB 20 2 2 4|1500|Look=30|
+look70-0|303-hell|moments LIB 20 2 0 4|1500|Look=70|
+look70-1|303-hell|moments LIB 20 2 2 4|1500|Look=70|
+look100-0|303-hell|moments LIB 20 2 0 4|1500|Look=100|
+look100-1|303-hell|moments LIB 20 2 2 4|1500|Look=100|
+commit4-0|303-hell|moments LIB 20 2 0 4|1500|Commit=4|
+commit4-1|303-hell|moments LIB 20 2 2 4|1500|Commit=4|
+commit6-0|303-hell|moments LIB 20 2 0 4|1500|Commit=6|
+commit6-1|303-hell|moments LIB 20 2 2 4|1500|Commit=6|
+commit14-0|303-hell|moments LIB 20 2 0 4|1500|Commit=14|
+commit14-1|303-hell|moments LIB 20 2 2 4|1500|Commit=14|
+heal80-0|303-hell|moments LIB 20 2 0 4|1500|HealAt=80|
+heal80-1|303-hell|moments LIB 20 2 2 4|1500|HealAt=80|
+heal140-0|303-hell|moments LIB 20 2 0 4|1500|HealAt=140;HealTo=180|
+heal140-1|303-hell|moments LIB 20 2 2 4|1500|HealAt=140;HealTo=180|
+healto110-0|303-hell|moments LIB 20 2 0 4|1500|HealTo=125|
+healto110-1|303-hell|moments LIB 20 2 2 4|1500|HealTo=125|
+box3-0|303-hell|moments LIB 20 2 0 4|1500|BoxTime=3|
+box3-1|303-hell|moments LIB 20 2 2 4|1500|BoxTime=3|
+box9-0|303-hell|moments LIB 20 2 0 4|1500|BoxTime=9|
+box9-1|303-hell|moments LIB 20 2 2 4|1500|BoxTime=9|
+again4-0|303-hell|moments LIB 20 2 0 4|1500|BoxAgain=4|
+again4-1|303-hell|moments LIB 20 2 2 4|1500|BoxAgain=4|
+stand200-0|303-hell|moments LIB 20 2 0 4|1500|Stand=200|
+stand200-1|303-hell|moments LIB 20 2 2 4|1500|Stand=200|
+stand350-0|303-hell|moments LIB 20 2 0 4|1500|Stand=350|
+stand350-1|303-hell|moments LIB 20 2 2 4|1500|Stand=350|
+blade0-0|303-hell|moments LIB 20 2 0 4|1500|Blade=0|
+blade0-1|303-hell|moments LIB 20 2 2 4|1500|Blade=0|
+range700-0|303-hell|moments LIB 20 2 0 4|1500|Range=700|
+range700-1|303-hell|moments LIB 20 2 2 4|1500|Range=700|
+range250-0|303-hell|moments LIB 20 2 0 4|1500|Range=250|
+range250-1|303-hell|moments LIB 20 2 2 4|1500|Range=250|
+swing60-0|303-hell|moments LIB 20 2 0 4|1500|Swing=60|
+swing60-1|303-hell|moments LIB 20 2 2 4|1500|Swing=60|
+hold0-0|303-hell|moments LIB 20 2 0 4|1500|Hold=0|
+hold0-1|303-hell|moments LIB 20 2 2 4|1500|Hold=0|
