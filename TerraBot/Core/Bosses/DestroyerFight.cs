@@ -15,7 +15,7 @@ namespace TerraBot.Core.Bosses
     internal sealed class Perch
     {
         /// <summary>Half the width of the platform, and how far it is from the pillar: the pillar is something to climb.</summary>
-        public const int Half = 13;
+        public static int Half => (int)Tune.PerchHalf;
         int foot, row, top, edge, stalled, side = 1;
         public int Elapsed { get; private set; }
         public bool Ready { get; private set; }
@@ -25,11 +25,13 @@ namespace TerraBot.Core.Bosses
 
         bool Stop(string why, bool good)
         {
-            Ready = good; Failed = !good;
+            Ready = good; Failed = !good; if (!good) { var h = Runner.Where(Main.LocalPlayer); BotLog.Map("perch " + why, h.X, h.Y, 14, 9); BotLog.Write($"at {Main.LocalPlayer.position / 16} v {Main.LocalPlayer.velocity} holding {Main.LocalPlayer.HeldItem.Name}"); }
             BotLog.Write($"perch: {why}, {foot},{top} to {edge}, row {row}, {Elapsed / 60}s", true);
             return false;
         }
 
+        /// <summary>Trees are in the way of a block just as much as blocks are.</summary>
+        static bool Taken(int x, int y) => Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType];
         static int Ground(int x) { int y = 40; while (y < Main.worldSurface + 60 && !Grid.Solid(x, y)) y++; return y; }
 
         bool Plan(int x, int feet)
@@ -46,8 +48,8 @@ namespace TerraBot.Core.Bosses
                     // Only as far as the screen goes.
                     for (int q = -45; q <= 45; q++) high = Math.Min(high, Ground(c + q));
                     int r = high - rise; bool open = r > 45;
-                    for (int y = g - 1; y >= r - 4 && open; y--) for (int w = -1; w <= 1; w++) if (Grid.Blocks(a + w, y)) open = false;
-                    for (int q = 0; q <= gap + 2 * Half && open; q++) for (int y = r - 4; y <= r + 1; y++) if (Grid.Blocks(a + s * q, y)) open = false;
+                    for (int y = g - 1; y >= r - 4 && open; y--) for (int w = -1; w <= 1; w++) if (Taken(a + w, y)) open = false;
+                    for (int q = 0; q <= gap + 2 * Half && open; q++) for (int y = r - 4; y <= r + 1; y++) if (Taken(a + s * q, y)) open = false;
                     if (!open) continue;
                     foot = a; side = s; top = g; row = r; Center = c; edge = a; return true;
                 }
@@ -73,8 +75,8 @@ namespace TerraBot.Core.Bosses
             if (top > row)
             {
                 io.Dir = Steer.To(p.Center.X, p.velocity.X, foot * 16 + 8, stats.Slow);
-                if (Math.Abs(p.Center.X - foot * 16 - 8) > 7) return io;
-                io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+                if (Math.Abs(p.Center.X - foot * 16 - 8) > 7) { io.Jump = Math.Abs(p.velocity.X) < 0.1f && p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return io; }
+                io.Jump = p.velocity.Y == 0f && p.releaseJump;   // a short hop is enough
                 io.Aim = new Vector2(foot * 16 + 8, top * 16 - 8);
                 io.Use = Pack.Hold(p, Pack.FillerSlot(p)) && p.Bottom.Y <= (top - 1) * 16;
                 return io;
@@ -121,6 +123,7 @@ namespace TerraBot.Core.Bosses
             Finished = true; Doing = "Destroyer: " + why; Legs.Forget();
             Player p = Main.LocalPlayer;
             BotLog.Write($"{Doing}, after {seen / 60}s, boss life {Math.Max(0, Life)}, damage taken {hurt}, arrows used {arrows0 - Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, life {p.statLife}/{p.statLifeMax2}", true);
+            string by = ""; foreach (var kv in DestroyerHurt.From) by += $" {kv.Key} {kv.Value.n}x={kv.Value.sum}"; BotLog.Write("hurt by:" + by);
             return default;
         }
 
@@ -156,7 +159,7 @@ namespace TerraBot.Core.Bosses
                 return new Inputs { Use = true, Aim = p.Center - new Vector2(0, 100) };
             }
 
-            if (seen++ == 0) { startLife = head.life; lastLife = head.life; lastHp = p.statLife; arrows0 = Pack.Count(p, i => i.ammo == AmmoID.Arrow); BotLog.Write($"the Destroyer is here, {head.life} life, defense {p.statDefense}, life {p.statLife}, {arrows0} arrows", true); }
+            if (seen++ == 0) { DestroyerHurt.From.Clear(); startLife = head.life; lastLife = head.life; lastHp = p.statLife; arrows0 = Pack.Count(p, i => i.ammo == AmmoID.Arrow); BotLog.Write($"the Destroyer is here, {head.life} life, defense {p.statDefense}, life {p.statLife}, {arrows0} arrows", true); }
             Life = head.life;
             if (p.statLife < lastHp) hurt += lastHp - p.statLife; lastHp = p.statLife;
             Doing = $"fighting the Destroyer ({100L * head.life / head.lifeMax}%)";
@@ -222,6 +225,18 @@ namespace TerraBot.Core.Bosses
             if (ammo == ItemID.JestersArrow) return to;
             float t = Math.Max(0f, Vector2.Distance(from, to) / speed - 15f);
             return to - new Vector2(0f, 0.05f * t * t);
+        }
+    }
+
+    /// <summary>What the damage came from, for the log.</summary>
+    public sealed class DestroyerHurt : ModPlayer
+    {
+        public static readonly Dictionary<string, (int n, int sum)> From = new();
+        public override void OnHurt(Player.HurtInfo info)
+        {
+            if (Player.whoAmI != Main.myPlayer || Player.GetModPlayer<BotPlayer>().Job is not DestroyerFight) return;
+            var s = info.DamageSource; string k = s.SourceProjectileType > 0 ? Lang.GetProjectileName(s.SourceProjectileType).Value : s.SourceNPCIndex >= 0 ? Main.npc[s.SourceNPCIndex].TypeName : "other";
+            var v = From.GetValueOrDefault(k); From[k] = (v.n + 1, v.sum + info.Damage);
         }
     }
 

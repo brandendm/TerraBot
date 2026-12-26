@@ -15,7 +15,7 @@ namespace TerraBot.Core
     {
         public const int Step = 9, High = 4, Want = 5;
         /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
-        public int Limit = Want;
+        int failed; public int Limit = Want;
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
         /// <summary>Shut in by its own shelter blocks in one of the rooms: digging is allowed for a little while.</summary>
@@ -83,15 +83,17 @@ namespace TerraBot.Core
             site = default; float best = float.MaxValue;
             for (int x = Main.spawnTileX - 380; x < Main.spawnTileX + 380 - Wide; x += 1)
             {
-                var tops = new int[Wide]; bool ok = true; int trees = 0, sand = 0;
+                var tops = new int[Wide]; bool ok = true; int trees = 0, sand = 0, hollow = 0;
                 for (int k = 0; k < Wide && ok; k++)
                 {
                     tops[k] = Grid.SurfaceY(x + k);
                     ok = Grid.InBounds(x + k, tops[k]) && !Grid.Wet(x + k, tops[k] - 1);
                     if (ok && Main.tile[x + k, tops[k] - 1].HasTile && Main.tile[x + k, tops[k] - 1].TileType is TileID.Trees or TileID.Cactus) trees++;
+                    // Real ground, not somebody's bridge or runway in the sky.
+                    if (ok) for (int d = 1; d <= 4; d++) if (!Grid.Solid(x + k, tops[k] + d)) { hollow++; break; }
                     if (ok && Main.tile[x + k, tops[k]].TileType is TileID.Sand or TileID.Ebonsand or TileID.Crimsand) sand++;
                 }
-                if (!ok) continue;
+                if (!ok || hollow > Wide / 5) continue;
                 var sorted = (int[])tops.Clone(); Array.Sort(sorted); int f = sorted[Wide / 2], work = 0, worst = 0;
                 int pit = 0; foreach (int t in tops) { pit = Math.Max(pit, t - f); if (t > f) work += 3 * (t - f); work += Math.Abs(t - f); worst = Math.Max(worst, Math.Abs(t - f)); }
                 if (worst > 12 || pit > 3 || Math.Abs(f - Main.spawnTileY) > 45) continue;   // and not on a floating island
@@ -216,7 +218,9 @@ namespace TerraBot.Core
             if (Runner.Clock != null) { string key = "V " + o.What + (o.What is Do.Block or Do.Dig ? o.Y > Site.Y ? " under" : o.Y == Site.Y ? " floor" : o.Y == Site.Y - High - 1 ? " roof" : " side" : ""); var v = Runner.Clock.GetValueOrDefault(key); Runner.Clock[key] = (v.n + (o != last ? 1 : 0), v.t + 1); }
             if (o != last && Runner.Clock != null && opTicks > 70) BotLog.Write($"SLOWOP {last.What} {last.X - Site.X},{last.Y - Site.Y} took {opTicks}, now at {here.X - Site.X},{here.Y - Site.Y} doing {Doing}");
             if (o != last) { last = o; opTicks = away = 0; }
-            if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++; return io; }
+            if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++;
+                if (passes == 0 && ++failed >= 8) { BotLog.Map("village going nowhere", here.X, here.Y, 24, 10); return End("this place doesn't work", Count() > 0); }
+                return io; }
 
             // Stand on the floor a step or two to the side of it. Above ground the hall is open, so walking is all it takes.
             bool digFree = o.What == Do.Dig && (passes == 0 || o.X <= Site.X || o.X >= Site.X + Wide - 1);
@@ -240,7 +244,10 @@ namespace TerraBot.Core
                 Doing = $"building houses ({100 * at / plan.Count}%)";
                 if (here.X != stuckX) { stuckX = here.X; stuck = 0; } else if (++stuck > 60 * 3) { stuck = 0; proper = ticks + 60 * 8; }
                 bool level = Math.Abs(here.Y - row) <= 3 && here.X >= Site.X - 5 && here.X <= Site.X + Wide + 3 && ticks > proper;
-                if (!level) { if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand || Legs.Finished) Legs.Begin(new SpotGoal(stand, row, 2)); return Legs.Tick(p); }
+                if (!level) { if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand) Legs.Begin(new SpotGoal(stand, row, 1));
+                    // There, as far as the planner is concerned: the last step goes on foot, or it would arrive forever.
+                    if (Legs.Finished) { if (Math.Abs(here.X - stand) > 3 || Math.Abs(here.Y - row) > 3) Legs.Forget(); proper = Math.Min(proper, ticks); io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(stand), stats.Slow); if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return io; }
+                    return Legs.Tick(p); }
                 io.Dir = Math.Sign(stand - here.X);
                 if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
                 return io;
