@@ -143,6 +143,7 @@ namespace TerraBot.Core
                 case Phase.Make:
                     Doing = "forging armor";
                     if (cooldown > 0) break;
+                    if (Carpenter.Mill(p)) { cooldown = 12; stuck = 0; break; }
                     if (Gear.CraftNext(p)) { cooldown = 12; stuck = 0; Worked = true; }
                     else if (stuck > 25) Go(Phase.Pack);
                     break;

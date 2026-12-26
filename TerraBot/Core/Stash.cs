@@ -110,7 +110,7 @@ namespace TerraBot.Core
         /// <summary>Bombs and dynamite. Carrying any brings the Demolitionist to town.</summary>
         public static bool Explosive(Item i) => !i.IsAir && ItemID.Sets.ItemsThatCountAsBombsForDemolitionistToSpawn[i.type];
 
-        static bool Keep(Item i) => Explosive(i) ||
+        static bool Keep(Item i) => Explosive(i) || Carpenter.Wants(i) ||
             i.damage > 0 || i.defense > 0 || i.accessory || i.healLife > 0 || i.buffType > 0 || i.ammo > 0 || i.potion
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
                 or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope

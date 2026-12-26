@@ -42,14 +42,15 @@ namespace TerraBot.Core
     /// <summary>Chops trees until there is enough wood.</summary>
     public class Chop : IJob
     {
-        readonly Gear gear; readonly int amount;
+        readonly Gear gear; readonly int amount; int ticks;
+        public Func<bool> Unless;
         public Runner Legs => gear.Legs;
         public bool Finished { get; private set; }
         public string Doing => gear.Doing;
         public Chop(int amount) { this.amount = amount; gear = Gear.ForWood(amount); }
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            if (Gear.Wood(p) >= amount || gear.Finished) { Finished = true; return default; }
+            if (ticks++ == 0 && Unless != null && Unless() || Gear.Wood(p) >= amount || gear.Finished) { Finished = true; return default; }
             return gear.Tick(p, stats, sync);
         }
     }
@@ -81,7 +82,7 @@ namespace TerraBot.Core
         static bool Spare(Player p, Item i, int slot)
         {
             if (i.IsAir || i.favorited || i.value <= 0 || i.IsACoin || Pack.IsFiller(i) || i.ammo > 0 || i.potion || i.healLife > 0 || i.buffType > 0) return false;
-            if (Gear.IsWood(i) || Stash.Explosive(i) || i.type is ItemID.Torch or ItemID.LifeCrystal or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion or ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.Gel or ItemID.FallenStar) return false;
+            if (Gear.IsWood(i) || Carpenter.Wants(i) || Stash.Explosive(i) || i.type is ItemID.Torch or ItemID.LifeCrystal or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion or ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.Gel or ItemID.FallenStar) return false;
             if (slot == Pack.BowSlot(p) || slot == Pack.BestPick(p) || i.axe > 0 && slot == Pack.Slot(p, k => k.axe > 0) || slot == Pack.MeleeSlot(p)) return false;
             if (i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils) return false;
             if (Ore.IsOreOrBar(i.type) && Ore.EvilBow(p) > Gear.Shot(p)) return false;

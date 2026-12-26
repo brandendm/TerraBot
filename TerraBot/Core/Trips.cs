@@ -62,6 +62,8 @@ namespace TerraBot.Core
             }
             next.Enqueue(Toughen);
             next.Enqueue(new Walk(() => Spawn, "heading home") { Unless = Market.Stocked });
+            next.Enqueue(new Chop(Carpenter.Timber) { Unless = () => !Carpenter.Possible(Main.LocalPlayer) });
+            next.Enqueue(new Carpenter());
             next.Enqueue(new Market(12) { Unless = Market.Stocked });
             next.Enqueue(new HellRun());
         }

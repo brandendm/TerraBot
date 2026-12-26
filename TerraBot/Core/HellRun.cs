@@ -70,6 +70,7 @@ namespace TerraBot.Core
         Point bank;
         public Bosses.WallFight Fight { get; private set; }
         int following, givenUp;
+        Camp camp; bool camped;
         int fights;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
@@ -287,7 +288,28 @@ namespace TerraBot.Core
                 int dir=walk==0?Math.Sign((lo+hi)/2-here.X):walk;
                 return new Inputs {Dir=dir,Down=true,Jump=p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump};
             }
+            // Set up camp first. After that, dying only costs a few seconds.
+            if (camp == null && !camped && Camp.Ready(p) && Main.wofNPCIndex < 0 && on)
+            {
+                camp = Camp.Plan(done, here);
+                if (camp == null) { camped = true; BotLog.Write("no room for a camp", true); }
+            }
+            if (camp != null && !camp.Finished && !camped)
+            {
+                if (on || camp.Inside(here))
+                {
+                    if (camp.Near(here)) { var c = camp.Tick(p, stats); Doing = camp.Doing; if (camp.Finished) camped = true; return c; }
+                    Doing = "going to the camp site";
+                    var go = new Inputs { Dir = camp.Way(here) };
+                    if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; else if (p.jump > 0) go.Jump = true;
+                    return go;
+                }
+            }
+            // Woke up in it: get well first.
+            if (camp is { Slept: true } && camp.Inside(here) && p.statLife < p.statLifeMax2 * 0.8f && resting < 60 * 60 && p.GetModPlayer<BotPlayer>().Fighter.NearestDistance > 500f) { resting++; Doing = "resting at the camp"; return default; }
+            if (camp is { Slept: true } && camp.Inside(here) && !on) { Doing = "leaving the camp"; return new Inputs { Dir = camp.Out }; }
             if (!on) return Return(done, p, here, 40);
+            if (camp is { Slept: true } && !camp.Inside(here)) resting = 0;
             var bot=p.GetModPlayer<BotPlayer>();
             bot.Fighter.LongShots=true;
             p.GetModPlayer<Bosses.DollAim>().Patrol(this);
