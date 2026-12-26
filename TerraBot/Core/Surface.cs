@@ -36,7 +36,7 @@ namespace TerraBot.Core
         {
             Spot here = Runner.Where(p);
             int pick = Pack.BestPick(p);
-            bool under = Grid.HeadUnder(here.X, here.Y);
+            bool under = Grid.HeadUnder(p);
             if (!active)
             {
                 if (!under || p.breath > p.breathMax * 0.55f || pick < 0 || p.lavaWet || Main.GameUpdateCount < again || Pack.FillerSlot(p) < 0) return false;

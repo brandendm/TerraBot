@@ -146,7 +146,7 @@ namespace TerraBot.Core
 
             Spot here = Where(p);
             CollectPlan(p, here);
-            bool noAir = Grid.HeadUnder(here.X, here.Y);
+            bool noAir = Grid.HeadUnder(p);
             if (Goal is not AirGoal && noAir && NeedsAir(p))
             {
                 if (Goal is not RestockGoal) mainGoal = Goal;
@@ -395,6 +395,9 @@ namespace TerraBot.Core
                     DoJump(p, s, ref io, ground);
                     break;
             }
+
+            // Standing on the water itself: down is the only way in.
+            if (ground && (p.waterWalk || p.waterWalk2) && s.Kind is Move.Fall or Move.Drop or Move.DigDown && ground && s.To.Y > here.Y && !Grid.Support(here.X, here.Y + 1) && !Grid.Support(here.X + 1, here.Y + 1) && (Grid.Wet(here.X, here.Y + 1) || Grid.Wet(here.X + 1, here.Y + 1)) && !Grid.BadLiquid(here.X, here.Y + 1) && !Grid.BadLiquid(here.X + 1, here.Y + 1)) io.Down = true;
 
             if (s.Kind != Move.Jump || !jumping) Work(p, s, ref io);
         }

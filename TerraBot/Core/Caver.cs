@@ -73,12 +73,12 @@ namespace TerraBot.Core
             if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
 
             // Air before anything else: let the legs find some, and forget about whatever is down here.
-            if (Grid.HeadUnder(here.X, here.Y) && legs.NeedsAir(p) || legs.Goal is AirGoal)
+            if (Grid.HeadUnder(p) && legs.NeedsAir(p) || legs.Goal is AirGoal)
             {
                 if (hasTarget) Drop();
                 if (legs.Goal is not AirGoal) legs.Begin(new AirGoal());
                 Doing = "coming up for air";
-                if (p.velocity.Y == 0f && !Grid.HeadUnder(here.X, here.Y)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
+                if (p.velocity.Y == 0f && !Grid.HeadUnder(p)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
                 return legs.Tick(p);
             }
 
