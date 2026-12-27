@@ -1,0 +1,66 @@
+name: night shift
+# Gets the bot's settings better on its own, every three hours. What it found is on the night branch, in REPORT.md. See night/shift.py.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [night/start.txt]
+permissions:
+  contents: write
+concurrency:
+  group: night
+  cancel-in-progress: false
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: git fetch -q origin night && mkdir -p /tmp/state && git archive origin/night | tar x -C /tmp/state || mkdir -p /tmp/state
+      - run: python3 night/shift.py plan /tmp/state | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - run: mkdir -p /tmp/w && cp -r ~/tb/mods /tmp/w/mods && tar czf /tmp/w/test.tgz test night TerraBot && tar czf /tmp/w/state.tgz -C /tmp/state .
+      - uses: actions/upload-artifact@v4
+        with: { name: work, path: /tmp/w, retention-days: 3 }
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: work, path: w }
+      - run: tar xzf w/test.tgz && mkdir -p ~/tb && cp -r w/mods ~/tb/mods
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/run.sh test/jobs-night.txt 4 ${{ matrix.shard }} 18
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 2 }
+  judge:
+    needs: [plan, play]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: work, path: w }
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
+      - run: |
+          tar xzf w/test.tgz; mkdir -p state && tar xzf w/state.tgz -C state; pip install -q numpy
+          python3 night/shift.py judge state /tmp/all; cat state/REPORT.md >> $GITHUB_STEP_SUMMARY
+          cd state && rm -rf .git && git init -q -b night && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "$(tail -1 <(python3 -c "import json;print(json.load(open('state.json'))['history'][-1][:200])"))"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" night
