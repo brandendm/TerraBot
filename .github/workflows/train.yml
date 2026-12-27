@@ -1,0 +1,43 @@
+name: train
+# Teaches the fighting network in the mini Terraria: one learner a machine, settings from mini/train.txt.
+on:
+  push:
+    branches: [main]
+    paths: [mini/train.txt]
+  workflow_dispatch:
+concurrency:
+  group: train
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "jobs=$(grep -v '^#' mini/train.txt | grep . | jq -Rsc 'split("\n")|map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  learn:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - env:
+          JOB: ${{ matrix.job }}
+        run: |
+          cd mini; gunzip -kf *.gz; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o fight.so fight.c -lm
+          IFS='|' read -r name set mins start <<< "$JOB"; mkdir -p out; echo "$JOB" > out/$name.txt
+          env $set python3 learn.py out/$name.pt $mins $start 2>&1 | tee -a out/$name.txt
+          echo "name=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: net-${{ env.name }}
+          path: mini/out

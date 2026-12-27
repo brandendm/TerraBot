@@ -2,7 +2,7 @@
 import torch,torch.nn as nn,numpy as np,time,sys,os
 from env import *
 out,mins=sys.argv[1],float(sys.argv[2]); seed=int(os.environ.get('SEED','1')); torch.manual_seed(seed); torch.set_num_threads(os.cpu_count())
-N,T=int(os.environ.get('N',512)),128; GAM,LAM=0.99,0.95; LR=float(os.environ.get('LR',4e-4)); COST=float(os.environ.get('COST',0.35)); H=int(os.environ.get('H',160))
+N,T=int(os.environ.get('N',512)),128; GAM,LAM=float(os.environ.get('GAM',0.99)),0.95; ENT=float(os.environ.get('ENT',0.006)); LR=float(os.environ.get('LR',4e-4)); COST=float(os.environ.get('COST',0.35)); H=int(os.environ.get('H',160))
 class Net(nn.Module):
     def __init__(s):
         super().__init__(); s.a=nn.Linear(OBS,H); s.b=nn.Linear(H,96); s.p=nn.Linear(96,6); s.v=nn.Sequential(nn.Linear(OBS,H),nn.Tanh(),nn.Linear(H,64),nn.Tanh(),nn.Linear(64,1))
@@ -28,10 +28,10 @@ if __name__=='__main__':
         for e in range(3):
             for i in torch.randperm(n).split(B):
                 xb=x[i]; q=net.pi(xb).log_softmax(-1); l=q.gather(-1,ac[i][:,None])[:,0]; ra=(l-lp[i]).exp(); ent=-(q.exp()*q).sum(-1).mean()
-                loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+0.5*((net.v(xb)[:,0]-ret[i])**2).mean()-0.006*ent
+                loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+0.5*((net.v(xb)[:,0]-ret[i])**2).mean()-ENT*ent
                 opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),0.5); opt.step()
         steps+=n; k+=1; S=np.concatenate(St) if St else np.zeros((0,5)); fights+=len(S); roll=np.concatenate([roll,S])[-6000:]
-        if k%15==0:
+        if k%int(os.environ.get('SAY',15))==0:
             m=roll[:,3]>=0; print(f'{(time.time()-t0)/60:5.1f} min {steps/1e6:6.1f}M moves {fights:7d} fights | lived {1-roll[:,0].mean():.3f} lost {roll[:,1].mean():.3f} kills {roll[:,2].mean():.2f} speed {roll[m,3].mean():.2f} | ent {ent.item():.2f}',flush=True); torch.save(net.state_dict(),out)
     torch.save(net.state_dict(),out); net.eval()
     with torch.no_grad(): print('EXAM',exam('exam.bin',lambda o: net.pi(torch.from_numpy(o)).argmax(-1).numpy(),12)[0],flush=True)
