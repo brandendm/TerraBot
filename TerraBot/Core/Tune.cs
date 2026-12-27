@@ -66,7 +66,7 @@ namespace TerraBot.Core
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
         /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
-        public static float Judge = 0f, JudgeAt = 40f, JudgeCare = 0.5f, Explore = 0f;
+        public static float Judge = 0f, JudgeAt = 40f, JudgeCare = 0.5f, Explore = 0f, Gen = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

@@ -26,7 +26,7 @@ namespace TerraBot.Core
             try
             {
                 Mod mod = ModLoader.GetMod("TerraBot");
-                byte[] raw = mod.FileExists("judge.bin") ? mod.GetFileBytes("judge.bin") : null;
+                string file = Tune.Gen > 1f ? $"judge{Tune.Gen:0}.bin" : "judge.bin"; byte[] raw = mod.FileExists(file) ? mod.GetFileBytes(file) : null;
                 if (raw == null) return;
                 using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(raw));
                 int layers = r.ReadInt32(); size = new int[layers + 1]; for (int i = 0; i <= layers; i++) size[i] = r.ReadInt32();
