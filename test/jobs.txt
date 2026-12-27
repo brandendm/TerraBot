@@ -1,96 +1,160 @@
-p0-20001|20001|all 150|1500|Peek=0|
-p1-20001|20001|all 150|1500|Peek=1;PeekFar=90|
-p0-20002|20002|all 150|1500|Peek=0|
-p1-20002|20002|all 150|1500|Peek=1;PeekFar=90|
-p0-20003|20003|all 150|1500|Peek=0|
-p1-20003|20003|all 150|1500|Peek=1;PeekFar=90|
-p0-20004|20004|all 150|1500|Peek=0|
-p1-20004|20004|all 150|1500|Peek=1;PeekFar=90|
-p0-20005|20005|all 150|1500|Peek=0|
-p1-20005|20005|all 150|1500|Peek=1;PeekFar=90|
-p0-20006|20006|all 150|1500|Peek=0|
-p1-20006|20006|all 150|1500|Peek=1;PeekFar=90|
-p0-20007|20007|all 150|1500|Peek=0|
-p1-20007|20007|all 150|1500|Peek=1;PeekFar=90|
-p0-20008|20008|all 150|1500|Peek=0|
-p1-20008|20008|all 150|1500|Peek=1;PeekFar=90|
-p0-20009|20009|all 150|1500|Peek=0|
-p1-20009|20009|all 150|1500|Peek=1;PeekFar=90|
-p0-20010|20010|all 150|1500|Peek=0|
-p1-20010|20010|all 150|1500|Peek=1;PeekFar=90|
-p0-20011|20011|all 150|1500|Peek=0|
-p1-20011|20011|all 150|1500|Peek=1;PeekFar=90|
-p0-20012|20012|all 150|1500|Peek=0|
-p1-20012|20012|all 150|1500|Peek=1;PeekFar=90|
-p0-20013|20013|all 150|1500|Peek=0|
-p1-20013|20013|all 150|1500|Peek=1;PeekFar=90|
-p0-20014|20014|all 150|1500|Peek=0|
-p1-20014|20014|all 150|1500|Peek=1;PeekFar=90|
-p0-20015|20015|all 150|1500|Peek=0|
-p1-20015|20015|all 150|1500|Peek=1;PeekFar=90|
-p0-20016|20016|all 150|1500|Peek=0|
-p1-20016|20016|all 150|1500|Peek=1;PeekFar=90|
-p0-20017|20017|all 150|1500|Peek=0|
-p1-20017|20017|all 150|1500|Peek=1;PeekFar=90|
-p0-20018|20018|all 150|1500|Peek=0|
-p1-20018|20018|all 150|1500|Peek=1;PeekFar=90|
-p0-20019|20019|all 150|1500|Peek=0|
-p1-20019|20019|all 150|1500|Peek=1;PeekFar=90|
-p0-20020|20020|all 150|1500|Peek=0|
-p1-20020|20020|all 150|1500|Peek=1;PeekFar=90|
-p0-20021|20021|all 150|1500|Peek=0|
-p1-20021|20021|all 150|1500|Peek=1;PeekFar=90|
-p0-20022|20022|all 150|1500|Peek=0|
-p1-20022|20022|all 150|1500|Peek=1;PeekFar=90|
-p0-20023|20023|all 150|1500|Peek=0|
-p1-20023|20023|all 150|1500|Peek=1;PeekFar=90|
-p0-20024|20024|all 150|1500|Peek=0|
-p1-20024|20024|all 150|1500|Peek=1;PeekFar=90|
-p0-20025|20025|all 150|1500|Peek=0|
-p1-20025|20025|all 150|1500|Peek=1;PeekFar=90|
-p0-20026|20026|all 150|1500|Peek=0|
-p1-20026|20026|all 150|1500|Peek=1;PeekFar=90|
-p0-20027|20027|all 150|1500|Peek=0|
-p1-20027|20027|all 150|1500|Peek=1;PeekFar=90|
-p0-20028|20028|all 150|1500|Peek=0|
-p1-20028|20028|all 150|1500|Peek=1;PeekFar=90|
-p0-20029|20029|all 150|1500|Peek=0|
-p1-20029|20029|all 150|1500|Peek=1;PeekFar=90|
-p0-20030|20030|all 150|1500|Peek=0|
-p1-20030|20030|all 150|1500|Peek=1;PeekFar=90|
-p0-20031|20031|all 150|1500|Peek=0|
-p1-20031|20031|all 150|1500|Peek=1;PeekFar=90|
-p0-20032|20032|all 150|1500|Peek=0|
-p1-20032|20032|all 150|1500|Peek=1;PeekFar=90|
-p0-20033|20033|all 150|1500|Peek=0|
-p1-20033|20033|all 150|1500|Peek=1;PeekFar=90|
-p0-20034|20034|all 150|1500|Peek=0|
-p1-20034|20034|all 150|1500|Peek=1;PeekFar=90|
-p0-20035|20035|all 150|1500|Peek=0|
-p1-20035|20035|all 150|1500|Peek=1;PeekFar=90|
-p0-20036|20036|all 150|1500|Peek=0|
-p1-20036|20036|all 150|1500|Peek=1;PeekFar=90|
-p0-20037|20037|all 150|1500|Peek=0|
-p1-20037|20037|all 150|1500|Peek=1;PeekFar=90|
-p0-20038|20038|all 150|1500|Peek=0|
-p1-20038|20038|all 150|1500|Peek=1;PeekFar=90|
-p0-20039|20039|all 150|1500|Peek=0|
-p1-20039|20039|all 150|1500|Peek=1;PeekFar=90|
-p0-20040|20040|all 150|1500|Peek=0|
-p1-20040|20040|all 150|1500|Peek=1;PeekFar=90|
-p0-20041|20041|all 150|1500|Peek=0|
-p1-20041|20041|all 150|1500|Peek=1;PeekFar=90|
-p0-20042|20042|all 150|1500|Peek=0|
-p1-20042|20042|all 150|1500|Peek=1;PeekFar=90|
-p0-20043|20043|all 150|1500|Peek=0|
-p1-20043|20043|all 150|1500|Peek=1;PeekFar=90|
-p0-20044|20044|all 150|1500|Peek=0|
-p1-20044|20044|all 150|1500|Peek=1;PeekFar=90|
-p0-20045|20045|all 150|1500|Peek=0|
-p1-20045|20045|all 150|1500|Peek=1;PeekFar=90|
-p0-20046|20046|all 150|1500|Peek=0|
-p1-20046|20046|all 150|1500|Peek=1;PeekFar=90|
-p0-20047|20047|all 150|1500|Peek=0|
-p1-20047|20047|all 150|1500|Peek=1;PeekFar=90|
-p0-20048|20048|all 150|1500|Peek=0|
-p1-20048|20048|all 150|1500|Peek=1;PeekFar=90|
+h0-303-0|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-0|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-0|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-0|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-1|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-1|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-1|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-1|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-2|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-2|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-2|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-2|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-3|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-3|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-3|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-3|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-4|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-4|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-4|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-4|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-5|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-5|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-5|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-5|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-6|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-6|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-6|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-6|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-303-7|303-bridge|from 60 303-bridge hunt|900|Peek=0|
+h1-303-7|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-303-7|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-303-7|303-bridge|from 60 303-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-0|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-0|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-0|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-0|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-1|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-1|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-1|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-1|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-2|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-2|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-2|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-2|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-3|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-3|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-3|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-3|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-4|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-4|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-4|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-4|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-5|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-5|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-5|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-5|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-6|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-6|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-6|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-6|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-310-7|310-bridge|from 60 310-bridge hunt|900|Peek=0|
+h1-310-7|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-310-7|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-310-7|310-bridge|from 60 310-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-0|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-0|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-0|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-0|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-1|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-1|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-1|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-1|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-2|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-2|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-2|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-2|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-3|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-3|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-3|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-3|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-4|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-4|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-4|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-4|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-5|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-5|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-5|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-5|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-6|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-6|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-6|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-6|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-401-7|401-bridge|from 60 401-bridge hunt|900|Peek=0|
+h1-401-7|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-401-7|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-401-7|401-bridge|from 60 401-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-0|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-0|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-0|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-0|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-1|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-1|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-1|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-1|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-2|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-2|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-2|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-2|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-3|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-3|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-3|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-3|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-4|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-4|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-4|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-4|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-5|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-5|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-5|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-5|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-6|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-6|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-6|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-6|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-612-7|612-bridge|from 60 612-bridge hunt|900|Peek=0|
+h1-612-7|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-612-7|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-612-7|612-bridge|from 60 612-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-0|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-0|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-0|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-0|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-1|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-1|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-1|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-1|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-2|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-2|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-2|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-2|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-3|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-3|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-3|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-3|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-4|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-4|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-4|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-4|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-5|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-5|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-5|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-5|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-6|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-6|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-6|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-6|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|
+h0-613-7|613-bridge|from 60 613-bridge hunt|900|Peek=0|
+h1-613-7|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.02|
+h2-613-7|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=0.3|
+h3-613-7|613-bridge|from 60 613-bridge hunt|900|Peek=1;PeekHunt=9|

@@ -46,5 +46,5 @@ Results land on `results` (main) or `results-chatgpt`: `summary.md` first, full 
 One batch at a time per branch: a newer one cancels the one that is running.
 
 ## Building
-Game: Workshop > Develop Mods > Build + Reload. Or `dotnet build` in this folder. The mod file is locked while the game is open.
+Game: Workshop > Develop Mods > Build + Reload. Or `dotnet build -c Release` in this folder (without -c Release it runs several times slower). The mod file is locked while the game is open.
 Bump `version` in `build.txt` and add a line to `NOTES.md` for every build you hand over.

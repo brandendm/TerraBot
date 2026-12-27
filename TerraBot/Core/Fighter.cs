@@ -178,7 +178,7 @@ namespace TerraBot.Core
             if (calmFor > 0) { calmFor--; return false; }
             int Buff(int id) { int z = p.FindBuffIndex(id); return z < 0 ? 0 : p.buffTime[z]; }
             fore.See(p, stats, Buff(BuffID.OnFire), Buff(BuffID.Burning));
-            if (fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2) <= Tune.PeekCare) { calmFor = 3; fore.Forget(); return false; }
+            if (fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2) <= (LongShots ? Tune.PeekHunt : Tune.PeekCare)) { calmFor = 3; fore.Forget(); return false; }
             if (heading == 0) { var legs = p.GetModPlayer<BotPlayer>().Legs; if (legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); } }
             (foreDir, foreJump) = fore.Think(heading, (int)Tune.PeekFar, 1, Tune.PeekWay, 12, 6); foreFor = 5; Dodges++;
             io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true;
