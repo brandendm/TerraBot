@@ -11,7 +11,7 @@ class Net(nn.Module):
 if __name__=='__main__':
     net=Net(); 
     if len(sys.argv)>3: net.load_state_dict(torch.load(sys.argv[3]))
-    opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Arena(os.environ.get('LIB','train.bin'),N,seed); L.setCost(COST); o=torch.from_numpy(A.o.copy()); t0=time.time(); steps=0; k=0; best=-9; roll=np.zeros((0,5)); fights=0
+    opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Arena(os.environ.get('LIB','train.bin'),N,seed); L.setCost(COST); L.setWander(float(os.environ.get('WANDER',0.85))); print('land',L.land(b'land.bin'),flush=True); o=torch.from_numpy(A.o.copy()); t0=time.time(); steps=0; k=0; best=-9; roll=np.zeros((0,5)); fights=0
     while time.time()-t0<mins*60:
         frac=(time.time()-t0)/(mins*60); lr=LR*max(0.08,1-frac)
         for g in opt.param_groups: g['lr']=lr

@@ -1,6 +1,6 @@
 import ctypes as C, numpy as np, os
 L=C.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)),'fight.so')); L.create.restype=C.c_void_p; L.create.argtypes=[C.c_int,C.c_int]
-P=C.c_void_p; L.see.argtypes=[P,C.c_int,P]; L.step.argtypes=[P,C.c_int,P,P,P,P,P]; L.place.argtypes=[P,C.c_int,P,P]; L.setCost.argtypes=[C.c_float]
+P=C.c_void_p; L.see.argtypes=[P,C.c_int,P]; L.step.argtypes=[P,C.c_int,P,P,P,P,P]; L.place.argtypes=[P,C.c_int,P,P]; L.setCost.argtypes=[C.c_float]; L.setWander.argtypes=[C.c_float]
 OBS=L.obsSize()
 class Arena:
     def __init__(s,file,n,seed=1):

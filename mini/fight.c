@@ -10,9 +10,15 @@
 #define PER 14
 #define OBS (SELF + SLOTS * PER + (2 * GX + 1) * (2 * GY + 1) * 2)
 #define EVERY 3
-typedef struct { int x0, y0, w, h; uint16_t *t; float s[4]; int life, max, def; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight, dmg, use; float speed, knock; int hell, near, n; struct { int id; float x, y, vx, vy; int life; } m[8]; } Start;
-static Start *S; static int nS;
-typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn; } Fight;
+typedef struct { int x0, y0, w, h; uint16_t *t, *mir; float s[4]; int life, max, def; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight, dmg, use; float speed, knock; int hell, near, n; struct { int id; float x, y, vx, vy; int life; } m[8]; } Start;
+static Start *S; static int nS, nLand; static Start *Lnd; static float wander = 0; void setWander(float w) { wander = w; }
+/// The same place seen in a mirror: slopes swap sides.
+static uint16_t *mirror(const uint16_t *t, int w, int h)
+{
+    static const uint8_t sw[16] = {0, 1, 2, 4, 3, 6, 5, 7, 9, 8, 11, 10, 12, 13, 14, 15}; uint16_t *m = malloc(w * h * 2);
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint16_t v = t[y * w + w - 1 - x]; m[y * w + x] = (v & ~15) | sw[v & 15]; } return m;
+}
+typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell; } Fight;
 
 static const struct { int id, type, w, h, dmg, def, life; float kb; } KIND[] = { {60, HELLBAT, 24, 19, 35, 8, 46, .8f}, {62, DEMON, 28, 48, 32, 8, 120, .8f}, {24, IMP, 18, 40, 30, 16, 70, .5f}, {59, LAVASLIME, 26, 19, 15, 10, 50, 1},
     {16, MOTHER, 45, 30, 20, 7, 90, .6f}, {1, SLIME, 24, 18, 7, 2, 25, 1}, {-5, SLIME, 21, 16, 13, 4, 30, .95f}, {-3, SLIME, 21, 16, 6, 0, 14, 1.2f}, {-7, SLIME, 28, 21, 12, 6, 40, .9f}, {-8, SLIME, 24, 18, 12, 4, 35, 1}, {-9, SLIME, 28, 21, 15, 7, 45, 1} };
@@ -29,7 +35,7 @@ static int alive(Fight *f) { int n = 0; for (int i = 0; i < MOBS; i++) n += f->q
 static void spawn(Fight *f, float near, float far)
 {
     static const int hell[] = {60, 60, 60, 60, 62, 62, 62, 59, 59, 24, 24}, cave[] = {16, 16, 1, 1, -5, -8, -9, -7, -3, -9, 60};
-    int id = f->s->hell ? hell[RND(&f->r, 11)] : cave[RND(&f->r, 11)];
+    int id = f->hell ? hell[RND(&f->r, 11)] : cave[RND(&f->r, 11)];
     for (int k = 0; k < 40; k++)
     {
         float a = unit(&f->r) * 6.2832f, d = near + (far - near) * unit(&f->r); V2 p = { f->b.p.x + cosf(a) * d, f->b.p.y + sinf(a) * d * 0.7f };
@@ -42,9 +48,25 @@ static void spawn(Fight *f, float near, float far)
 static void reset(Fight *f, int which)
 {
     unsigned r = f->r; float back = 0; memset(f, 0, sizeof *f); f->r = r; Start *s = f->s = &S[which >= 0 ? which % nS : RND(&f->r, nS)]; f->m = (Map){ s->t, s->x0, s->y0, s->w, s->h };
+    int roam = which < 0 && unit(&f->r) < wander, hell = s->hell; if (which < 0 && wander > 0 && RND(&f->r, 2)) { if (!s->mir) {
+#pragma omp critical
+        if (!s->mir) s->mir = mirror(s->t, s->w, s->h); } f->m.t = s->mir; f->flip = 1; }
+    if (roam && nLand && RND(&f->r, 5)) { Start *l; do l = &Lnd[RND(&f->r, nLand)]; while (l->hell != hell && RND(&f->r, 4)); f->flip = RND(&f->r, 2); f->m = (Map){ f->flip ? l->mir : l->t, l->x0, l->y0, l->w, l->h }; hell = l->hell; } f->hell = hell;
     f->b = (Body){ {s->s[0], s->s[1]}, {s->s[2], s->s[3]}, 0, 1, 0, 0, s->maxRun, s->accRun, s->accel, s->slow, s->jumpSpeed, s->jumpHeight };
+    int plain = !roam; if (f->flip && plain) { f->b.p.x = (2 * s->x0 + s->w) * 16.f - s->s[0] - PW; f->b.v.x = -s->s[2]; }
+    if (roam)
+    {
+        // Anywhere it can stand, dry and out of the rock.
+        f->b.v.x = f->b.v.y = 0; for (int k = 0; k < 400; k++)
+        {
+            int x = f->m.x0 + 34 + RND(&f->r, f->m.w - 68), y = f->m.y0 + 26 + RND(&f->r, f->m.h - 52); V2 p = { x * 16 + 6, y * 16 - PH }; int a = code(&f->m, x, y) & 15, b = code(&f->m, x + 1, y) & 15;
+            if (!a && !b || solid(&f->m, p, PW, PH) || wetIn(&f->m, p, PW, PH) || lavaIn(&f->m, p, PW, PH) || hotTouch(&f->m, p, PW, PH) && RND(&f->r, 6)) continue;
+            f->b.p = p; break;
+        }
+        if (RND(&f->r, 4) == 0) { f->b.v.x = unit(&f->r) * 6 - 3; f->b.v.y = -unit(&f->r) * 5; }
+    }
     f->max = s->max; f->def = s->def; f->life = s->max * (0.3f + 0.7f * unit(&f->r)); f->dmg = s->dmg > 0 ? s->dmg : 12; f->limit = 840; f->heading = RND(&f->r, 5) == 0 ? 0 : RND(&f->r, 2) * 2 - 1; f->potion = RND(&f->r, 2); f->x0 = f->best = f->b.p.x; f->fallY = f->b.p.y;
-    for (int i = 0; i < s->n; i++) born(f, s->m[i].id, (V2){ s->m[i].x, s->m[i].y }, (V2){ s->m[i].vx, s->m[i].vy });
+    if (plain) for (int i = 0; i < s->n; i++) { float w = 0; for (int k = 0; k < 11; k++) if (KIND[k].id == s->m[i].id) w = KIND[k].w; born(f, s->m[i].id, (V2){ f->flip ? (2 * s->x0 + s->w) * 16.f - s->m[i].x - w : s->m[i].x, s->m[i].y }, (V2){ f->flip ? -s->m[i].vx : s->m[i].vx, s->m[i].vy }); }
     f->spawn = 60 + RND(&f->r, 200); int want = 2 + RND(&f->r, 4); while (alive(f) < want) { int a = alive(f); spawn(f, 260, 800); if (alive(f) == a) break; }
 }
 static void shoot(Fight *f)
@@ -132,9 +154,15 @@ static void look(Fight *f, float *o)
 
 int load(const char *file)
 {
-    FILE *f = fopen(file, "rb"); int magic; nS = 0; S = malloc(4000 * sizeof(Start));
+    FILE *f = fopen(file, "rb"); int magic; nS = 0; S = calloc(4000, sizeof(Start));
     while (fread(&magic, 4, 1, f) == 1) { Start *s = &S[nS++]; fread(&s->x0, 16, 1, f); s->t = malloc(s->w * s->h * 2); fread(s->t, s->w * s->h * 2, 1, f); fread(s->s, 16, 1, f); fread(&s->life, 12, 1, f); fread(&s->maxRun, 20, 1, f); fread(&s->jumpHeight, 12, 1, f); fread(&s->speed, 8, 1, f); fread(&s->hell, 12, 1, f); fread(s->m, 24, s->n, f); }
     fclose(f); return nS;
+}
+int land(const char *file)
+{
+    FILE *f = fopen(file, "rb"); if (!f) return 0; int magic; nLand = 0; Lnd = calloc(6000, sizeof(Start));
+    while (nLand < 6000 && fread(&magic, 4, 1, f) == 1) { Start *s = &Lnd[nLand++]; fread(&s->x0, 16, 1, f); fread(&s->hell, 4, 1, f); s->t = malloc(s->w * s->h * 2); fread(s->t, s->w * s->h * 2, 1, f); s->mir = mirror(s->t, s->w, s->h); }
+    fclose(f); return nLand;
 }
 int obsSize(void) { return OBS; }
 Fight *create(int n, int seed) { Fight *f = calloc(n, sizeof(Fight)); for (int i = 0; i < n; i++) { f[i].r = seed * 7919u + i * 104729u + 1; reset(&f[i], -1); f[i].tick = RND(&f[i].r, 600); } return f; }

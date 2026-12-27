@@ -43,7 +43,7 @@ namespace TerraBot
         static FieldInfo F(object o, string n) => o.GetType().GetField(n, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
         static void Snap(Player p, string name)
         {
-            string dir = Home + "/checkpoints/" + name; System.IO.Directory.CreateDirectory(dir);
+            string dir = Home + "/snap/" + name; System.IO.Directory.CreateDirectory(dir);
             var w = new List<string> { $"P {p.position.X} {p.position.Y} {p.statLife} {p.statLifeMax} {p.ConsumedLifeCrystals} {Main.dayTime} {Main.time}" };
             void It(string k, Item[] a) { for (int i = 0; i < a.Length; i++) if (a[i] != null && !a[i].IsAir) w.Add($"{k} {i} {a[i].type} {a[i].stack} {a[i].prefix}"); }
             It("I", p.inventory); It("A", p.armor);
@@ -58,7 +58,7 @@ namespace TerraBot
         {
             Core.Bosses.WallBridge bridge = null;
             foreach (var i in p.inventory) i.TurnToAir();
-            foreach (var l in System.IO.File.ReadAllLines(Home + "/checkpoints/" + name + "/p.txt"))
+            foreach (var l in System.IO.File.ReadAllLines(Home + "/snap/" + name + "/p.txt"))
             {
                 var q = l.Split(' ');
                 if (q[0] == "P") { p.position = new Vector2(float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture)); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLifeMax = int.Parse(q[4]); p.ConsumedLifeCrystals = int.Parse(q[5]); p.statLife = int.Parse(q[3]); Main.dayTime = bool.Parse(q[6]); Main.time = double.Parse(q[7]); }
@@ -135,8 +135,8 @@ namespace TerraBot
                     double t0 = sw.Elapsed.TotalSeconds;
                     string wp = Main.ActiveWorldFileData.Path;
                     Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
-                    System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true);
-                    System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
+                    System.IO.File.Copy($"{Home}/snap/{snap}/w.wld", wp, true);
+                    System.IO.File.Copy($"{Home}/snap/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                     Main.gameMenu = true; Main.netMode = 2;
                     Terraria.IO.WorldFile.LoadWorld(false);
                     Main.netMode = 0; Main.gameMenu = false;
@@ -165,7 +165,7 @@ namespace TerraBot
         static void Arena(string[] a)
         {
             BotLog.Quiet = true; string dir = Home + "/b/" + a[1]; System.IO.Directory.CreateDirectory(dir);
-            System.IO.File.Copy($"{Home}/checkpoints/{a[5]}/w.wld", Main.ActiveWorldFileData.Path, true);
+            System.IO.File.Copy($"{Home}/snap/{a[5]}/w.wld", Main.ActiveWorldFileData.Path, true);
             foreach (string foe in a[3].Split(','))
             {
                 var q = foe.Split(':'); bool hell = q[0].StartsWith("h_"), weak = q[0].StartsWith("w_"), night = q[0].StartsWith("n_") || weak, drown = q[0] == "drown"; int type = drown ? 0 : NPCID.Search.GetId(hell || night ? q[0][2..] : q[0]), count = int.Parse(q[1]);
@@ -243,6 +243,7 @@ namespace TerraBot
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
             if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
             if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
+            if (a[0] == "land") { Trace.Land(a); return; }
             if (a[0] == "starts") { Mobs = false; Drive = true; Trace.Starts(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }
             if (a[0] == "trace") { Mobs = true; Drive = true; Trace.Run(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }
             if (a[0] == "act1")
@@ -514,7 +515,7 @@ namespace TerraBot
             {
                 for (int k = 0; k < 600 && WorldGen.IsGeneratingHardMode; k++) System.Threading.Thread.Sleep(100);
                 string n = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')); Snap(p, n + "-after");
-                System.IO.Directory.CreateDirectory(Home + "/b/" + n); foreach (var f in System.IO.Directory.GetFiles(Home + "/checkpoints/" + n + "-after")) System.IO.File.Copy(f, Home + "/b/" + n + "/after-" + System.IO.Path.GetFileName(f), true);
+                System.IO.Directory.CreateDirectory(Home + "/b/" + n); foreach (var f in System.IO.Directory.GetFiles(Home + "/snap/" + n + "-after")) System.IO.File.Copy(f, Home + "/b/" + n + "/after-" + System.IO.Path.GetFileName(f), true);
             }
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");

@@ -92,6 +92,17 @@ namespace TerraBot
             }
             Console.WriteLine($"RESULT starts {n0}");
         }
+        /// <summary>land file count: pieces of this world to practise in, half from hell, half from the caves. Gear is filled in later.</summary>
+        public static void Land(string[] a)
+        {
+            using var w = new BinaryWriter(File.Create(a[1])); int count = int.Parse(a[2]); var rnd = new Random(Main.worldID); const int W = 200, H = 150;
+            for (int k = 0; k < count; k++)
+            {
+                bool hell = k % 2 == 0; int x0 = rnd.Next(60, Main.maxTilesX - W - 60), y0 = hell ? Main.maxTilesY - 45 - H - rnd.Next(0, 30) : rnd.Next((int)Main.rockLayer - 40, Main.UnderworldLayer - H + 30);
+                w.Write(0x4C414E44); w.Write(x0); w.Write(y0); w.Write(W); w.Write(H); w.Write(hell ? 1 : 0); for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) w.Write(Code(x0 + x, y0 + y));
+            }
+            Console.WriteLine($"RESULT land {count}");
+        }
         static ushort Code(int x, int y)
         {
             Tile t = Main.tile[x, y]; int c = 0;
