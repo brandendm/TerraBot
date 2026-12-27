@@ -1,97 +1,73 @@
-# 0.15.0: what the trainer found, on moments it has never seen and in full games
-fullbase-5961|5961|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5961|5961|all 150|1100||
-fullbase-5962|5962|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5962|5962|all 150|1100||
-fullbase-5963|5963|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5963|5963|all 150|1100||
-fullbase-5964|5964|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5964|5964|all 150|1100||
-fullbase-5965|5965|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5965|5965|all 150|1100||
-fullbase-5966|5966|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5966|5966|all 150|1100||
-fullbase-5967|5967|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5967|5967|all 150|1100||
-fullbase-5968|5968|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5968|5968|all 150|1100||
-fullbase-5969|5969|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5969|5969|all 150|1100||
-fullbase-5970|5970|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5970|5970|all 150|1100||
-fullbase-5971|5971|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5971|5971|all 150|1100||
-fullbase-5972|5972|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5972|5972|all 150|1100||
-fullbase-5973|5973|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5973|5973|all 150|1100||
-fullbase-5974|5974|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5974|5974|all 150|1100||
-fullbase-5975|5975|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5975|5975|all 150|1100||
-fullbase-5976|5976|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5976|5976|all 150|1100||
-fullbase-5977|5977|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5977|5977|all 150|1100||
-fullbase-5978|5978|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5978|5978|all 150|1100||
-fullbase-5979|5979|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5979|5979|all 150|1100||
-fullbase-5980|5980|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5980|5980|all 150|1100||
-fullbase-5981|5981|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5981|5981|all 150|1100||
-fullbase-5982|5982|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5982|5982|all 150|1100||
-fullbase-5983|5983|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5983|5983|all 150|1100||
-fullbase-5984|5984|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5984|5984|all 150|1100||
-fullbase-5985|5985|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5985|5985|all 150|1100||
-fullbase-5986|5986|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5986|5986|all 150|1100||
-fullbase-5987|5987|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5987|5987|all 150|1100||
-fullbase-5988|5988|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5988|5988|all 150|1100||
-fullbase-5989|5989|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5989|5989|all 150|1100||
-fullbase-5990|5990|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-fullnew-5990|5990|all 150|1100||
-base-0|303-hell|moments EXAM 20 14 0 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-0|303-hell|moments EXAM 20 14 0 12|2400||
-care5-0|303-hell|moments EXAM 20 14 0 12|2400|JudgeCare=0.5|
-base-1|303-hell|moments EXAM 20 14 1 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-1|303-hell|moments EXAM 20 14 1 12|2400||
-care5-1|303-hell|moments EXAM 20 14 1 12|2400|JudgeCare=0.5|
-base-2|303-hell|moments EXAM 20 14 2 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-2|303-hell|moments EXAM 20 14 2 12|2400||
-care5-2|303-hell|moments EXAM 20 14 2 12|2400|JudgeCare=0.5|
-base-3|303-hell|moments EXAM 20 14 3 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-3|303-hell|moments EXAM 20 14 3 12|2400||
-care5-3|303-hell|moments EXAM 20 14 3 12|2400|JudgeCare=0.5|
-base-4|303-hell|moments EXAM 20 14 4 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-4|303-hell|moments EXAM 20 14 4 12|2400||
-care5-4|303-hell|moments EXAM 20 14 4 12|2400|JudgeCare=0.5|
-base-5|303-hell|moments EXAM 20 14 5 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-5|303-hell|moments EXAM 20 14 5 12|2400||
-care5-5|303-hell|moments EXAM 20 14 5 12|2400|JudgeCare=0.5|
-base-6|303-hell|moments EXAM 20 14 6 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-6|303-hell|moments EXAM 20 14 6 12|2400||
-care5-6|303-hell|moments EXAM 20 14 6 12|2400|JudgeCare=0.5|
-base-7|303-hell|moments EXAM 20 14 7 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-7|303-hell|moments EXAM 20 14 7 12|2400||
-care5-7|303-hell|moments EXAM 20 14 7 12|2400|JudgeCare=0.5|
-base-8|303-hell|moments EXAM 20 14 8 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-8|303-hell|moments EXAM 20 14 8 12|2400||
-care5-8|303-hell|moments EXAM 20 14 8 12|2400|JudgeCare=0.5|
-base-9|303-hell|moments EXAM 20 14 9 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-9|303-hell|moments EXAM 20 14 9 12|2400||
-care5-9|303-hell|moments EXAM 20 14 9 12|2400|JudgeCare=0.5|
-base-10|303-hell|moments EXAM 20 14 10 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-10|303-hell|moments EXAM 20 14 10 12|2400||
-care5-10|303-hell|moments EXAM 20 14 10 12|2400|JudgeCare=0.5|
-base-11|303-hell|moments EXAM 20 14 11 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
-new-11|303-hell|moments EXAM 20 14 11 12|2400||
-care5-11|303-hell|moments EXAM 20 14 11 12|2400|JudgeCare=0.5|
+# 0.15.0 once more on fresh worlds, small and medium
+fullbase-5991|5991|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5991|5991|all 150|1100||
+fullbase-5992|5992|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5992|5992|all 150|1100||
+fullbase-5993|5993|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5993|5993|all 150|1100||
+fullbase-5994|5994|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5994|5994|all 150|1100||
+fullbase-5995|5995|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5995|5995|all 150|1100||
+fullbase-5996|5996|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5996|5996|all 150|1100||
+fullbase-5997|5997|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5997|5997|all 150|1100||
+fullbase-5998|5998|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5998|5998|all 150|1100||
+fullbase-5999|5999|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5999|5999|all 150|1100||
+fullbase-6000|6000|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6000|6000|all 150|1100||
+fullbase-6001|6001|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6001|6001|all 150|1100||
+fullbase-6002|6002|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6002|6002|all 150|1100||
+fullbase-6003|6003|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6003|6003|all 150|1100||
+fullbase-6004|6004|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6004|6004|all 150|1100||
+fullbase-6005|6005|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6005|6005|all 150|1100||
+fullbase-6006|6006|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6006|6006|all 150|1100||
+fullbase-6007|6007|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6007|6007|all 150|1100||
+fullbase-6008|6008|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6008|6008|all 150|1100||
+fullbase-6009|6009|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6009|6009|all 150|1100||
+fullbase-6010|6010|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6010|6010|all 150|1100||
+fullbase-6011|6011|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6011|6011|all 150|1100||
+fullbase-6012|6012|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6012|6012|all 150|1100||
+fullbase-6013|6013|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6013|6013|all 150|1100||
+fullbase-6014|6014|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-6014|6014|all 150|1100||
+fullbase-m3909|m3909|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3909|m3909|all 150|1100||
+fullbase-m3910|m3910|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3910|m3910|all 150|1100||
+fullbase-m3911|m3911|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3911|m3911|all 150|1100||
+fullbase-m3912|m3912|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3912|m3912|all 150|1100||
+fullbase-m3913|m3913|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3913|m3913|all 150|1100||
+fullbase-m3914|m3914|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3914|m3914|all 150|1100||
+fullbase-m3915|m3915|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3915|m3915|all 150|1100||
+fullbase-m3916|m3916|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3916|m3916|all 150|1100||
+fullbase-m3917|m3917|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3917|m3917|all 150|1100||
+fullbase-m3918|m3918|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3918|m3918|all 150|1100||
+fullbase-m3919|m3919|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3919|m3919|all 150|1100||
+fullbase-m3920|m3920|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-m3920|m3920|all 150|1100||
