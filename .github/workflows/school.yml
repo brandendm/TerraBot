@@ -1,0 +1,89 @@
+name: school
+# The network that teaches itself to fight: round after round on its own. What came of it is on the nets branch, in REPORT.md. See mini/school.py.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [mini/school.txt]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: school
+  cancel-in-progress: false
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - name: the small copy and the real game have to agree first
+        run: |
+          cd mini; gunzip -kf *.gz; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o fight.so fight.c -lm; python3 both.py setup /tmp/setup.bin 1; cd ..
+          for p in still run; do for k in 0 1 2 3; do echo "m-$p-$k|303-hell|loop LIB /tmp/setup.bin /tmp/$p-$k $p $k 4|600||"; done; done > /tmp/m.txt
+          bash test/run.sh /tmp/m.txt 4; cat /tmp/still-? > /tmp/still; cat /tmp/run-? > /tmp/run; cd mini; python3 both.py gate /tmp/still /tmp/run
+      - id: p
+        run: |
+          mkdir -p /tmp/state; git fetch -q origin nets && git archive origin/nets | tar x -C /tmp/state || true
+          echo "jobs=$(python3 mini/school.py plan /tmp/state /tmp/starts)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: starts, path: /tmp/starts, retention-days: 3 }
+  learn:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: starts, path: mini }
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - env:
+          JOB: ${{ matrix.job }}
+        run: |
+          cd mini; gunzip -kf *.gz; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o fight.so fight.c -lm
+          IFS='|' read -r name set mins start <<< "$JOB"; mkdir -p out; echo "$JOB" > out/$name.txt; echo "name=$name" >> "$GITHUB_ENV"
+          env $set python3 learn.py out/$name.pt $mins $start 2>&1 | tee -a out/$name.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "net-${{ env.name }}", path: mini/out, retention-days: 14 }
+  grade:
+    needs: [plan, learn]
+    if: always() && needs.plan.result == 'success' && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { pattern: net-*, path: /tmp/nets }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: |
+          mkdir -p /tmp/state; git fetch -q origin nets && git archive origin/nets | tar x -C /tmp/state || true
+          python3 mini/school.py grade /tmp/state /tmp/nets; python3 mini/export.py /tmp/state/best0.pt /tmp/state/pilot.bin; cp /tmp/state/pilot.bin TerraBot/pilot.bin
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - run: |
+          for p in 0 1 2; do for k in 0 1 2 3; do echo "real-$p-$k|303-hell|moments EXAM 14 3 $k 4|1500|Pilot=$p|"; done; done > /tmp/m.txt; bash test/run.sh /tmp/m.txt 4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          GO=$(python3 mini/school.py report /tmp/state ~/tb/b | tail -1); cat /tmp/state/REPORT.md >> $GITHUB_STEP_SUMMARY; cd /tmp/state; rm -rf .git; git init -q -b nets; git config user.name "github-actions"; git config user.email "actions@github.com"; git add .; git commit -qm "round"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" nets
+          if [ "$GO" = go ]; then gh workflow run school.yml -R $GITHUB_REPOSITORY --ref main; fi

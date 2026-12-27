@@ -9,6 +9,7 @@ class Net(nn.Module):
         for l,g in((s.a,1.4),(s.b,1.4),(s.p,0.01)): nn.init.orthogonal_(l.weight,g); nn.init.zeros_(l.bias)
     def pi(s,x): return s.p(torch.relu(s.b(torch.relu(s.a(x)))))
 if __name__=='__main__':
+    if len(sys.argv)>3: H=torch.load(sys.argv[3])['a.weight'].shape[0]   # as big as the one it goes on from
     net=Net(); 
     if len(sys.argv)>3: net.load_state_dict(torch.load(sys.argv[3]))
     opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Arena(os.environ.get('LIB','train.bin'),N,seed); L.setCost(COST); L.setWander(float(os.environ.get('WANDER',0.85))); print('land',L.land(b'land.bin'),flush=True); o=torch.from_numpy(A.o.copy()); t0=time.time(); steps=0; k=0; best=-9; roll=np.zeros((0,5)); fights=0
