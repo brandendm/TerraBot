@@ -1,91 +1,73 @@
-# 0.14.0: full games with and without the judge, and the Wall once more
-base-0|303-hell|walls WLIB 330 4 0 3|2400||
-base-1|303-hell|walls WLIB 330 4 1 3|2400||
-base-2|303-hell|walls WLIB 330 4 2 3|2400||
-hop2-0|303-hell|walls WLIB 330 4 0 3|2400|WallHop=2|
-hop2-1|303-hell|walls WLIB 330 4 1 3|2400|WallHop=2|
-hop2-2|303-hell|walls WLIB 330 4 2 3|2400|WallHop=2|
-hop2gap-0|303-hell|walls WLIB 330 4 0 3|2400|WallHop=2;WallGap=40|
-hop2gap-1|303-hell|walls WLIB 330 4 1 3|2400|WallHop=2;WallGap=40|
-hop2gap-2|303-hell|walls WLIB 330 4 2 3|2400|WallHop=2;WallGap=40|
-hop2gapd-0|303-hell|walls WLIB 330 4 0 3|2400|WallHop=2;WallGap=40;Drink=0.65|
-hop2gapd-1|303-hell|walls WLIB 330 4 1 3|2400|WallHop=2;WallGap=40;Drink=0.65|
-hop2gapd-2|303-hell|walls WLIB 330 4 2 3|2400|WallHop=2;WallGap=40;Drink=0.65|
-hop1-0|303-hell|walls WLIB 330 4 0 3|2400|WallHop=1|
-hop1-1|303-hell|walls WLIB 330 4 1 3|2400|WallHop=1|
-hop1-2|303-hell|walls WLIB 330 4 2 3|2400|WallHop=1|
-hopgaph-0|303-hell|walls WLIB 330 4 0 3|2400|WallHop=2;WallGap=40;WallHungry=1|
-hopgaph-1|303-hell|walls WLIB 330 4 1 3|2400|WallHop=2;WallGap=40;WallHungry=1|
-hopgaph-2|303-hell|walls WLIB 330 4 2 3|2400|WallHop=2;WallGap=40;WallHungry=1|
-judge-5901|5901|all 150|1100||
-plain-5901|5901|all 150|1100|Judge=0|
-judge-5902|5902|all 150|1100||
-plain-5902|5902|all 150|1100|Judge=0|
-judge-5903|5903|all 150|1100||
-plain-5903|5903|all 150|1100|Judge=0|
-judge-5904|5904|all 150|1100||
-plain-5904|5904|all 150|1100|Judge=0|
-judge-5905|5905|all 150|1100||
-plain-5905|5905|all 150|1100|Judge=0|
-judge-5906|5906|all 150|1100||
-plain-5906|5906|all 150|1100|Judge=0|
-judge-5907|5907|all 150|1100||
-plain-5907|5907|all 150|1100|Judge=0|
-judge-5908|5908|all 150|1100||
-plain-5908|5908|all 150|1100|Judge=0|
-judge-5909|5909|all 150|1100||
-plain-5909|5909|all 150|1100|Judge=0|
-judge-5910|5910|all 150|1100||
-plain-5910|5910|all 150|1100|Judge=0|
-judge-5911|5911|all 150|1100||
-plain-5911|5911|all 150|1100|Judge=0|
-judge-5912|5912|all 150|1100||
-plain-5912|5912|all 150|1100|Judge=0|
-judge-5913|5913|all 150|1100||
-plain-5913|5913|all 150|1100|Judge=0|
-judge-5914|5914|all 150|1100||
-plain-5914|5914|all 150|1100|Judge=0|
-judge-5915|5915|all 150|1100||
-plain-5915|5915|all 150|1100|Judge=0|
-judge-5916|5916|all 150|1100||
-plain-5916|5916|all 150|1100|Judge=0|
-judge-5917|5917|all 150|1100||
-plain-5917|5917|all 150|1100|Judge=0|
-judge-5918|5918|all 150|1100||
-plain-5918|5918|all 150|1100|Judge=0|
-judge-5919|5919|all 150|1100||
-plain-5919|5919|all 150|1100|Judge=0|
-judge-5920|5920|all 150|1100||
-plain-5920|5920|all 150|1100|Judge=0|
-judge-5921|5921|all 150|1100||
-plain-5921|5921|all 150|1100|Judge=0|
-judge-5922|5922|all 150|1100||
-plain-5922|5922|all 150|1100|Judge=0|
-judge-5923|5923|all 150|1100||
-plain-5923|5923|all 150|1100|Judge=0|
-judge-5924|5924|all 150|1100||
-plain-5924|5924|all 150|1100|Judge=0|
-judge-5925|5925|all 150|1100||
-plain-5925|5925|all 150|1100|Judge=0|
-judge-5926|5926|all 150|1100||
-plain-5926|5926|all 150|1100|Judge=0|
-judge-5927|5927|all 150|1100||
-plain-5927|5927|all 150|1100|Judge=0|
-judge-5928|5928|all 150|1100||
-plain-5928|5928|all 150|1100|Judge=0|
-judge-5929|5929|all 150|1100||
-plain-5929|5929|all 150|1100|Judge=0|
-judge-5930|5930|all 150|1100||
-plain-5930|5930|all 150|1100|Judge=0|
-judge-5931|5931|all 150|1100||
-plain-5931|5931|all 150|1100|Judge=0|
-judge-5932|5932|all 150|1100||
-plain-5932|5932|all 150|1100|Judge=0|
-judge-5933|5933|all 150|1100||
-plain-5933|5933|all 150|1100|Judge=0|
-judge-5934|5934|all 150|1100||
-plain-5934|5934|all 150|1100|Judge=0|
-judge-5935|5935|all 150|1100||
-plain-5935|5935|all 150|1100|Judge=0|
-judge-5936|5936|all 150|1100||
-plain-5936|5936|all 150|1100|Judge=0|
+# 0.14.0 again on fresh worlds, small and medium, with and without the judge
+judge-5937|5937|all 150|1100||
+plain-5937|5937|all 150|1100|Judge=0|
+judge-5938|5938|all 150|1100||
+plain-5938|5938|all 150|1100|Judge=0|
+judge-5939|5939|all 150|1100||
+plain-5939|5939|all 150|1100|Judge=0|
+judge-5940|5940|all 150|1100||
+plain-5940|5940|all 150|1100|Judge=0|
+judge-5941|5941|all 150|1100||
+plain-5941|5941|all 150|1100|Judge=0|
+judge-5942|5942|all 150|1100||
+plain-5942|5942|all 150|1100|Judge=0|
+judge-5943|5943|all 150|1100||
+plain-5943|5943|all 150|1100|Judge=0|
+judge-5944|5944|all 150|1100||
+plain-5944|5944|all 150|1100|Judge=0|
+judge-5945|5945|all 150|1100||
+plain-5945|5945|all 150|1100|Judge=0|
+judge-5946|5946|all 150|1100||
+plain-5946|5946|all 150|1100|Judge=0|
+judge-5947|5947|all 150|1100||
+plain-5947|5947|all 150|1100|Judge=0|
+judge-5948|5948|all 150|1100||
+plain-5948|5948|all 150|1100|Judge=0|
+judge-5949|5949|all 150|1100||
+plain-5949|5949|all 150|1100|Judge=0|
+judge-5950|5950|all 150|1100||
+plain-5950|5950|all 150|1100|Judge=0|
+judge-5951|5951|all 150|1100||
+plain-5951|5951|all 150|1100|Judge=0|
+judge-5952|5952|all 150|1100||
+plain-5952|5952|all 150|1100|Judge=0|
+judge-5953|5953|all 150|1100||
+plain-5953|5953|all 150|1100|Judge=0|
+judge-5954|5954|all 150|1100||
+plain-5954|5954|all 150|1100|Judge=0|
+judge-5955|5955|all 150|1100||
+plain-5955|5955|all 150|1100|Judge=0|
+judge-5956|5956|all 150|1100||
+plain-5956|5956|all 150|1100|Judge=0|
+judge-5957|5957|all 150|1100||
+plain-5957|5957|all 150|1100|Judge=0|
+judge-5958|5958|all 150|1100||
+plain-5958|5958|all 150|1100|Judge=0|
+judge-5959|5959|all 150|1100||
+plain-5959|5959|all 150|1100|Judge=0|
+judge-5960|5960|all 150|1100||
+plain-5960|5960|all 150|1100|Judge=0|
+judge-m3897|m3897|all 150|1100||
+plain-m3897|m3897|all 150|1100|Judge=0|
+judge-m3898|m3898|all 150|1100||
+plain-m3898|m3898|all 150|1100|Judge=0|
+judge-m3899|m3899|all 150|1100||
+plain-m3899|m3899|all 150|1100|Judge=0|
+judge-m3900|m3900|all 150|1100||
+plain-m3900|m3900|all 150|1100|Judge=0|
+judge-m3901|m3901|all 150|1100||
+plain-m3901|m3901|all 150|1100|Judge=0|
+judge-m3902|m3902|all 150|1100||
+plain-m3902|m3902|all 150|1100|Judge=0|
+judge-m3903|m3903|all 150|1100||
+plain-m3903|m3903|all 150|1100|Judge=0|
+judge-m3904|m3904|all 150|1100||
+plain-m3904|m3904|all 150|1100|Judge=0|
+judge-m3905|m3905|all 150|1100||
+plain-m3905|m3905|all 150|1100|Judge=0|
+judge-m3906|m3906|all 150|1100||
+plain-m3906|m3906|all 150|1100|Judge=0|
+judge-m3907|m3907|all 150|1100||
+plain-m3907|m3907|all 150|1100|Judge=0|
+judge-m3908|m3908|all 150|1100||
+plain-m3908|m3908|all 150|1100|Judge=0|

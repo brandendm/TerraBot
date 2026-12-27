@@ -103,9 +103,9 @@ namespace TerraBot.Core
         bool Parachute(ref Inputs io)
         {
             Player p = Player;
-            if (p.velocity.Y < 6f || p.wet || p.noFallDmg) return false;
+            if (p.velocity.Y < Tune.FallV || p.wet || p.noFallDmg) return false;
             int fallen = (int)(p.position.Y / 16f) - p.fallStart, safe = 24 + p.extraFall;
-            if (fallen < 9) return false;
+            if (fallen < Tune.FallD) return false;
             int feet = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f);
             for (int k = 1; k <= Math.Max(4, safe - fallen); k++)
                 for (int x = l; x <= r; x++) if (Grid.Support(x, feet + k) || Grid.Wet(x, feet + k)) return false;   // lands in time
@@ -119,10 +119,31 @@ namespace TerraBot.Core
                     return true;
                 }
             // Open space: hug a wall so there is something to build on.
-            io.Dir = Grid.Solid(l - 2, feet + 4) || Grid.Solid(l - 3, feet + 5) ? -1 : 1;
+            io.Dir = Tune.Holes > 0f ? Haven(l, r, feet, p.velocity) : Grid.Solid(l - 2, feet + 4) || Grid.Solid(l - 3, feet + 5) ? -1 : 1;
             int s2 = Pack.FillerSlot(p);
             if (s2 >= 0) Pack.Hold(p, s2);
             return true;
+        }
+
+        /// <summary>Falling in the open: which way to the nearest wall or ledge that can be reached before falling past it. 0.2 columns a tick across, 0.62 down.</summary>
+        static int Haven(int l, int r, int feet, Vector2 v)
+        {
+            int best = int.MaxValue, dir = v.X < -0.5f ? -1 : 1;
+            foreach (int d in new[] { -1, 1 })
+            {
+                int turn = v.X * d < 0f ? (int)(Math.Abs(v.X) * 8f) : 0;   // ticks lost turning round
+                for (int k = 1; k <= 24; k++)
+                {
+                    int x = d < 0 ? l - k : r + k, down = feet + 1 + (int)((turn + (k - 1) * 5) * 0.62f);
+                    bool there = false;
+                    for (int y = down; y <= down + 6 && !there; y++) there = Grid.InBounds(x, y) && Grid.Solid(x, y);
+                    if (!there) continue;
+                    int cost = turn + k * 5;
+                    if (cost < best) { best = cost; dir = d; }
+                    break;
+                }
+            }
+            return dir;
         }
 
         Spot still; int stillTicks;

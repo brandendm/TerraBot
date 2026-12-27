@@ -128,6 +128,14 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
+        int footing;
+        /// <summary>Nothing to land on in this column for a good while.</summary>
+        static bool Drops(int x, int y)
+        {
+            for (int k = 1; k <= 16; k++) if (!Grid.InBounds(x, y + k) || Grid.Support(x, y + k) || Grid.Support(x + 1, y + k)) return false;
+            return true;
+        }
+
         Point lastAt; int detours, roamTicks, roamLo, roamHi;
         /// <summary>Own way down next time, starting well to the side of the place that keeps killing it.</summary>
         void Around(Player p, Point at)
@@ -536,6 +544,10 @@ namespace TerraBot.Core
             }
             if(!inward && hunted%120==0 && p.velocity.Y==0 && Math.Abs(p.velocity.X)<0.1f)
                 walk=move=-walk;
+            // The deck may be gone where it used to be. In the air, over nothing: back to where there was footing.
+            if (p.velocity.Y == 0f) footing = here.X;
+            else if (Tune.Holes > 0f && footing > 0 && Drops(here.X + Math.Sign(p.velocity.X), here.Y) && Drops(here.X + move, here.Y) && Drops(here.X + move * 2, here.Y))
+                return new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(footing), stats.Slow), Jump = p.jump > 0 };
             var io = new Inputs { Dir = move };
             // Steps in the deck.
             if ((climb || Math.Abs(p.velocity.X) < 0.1f && hunted % 20 > 10) && p.velocity.Y == 0f) io.Jump = p.releaseJump;
