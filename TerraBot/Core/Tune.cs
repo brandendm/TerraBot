@@ -65,6 +65,10 @@ namespace TerraBot.Core
         public static float Roam = 260f;
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
+        /// <summary>1 holds fire when the arrow would hit a block on the way.</summary>
+        public static float Clear = 1f;
+        /// <summary>The end of the Wall: 1 finishes it with arrows, from this close, and with this many arrows to go; sticks go this far ahead once it runs.</summary>
+        public static float Finish = 0f, FinishGap = 600f, FinishShots = 0f, Late = 150f;
         /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
         public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.25f, Explore = 0f, Gen = 1f;
         /// <summary>In a fight: how fast it calms down, how much better a dodge has to be, when it thinks two moves ahead, what a jump costs, from how far it sees them coming.</summary>

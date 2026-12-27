@@ -323,6 +323,7 @@ namespace TerraBot.Core
 
         Market shop; bool shopped; int shopTicks;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
+        bool under;
         Inputs Return(Bosses.WallBridge b, Player p, Spot here, int margin)
         {
             Doing = "going back to the bridge";
@@ -370,6 +371,8 @@ namespace TerraBot.Core
         {
             int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
             bool on = OnDeck(done, here);
+            // Hopping about under the bridge brings its feet near the deck for a moment. That's not on it: two minds about where to go is how it stays there for good.
+            if (p.velocity.Y == 0f) under = !on && here.Y > done.DeckAt(here.X); else if (under) on = false;
             // Woke up in the camp: shut the door, get well, then out again.
             if (camp is { Slept: true } && camp.Within(here) && Main.wofNPCIndex < 0)
             {

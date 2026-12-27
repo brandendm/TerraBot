@@ -378,6 +378,9 @@ namespace TerraBot.Core
                 float score = d + n.life * Tune.Weak - (n.boss ? 0f : n.damage * Tune.Fierce + (n == aimed ? Tune.Stick : 0f));
                 if (score < best) { best = score; target = n; }
             }
+            // In sight, but the arrow drops and there is a floor or an edge in its way: the hands are better used, and so is the arrow.
+            if (Tune.Clear > 0f && target != null && !target.boss && Pack.BowSlot(p) is int b && b >= 0 && Vector2.Distance(target.Center, p.Center) > 100f && !Reaches(p, Lead(p, target, p.inventory[b]), target, p.inventory[b].shootSpeed + 3f))
+            { aimed = null; return false; }
             aimed = target;
             if (target == null) return false;
             if (handsNeeded && !target.boss)
@@ -400,6 +403,19 @@ namespace TerraBot.Core
             bool ready = Pack.Hold(p, slot);
             io.Aim = slot == bow ? Lead(p, target, it) : target.Center;
             io.Use = ready && (it.autoReuse || p.releaseUseItem);
+            return true;
+        }
+
+        static bool Reaches(Player p, Vector2 aim, NPC n, float speed)
+        {
+            Vector2 v = aim - p.Center, at = p.Center; float len = v.Length(); if (len < 1f) return true; v *= speed / len;
+            float far = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f - 20f;
+            for (int t = 1; t < 120; t++)
+            {
+                if (t > 15) v.Y += 0.1f;
+                at += v; if (Vector2.Distance(at, p.Center) > far) return true;
+                if (Grid.InBounds((int)(at.X / 16f), (int)(at.Y / 16f)) && Grid.Solid((int)(at.X / 16f), (int)(at.Y / 16f))) return false;
+            }
             return true;
         }
 

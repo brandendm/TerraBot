@@ -96,8 +96,18 @@ namespace TerraBot.Core.Bosses
             float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.62f?Math.Max(750,gap):925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
             if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
             target+=Tune.WallGap;
+            if(Finishing(p,wall))target=Math.Min(target,Tune.FinishGap);
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
+        }
+        /// <summary>A few arrows from the end, or nothing but arrows left: come closer and shoot the Wall itself, not what flies around it.</summary>
+        internal bool Finishing(Player p,NPC wall)
+        {
+            if(Tune.Finish<=0f || wall==null || Weapon!=ItemID.Dynamite)return false;
+            int bow=Pack.BowSlot(p);if(bow<0)return false;
+            Item ammo=p.ChooseAmmo(p.inventory[bow]);if(ammo==null)return false;
+            float hit=Math.Max(3f,p.GetWeaponDamage(p.inventory[bow])+ammo.damage-6f);
+            return wall.life<=hit*Tune.FinishShots || Pack.Slot(p,i=>i.type==Weapon)<0;
         }
         /// <summary>How many columns of open lava the launch needs behind it.</summary>
         /// <summary>Lips where a doll already missed.</summary>
@@ -413,7 +423,9 @@ namespace TerraBot.Core.Bosses
                 foreach(var n in Main.ActiveNPCs)
                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
                     {canThrow=false;break;}
-            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?Tune.WallClose:Tune.WallNear):null;
+            bool finish=f.Finishing(p,wall);
+            if(finish)canThrow=false;
+            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow || finish?Tune.WallClose:Tune.WallNear):null;
             if(canThrow && threat?.type!=NPCID.Hellbat && Tune.WallHungry<=0f)threat=null;
             if(threat!=null && Pack.BowSlot(p)>=0)canThrow=false;
             Vector2 aim;
@@ -426,6 +438,8 @@ namespace TerraBot.Core.Bosses
                     Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
                     rise=behind>890?45:15;
                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
+                // It runs so fast at the end that a stick thrown back goes off behind it.
+                if(f.Weapon==ItemID.Dynamite && hp<0.1f && Tune.Late!=0f)aim=p.Center+new Vector2(f.Direction*Tune.Late,-rise);
             }
             else
             {
@@ -440,6 +454,7 @@ namespace TerraBot.Core.Bosses
                 float t=Vector2.Distance(p.Center,target.Center)/(p.inventory[slot].shootSpeed+3.5f);
                 float fall=Math.Max(0,t-15);
                 aim=target.Center+target.velocity*t-new Vector2(0,0.05f*fall*fall);
+                if(finish && threat==null && Shot(p,slot,wall,out Vector2 sure))aim=sure;
             }
             if(!Pack.Hold(p,slot)){p.controlUseItem=false;return true;}
             mx=Main.mouseX; my=Main.mouseY; borrowed=true;
@@ -447,6 +462,32 @@ namespace TerraBot.Core.Bosses
             Main.mouseY=(int)(aim.Y-Main.screenPosition.Y);
             p.controlUseItem=p.releaseUseItem || p.HeldItem.autoReuse;
             return true;
+        }
+        /// <summary>Flies the arrow ahead at every angle, and takes the one that meets an eye or the mouth soonest.</summary>
+        static bool Shot(Player p,int bow,NPC wall,out Vector2 aim)
+        {
+            aim=default;Item ammo=p.ChooseAmmo(p.inventory[bow]);if(ammo==null)return false;
+            float speed=p.inventory[bow].shootSpeed+ammo.shootSpeed;int side=Math.Sign(wall.Center.X-p.Center.X);if(side==0)return false;
+            int best=int.MaxValue;
+            for(int a=-14;a<=60;a++)
+            {
+                double r=a*Math.PI/180;var v=new Vector2((float)Math.Cos(r)*side,-(float)Math.Sin(r))*speed;var dir=v;var at=p.Center;
+                for(int t=1;t<150 && t<best;t++)
+                {
+                    if(t>15)v.Y=Math.Min(16f,v.Y+0.1f);
+                    at+=v;
+                    int x=(int)(at.X/16),y=(int)(at.Y/16);if(!Grid.InBounds(x,y) || Grid.Blocks(x,y))break;
+                    bool hit=false;
+                    foreach(var n in Main.ActiveNPCs)
+                    {
+                        if(!IsBossPart(n))continue;
+                        var c=n.Center+new Vector2(wall.velocity.X*t,n.velocity.Y*Math.Min(t,20));
+                        if(Math.Abs(at.X-c.X)<n.width*.4f && Math.Abs(at.Y-c.Y)<n.height*.35f){hit=true;break;}
+                    }
+                    if(hit){best=t;aim=p.Center+dir*30f;break;}
+                }
+            }
+            return best<int.MaxValue;
         }
         public override void PostItemCheck()
         {

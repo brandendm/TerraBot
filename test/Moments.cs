@@ -189,9 +189,24 @@ namespace TerraBot
         }
 
         /// <summary>Follows the Wall's life. The world is marked as changed just before the end, or it would really be turned over.</summary>
+        static bool cut; static readonly Dictionary<int, int> flying = new();
+        static void Arrows()
+        {
+            var p = Main.LocalPlayer; NPC w = Main.npc.FirstOrDefault(n => n.active && n.type == NPCID.WallofFlesh); if (w == null || !cut) return;
+            foreach (Projectile q in Main.projectile) if (q.active && q.arrow && q.friendly && q.owner == 255 | q.owner == Main.myPlayer && q.timeLeft > 1190 && !flying.ContainsKey(q.whoAmI))
+            { flying[q.whoAmI] = 1; Console.WriteLine($"ARROW {q.Name} v {q.velocity.X:0.0},{q.velocity.Y:0.0} extra {q.extraUpdates} gap {Math.Abs(w.Center.X - p.Center.X):0} mouth dy {w.Center.Y - p.Center.Y:0} wallv {w.velocity.X:0.0} eyes {string.Join(" ", Main.npc.Where(n => n.active && n.type == NPCID.WallofFleshEye).Select(n => $"{(n.Center.Y - p.Center.Y):0}"))} life {w.life} by {p.HeldItem.Name} {p.HeldItem.useTime} doing {p.GetModPlayer<BotPlayer>().Doing} hungry {Main.npc.Count(n => n.active && n.type is NPCID.TheHungry or NPCID.TheHungryII)}"); }
+            foreach (int i in flying.Keys.ToList()) { Projectile q = Main.projectile[i]; if (!q.active) { Console.WriteLine($"  GONE dx to wall {Math.Abs(q.Center.X - w.Center.X):0} dy {q.Center.Y - w.Center.Y:0} life {w.life}"); flying.Remove(i); } }
+        }
         static void Boss(ref int life, ref bool won)
         {
             NPC w = Main.npc.FirstOrDefault(n => n.active && n.type == NPCID.WallofFlesh);
+            // TB_BOSS=life,sticks: straight to the end of the fight, once the Wall is close.
+            if (life <= 0) cut = false;
+            if (w != null && !cut && Environment.GetEnvironmentVariable("TB_BOSS") is string end && Math.Abs(w.Center.X - Main.LocalPlayer.Center.X) < 900)
+            {
+                cut = true; var q = end.Split(','); w.life = int.Parse(q[0]); foreach (NPC e in Main.npc) if (e.active && e.type == NPCID.WallofFleshEye) e.life = w.life;
+                int left = int.Parse(q[1]); foreach (Item i in Main.LocalPlayer.inventory) if (i.type == ItemID.Dynamite) { i.stack = Math.Min(i.stack, left); left -= i.stack; if (i.stack <= 0) i.TurnToAir(); }
+            }
             if (w != null) { life = w.life; if (w.life < w.lifeMax * 0.06f) Main.hardMode = true; }
             else if (life > 0 && Main.hardMode) { won = true; life = 0; }
         }
@@ -248,7 +263,7 @@ namespace TerraBot
                 {
                     Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife, boss = 0; bool won = false; Vector2 from = p.position; float far = 0;
                     int show = int.TryParse(Environment.GetEnvironmentVariable("TB_SHOW"), out int sh) ? sh : 0;
-                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") Boss(ref boss, ref won); if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); if (lessons != null) Watch(p, bp, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") { Boss(ref boss, ref won); if (Environment.GetEnvironmentVariable("TB_ARROWS") != null) Arrows(); } if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); if (lessons != null) Watch(p, bp, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
                     if (lessons != null) Learn(p, f, r);
                     all++; if (a[0] == "walls" ? won : !p.dead) lived++;
                     Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(a[0] == "walls" ? won ? "lived" : "died" : p.dead ? "died" : "lived")} {t}{(a[0] == "walls" ? $" boss {boss} lost {bp.Wall?.Doing}" : "")} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");

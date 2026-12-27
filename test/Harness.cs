@@ -344,6 +344,13 @@ namespace TerraBot
                 }
             }
             else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            // Under a gap in the finished bridge, on three blocks, like the one that kept hopping there.
+            if (a[0] == "from" && a.Length > 3 && a[3] == "hole" && bp.Job is HellRun or null)
+            {
+                Trips.Hell(); int hx = (int)(p.position.X / 16f), dy = 0; for (int x = 400; x < Main.maxTilesX - 400 && dy == 0; x++) for (int y = Main.UnderworldLayer; y < Main.maxTilesY - 60; y++) if (Enumerable.Range(0, 60).All(q => Grid.Solid(x + q, y) && !Grid.Blocks(x + q, y - 1) && !Grid.Blocks(x + q, y - 3))) { bool open = true; for (int q = y + 1; q < y + 14; q++) for (int c = x + 24; c < x + 40; c++) if (Grid.Blocks(c, q)) open = false; if (open) { hx = x + 32; dy = y; break; } }
+                Console.WriteLine($"HOLE {hx},{dy}");
+                if (dy > 0) { for (int x = hx - 24; x < hx; x++) Main.tile[x, dy].ClearTile(); for (int x = hx - 1; x < hx + 2; x++) { WorldGen.PlaceTile(x, dy + 9, Terraria.ID.TileID.Dirt, true, true); } p.position = new Vector2(hx * 16, (dy + 9) * 16 - 42); p.velocity = Vector2.Zero; p.fallStart = dy; }
+            }
             if(a[0]=="from" && a.Length>3 && a[3]=="measure")
             {
                 bool removed=HellRun.HasDoll(p);
