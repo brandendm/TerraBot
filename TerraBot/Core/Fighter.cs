@@ -104,6 +104,8 @@ namespace TerraBot.Core
         {
             if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
+            // What it knows by heart it plays out before it moves.
+            if (Tune.Peek > 0f && !boss && Pilot.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
             // The network that taught itself: 1 lets it pick the way out once there is reason to dodge, 2 lets it steer whenever something is close.
             if (Tune.Pilot >= 2f && !boss && Pilot.Ready && Pilot.Knows(p, Tune.PilotNear)) return Fly(p, stats, ref io, heading);
             if (hold > 0)
@@ -164,6 +166,22 @@ namespace TerraBot.Core
             hold = boss ? 5 : (int)Tune.Commit; heldDir = bd; heldJump = bj; jumpAge = 0;
             io.Dir = bd; io.Jump = bj > 0; io.Down = false;
             return true;
+        }
+
+        readonly Foresight fore = new(); int calmFor, foreFor, foreDir; bool foreJump; uint foreAt;
+        /// <summary>Carries on when that costs nothing worth mentioning in the small copy of the game, and otherwise takes the way that costs least.</summary>
+        bool Foresee(Player p, in MoveStats stats, ref Inputs io, int heading)
+        {
+            if (Main.GameUpdateCount - foreAt > 10) { calmFor = foreFor = 0; fore.Forget(); }
+            foreAt = Main.GameUpdateCount; hold = 0;
+            if (foreFor > 0) { foreFor--; io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true; }
+            if (calmFor > 0) { calmFor--; return false; }
+            int Buff(int id) { int z = p.FindBuffIndex(id); return z < 0 ? 0 : p.buffTime[z]; }
+            fore.See(p, stats, Buff(BuffID.OnFire), Buff(BuffID.Burning));
+            if (fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2) <= Tune.PeekCare) { calmFor = 3; fore.Forget(); return false; }
+            if (heading == 0) { var legs = p.GetModPlayer<BotPlayer>().Legs; if (legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); } }
+            (foreDir, foreJump) = fore.Think(heading, (int)Tune.PeekFar, 1, Tune.PeekWay, 12, 6); foreFor = 5; Dodges++;
+            io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true;
         }
 
         int flying, flyDir; bool flyJump;

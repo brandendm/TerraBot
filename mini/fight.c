@@ -212,3 +212,36 @@ void once(Fight *fs, int n, const int *act, float *o)
 {
     for (int i = 0; i < n; i++) { Fight *f = &fs[i]; int cx = (int)f->b.p.x / 16 - f->m.x0, cy = (int)f->b.p.y / 16 - f->m.y0; if (cx < 14 || cy < 14 || cx > f->m.w - 16 || cy > f->m.h - 16) { look(f, o + i * OBS); continue; } for (int t = 0; t < EVERY && !f->dead && f->tick < f->limit; t++) tick(f, act[i] % 3 - 1, act[i] >= 3); look(f, o + i * OBS); }
 }
+/// Looks ahead in the fight itself: every way to move for a moment, then every way to go on, played out against its own guesses of the dice.
+/// A way that is already worse than the best one so far is given up at once.
+static float ahead(const Fight *f0, int a, int ta, int b, int span, unsigned seed, float way, float cut)
+{
+    Fight f = *f0; f.r = seed; f.spawn = 1 << 20; f.potion = 0; f.limit = 1 << 20; int life = f.life; float x = f.b.p.x, per = 1.f / (life > 1 ? life : 1), most = f0->heading ? way * span * 5 / 320 : 0;
+    for (int t = 0; t < span; t++)
+    {
+        int k = t < ta ? a : b; tick(&f, k % 3 - 1, k >= 3 && (t < ta || t % 40 < 20)); if (f.dead) return 3 + 2.f * (span - t) / span;
+        if ((life - f.life) * per - most >= cut) return cut + 1;
+        int cx = (int)f.b.p.x / 16 - f.m.x0, cy = (int)f.b.p.y / 16 - f.m.y0; if (cx < 14 || cy < 14 || cx > f.m.w - 16 || cy > f.m.h - 16) break;
+    }
+    float lost = (life - f.life) * per; int foes = 0; for (int i = 0; i < MOBS; i++) foes += f.q[i].life > 0;
+    return lost + (f.fire > 0) * 0.05f + foes * 0.02f - (f0->heading ? way * f0->heading * (f.b.p.x - x) / 320 : 0);
+}
+static long plans, done; long spent(int which) { return which ? done : plans; }
+/// act holds what each did last; plan is where the best plan stays between calls: first move, how long, then what.
+void search(Fight *fs, int n, int *act, int *plan, int span, int dice, float way, int turns, const int *T, int every)
+{
+#pragma omp parallel for schedule(dynamic, 1) reduction(+:plans,done)
+    for (int i = 0; i < n; i++)
+    {
+        Fight *f = &fs[i]; int *p = plan + i * 3; if (f->dead) { act[i] = 1; continue; }
+        // In between it carries on with its plan.
+        if (f->tick % every && f->tick > 0) { act[i] = p[1] > 0 ? p[0] : p[2]; p[1] -= EVERY; continue; }
+        float best = 1e9f; int ba = 1, bt = 0, bb = 1; done++;
+        for (int c = -1; c < 6 * turns * 6; c++)
+        {
+            int a, t, b; if (c < 0) { a = p[0]; t = p[1] > 0 ? p[1] : 0; b = p[2]; } else { b = c % 6; t = T[c / 6 % turns]; a = c / 6 / turns; if (a == b && c / 6 % turns) continue; }
+            float s = 0; plans++; for (int d = 0; d < dice && s < best * dice; d++) s += ahead(f, a, t, b, span, 1234567u + f->tick * 7919u + d * 104729u, way, best * dice - s); s /= dice; if (a != 1) s += 0.001f; if (s < best) { best = s; ba = a; bt = t; bb = b; }
+        }
+        p[0] = ba; p[1] = bt - EVERY; p[2] = bb; act[i] = bt > 0 ? ba : bb;
+    }
+}

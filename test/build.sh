@@ -13,7 +13,7 @@ grep -q 'Inputs ControlHunt(' "$H"
 grep -q 'HarnessCommand.StockHunt' "$H"
 echo "<Project><Import Project=\"$TML/tMLMod.targets\" /></Project>" > "$S/tModLoader.targets"
 sed -i 's/side = Client/side = NoSync/' "$S/TerraBot/build.txt"; sed -i '/Autoload(Side/d' "$S"/TerraBot/UI/*.cs
-cd "$S/TerraBot"; dotnet build -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+cd "$S/TerraBot"; dotnet build -c Release -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
 cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/"; echo '["TerraBot"]' > "$OUT/mods/enabled.json"; ls -l "$OUT/mods"
 
 # Matched combat controls use the same copied mod and instrumented harness.
@@ -24,7 +24,7 @@ for variant in control control-v2; do
     [ "$variant" != control-v2 ] || stock=ControlV2.txt
     cp "$HERE/wall/$stock" "$S/TerraBot/Core/Bosses/WallFight.cs"
     mkdir -p "$OUT/mods/$variant"
-    dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+    dotnet build -c Release -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
     cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/$variant/TerraBot.tmod"
   fi
 done

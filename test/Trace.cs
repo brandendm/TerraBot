@@ -92,6 +92,7 @@ namespace TerraBot
             }
             Console.WriteLine($"RESULT starts {n0}");
         }
+        static readonly Foresight fore = new(); static readonly System.Diagnostics.Stopwatch clockP = new(); static int thinks;
         public static Func<Inputs?> Hands;
         /// <summary>loop folder setup out policy shard shards: the fights the small copy set up, played here. policy is pilot, still, run or bot.</summary>
         public static void Loop(string[] a, Player p, BotPlayer bp, Action tick)
@@ -114,10 +115,15 @@ namespace TerraBot
                 Hands = () =>
                 {
                     var io = new Inputs(); if (pol == "run") io.Dir = head;
+                    else if (pol.StartsWith("peek"))
+                    {
+                        var q = pol.Split(','); int every = int.Parse(q[1]); if (kc-- <= 0) { kc = every - 1; int B(int id) { int z = p.FindBuffIndex(id); return z < 0 ? 0 : p.buffTime[z]; } clockP.Start(); fore.See(p, LoopHands.Stats, B(24), B(67)); (kd, kj) = fore.Think(head, int.Parse(q[2]), int.Parse(q[3]), float.Parse(q[4]) / 100f, 12, every); clockP.Stop(); thinks++; }
+                        io.Dir = kd; io.Jump = kj;
+                    }
                     else if (pol == "pilot") { if (kc-- <= 0) { kc = 2; Pilot.Knows(p, 99999f); (kd, kj) = Pilot.Steer(p, LoopHands.Stats, head); } io.Dir = kd; io.Jump = kj; }
-                    if (LoopHands.Said++ < 3) Console.WriteLine($"RESULT loop hands t {t} f {f} eyes {eyes != null} pilot {Pilot.Ready} dir {io.Dir} jump {io.Jump}");
                     if (eyes != null && t % 3 == 1 && t < 180) { Pilot.Knows(p, 99999f); Pilot.Steer(p, LoopHands.Stats, head); eyes.Write(f); eyes.Write(t - 1); eyes.Write((io.Dir + 1) + (io.Jump ? 3 : 0)); eyes.Write(p.position.X); eyes.Write(p.position.Y); foreach (float v in Pilot.Seen) eyes.Write(v); }
-                    bp.Fighter.Look4Threats(p); bp.Fighter.Attack(p, ref io, false); return io;
+                    bp.Fighter.Look4Threats(p); if (pol == "bot" || pol == "botrun") { if (pol == "botrun") io.Dir = head; bp.Fighter.Dodge(p, LoopHands.Stats, ref io, head); }
+                    bp.Fighter.Attack(p, ref io, false); return io;
                 };
                 var seenShots = new HashSet<int>(); int lastAnim = 0, fired = 0; long gaps = 0; int struck = 0, before = mine.Sum(i => Main.npc[i].life);
                 for (; t < 840 && !p.dead; t++)
@@ -128,7 +134,7 @@ namespace TerraBot
                 Hands = null; LoopHands.On = false; w.WriteLine($"LOOP {f} {(p.dead ? 1 : 0)} {t} {kills} {LoopHands.Hurts.Sum()} {string.Join(" ", LoopHands.Hurts)} life {p.statLife} max {p.statLifeMax2}/{max} def {(int)p.statDefense}/{def} shots {seenShots.Count} time {t} use {p.HeldItem.useTime} {p.HeldItem.useAnimation} {p.HeldItem.autoReuse} name {p.HeldItem.Name}");
                 p.dead = false; p.respawnTimer = 0;
             }
-            Console.WriteLine($"RESULT loop {n} {clock.Elapsed.TotalSeconds:0}s");
+            Console.WriteLine($"RESULT loop {n} {clock.Elapsed.TotalSeconds:0}s, {clockP.Elapsed.TotalMilliseconds / Math.Max(1, thinks):0.00} ms a look");
         }
         /// <summary>land file count: pieces of this world to practise in, half from hell, half from the caves. Gear is filled in later.</summary>
         public static void Land(string[] a)

@@ -65,6 +65,8 @@ namespace TerraBot.Core
         public static float Roam = 260f;
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
+        /// <summary>Playing it out first: on, how close something has to be, how many ticks ahead, what is not worth dodging, and what getting on is worth.</summary>
+        public static float Peek = 1f, PeekNear = 600f, PeekFar = 60f, PeekCare = 0.02f, PeekWay = 0.1f;
         /// <summary>1 holds fire when the arrow would hit a block on the way.</summary>
         public static float Clear = 1f;
         /// <summary>The end of the Wall: 1 finishes it with arrows, from this close, and with this many arrows to go; sticks go this far ahead once it runs.</summary>
