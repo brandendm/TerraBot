@@ -1,73 +1,97 @@
-# the trainer, round two: 36 settings and behaviours at once
-evo-0|303-hell|evolve LIB 14 1200 0 72 evolve.txt|2000||
-evo-1|303-hell|evolve LIB 14 1200 1 72 evolve.txt|2000||
-evo-2|303-hell|evolve LIB 14 1200 2 72 evolve.txt|2000||
-evo-3|303-hell|evolve LIB 14 1200 3 72 evolve.txt|2000||
-evo-4|303-hell|evolve LIB 14 1200 4 72 evolve.txt|2000||
-evo-5|303-hell|evolve LIB 14 1200 5 72 evolve.txt|2000||
-evo-6|303-hell|evolve LIB 14 1200 6 72 evolve.txt|2000||
-evo-7|303-hell|evolve LIB 14 1200 7 72 evolve.txt|2000||
-evo-8|303-hell|evolve LIB 14 1200 8 72 evolve.txt|2000||
-evo-9|303-hell|evolve LIB 14 1200 9 72 evolve.txt|2000||
-evo-10|303-hell|evolve LIB 14 1200 10 72 evolve.txt|2000||
-evo-11|303-hell|evolve LIB 14 1200 11 72 evolve.txt|2000||
-evo-12|303-hell|evolve LIB 14 1200 12 72 evolve.txt|2000||
-evo-13|303-hell|evolve LIB 14 1200 13 72 evolve.txt|2000||
-evo-14|303-hell|evolve LIB 14 1200 14 72 evolve.txt|2000||
-evo-15|303-hell|evolve LIB 14 1200 15 72 evolve.txt|2000||
-evo-16|303-hell|evolve LIB 14 1200 16 72 evolve.txt|2000||
-evo-17|303-hell|evolve LIB 14 1200 17 72 evolve.txt|2000||
-evo-18|303-hell|evolve LIB 14 1200 18 72 evolve.txt|2000||
-evo-19|303-hell|evolve LIB 14 1200 19 72 evolve.txt|2000||
-evo-20|303-hell|evolve LIB 14 1200 20 72 evolve.txt|2000||
-evo-21|303-hell|evolve LIB 14 1200 21 72 evolve.txt|2000||
-evo-22|303-hell|evolve LIB 14 1200 22 72 evolve.txt|2000||
-evo-23|303-hell|evolve LIB 14 1200 23 72 evolve.txt|2000||
-evo-24|303-hell|evolve LIB 14 1200 24 72 evolve.txt|2000||
-evo-25|303-hell|evolve LIB 14 1200 25 72 evolve.txt|2000||
-evo-26|303-hell|evolve LIB 14 1200 26 72 evolve.txt|2000||
-evo-27|303-hell|evolve LIB 14 1200 27 72 evolve.txt|2000||
-evo-28|303-hell|evolve LIB 14 1200 28 72 evolve.txt|2000||
-evo-29|303-hell|evolve LIB 14 1200 29 72 evolve.txt|2000||
-evo-30|303-hell|evolve LIB 14 1200 30 72 evolve.txt|2000||
-evo-31|303-hell|evolve LIB 14 1200 31 72 evolve.txt|2000||
-evo-32|303-hell|evolve LIB 14 1200 32 72 evolve.txt|2000||
-evo-33|303-hell|evolve LIB 14 1200 33 72 evolve.txt|2000||
-evo-34|303-hell|evolve LIB 14 1200 34 72 evolve.txt|2000||
-evo-35|303-hell|evolve LIB 14 1200 35 72 evolve.txt|2000||
-evo-36|303-hell|evolve LIB 14 1200 36 72 evolve.txt|2000||
-evo-37|303-hell|evolve LIB 14 1200 37 72 evolve.txt|2000||
-evo-38|303-hell|evolve LIB 14 1200 38 72 evolve.txt|2000||
-evo-39|303-hell|evolve LIB 14 1200 39 72 evolve.txt|2000||
-evo-40|303-hell|evolve LIB 14 1200 40 72 evolve.txt|2000||
-evo-41|303-hell|evolve LIB 14 1200 41 72 evolve.txt|2000||
-evo-42|303-hell|evolve LIB 14 1200 42 72 evolve.txt|2000||
-evo-43|303-hell|evolve LIB 14 1200 43 72 evolve.txt|2000||
-evo-44|303-hell|evolve LIB 14 1200 44 72 evolve.txt|2000||
-evo-45|303-hell|evolve LIB 14 1200 45 72 evolve.txt|2000||
-evo-46|303-hell|evolve LIB 14 1200 46 72 evolve.txt|2000||
-evo-47|303-hell|evolve LIB 14 1200 47 72 evolve.txt|2000||
-evo-48|303-hell|evolve LIB 14 1200 48 72 evolve.txt|2000||
-evo-49|303-hell|evolve LIB 14 1200 49 72 evolve.txt|2000||
-evo-50|303-hell|evolve LIB 14 1200 50 72 evolve.txt|2000||
-evo-51|303-hell|evolve LIB 14 1200 51 72 evolve.txt|2000||
-evo-52|303-hell|evolve LIB 14 1200 52 72 evolve.txt|2000||
-evo-53|303-hell|evolve LIB 14 1200 53 72 evolve.txt|2000||
-evo-54|303-hell|evolve LIB 14 1200 54 72 evolve.txt|2000||
-evo-55|303-hell|evolve LIB 14 1200 55 72 evolve.txt|2000||
-evo-56|303-hell|evolve LIB 14 1200 56 72 evolve.txt|2000||
-evo-57|303-hell|evolve LIB 14 1200 57 72 evolve.txt|2000||
-evo-58|303-hell|evolve LIB 14 1200 58 72 evolve.txt|2000||
-evo-59|303-hell|evolve LIB 14 1200 59 72 evolve.txt|2000||
-evo-60|303-hell|evolve LIB 14 1200 60 72 evolve.txt|2000||
-evo-61|303-hell|evolve LIB 14 1200 61 72 evolve.txt|2000||
-evo-62|303-hell|evolve LIB 14 1200 62 72 evolve.txt|2000||
-evo-63|303-hell|evolve LIB 14 1200 63 72 evolve.txt|2000||
-evo-64|303-hell|evolve LIB 14 1200 64 72 evolve.txt|2000||
-evo-65|303-hell|evolve LIB 14 1200 65 72 evolve.txt|2000||
-evo-66|303-hell|evolve LIB 14 1200 66 72 evolve.txt|2000||
-evo-67|303-hell|evolve LIB 14 1200 67 72 evolve.txt|2000||
-evo-68|303-hell|evolve LIB 14 1200 68 72 evolve.txt|2000||
-evo-69|303-hell|evolve LIB 14 1200 69 72 evolve.txt|2000||
-evo-70|303-hell|evolve LIB 14 1200 70 72 evolve.txt|2000||
-evo-71|303-hell|evolve LIB 14 1200 71 72 evolve.txt|2000||
+# 0.15.0: what the trainer found, on moments it has never seen and in full games
+fullbase-5961|5961|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5961|5961|all 150|1100||
+fullbase-5962|5962|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5962|5962|all 150|1100||
+fullbase-5963|5963|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5963|5963|all 150|1100||
+fullbase-5964|5964|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5964|5964|all 150|1100||
+fullbase-5965|5965|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5965|5965|all 150|1100||
+fullbase-5966|5966|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5966|5966|all 150|1100||
+fullbase-5967|5967|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5967|5967|all 150|1100||
+fullbase-5968|5968|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5968|5968|all 150|1100||
+fullbase-5969|5969|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5969|5969|all 150|1100||
+fullbase-5970|5970|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5970|5970|all 150|1100||
+fullbase-5971|5971|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5971|5971|all 150|1100||
+fullbase-5972|5972|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5972|5972|all 150|1100||
+fullbase-5973|5973|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5973|5973|all 150|1100||
+fullbase-5974|5974|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5974|5974|all 150|1100||
+fullbase-5975|5975|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5975|5975|all 150|1100||
+fullbase-5976|5976|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5976|5976|all 150|1100||
+fullbase-5977|5977|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5977|5977|all 150|1100||
+fullbase-5978|5978|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5978|5978|all 150|1100||
+fullbase-5979|5979|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5979|5979|all 150|1100||
+fullbase-5980|5980|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5980|5980|all 150|1100||
+fullbase-5981|5981|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5981|5981|all 150|1100||
+fullbase-5982|5982|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5982|5982|all 150|1100||
+fullbase-5983|5983|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5983|5983|all 150|1100||
+fullbase-5984|5984|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5984|5984|all 150|1100||
+fullbase-5985|5985|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5985|5985|all 150|1100||
+fullbase-5986|5986|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5986|5986|all 150|1100||
+fullbase-5987|5987|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5987|5987|all 150|1100||
+fullbase-5988|5988|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5988|5988|all 150|1100||
+fullbase-5989|5989|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5989|5989|all 150|1100||
+fullbase-5990|5990|all 150|1100|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+fullnew-5990|5990|all 150|1100||
+base-0|303-hell|moments EXAM 20 14 0 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-0|303-hell|moments EXAM 20 14 0 12|2400||
+care5-0|303-hell|moments EXAM 20 14 0 12|2400|JudgeCare=0.5|
+base-1|303-hell|moments EXAM 20 14 1 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-1|303-hell|moments EXAM 20 14 1 12|2400||
+care5-1|303-hell|moments EXAM 20 14 1 12|2400|JudgeCare=0.5|
+base-2|303-hell|moments EXAM 20 14 2 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-2|303-hell|moments EXAM 20 14 2 12|2400||
+care5-2|303-hell|moments EXAM 20 14 2 12|2400|JudgeCare=0.5|
+base-3|303-hell|moments EXAM 20 14 3 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-3|303-hell|moments EXAM 20 14 3 12|2400||
+care5-3|303-hell|moments EXAM 20 14 3 12|2400|JudgeCare=0.5|
+base-4|303-hell|moments EXAM 20 14 4 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-4|303-hell|moments EXAM 20 14 4 12|2400||
+care5-4|303-hell|moments EXAM 20 14 4 12|2400|JudgeCare=0.5|
+base-5|303-hell|moments EXAM 20 14 5 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-5|303-hell|moments EXAM 20 14 5 12|2400||
+care5-5|303-hell|moments EXAM 20 14 5 12|2400|JudgeCare=0.5|
+base-6|303-hell|moments EXAM 20 14 6 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-6|303-hell|moments EXAM 20 14 6 12|2400||
+care5-6|303-hell|moments EXAM 20 14 6 12|2400|JudgeCare=0.5|
+base-7|303-hell|moments EXAM 20 14 7 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-7|303-hell|moments EXAM 20 14 7 12|2400||
+care5-7|303-hell|moments EXAM 20 14 7 12|2400|JudgeCare=0.5|
+base-8|303-hell|moments EXAM 20 14 8 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-8|303-hell|moments EXAM 20 14 8 12|2400||
+care5-8|303-hell|moments EXAM 20 14 8 12|2400|JudgeCare=0.5|
+base-9|303-hell|moments EXAM 20 14 9 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-9|303-hell|moments EXAM 20 14 9 12|2400||
+care5-9|303-hell|moments EXAM 20 14 9 12|2400|JudgeCare=0.5|
+base-10|303-hell|moments EXAM 20 14 10 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-10|303-hell|moments EXAM 20 14 10 12|2400||
+care5-10|303-hell|moments EXAM 20 14 10 12|2400|JudgeCare=0.5|
+base-11|303-hell|moments EXAM 20 14 11 12|2400|JudgeCare=0.7;Plans=1;Nest=45;Gain=3;Soon=1;See=420;Drink=0.5;BoxTime=5|
+new-11|303-hell|moments EXAM 20 14 11 12|2400||
+care5-11|303-hell|moments EXAM 20 14 11 12|2400|JudgeCare=0.5|
