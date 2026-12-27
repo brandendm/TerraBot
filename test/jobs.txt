@@ -1,73 +1,75 @@
-# 0.13.0: records every Wall fight and the worlds after it
-all-5801|5801|all 150|1100||
-all-5802|5802|all 150|1100||
-all-5803|5803|all 150|1100||
-all-5804|5804|all 150|1100||
-all-5805|5805|all 150|1100||
-all-5806|5806|all 150|1100||
-all-5807|5807|all 150|1100||
-all-5808|5808|all 150|1100||
-all-5809|5809|all 150|1100||
-all-5810|5810|all 150|1100||
-all-5811|5811|all 150|1100||
-all-5812|5812|all 150|1100||
-all-5813|5813|all 150|1100||
-all-5814|5814|all 150|1100||
-all-5815|5815|all 150|1100||
-all-5816|5816|all 150|1100||
-all-5817|5817|all 150|1100||
-all-5818|5818|all 150|1100||
-all-5819|5819|all 150|1100||
-all-5820|5820|all 150|1100||
-all-5821|5821|all 150|1100||
-all-5822|5822|all 150|1100||
-all-5823|5823|all 150|1100||
-all-5824|5824|all 150|1100||
-all-5825|5825|all 150|1100||
-all-5826|5826|all 150|1100||
-all-5827|5827|all 150|1100||
-all-5828|5828|all 150|1100||
-all-5829|5829|all 150|1100||
-all-5830|5830|all 150|1100||
-all-5831|5831|all 150|1100||
-all-5832|5832|all 150|1100||
-all-5833|5833|all 150|1100||
-all-5834|5834|all 150|1100||
-all-5835|5835|all 150|1100||
-all-5836|5836|all 150|1100||
-all-5837|5837|all 150|1100||
-all-5838|5838|all 150|1100||
-all-5839|5839|all 150|1100||
-all-5840|5840|all 150|1100||
-all-5841|5841|all 150|1100||
-all-5842|5842|all 150|1100||
-all-5843|5843|all 150|1100||
-all-5844|5844|all 150|1100||
-all-5845|5845|all 150|1100||
-all-5846|5846|all 150|1100||
-all-5847|5847|all 150|1100||
-all-5848|5848|all 150|1100||
-all-5849|5849|all 150|1100||
-all-5850|5850|all 150|1100||
-all-5851|5851|all 150|1100||
-all-5852|5852|all 150|1100||
-all-5853|5853|all 150|1100||
-all-5854|5854|all 150|1100||
-med-3861|m3861|all 150|1100||
-med-3862|m3862|all 150|1100||
-med-3863|m3863|all 150|1100||
-med-3864|m3864|all 150|1100||
-med-3865|m3865|all 150|1100||
-med-3866|m3866|all 150|1100||
-med-3867|m3867|all 150|1100||
-med-3868|m3868|all 150|1100||
-med-3869|m3869|all 150|1100||
-med-3870|m3870|all 150|1100||
-med-3871|m3871|all 150|1100||
-med-3872|m3872|all 150|1100||
-med-3873|m3873|all 150|1100||
-med-3874|m3874|all 150|1100||
-med-3875|m3875|all 150|1100||
-med-3876|m3876|all 150|1100||
-med-3877|m3877|all 150|1100||
-med-3878|m3878|all 150|1100||
+# the Wall tuner, and roaming on medium worlds
+base-0|303-hell|walls WLIB 330 2 0 3|1500||
+base-1|303-hell|walls WLIB 330 2 1 3|1500||
+base-2|303-hell|walls WLIB 330 2 2 3|1500||
+gap40-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=40|
+gap40-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=40|
+gap40-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=40|
+gapm40-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=-40|
+gapm40-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=-40|
+gapm40-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=-40|
+gap90-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=90|
+gap90-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=90|
+gap90-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=90|
+near450-0|303-hell|walls WLIB 330 2 0 3|1500|WallNear=450|
+near450-1|303-hell|walls WLIB 330 2 1 3|1500|WallNear=450|
+near450-2|303-hell|walls WLIB 330 2 2 3|1500|WallNear=450|
+near250-0|303-hell|walls WLIB 330 2 0 3|1500|WallNear=250|
+near250-1|303-hell|walls WLIB 330 2 1 3|1500|WallNear=250|
+near250-2|303-hell|walls WLIB 330 2 2 3|1500|WallNear=250|
+hungry-0|303-hell|walls WLIB 330 2 0 3|1500|WallHungry=1|
+hungry-1|303-hell|walls WLIB 330 2 1 3|1500|WallHungry=1|
+hungry-2|303-hell|walls WLIB 330 2 2 3|1500|WallHungry=1|
+hungry170-0|303-hell|walls WLIB 330 2 0 3|1500|WallHungry=1;WallClose=170|
+hungry170-1|303-hell|walls WLIB 330 2 1 3|1500|WallHungry=1;WallClose=170|
+hungry170-2|303-hell|walls WLIB 330 2 2 3|1500|WallHungry=1;WallClose=170|
+hop2-0|303-hell|walls WLIB 330 2 0 3|1500|WallHop=2|
+hop2-1|303-hell|walls WLIB 330 2 1 3|1500|WallHop=2|
+hop2-2|303-hell|walls WLIB 330 2 2 3|1500|WallHop=2|
+hop12-0|303-hell|walls WLIB 330 2 0 3|1500|WallHop=12|
+hop12-1|303-hell|walls WLIB 330 2 1 3|1500|WallHop=12|
+hop12-2|303-hell|walls WLIB 330 2 2 3|1500|WallHop=12|
+lead0-0|303-hell|walls WLIB 330 2 0 3|1500|Lead=1|
+lead0-1|303-hell|walls WLIB 330 2 1 3|1500|Lead=1|
+lead0-2|303-hell|walls WLIB 330 2 2 3|1500|Lead=1|
+lead60-0|303-hell|walls WLIB 330 2 0 3|1500|Lead=60|
+lead60-1|303-hell|walls WLIB 330 2 1 3|1500|Lead=60|
+lead60-2|303-hell|walls WLIB 330 2 2 3|1500|Lead=60|
+drink65-0|303-hell|walls WLIB 330 2 0 3|1500|Drink=0.65|
+drink65-1|303-hell|walls WLIB 330 2 1 3|1500|Drink=0.65|
+drink65-2|303-hell|walls WLIB 330 2 2 3|1500|Drink=0.65|
+bow0-0|303-hell|walls WLIB 330 2 0 3|1500|Bow=0|
+bow0-1|303-hell|walls WLIB 330 2 1 3|1500|Bow=0|
+bow0-2|303-hell|walls WLIB 330 2 2 3|1500|Bow=0|
+roam-3881|m3881|all 150|1100||
+box-3881|m3881|all 150|1100|Roam=0|
+roam-3882|m3882|all 150|1100||
+box-3882|m3882|all 150|1100|Roam=0|
+roam-3883|m3883|all 150|1100||
+box-3883|m3883|all 150|1100|Roam=0|
+roam-3884|m3884|all 150|1100||
+box-3884|m3884|all 150|1100|Roam=0|
+roam-3885|m3885|all 150|1100||
+box-3885|m3885|all 150|1100|Roam=0|
+roam-3886|m3886|all 150|1100||
+box-3886|m3886|all 150|1100|Roam=0|
+roam-3887|m3887|all 150|1100||
+box-3887|m3887|all 150|1100|Roam=0|
+roam-3888|m3888|all 150|1100||
+box-3888|m3888|all 150|1100|Roam=0|
+roam-3889|m3889|all 150|1100||
+box-3889|m3889|all 150|1100|Roam=0|
+roam-3890|m3890|all 150|1100||
+box-3890|m3890|all 150|1100|Roam=0|
+roam-3891|m3891|all 150|1100||
+box-3891|m3891|all 150|1100|Roam=0|
+roam-3892|m3892|all 150|1100||
+box-3892|m3892|all 150|1100|Roam=0|
+roam-3893|m3893|all 150|1100||
+box-3893|m3893|all 150|1100|Roam=0|
+roam-3894|m3894|all 150|1100||
+box-3894|m3894|all 150|1100|Roam=0|
+roam-3895|m3895|all 150|1100||
+box-3895|m3895|all 150|1100|Roam=0|
+roam-3896|m3896|all 150|1100||
+box-3896|m3896|all 150|1100|Roam=0|

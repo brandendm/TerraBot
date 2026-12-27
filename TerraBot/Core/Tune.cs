@@ -61,6 +61,10 @@ namespace TerraBot.Core
         public static float Sand = 1f, Steady = 0f;
         /// <summary>Part of its life below which it drinks a potion.</summary>
         public static float Drink = 0.5f;
+        /// <summary>Columns of the bridge it should have seen in two and a half minutes of hunting, or it goes to the other end.</summary>
+        public static float Roam = 190f;
+        /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
+        public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

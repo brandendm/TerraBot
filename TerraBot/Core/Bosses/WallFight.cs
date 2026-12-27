@@ -95,6 +95,7 @@ namespace TerraBot.Core.Bosses
             // fall short for a whole phase. Widen just before the real speed changes.
             float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.62f?Math.Max(750,gap):925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
             if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
+            target+=Tune.WallGap;
             float distance=(p.Center.X-wall.Center.X)*Direction;
             return distance<target?Direction:0;
         }
@@ -294,7 +295,7 @@ namespace TerraBot.Core.Bosses
                 Vector2.DistanceSquared(e.Position+new Vector2(e.Width/2,e.Height/2),p.Center)<135f*135f);
             // A tethered Hungry can punish a hop that would have avoided a
             // modest eye laser. Prefer a ground pulse in close contact.
-            if(plain>=1000 || plain<5 && !closeHungry)return 0;
+            if(plain>=1000 || plain<Tune.WallHop && !closeHungry)return 0;
             float jumpPenalty=closeHungry?9f:0f;
             int best=0,bestDash=0;float cost=HopRisk(p,dir,0);
             if(plain>=5)foreach(int h in new[]{3,8,14})
@@ -403,7 +404,7 @@ namespace TerraBot.Core.Bosses
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
             // Do not spend the first sticks outside their useful fuse range.
             float hp=(float)wall.life/wall.lifeMax;
-            float maxGap=f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.62f?825:955) : (hp>0.84f?755:955);
+            float maxGap=Tune.WallGap+(f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.62f?825:955) : (hp>0.84f?755:955));
             if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
             if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
@@ -412,8 +413,8 @@ namespace TerraBot.Core.Bosses
                 foreach(var n in Main.ActiveNPCs)
                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
                     {canThrow=false;break;}
-            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?105:335):null;
-            if(canThrow && threat?.type!=NPCID.Hellbat)threat=null;
+            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?Tune.WallClose:Tune.WallNear):null;
+            if(canThrow && threat?.type!=NPCID.Hellbat && Tune.WallHungry<=0f)threat=null;
             if(threat!=null && Pack.BowSlot(p)>=0)canThrow=false;
             Vector2 aim;
             if(canThrow)

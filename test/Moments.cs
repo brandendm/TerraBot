@@ -211,6 +211,7 @@ namespace TerraBot
         {
             int secs = int.Parse(a[2]), reps = int.Parse(a[3]), shard = a.Length > 5 ? int.Parse(a[4]) : 0, shards = a.Length > 5 ? int.Parse(a[5]) : 1;
             if (a[1] == "LIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/library";
+            if (a[1] == "WLIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/walls";
             var files = Directory.GetFiles(a[1], a[0] == "walls" ? "*.wal" : "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
             var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true;
             foreach (string f in files)

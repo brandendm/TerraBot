@@ -128,7 +128,7 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
-        Point lastAt; int detours;
+        Point lastAt; int detours, roamTicks, roamLo, roamHi;
         /// <summary>Own way down next time, starting well to the side of the place that keeps killing it.</summary>
         void Around(Player p, Point at)
         {
@@ -478,6 +478,22 @@ namespace TerraBot.Core
                 bool clear=Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
                 move=clear && Math.Abs(d.X)<180 ? -Math.Sign(d.X) : Math.Sign(d.X);
                 if(here.X<=lo && move<0 || here.X>=hi && move>0)move=walk;
+            }
+            // Between two steep steps it would patrol the same bit of deck for an hour. What lives under that never leaves, takes
+            // all the room there is for monsters, and nothing new is born. Over the step with the planner, then, to the far end.
+            if (Tune.Roam > 0f && best == float.MaxValue)
+            {
+                if (roamTicks == 0) roamLo = roamHi = here.X;
+                roamLo = Math.Min(roamLo, here.X); roamHi = Math.Max(roamHi, here.X);
+                if (++roamTicks >= 60 * 150)
+                {
+                    if (roamHi - roamLo < Math.Min(Tune.Roam, (hi - lo) * 0.7f) && planned == 0)
+                    {
+                        planned = 60 * 90; walk = stretch = hi - here.X > here.X - lo ? 1 : -1; stretchX = here.X; legs.Forget();
+                        BotLog.Write($"only been between {roamLo} and {roamHi} lately, off to the other end");
+                    }
+                    roamTicks = 0;
+                }
             }
             // Steps and holes in the deck can keep it going back and forth on the same few tiles, and then nothing new ever spawns.
             if (paceTicks == 0) paceLo = paceHi = here.X; paceLo = Math.Min(paceLo, here.X); paceHi = Math.Max(paceHi, here.X);
