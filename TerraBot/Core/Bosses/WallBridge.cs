@@ -19,6 +19,25 @@ namespace TerraBot.Core.Bosses
         public int Recovered { get; private set; }
         /// <summary>The dynamite fight used 442 tiles at most.</summary>
         const int Goal = 520;
+        public const int Most = Goal;
+        /// <summary>First column, direction, and the height of the deck at every column.</summary>
+        public int[] Notes()
+        {
+            var a=new int[Length+3]; a[0]=origin; a[1]=dir;
+            for(int i=0;i<=Length;i++)a[i+2]=floors[i];
+            return a;
+        }
+        public static WallBridge Unpack(int[] a)
+        {
+            var b=new WallBridge{origin=a[0],dir=a[1]};
+            int n=Math.Min(a.Length-3,Goal);
+            for(int i=0;i<=n;i++)b.floors[i]=a[i+2];
+            b.edge=b.origin+b.dir*n; b.deck=b.top=b.floors[n]; b.lastStep=n;
+            b.baseline=Math.Max(b.deck,Low); b.Complete=n>=Goal;
+            return b;
+        }
+        /// <summary>As high as a bridge should be: in the open hall, not up in its roof.</summary>
+        static int Low=>Main.UnderworldLayer+45;
         // Keep a record of built steps so descending the ramp is not mistaken for falling.
         readonly int[] floors=new int[Goal+1];
         int lastStep=-1, baseline;
@@ -173,7 +192,9 @@ namespace TerraBot.Core.Bosses
                 if(!Grid.Solid(origin,top)) return End("need a solid bank");
                 dir=origin<Main.maxTilesX/2?1:-1;
                 int h=Math.Clamp(top-Main.UnderworldLayer-45,5,28);
-                baseline=deck=top-h;
+                deck=top-h;
+                baseline=Math.Max(deck,Low);
+                WorldNotes.Bridge=this; WorldNotes.Camped=false;
                 BotLog.Write($"Bridge start {origin},{top} direction {dir} deck {deck}",true);
             }
             var io=new Inputs();
@@ -382,7 +403,7 @@ namespace TerraBot.Core.Bosses
             {
                 bool clear=true;
                 for(int k=0;k<=14 && clear;k++)
-                    for(int b=deck-3;b<=baseline+1;b++)
+                    for(int b=deck-3;b<=Math.Min(baseline,deck+8)+1;b++)
                     {
                         int a=edge+k*dir;
                         if(k==0 && b<=deck+1)continue;

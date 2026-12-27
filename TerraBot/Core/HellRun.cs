@@ -8,6 +8,8 @@ namespace TerraBot.Core
     /// <summary>A broad dry piece of ground in the underworld, on one side of the world.</summary>
     public class BankGoal : Goal
     {
+        /// <summary>How far down in hell the bridge may start. High up under the roof hardly anything comes by.</summary>
+        public static int Lowest = 42;
         readonly int column;
         readonly System.Collections.Generic.List<Point> avoid;
         public BankGoal(int column, System.Collections.Generic.List<Point> avoid) { this.column = column; this.avoid = avoid; }
@@ -32,7 +34,7 @@ namespace TerraBot.Core
             }
             return false;
         }
-        public override bool Done(Spot s) => s.Y > Main.UnderworldLayer + 15 && Math.Abs(s.X - column) < 350 && Good(s.X, s.Y, 7) && Airy(s.X, s.Y)
+        public override bool Done(Spot s) => s.Y > Main.UnderworldLayer + Lowest && Math.Abs(s.X - column) < 350 && Good(s.X, s.Y, 7) && Airy(s.X, s.Y)
             && Grid.Solid(s.X, s.Y + 1) && Grid.Solid(s.X + 1, s.Y + 1) && Shaft(s.X, s.Y) && !avoid.Exists(a => s.X >= a.X && s.X <= a.Y);
 
         /// <summary>Clear air above, for the pillar the bridge starts from.</summary>
@@ -149,6 +151,7 @@ namespace TerraBot.Core
         /// <summary>Where to try next.</summary>
         void Elsewhere(Point from)
         {
+            WorldNotes.Bridge = null;
             int lo = Math.Min(Building.From, Building.To), hi = Math.Max(Building.From, Building.To);
             if (lo <= 0) lo = hi = from.X;
             bad.Add(new Point(lo - 25, hi + 25));
@@ -195,6 +198,14 @@ namespace TerraBot.Core
             legs.Stats = stats; legs.Synchronous = sync; legs.AvoidNights = true;
             Spot here = Runner.Where(p);
             if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
+            BankGoal.Lowest = areas < 2 ? 42 : 15;   // no such place around: then higher up will have to do
+            if (column < 0 && done == null && Building == null && WorldNotes.OldBridge() is { Length: > 30 } old)
+            {
+                bank = new Point(old.From, old.DeckAt(old.From) - 1); column = old.From; tries = 1;
+                if (old.Length >= Enough) { done = old; camped = WorldNotes.Camped; BotLog.Write($"there is a bridge here already, {old.Length} tiles: using that", true); }
+                else { Building = old; deaths = -1; BotLog.Write($"there is a bridge here already, {old.Length} tiles: finishing that one", true); }
+                died = p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            }
             if (column < 0)
             {
                 // The bridge runs through the middle and out the other side, so there is no need to go far out,
@@ -433,7 +444,7 @@ namespace TerraBot.Core
             {
                 if (on || camp.Inside(here))
                 {
-                    if (camp.Near(here)) { var c = camp.Tick(p, stats); Doing = camp.Doing; if (camp.Finished) camped = true; return c; }
+                    if (camp.Near(here)) { var c = camp.Tick(p, stats); Doing = camp.Doing; if (camp.Finished) { camped = true; WorldNotes.Camped = camp.Slept; } return c; }
                     Doing = "going to the camp site";
                     var go = new Inputs { Dir = camp.Way(here) };
                     if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; else if (p.jump > 0) go.Jump = true;

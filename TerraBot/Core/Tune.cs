@@ -93,7 +93,7 @@ namespace TerraBot.Core
         /// <summary>After each leg it goes back this many tiles, then on again: what appeared behind it gets a chance to catch up. 0 turns around for good.</summary>
         public static float Back = 70f;
         /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
-        public static float Glass = 0f;
+        public static float Glass = 12f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }

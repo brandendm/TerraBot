@@ -12,8 +12,8 @@ namespace TerraBot.Core
     public class Trail
     {
         readonly List<Point> now = new();
-        List<Point> best = new();
-        bool through;
+        List<Point> best = WorldNotes.Way;
+        bool through = WorldNotes.Way.Count > 0;
         int followed, lost;
 
         /// <summary>Called every tick on the way down.</summary>
@@ -48,7 +48,7 @@ namespace TerraBot.Core
         {
             if (now.Count > 15 && now[^1].Y > Main.worldSurface && (arrived || !through && (best.Count == 0 || now[^1].Y > best[^1].Y)))
             {
-                best = new List<Point>(now); through = arrived;
+                best = new List<Point>(now); through = arrived; if (arrived) WorldNotes.Way = best;
                 BotLog.Write($"remembering the way down: {best.Count} points from {best[0]} to {best[^1]}{(arrived ? "" : ", as far as it got")}");
             }
             now.Clear(); followed = 0;
