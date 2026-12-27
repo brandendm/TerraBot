@@ -1,4 +1,4 @@
-# 0.13.0.2: 21 matched, legitimate Molten replays per variant; 8 fresh full-game handoff probes.
+# 0.13.0.2: 21 matched, legitimate Molten replays per variant; 8 fresh full-game handoff probes. (retry after correcting optional loot ID)
 candidate-5702-1|live-5702|from 40 live-5702 molten-real 1|1100||
 control-5702-1|live-5702|from 40 live-5702 molten-real 1|1100|||molten-control
 candidate-5703-1|live-5703|from 40 live-5703 molten-real 1|1100||

@@ -235,7 +235,7 @@ namespace TerraBot.Core
             }
         }
         static bool WallReward(Item i) => i.type is ItemID.Pwnhammer or ItemID.BreakerBlade or ItemID.ClockworkAssaultRifle or ItemID.LaserRifle
-            or ItemID.Firecracker or ItemID.WarriorEmblem or ItemID.RangerEmblem or ItemID.SorcererEmblem or ItemID.SummonerEmblem;
+            or ItemID.WarriorEmblem or ItemID.RangerEmblem or ItemID.SorcererEmblem or ItemID.SummonerEmblem;
         Inputs Hammer(Player p)
         {
             bool has=Has(p,ItemID.Pwnhammer);
