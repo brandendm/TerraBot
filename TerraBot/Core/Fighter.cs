@@ -87,7 +87,7 @@ namespace TerraBot.Core
             }
             foreach (Projectile q in Main.ActiveProjectiles)
                 if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f)
-                    threats.Add(Tune.Scald > 0f && q.type == Terraria.ID.ProjectileID.BurningSphere && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(q)) : Of(q));
+                    threats.Add(Of(q));
         }
 
         /// <summary>Stuck in cobweb: it hardly moves, whatever keys are down.</summary>

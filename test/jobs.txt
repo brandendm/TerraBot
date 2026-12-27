@@ -1,4 +1,4 @@
-# the trainer, second round: 36 settings and behaviours at once
+# the trainer, round two: 36 settings and behaviours at once
 evo-0|303-hell|evolve LIB 14 1200 0 72 evolve.txt|2000||
 evo-1|303-hell|evolve LIB 14 1200 1 72 evolve.txt|2000||
 evo-2|303-hell|evolve LIB 14 1200 2 72 evolve.txt|2000||
