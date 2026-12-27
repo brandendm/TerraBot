@@ -4,11 +4,39 @@
 #include <string.h>
 #include <stdlib.h>
 typedef struct { float x, y; } V2;
-typedef struct { const uint8_t *t; int x0, y0, w, h; } Map;      // see Trace.cs for the codes
+typedef struct { const uint16_t *t; int x0, y0, w, h; } Map;      // see Trace.cs for the codes
 static inline int code(const Map *m, int x, int y) { x -= m->x0; y -= m->y0; return (unsigned)x < (unsigned)m->w && (unsigned)y < (unsigned)m->h ? m->t[y * m->w + x] : 1; }
 #define TILE(x, y) (code(m, x, y) & 15)
 #define PLAT(c) ((c) >= 7)
+#define WATER 16
+#define LAVA 32
+#define HOT 64
 static inline int slopeOf(int c) { return c >= 8 ? c - 7 : c >= 3 && c <= 6 ? c - 2 : 0; }
+
+/// In water or lava: 0 no, else WATER or LAVA. A small box in the middle counts, the way the game asks it.
+static int wetIn(const Map *m, V2 p, int W, int H)
+{
+    int w = 10 > W ? W : 10, h = H / 2; float x = p.x + W / 2 - w / 2, y = p.y + H / 2 - h / 2;
+    int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
+    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    {
+        int k = code(m, i, j), l = k >> 8; float ty = j * 16; int th = 16;
+        if (l) { float e = (256 - l) / 32.f; ty += e * 2; th -= (int)(e * 2); }
+        else { int u; if (!slopeOf(k & 15) || !((u = code(m, i, j - 1)) >> 8)) continue; k = u; }
+        if (x + w > i * 16 && x < i * 16 + 16 && y + h > ty && y < ty + th) return k & (WATER | LAVA);
+    }
+    return 0;
+}
+static int lavaIn(const Map *m, V2 p, int W, int H)
+{
+    int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
+    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    {
+        int k = code(m, i, j), l = k >> 8; if (!l || !(k & LAVA)) continue; float e = (256 - l) / 32.f, ty = j * 16 + e * 2; int th = 16 - (int)(e * 2);
+        if (p.x + W > i * 16 && p.x < i * 16 + 16 && p.y + H > ty && p.y < ty + th) return 1;
+    }
+    return 0;
+}
 
 static V2 tileCollision(const Map *m, V2 p, V2 v, int W, int H, int fall, int fall2, int *upOut)
 {
@@ -134,11 +162,19 @@ static void stepDown(const Map *m, V2 *p, const V2 *v, int W, int H)
 
 #define PW 20
 #define PH 42
-typedef struct { V2 p, v; int jump, release, stair; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight; } Body;
+#define SLIME 1
+#define MOTHER 16
+#define IMP 24
+#define BALL 25
+#define LAVASLIME 59
+#define HELLBAT 60
+#define DEMON 62
+typedef struct { V2 p, v; int jump, release, stair, wet; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight; } Body;
 /// knock: thrown left or right by a hit this tick, 0 when not
 static void bodyStep(const Map *m, Body *b, int dir, int jump, int knock)
 {
-    V2 v = b->v; const float G = 0.4f;
+    V2 v = b->v; float G = 0.4f, top = 10.01f, js = b->jumpSpeed; int jh = b->jumpHeight;
+    if (b->wet) { G = 0.2f; top = 5; js = 6.01f; jh = 30; }
     if (dir < 0 && v.x > -b->maxRun) { if (v.x > b->slow) v.x -= b->slow; v.x -= b->accel; }
     else if (dir > 0 && v.x < b->maxRun) { if (v.x < -b->slow) v.x += b->slow; v.x += b->accel; }
     else if (dir < 0 && v.x > -b->accRun) { if (v.y == 0) { if (v.x > b->slow) v.x -= b->slow; v.x -= b->accel * 0.2f; } }
@@ -146,22 +182,23 @@ static void bodyStep(const Map *m, Body *b, int dir, int jump, int knock)
     else { float s = v.y == 0 ? b->slow : b->slow * 0.5f; if (v.x > s) v.x -= s; else if (v.x < -s) v.x += s; else v.x = 0; }
     if (jump)
     {
-        if (b->jump > 0) { if (v.y == 0) b->jump = 0; else { v.y = -b->jumpSpeed; b->jump--; } }
-        else if (v.y == 0 && b->release) { v.y = -b->jumpSpeed; b->jump = b->jumpHeight; }
+        if (b->jump > 0) { if (v.y == 0) b->jump = 0; else { v.y = -js; b->jump--; } }
+        else if (v.y == 0 && b->release) { v.y = -js; b->jump = jh; }
         b->release = 0;
     }
     else { b->jump = 0; b->release = 1; }
-    v.y += G; if (v.y > 10.01f) v.y = 10.01f;
+    v.y += G; if (v.y > top) v.y = top;
     if (knock) { v.x = 4.5f * knock; v.y = 4.5f * -7.f / 9.f; }
     walkDownSlope(m, &b->p, &v, PW, PH, G);
     if (v.y == G) stepDown(m, &b->p, &v, PW, PH);
     if (v.y >= G) stepUp(m, &b->p, &v, PW, PH);
-    int up; v = tileCollision(m, b->p, v, PW, PH, 0, 0, &up); if (up) b->jump = 0;
-    b->p.x += v.x; b->p.y += v.y;
+    int was = b->wet; b->wet = wetIn(m, b->p, PW, PH); if (was != b->wet) { if (!was || !b->wet) { if (b->jump > b->jumpHeight / 5 && !was) b->jump = b->jumpHeight / 5; } }
+    int up; V2 o = v; v = tileCollision(m, b->p, v, PW, PH, 0, 0, &up); if (up) b->jump = 0;
+    if (b->wet) { b->p.x += v.x != o.x ? v.x : v.x * 0.5f; b->p.y += v.y != o.y ? v.y : v.y * 0.5f; } else { b->p.x += v.x; b->p.y += v.y; }
     b->stair = slopeCollision(m, &b->p, &v, PW, PH, b->stair); b->v = v;
 }
 
-typedef struct { V2 p, v, old; int cx, cy, dir, dirY, w, h, stair, life, type; float ai0, ai1, ai2, ai3; int lifeMax, damage, defense; float resist; } Mob;
+typedef struct { V2 p, v, old; int cx, cy, dir, dirY, w, h, stair, life, type; float ai0, ai1, ai2, ai3; int lifeMax, damage, defense; float resist; int wet, lavaCool, tx, ty; } Mob;
 static float ax(float v, int d, float max, float acc, float far, float turn)
 {
     if (d < 0 && v > -max) { v -= acc; if (v > max) v -= far; else if (v > 0) v += turn; if (v < -max) v = -max; }
@@ -173,9 +210,11 @@ static void mobMove(const Map *m, Mob *n, int fall)
 {
     if (n->v.x < 0.005 && n->v.x > -0.005) n->v.x = 0;
     walkDownSlope(m, &n->p, &n->v, n->w, n->h, 0.3f);
+    int was = n->wet; n->wet = wetIn(m, n->p, n->w, n->h); if (was && !n->wet) n->v.x *= 0.5f;
+    if (n->lavaCool > 0) n->lavaCool--; else if (n->type == SLIME || n->type == MOTHER) if (lavaIn(m, n->p, n->w, n->h)) { n->life -= 50; n->lavaCool = 30; }
     n->old = n->v; n->cx = n->cy = 0; int up; n->v = tileCollision(m, n->p, n->v, n->w, n->h, fall, fall, &up);
     if (up) n->v.y = 0.01f;
-    n->cx = n->old.x != n->v.x; n->cy = n->old.y != n->v.y; n->p.x += n->v.x; n->p.y += n->v.y;
+    n->cx = n->old.x != n->v.x; n->cy = n->old.y != n->v.y; if (n->wet) { n->p.x += n->cx ? n->v.x : n->v.x * 0.5f; n->p.y += n->cy ? n->v.y : n->v.y * 0.5f; } else { n->p.x += n->v.x; n->p.y += n->v.y; }
     if (fall) n->stair = 1;
     int s = slopeCollision(m, &n->p, &n->v, n->w, n->h, n->stair); n->stair = s || fall;
 }
@@ -201,17 +240,16 @@ static int canHit(const Map *m, V2 p, int W, int H, V2 q, int W2, int H2)
     } while (OPENISH(k));
     return 0;
 }
-#define HELLBAT 60
-#define DEMON 62
 /// Bats and demons. Returns 1 when a demon throws a sickle; where that goes is up to chance.
-static int flyer(const Map *m, Mob *n, V2 player, int nextShots)
+static int flyer(const Map *m, Mob *n, V2 player, int nextShots, int wetPlayer)
 {
     bounce(n); face(n, player); int demon = n->type != HELLBAT, shoot = 0;
     n->v.x = ax(n->v.x, n->dir, 4, 0.1f, 0.1f, 0.05f); n->v.y = ax(n->v.y, n->dirY, 1.5f, 0.04f, 0.05f, 0.03f);
+    if (n->wet) { if (n->v.y > 0) n->v.y *= 0.95f; n->v.y -= 0.5f; if (n->v.y < -4) n->v.y = -4; face(n, player); }
     n->v.x = ax(n->v.x, n->dir, 4, 0.1f, demon ? 0.1f : 0.07f, demon ? 0.05f : 0.03f); n->v.y = ax(n->v.y, n->dirY, 1.5f, 0.04f, demon ? 0.05f : 0.03f, demon ? 0.03f : 0.02f);
     if (++n->ai1 > 200)
     {
-        if (canHit(m, n->p, n->w, n->h, player, PW, PH)) n->ai1 = 0;
+        if (!wetPlayer && canHit(m, n->p, n->w, n->h, player, PW, PH)) n->ai1 = 0;
         float a = demon ? 0.12f : 0.2f, b = demon ? 0.07f : 0.1f, X = demon ? 3 : 4, Y = demon ? 1.25f : 1.5f;
         if (n->ai1 > 1000) n->ai1 = 0;
         if (++n->ai2 > 0) { if (n->v.y < Y) n->v.y += b; } else if (n->v.y > -Y) n->v.y -= b;
@@ -238,14 +276,21 @@ static int solid(const Map *m, V2 p, int W, int H)
     }
     return 0;
 }
-#define SLIME 1
-#define MOTHER 16
-#define LAVASLIME 59
-/// All slimes, on dry ground and awake: underground, at night, or once hurt.
+static void gravity(Mob *n) { n->v.y += n->wet ? 0.2f : 0.3f; float t = n->wet ? 7 : 10; if (n->v.y > t) n->v.y = t; }
+/// All slimes, awake: underground, at night, or once hurt.
 static void slime(const Map *m, Mob *n, V2 player, int awake)
 {
     int lava = n->type == LAVASLIME;
     if (n->ai2 > 1) n->ai2--;
+    if (n->wet)
+    {
+        if (n->cy) n->v.y = -2;
+        if (n->v.y < 0 && n->ai3 == n->p.x) { n->dir = -n->dir; n->ai2 = 200; }
+        if (n->v.y > 0) n->ai3 = n->p.x;
+        if (n->v.y > 2) n->v.y *= 0.9f; else if (lava && n->dirY < 0) n->v.y -= 0.8f;
+        n->v.y -= 0.5f; if (n->v.y < (lava ? -10 : -4)) n->v.y = lava ? -10 : -4;
+        if (n->ai2 == 1 && awake) face(n, player);
+    }
     if (n->ai2 == 0) { n->ai0 = -100; n->ai2 = 1; face(n, player); }
     if (n->v.y == 0)
     {
@@ -267,8 +312,45 @@ static void slime(const Map *m, Mob *n, V2 player, int awake)
         if (n->cy && n->old.y != 0 && solid(m, n->p, n->w, n->h)) n->p.x -= n->v.x + n->dir;
         if (n->dir == -1 && n->v.x < 0.01 || n->dir == 1 && n->v.x > -0.01) n->v.x += 0.2f * n->dir; else n->v.x *= 0.93f;
     }
-    n->v.y += 0.3f; if (n->v.y > 10) n->v.y = 10;
-    mobMove(m, n, 0);
+    gravity(n); mobMove(m, n, 0);
+}
+
+/// Stands, throws a fireball at 100, 200 and 300, and goes somewhere else at 650. Returns 1 for a throw, 2 when it wants a new place.
+static int imp(const Map *m, Mob *n, V2 player)
+{
+    int r = 0; face(n, player); n->v.x *= 0.93f; if (n->v.x > -0.1 && n->v.x < 0.1) n->v.x = 0;
+    if (n->ai0 == 0) n->ai0 = 500;
+    if (n->ai2 != 0 && n->ai3 != 0) { n->p.x = n->ai2 * 16 - n->w / 2 + 8; n->p.y = n->ai3 * 16 - n->h; n->v.x = n->v.y = 0; n->ai2 = n->ai3 = 0; }
+    n->ai0++; if (n->ai0 == 100 || n->ai0 == 200 || n->ai0 == 300) n->ai1 = 30;
+    if (n->ai0 >= 650) { n->ai0 = 1; r = 2; }
+    if (n->ai1 > 0) { n->ai1--; if (n->ai1 == 25) r = 1; }
+    gravity(n); mobMove(m, n, 0); return r;
+}
+#define RND(r, n) ((int)((*(r) = *(r) * 1664525u + 1013904223u) >> 8) % (n))
+/// Finds the imp a floor within 20 blocks of the player, not too close.
+static void impPlace(const Map *m, Mob *n, V2 p, V2 v, unsigned *r)
+{
+    int px = (int)(p.x + PW / 2) / 16, py = (int)(p.y + PH / 2) / 16, mx = (int)(n->p.x + n->w / 2) / 16, my = (int)(n->p.y + n->h / 2) / 16;
+    for (int k = 0; k < 100; k++)
+    {
+        int x = px + RND(r, 41) - 20;
+        for (int y = py + RND(r, 41) - 20; y < py + 20; y++)
+        {
+            if (y >= my - 1 && y <= my + 1 && x >= mx - 1 && x <= mx + 1 || !TILE(x, y)) continue;
+            int ok = !(code(m, x, y - 1) & LAVA) ; for (int i = x - 1; i <= x + 1 && ok; i++) for (int j = y - 4; j <= y - 1; j++) if (!OPENISH(TILE(i, j))) ok = 0;
+            if (!ok) continue;
+            float ax0 = p.x + (v.x < 0 ? v.x * 20 : 0), ax1 = p.x + PW + (v.x > 0 ? v.x * 20 : 0), ay0 = p.y + (v.y < 0 ? v.y * 20 : 0), ay1 = p.y + PH + (v.y > 0 ? v.y * 20 : 0);
+            if (ax0 < x * 16 + 96 && ax1 > x * 16 - 80 && ay0 < y * 16 + 96 && ay1 > y * 16 - 80) break;
+            n->ai1 = 20; n->ai2 = x; n->ai3 = y; return;
+        }
+    }
+}
+/// Something burning hot against the body?
+static int hotTouch(const Map *m, V2 p, int W, int H)
+{
+    int a = (int)((p.x - 1) / 16.f), b = (int)((p.x + W + 1) / 16.f), c = (int)((p.y - 1) / 16.f), d = (int)((p.y + H + 1) / 16.f);
+    for (int i = a; i <= b; i++) for (int j = c; j <= d; j++) if (code(m, i, j) & HOT) if (p.x + W + 0.5f > i * 16 && p.x - 0.5f < i * 16 + 16 && p.y + H + 0.5f > j * 16 && p.y - 0.5f < j * 16 + 16) return 1;
+    return 0;
 }
 
 /// Damage after armor. The game rolls 85 to 115 percent first; roll is that factor.
@@ -294,10 +376,11 @@ static int touch(V2 a, int W, int H, V2 b, int W2, int H2) { int x = a.x, y = a.
 typedef struct { V2 p, v; int type, on, w, h, damage; float age; } Shot;
 static int shotMove(const Map *m, Shot *s)
 {
+    if (s->type == BALL) { s->p.x += s->v.x; s->p.y += s->v.y; return 1; }
     s->age++; int W = s->w, H = s->h;
     if (s->type == 44) { if (s->age >= 30) { if (s->age < 100) { s->v.x *= 1.06f; s->v.y *= 1.06f; } else s->age = 200; } W -= 36; H -= 36; }
     else { if (s->age >= 15) { s->age = 15; s->v.y += 0.1f; } if (s->v.y > 16) s->v.y = 16; }
     V2 c = { s->p.x + s->w * 0.5f - W * 0.5f, s->p.y + s->h * 0.5f - H * 0.5f }, was = s->v, v = tileCollision(m, c, was, W, H, 1, 1, 0);
     s->v = v; if (v.x != was.x || v.y != was.y) return s->on = 0;
-    s->p.x += v.x; s->p.y += v.y; return 1;
+    int wet = wetIn(m, s->p, s->w, s->h); s->p.x += v.x * (wet ? 0.5f : 1); s->p.y += v.y * (wet ? 0.5f : 1); return 1;
 }
