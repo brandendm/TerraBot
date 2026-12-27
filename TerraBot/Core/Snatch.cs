@@ -77,7 +77,7 @@ namespace TerraBot.Core
             BotLog.Write($"leaving the life crystal at {target}: {why}");
             Stop();
         }
-        void Stop() { if (Busy) { Busy = false; Legs.Forget(); } }
+        public void Stop() { if (Busy) { Busy = false; Legs.Forget(); } }
 
         bool Look(Spot here)
         {

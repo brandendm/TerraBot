@@ -85,7 +85,7 @@ namespace TerraBot.Core
         public static float FallV = 6f, FallD = 9f;
         /// <summary>1 clears the spot a step starts from when it is not in it yet.</summary>
         public static float Body = 1f;
-        /// <summary>Seconds it goes out of its way for a life crystal while on its way to hell.</summary>
+        /// <summary>Seconds it goes out of its way for a life crystal it happens to see, whatever it is doing.</summary>
         public static float Snatch = 15f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>

@@ -1,4 +1,4 @@
-# life crystals taken along on the way to hell, or not
+# life crystals taken along whatever it is doing, or not
 grab-6075|6075|all 150|1100||
 plain-6075|6075|all 150|1100|Snatch=0|
 grab-6076|6076|all 150|1100||

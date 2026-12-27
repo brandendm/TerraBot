@@ -94,7 +94,9 @@ namespace TerraBot.Core
         public readonly System.Collections.Generic.Queue<IJob> Later = new();
         public string Doing = "idle";
         /// <summary>Whichever job is doing the walking right now.</summary>
-        public Runner Legs => Gear?.Legs ?? Job?.Legs ?? Runner;
+        /// <summary>Whatever it is doing: a life crystal close by is taken along.</summary>
+        readonly Snatch snatch = new();
+        public Runner Legs => snatch.Busy ? snatch.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
         bool wasInterrupted;
 
         /// <summary>
@@ -301,6 +303,17 @@ namespace TerraBot.Core
             return true;
         }
 
+        bool Grab(ref Inputs io)
+        {
+            // The caves have their own way of picking what to go for; a boss or a doll doesn't wait.
+            bool may = Job is not Caver and not Bosses.EyeFight and not PickUp && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer;
+            bool was = snatch.Busy, has = may && snatch.Tick(Player, seen, Runner.Synchronous, ref io);
+            if (!may) snatch.Stop();
+            if (was && !snatch.Busy) Legs.Rejoin();
+            if (!has) io = new Inputs();
+            return has;
+        }
+
         /// <summary>Order of business: don't die, get equipped, then travel.</summary>
         Inputs Think()
         {
@@ -334,6 +347,7 @@ namespace TerraBot.Core
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
                 else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
+                else if (Grab(ref io)) Doing = snatch.Doing;
                 else if (Gear != null)
                 {
                     io = Gear.Tick(Player, seen, Runner.Synchronous);
