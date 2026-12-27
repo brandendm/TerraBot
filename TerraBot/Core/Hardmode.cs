@@ -989,7 +989,7 @@ namespace TerraBot.Core
                 }
             }
             // Use actual consumables through the normal item-use controls.
-            foreach(int buff in new[]{BuffID.Calming,BuffID.Invisibility,BuffID.Ironskin,BuffID.Regeneration,BuffID.Endurance,BuffID.Swiftness})
+            foreach(int buff in new[]{BuffID.Invisibility,BuffID.Ironskin,BuffID.Regeneration,BuffID.Endurance,BuffID.Swiftness})
             {
                 if(p.HasBuff(buff))continue;
                 int slot=Pack.Slot(p,i=>i.buffType==buff&&i.consumable);

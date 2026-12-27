@@ -1,4 +1,4 @@
-# 0.13.0.3: real same-seed Molten replay + two new earned saves + 12 fresh handoff worlds.
+# 0.13.0.3: real same-seed Molten replay + two new earned saves + 12 fresh handoff worlds. (build retry: remove unavailable buff ID)
 v3-molten-5702-1|live-5702|from 40 live-5702 molten-real 1|1100||
 v3-molten-5703-1|live-5703|from 40 live-5703 molten-real 1|1100||
 v3-molten-5706-1|live-5706|from 40 live-5706 molten-real 1|1100||
