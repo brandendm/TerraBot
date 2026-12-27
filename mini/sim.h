@@ -135,7 +135,8 @@ static void stepDown(const Map *m, V2 *p, const V2 *v, int W, int H)
 #define PW 20
 #define PH 42
 typedef struct { V2 p, v; int jump, release, stair; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight; } Body;
-static void bodyStep(const Map *m, Body *b, int dir, int jump)
+/// knock: thrown left or right by a hit this tick, 0 when not
+static void bodyStep(const Map *m, Body *b, int dir, int jump, int knock)
 {
     V2 v = b->v; const float G = 0.4f;
     if (dir < 0 && v.x > -b->maxRun) { if (v.x > b->slow) v.x -= b->slow; v.x -= b->accel; }
@@ -151,6 +152,7 @@ static void bodyStep(const Map *m, Body *b, int dir, int jump)
     }
     else { b->jump = 0; b->release = 1; }
     v.y += G; if (v.y > 10.01f) v.y = 10.01f;
+    if (knock) { v.x = 4.5f * knock; v.y = 4.5f * -7.f / 9.f; }
     walkDownSlope(m, &b->p, &v, PW, PH, G);
     if (v.y == G) stepDown(m, &b->p, &v, PW, PH);
     if (v.y >= G) stepUp(m, &b->p, &v, PW, PH);
@@ -159,7 +161,7 @@ static void bodyStep(const Map *m, Body *b, int dir, int jump)
     b->stair = slopeCollision(m, &b->p, &v, PW, PH, b->stair); b->v = v;
 }
 
-typedef struct { V2 p, v, old; int cx, cy, dir, dirY, w, h, stair, life, type; float ai0, ai1, ai2; } Mob;
+typedef struct { V2 p, v, old; int cx, cy, dir, dirY, w, h, stair, life, type; float ai0, ai1, ai2, ai3; int lifeMax, damage, defense; float resist; } Mob;
 static float ax(float v, int d, float max, float acc, float far, float turn)
 {
     if (d < 0 && v > -max) { v -= acc; if (v > max) v -= far; else if (v > 0) v += turn; if (v < -max) v = -max; }
@@ -224,4 +226,78 @@ static int flyer(const Map *m, Mob *n, V2 player, int nextShots)
     }
     mobMove(m, n, 1);
     return shoot;
+}
+
+static int solid(const Map *m, V2 p, int W, int H)
+{
+    int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
+    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    {
+        int k = TILE(i, j); if (OPENISH(k)) continue; float ty = j * 16; int th = 16; if (k == 2) { ty += 8; th = 8; }
+        if (p.x + W > i * 16 && p.x < i * 16 + 16 && p.y + H > ty && p.y < ty + th) return 1;
+    }
+    return 0;
+}
+#define SLIME 1
+#define MOTHER 16
+#define LAVASLIME 59
+/// All slimes, on dry ground and awake: underground, at night, or once hurt.
+static void slime(const Map *m, Mob *n, V2 player, int awake)
+{
+    int lava = n->type == LAVASLIME;
+    if (n->ai2 > 1) n->ai2--;
+    if (n->ai2 == 0) { n->ai0 = -100; n->ai2 = 1; face(n, player); }
+    if (n->v.y == 0)
+    {
+        if (n->cy && n->old.y != 0 && solid(m, n->p, n->w, n->h)) n->p.x -= n->v.x + n->dir;
+        if (n->ai3 == n->p.x) { n->dir = -n->dir; n->ai2 = 200; }
+        n->ai3 = 0; n->v.x *= 0.8f; if (n->v.x > -0.1 && n->v.x < 0.1) n->v.x = 0;
+        n->ai0 += 1; if (awake) n->ai0 += 1; if (lava) n->ai0 += 2;
+        int j = n->ai0 >= 0 ? 1 : 0; if (n->ai0 >= -1000 && n->ai0 <= -500) j = 2; if (n->ai0 >= -2000 && n->ai0 <= -1500) j = 3;
+        if (j)
+        {
+            if (awake && n->ai2 == 1) face(n, player);
+            if (j == 3) { n->v.y = lava ? -10 : -8; n->v.x += 3 * n->dir; if (lava) n->v.x += 0.5f * n->dir; n->ai0 = -200; n->ai3 = n->p.x; }
+            else { n->v.y = -6; n->v.x += (lava ? 4 : 2) * n->dir; n->ai0 = -120 + (j == 1 ? -1000 : -2000); }
+        }
+    }
+    else if (n->dir == 1 && n->v.x < 3 || n->dir == -1 && n->v.x > -3)
+    {
+        if (n->cx && fabsf(n->v.x) == 0.2f) n->p.x -= 1.4f * n->dir;
+        if (n->cy && n->old.y != 0 && solid(m, n->p, n->w, n->h)) n->p.x -= n->v.x + n->dir;
+        if (n->dir == -1 && n->v.x < 0.01 || n->dir == 1 && n->v.x > -0.01) n->v.x += 0.2f * n->dir; else n->v.x *= 0.93f;
+    }
+    n->v.y += 0.3f; if (n->v.y > 10) n->v.y = 10;
+    mobMove(m, n, 0);
+}
+
+/// Damage after armor. The game rolls 85 to 115 percent first; roll is that factor.
+static int harm(float damage, int defense, float roll) { float d = roundf(damage * roll) - defense * 0.5f; return d < 1 ? 1 : (int)d; }
+/// Hit by something of the player's: life off, and thrown back.
+static void strike(Mob *n, int damage, float knock, int dir, int crit)
+{
+    n->life -= damage; knock *= n->resist; if (knock <= 0) return;
+    if (knock > 8) knock = 8 + (knock - 8) * 0.9f;
+    if (crit) knock *= 1.4f;
+    int fly = n->type == HELLBAT || n->type == DEMON;
+    if (damage * 10 > n->lifeMax)
+    {
+        if (dir < 0 && n->v.x > -knock) { if (n->v.x > 0) n->v.x -= knock; n->v.x -= knock; if (n->v.x < -knock) n->v.x = -knock; }
+        else if (dir > 0 && n->v.x < knock) { if (n->v.x < 0) n->v.x += knock; n->v.x += knock; if (n->v.x > knock) n->v.x = knock; }
+        float up = knock * (fly ? -0.5f : -0.75f); if (n->v.y > up) { n->v.y += up; if (n->v.y < up) n->v.y = up; }
+    }
+    else { n->v.y = -knock * (fly ? 0.5f : 0.75f) * n->resist; n->v.x = knock * dir * n->resist; }   // yes, twice
+}
+static int touch(V2 a, int W, int H, V2 b, int W2, int H2) { int x = a.x, y = a.y, u = b.x, v = b.y; return x < u + W2 && u < x + W && y < v + H2 && v < y + H; }
+
+/// What flies: 1 is an arrow, 44 a demon's sickle. Returns 0 when it hits a wall.
+typedef struct { V2 p, v; int type, on, w, h, damage; float age; } Shot;
+static int shotMove(const Map *m, Shot *s)
+{
+    s->age++; int W = s->w, H = s->h;
+    if (s->type == 44) { if (s->age >= 30) { if (s->age < 100) { s->v.x *= 1.06f; s->v.y *= 1.06f; } else s->age = 200; } W -= 36; H -= 36; }
+    else { if (s->age >= 15) { s->age = 15; s->v.y += 0.1f; } if (s->v.y > 16) s->v.y = 16; }
+    V2 c = { s->p.x + s->w * 0.5f - W * 0.5f, s->p.y + s->h * 0.5f - H * 0.5f }, was = s->v, v = tileCollision(m, c, was, W, H, 1, 1, 0);
+    s->v = v; if (v.x != was.x || v.y != was.y) return s->on = 0;
+    s->p.x += v.x; s->p.y += v.y; return 1;
 }
