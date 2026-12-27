@@ -361,7 +361,7 @@ namespace TerraBot.Core
                     if (Job.Finished) { Job = null; Runner.Forget(); }
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
-                if (!Fighter.Dodge(Player, seen, ref io, heading)) { Fighter.Attack(Player, ref io, io.Use); return io; }
+                if (!Fighter.Dodge(Player, seen, ref io, heading)) { Fighter.Attack(Player, ref io, io.Use || Tune.Body > 0f && Legs.Placing); return io; }
             }
             wasInterrupted = true;
             Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");

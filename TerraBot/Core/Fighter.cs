@@ -342,6 +342,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>Shoot or swing at the best target. Returns true if the hands are now busy with a weapon.</summary>
+        int vainAt = -1, vainLife, vainTicks; readonly uint[] vain = new uint[Main.maxNPCs + 1];
         public bool Attack(Player p, ref Inputs io, bool handsNeeded)
         {
             if (Nearest == null) return false;
@@ -353,11 +354,18 @@ namespace TerraBot.Core
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
+                if (handsNeeded && Main.GameUpdateCount < vain[n.whoAmI] && d > 60f) continue;   // couldn't hit that one, and there is work to do
                 float score = d + n.life * Tune.Weak - (n.boss ? 0f : n.damage * Tune.Fierce + (n == aimed ? Tune.Stick : 0f));
                 if (score < best) { best = score; target = n; }
             }
             aimed = target;
             if (target == null) return false;
+            if (handsNeeded && !target.boss)
+            {
+                if (vainAt != target.whoAmI || target.life < vainLife) vainTicks = 0;
+                vainAt = target.whoAmI; vainLife = target.life;
+                if (++vainTicks > 60 * 4) { vain[target.whoAmI] = Main.GameUpdateCount + 60 * 20; vainTicks = 0; BotLog.Write($"can't hit that {target.TypeName}, back to work"); }
+            }
 
             float gap = Vector2.Distance(target.Center, p.Center) - target.width * 0.5f;
             int melee = Pack.MeleeSlot(p), bow = Pack.BowSlot(p);

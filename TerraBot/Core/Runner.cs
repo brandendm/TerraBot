@@ -104,7 +104,7 @@ namespace TerraBot.Core
         {
             Steps = new List<PathStep>();
             oldTail = null; rejoin = null;
-            Index = 0; planning = null; jumping = false; stepTicks = 0; idleTicks = 0; pathReachesGoal = false; landed = false; runUp = 0; offTicks = 0;
+            Index = 0; planning = null; jumping = false; stepTicks = 0; idleTicks = 0; pathReachesGoal = false; landed = false; runUp = 0; offTicks = 0; rewinds = 0;
         }
 
         /// <summary>
@@ -370,6 +370,7 @@ namespace TerraBot.Core
             float fromX = Steer.ColumnX(s.From.X), toX = Steer.ColumnX(s.To.X);
 
             bool blocked = FirstDig(s, out _);
+            if (Tune.Body > 0f && ground && !blocked && Outdated(p, s) is string gone) { Fail(p, gone); return; }
             if (s.Place is Point need && !Grid.Support(need.X, need.Y) && Pack.FillerCount(p) == 0)
             {
                 BotLog.Write("out of blocks, planning without them");
@@ -426,6 +427,26 @@ namespace TerraBot.Core
 
             if (s.Kind != Move.Jump || !jumping) Work(p, s, ref io);
         }
+
+        /// <summary>The world is not what it was when this step was planned: no use jumping at it. Null when all is well.</summary>
+        static string Outdated(Player p, PathStep s)
+        {
+            if (s.Place is Point c)
+            {
+                if (s.Kind is not Move.Pillar and not Move.Bridge || Grid.Support(c.X, c.Y) || Holds(c.X, c.Y)) return null;
+                // Nothing to stick the block to. Under the other foot there may be.
+                int o = c.X == s.From.X ? s.From.X + 1 : s.From.X;
+                if (s.Kind == Move.Pillar && !Grid.Solid(o, c.Y) && Holds(o, c.Y)) { s.Place = new Point(o, c.Y); return null; }
+                return "nothing to put a block against";
+            }
+            if (s.Kind is Move.Walk or Move.Ascend && !p.wet && !p.waterWalk && !p.waterWalk2 && !Grid.Support(s.To.X, s.To.Y + 1) && !Grid.Support(s.To.X + 1, s.To.Y + 1)) return "the floor there is gone";
+            return null;
+        }
+        /// <summary>Does a block stay put here?</summary>
+        static bool Holds(int x, int y) => Main.tile[x, y].WallType > 0 || Grid.Support(x - 1, y) || Grid.Support(x + 1, y) || Grid.Support(x, y + 1) || Grid.Support(x, y - 1);
+
+        /// <summary>Busy putting blocks under itself: a bow in the hand now means another hop for nothing.</summary>
+        public bool Placing => Current is { Kind: Move.Pillar or Move.Bridge, Place: Point c } && !Grid.Support(c.X, c.Y);
 
         /// <summary>No need to brake if the next step carries on the same way.</summary>
         bool KeepsGoing(PathStep s)
@@ -517,6 +538,8 @@ namespace TerraBot.Core
             foreach (Point d in s.Digs) if (Grid.Blocks(d.X, d.Y)) { dig = d; return true; }
             // One column short of where this step starts, and something solid between: that was the step before, and it got skipped.
             if (Tune.Body > 0f && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Fall && s == Current && Where(Main.LocalPlayer).X != s.From.X && InTheWay(s.From, out dig)) return true;
+            // And where it is going: blocks of its own shelter, or whatever fell there since.
+            if (Tune.Body > 0f && s == Current && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Pillar && s == Current && InTheWay(s.To, out dig)) return true;
             dig = default;
             return false;
         }
@@ -590,7 +613,7 @@ namespace TerraBot.Core
         uint restockAfter;
         int restockStops, restockFrom;
         uint restockEnds;
-        int digTicks, offTicks;
+        int digTicks, offTicks, rewinds;
         uint lastFail;
         Spot harvesting;
         int lastHarvest = -999;
@@ -677,6 +700,7 @@ namespace TerraBot.Core
 
         // ---- noticing trouble ----
 
+        float hopFrom, hopX, hopY; int hops;
         void Watch(Player p, Spot here)
         {
             PathStep s = Current;
@@ -684,6 +708,23 @@ namespace TerraBot.Core
             bool working = p.itemAnimation > 0 && (FirstDig(s, out _) || s.Place.HasValue);
             if (Math.Abs(p.velocity.X) < 0.3f && Grounded(p) && !working) idleTicks++; else idleTicks = 0;
 
+            // Up and down in one place gets it nowhere: write down why, so it can be fixed.
+            if (Grounded(p))
+            {
+                if (hopFrom != 0f)
+                {
+                    if (Math.Abs(p.position.X - hopFrom) < 12f && Math.Abs(p.position.Y - hopY) < 4f) hops++; else hops = 0;
+                    hopFrom = 0f;
+                    if (hops == 3)
+                    {
+                        FirstDig(s, out Point hd);
+                        BotLog.Write($"  HOPPING: {s.Kind} {s.From}->{s.To} pos=({p.position.X:0.0},{p.position.Y:0.0}) ticks={stepTicks} idle={idleTicks} dig={hd} place={s.Place} digs={s.Digs.Length} hold={p.HeldItem.Name} foe={p.GetModPlayer<BotPlayer>().Fighter.Nearest?.TypeName}/{p.GetModPlayer<BotPlayer>().Fighter.NearestDistance:0} next={(Index + 1 < Steps.Count ? Steps[Index + 1].Kind.ToString() : "-")}");
+                        Picture(here);
+                    }
+                }
+                hopX = p.position.X; hopY = p.position.Y;
+            }
+            else if (hopFrom == 0f && p.velocity.Y < 0f) hopFrom = hopX;
             if (stepTicks >= 100 && stepTicks < 110)
             {
                 if (stepTicks == 100) Picture(here);
@@ -698,6 +739,10 @@ namespace TerraBot.Core
 
             // Knocked off the path?
             if (!Grounded(p) || jumping) return;
+            // Back down where it was a few steps ago: do those again, not the one from up there.
+            if (Tune.Body > 0f && !Close(here, s.From) && !Close(here, s.To) && rewinds < 6)
+                for (int k = Index - 1; k >= Math.Max(0, Index - 8); k--)
+                    if (Close(here, Steps[k].From)) { rewinds++; Index = k; stepTicks = idleTicks = offTicks = runUp = 0; landed = false; return; }
             for (int k = Math.Max(0, Index - 6); k < Math.Min(Steps.Count, Index + 6); k++)
                 if (Close(here, Steps[k].From) || Close(here, Steps[k].To)) return;
             if (stepTicks > 6) Fail(p, "off the path");
