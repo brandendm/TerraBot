@@ -17,10 +17,13 @@ namespace TerraBot
     /// </summary>
     public class Moment
     {
-        public const int HW = 120, HH = 90, W = HW * 2, H = HH * 2;
+        public const int HH = 90, H = HH * 2;
+        public readonly int HW, W;
+        /// <summary>A boss that chases across the map needs a lot more room than a fight in a cave.</summary>
+        public Moment(int half = 120) { HW = half; W = HW * 2; type = new ushort[W * H]; wall = new ushort[W * H]; bits = new byte[W * H]; liquid = new byte[W * H]; fx = new short[W * H]; fy = new short[W * H]; }
         public int Tick, X0, Y0, MaxX, MaxY; public string World = "", Cause = "", Doing = "", Goal = "", Bridge = "";
         public double Surface, Rock, Time; public bool Day, Blood, Hard;
-        ushort[] type = new ushort[W * H], wall = new ushort[W * H]; byte[] bits = new byte[W * H], liquid = new byte[W * H]; short[] fx = new short[W * H], fy = new short[W * H];
+        ushort[] type, wall; byte[] bits, liquid; short[] fx, fy;
         byte[] rest = Array.Empty<byte>();
         static readonly BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
 
@@ -62,7 +65,7 @@ namespace TerraBot
         public void Save(string file)
         {
             using var f = new BinaryWriter(new GZipStream(File.Create(file), CompressionLevel.SmallestSize));
-            f.Write(1); f.Write(Tick); f.Write(X0); f.Write(Y0); f.Write(MaxX); f.Write(MaxY); f.Write(World); f.Write(Cause); f.Write(Doing); f.Write(Goal); f.Write(Bridge); f.Write(Surface); f.Write(Rock); f.Write(Time); f.Write(Day); f.Write(Blood); f.Write(Hard);
+            f.Write(2); f.Write(HW); f.Write(Tick); f.Write(X0); f.Write(Y0); f.Write(MaxX); f.Write(MaxY); f.Write(World); f.Write(Cause); f.Write(Doing); f.Write(Goal); f.Write(Bridge); f.Write(Surface); f.Write(Rock); f.Write(Time); f.Write(Day); f.Write(Blood); f.Write(Hard);
             foreach (var a in new[] { type, wall }) foreach (ushort v in a) f.Write(v);
             f.Write(bits); f.Write(liquid); foreach (short v in fx) f.Write(v); foreach (short v in fy) f.Write(v);
             f.Write(rest.Length); f.Write(rest);
@@ -70,10 +73,10 @@ namespace TerraBot
 
         public static Moment Load(string file)
         {
-            using var f = new BinaryReader(new GZipStream(File.OpenRead(file), CompressionMode.Decompress)); var m = new Moment(); f.ReadInt32();
+            using var f = new BinaryReader(new GZipStream(File.OpenRead(file), CompressionMode.Decompress)); int version = f.ReadInt32(); var m = new Moment(version > 1 ? f.ReadInt32() : 120);
             m.Tick = f.ReadInt32(); m.X0 = f.ReadInt32(); m.Y0 = f.ReadInt32(); m.MaxX = f.ReadInt32(); m.MaxY = f.ReadInt32(); m.World = f.ReadString(); m.Cause = f.ReadString(); m.Doing = f.ReadString(); m.Goal = f.ReadString(); m.Bridge = f.ReadString(); m.Surface = f.ReadDouble(); m.Rock = f.ReadDouble(); m.Time = f.ReadDouble(); m.Day = f.ReadBoolean(); m.Blood = f.ReadBoolean(); m.Hard = f.ReadBoolean();
             foreach (var a in new[] { m.type, m.wall }) for (int i = 0; i < a.Length; i++) a[i] = f.ReadUInt16();
-            m.bits = f.ReadBytes(W * H); m.liquid = f.ReadBytes(W * H); for (int i = 0; i < m.fx.Length; i++) m.fx[i] = f.ReadInt16(); for (int i = 0; i < m.fy.Length; i++) m.fy[i] = f.ReadInt16();
+            m.bits = f.ReadBytes(m.W * H); m.liquid = f.ReadBytes(m.W * H); for (int i = 0; i < m.fx.Length; i++) m.fx[i] = f.ReadInt16(); for (int i = 0; i < m.fy.Length; i++) m.fy[i] = f.ReadInt16();
             m.rest = f.ReadBytes(f.ReadInt32()); return m;
         }
 
@@ -123,8 +126,9 @@ namespace TerraBot
             if (Bridge != "")
             {
                 var q = Bridge.Split(' '); var b = new Core.Bosses.WallBridge(); void Set(string k, object v) => b.GetType().GetField(k, Any).SetValue(b, v);
-                Set("origin", int.Parse(q[0])); Set("edge", int.Parse(q[1])); Set("dir", int.Parse(q[2])); var fl = (int[])b.GetType().GetField("floors", Any).GetValue(b); var have = q[3].Split(',').Select(int.Parse).ToArray(); Array.Copy(have, fl, Math.Min(have.Length, fl.Length));
+                Set("origin", int.Parse(q[0])); Set("edge", int.Parse(q[1])); Set("dir", int.Parse(q[2])); var fl = (int[])b.GetType().GetField("floors", Any).GetValue(b); var have = q[3].Split(',').Select(int.Parse).ToArray(); if (have.Length > fl.Length) Set("floors", have); else Array.Copy(have, fl, have.Length);
                 Trips.Hell(); var h = (HellRun)bp.Job; h.GetType().GetField("done", Any).SetValue(h, b); h.GetType().GetField("column", Any).SetValue(h, b.From);
+                if (Cause == "wall fight") typeof(HellRun).GetProperty("Fight", Any).SetValue(h, Core.Bosses.WallFight.Create(p, b));
             }
         }
     }
@@ -133,13 +137,19 @@ namespace TerraBot
     {
         const int Every = 120, Keep = 14, Before = 9 * 60;
         static readonly Moment[] ring = Enumerable.Range(0, Keep).Select(_ => new Moment()).ToArray();
-        static int n, saved, deaths, born; static string dir;
-        public static void Reset() { n = saved = deaths = born = 0; foreach (var m in ring) m.Tick = -99999; }
+        static int n, saved, deaths, born, walls; static Core.Bosses.WallFight fight; static Moment arena; static string dir;
+        public static void Reset() { n = saved = deaths = born = walls = 0; fight = null; arena = null; foreach (var m in ring) m.Tick = -99999; }
 
         /// <summary>Called every tick of a full run.</summary>
         public static void Watch(Player p, BotPlayer bp, int t, string home)
         {
             if (t == 0) { Reset(); dir = home + "/b/" + Path.GetFileName(Main.SavePath.TrimEnd('/')); deaths = bp.Runner.Deaths; }
+            // Every Wall fight from just before the doll drops: the whole bridge, and whatever it brought along.
+            if (bp.Wall is { } w && !p.dead)
+            {
+                if (w != fight && !w.Dropped) { fight = w; arena = new Moment(330); arena.Take(p, bp, t); arena.Cause = "wall fight"; }
+                else if (w == fight && w.Dropped && arena != null) { Directory.CreateDirectory(dir); arena.Save($"{dir}/{walls++:00}.wal"); arena = null; }
+            }
             if (bp.Runner.Deaths > deaths)
             {
                 deaths = bp.Runner.Deaths; Moment best = null;
@@ -152,6 +162,14 @@ namespace TerraBot
             }
             if (p.dead) { born = t + 1; return; }
             if (t % Every == 0) ring[n++ % Keep].Take(p, bp, t);
+        }
+
+        /// <summary>Follows the Wall's life. The world is marked as changed just before the end, or it would really be turned over.</summary>
+        static void Boss(ref int life, ref bool won)
+        {
+            NPC w = Main.npc.FirstOrDefault(n => n.active && n.type == NPCID.WallofFlesh);
+            if (w != null) { life = w.life; if (w.life < w.lifeMax * 0.06f) Main.hardMode = true; }
+            else if (life > 0 && Main.hardMode) { won = true; life = 0; }
         }
 
         static readonly bool guess = Environment.GetEnvironmentVariable("TB_GUESS") != null;
@@ -183,7 +201,7 @@ namespace TerraBot
         static void Show(Player p, BotPlayer bp, int t)
         {
             Spot s = Runner.Where(p); var L = bp.Legs;
-            Console.WriteLine($"SHOW {t} at {s} pos {p.position.X / 16:0.00},{(p.position.Y + p.height) / 16:0.00} v {p.velocity.X:0.0},{p.velocity.Y:0.0} life {p.statLife} breath {p.breath} doing {bp.Doing} | {L.Goal} step {L.Current?.Kind} {L.Current?.From}->{L.Current?.To} dry {L.DryIn()} | keys {(p.controlLeft ? "L" : "")}{(p.controlRight ? "R" : "")}{(p.controlJump ? "J" : "")}{(p.controlDown ? "D" : "")}{(p.controlUseItem ? "U" : "")} hold {p.HeldItem.Name} aim {Player.tileTargetX},{Player.tileTargetY} wet {p.wet} liquid {string.Join(" ", Enumerable.Range(-3, 4).Select(k => Main.tile[s.X, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 1, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 2, s.Y + k].LiquidAmount))} filler {Pack.FillerCount(p)} pick {Pack.BestPick(p)} rise {string.Join(",", Enumerable.Range(-2, 5).Select(k => typeof(Surface).GetMethod("Rise", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { s.X + k, s.Y, 45 })))} foes {string.Join(" ", Main.npc.Where(n => n.active && !n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 500).OrderBy(n => Vector2.Distance(n.Center, p.Center)).Take(4).Select(n => $"{n.TypeName}:{(n.Center.X - p.Center.X):0},{(n.Center.Y - p.Center.Y):0}/{n.life}"))} buffs {string.Join(",", p.buffType.Where(b => b > 0))}");
+            Console.WriteLine($"SHOW {t} at {s} pos {p.position.X / 16:0.00},{(p.position.Y + p.height) / 16:0.00} v {p.velocity.X:0.0},{p.velocity.Y:0.0} life {p.statLife} breath {p.breath} doing {bp.Doing} | {L.Goal} job {bp.Job?.GetType().Name} {bp.Mode} said {BotLog.Recent.LastOrDefault()} guide {NPC.AnyNPCs(NPCID.Guide)} tnt {Pack.Count(p, i => i.type == ItemID.Dynamite)} doll {HellRun.HasDoll(p)} step {L.Current?.Kind} {L.Current?.From}->{L.Current?.To} dry {L.DryIn()} | keys {(p.controlLeft ? "L" : "")}{(p.controlRight ? "R" : "")}{(p.controlJump ? "J" : "")}{(p.controlDown ? "D" : "")}{(p.controlUseItem ? "U" : "")} hold {p.HeldItem.Name} aim {Player.tileTargetX},{Player.tileTargetY} wet {p.wet} liquid {string.Join(" ", Enumerable.Range(-3, 4).Select(k => Main.tile[s.X, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 1, s.Y + k].LiquidAmount + "/" + Main.tile[s.X + 2, s.Y + k].LiquidAmount))} filler {Pack.FillerCount(p)} pick {Pack.BestPick(p)} rise {string.Join(",", Enumerable.Range(-2, 5).Select(k => typeof(Surface).GetMethod("Rise", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { s.X + k, s.Y, 45 })))} foes {string.Join(" ", Main.npc.Where(n => n.active && !n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 500).OrderBy(n => Vector2.Distance(n.Center, p.Center)).Take(4).Select(n => $"{n.TypeName}:{(n.Center.X - p.Center.X):0},{(n.Center.Y - p.Center.Y):0}/{n.life}"))} buffs {string.Join(",", p.buffType.Where(b => b > 0))}");
             if (t % (3 * int.Parse(Environment.GetEnvironmentVariable("TB_SHOW"))) != 0) return;
             for (int y = s.Y - 12; y <= s.Y + 5; y++) { string row = "SHOW   "; for (int x = s.X - 20; x <= s.X + 21; x++) row += x >= s.X && x <= s.X + 1 && y <= s.Y && y > s.Y - 3 ? '@' : Grid.Lava(x, y) ? 'L' : Grid.Solid(x, y) ? '#' : Grid.Platform(x, y) ? '=' : Grid.Damp(x, y) ? '~' : Main.tile[x, y].HasTile ? ',' : '.'; Console.WriteLine(row); }
         }
@@ -193,18 +211,18 @@ namespace TerraBot
         {
             int secs = int.Parse(a[2]), reps = int.Parse(a[3]), shard = a.Length > 5 ? int.Parse(a[4]) : 0, shards = a.Length > 5 ? int.Parse(a[5]) : 1;
             if (a[1] == "LIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/library";
-            var files = Directory.GetFiles(a[1], "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
+            var files = Directory.GetFiles(a[1], a[0] == "walls" ? "*.wal" : "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
             var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true;
             foreach (string f in files)
             {
                 Moment m = Moment.Load(f); if (m.MaxX != Main.maxTilesX || m.MaxY != Main.maxTilesY) continue;
                 for (int r = 0; r < reps; r++)
                 {
-                    Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife; Vector2 from = p.position; float far = 0;
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife, boss = 0; bool won = false; Vector2 from = p.position; float far = 0;
                     int show = int.TryParse(Environment.GetEnvironmentVariable("TB_SHOW"), out int sh) ? sh : 0;
-                    for (; t < secs * 60 && !p.dead; t++) { if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
-                    all++; if (!p.dead) lived++;
-                    Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(p.dead ? "died" : "lived")} {t} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");
+                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") Boss(ref boss, ref won); if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    all++; if (a[0] == "walls" ? won : !p.dead) lived++;
+                    Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(a[0] == "walls" ? won ? "lived" : "died" : p.dead ? "died" : "lived")} {t}{(a[0] == "walls" ? $" boss {boss} lost {bp.Wall?.Doing}" : "")} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");
                 }
             }
             if (guess) Guessed();

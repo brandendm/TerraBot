@@ -241,7 +241,7 @@ namespace TerraBot
             Console.WriteLine($"spawned {Runner.Where(p)} vel {p.velocity} surface {Grid.SurfaceY(Main.spawnTileX)}");
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
-            if (a[0] == "moments") { Moments.Replay(a, p, bp, Tick); return; }
+            if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
             if (a[0] == "act1")
             {
                 // Everything earned from scratch except the summoning item, which takes an altar it can't look for yet.
@@ -506,6 +506,13 @@ namespace TerraBot
             foreach (var kv in Prof.T) Console.WriteLine($"PROF min at {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");
             if (Runner.Clock != null) foreach (var kv in Runner.Clock.OrderByDescending(q => q.Value.t).Take(26)) Console.WriteLine($"CLOCK {kv.Key} n {kv.Value.n} ticks {kv.Value.t} each {kv.Value.t / (double)Math.Max(1, kv.Value.n):0.0}");
             foreach (var kv in tally.OrderByDescending(q => q.Value).Take(24)) Console.WriteLine($"TALLY {kv.Value} {kv.Key}");
+            // Some of the worlds as they are right after the Wall, to build the rest of the game on.
+            if (a[0] == "all" && Main.hardMode && !p.dead && Main.ActiveWorldFileData.Seed % 5 == 0)
+            {
+                for (int k = 0; k < 600 && WorldGen.IsGeneratingHardMode; k++) System.Threading.Thread.Sleep(100);
+                string n = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')); Snap(p, n + "-after");
+                System.IO.Directory.CreateDirectory(Home + "/b/" + n); foreach (var f in System.IO.Directory.GetFiles(Home + "/checkpoints/" + n + "-after")) System.IO.File.Copy(f, Home + "/b/" + n + "/after-" + System.IO.Path.GetFileName(f), true);
+            }
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");
             if (!r.Finished) { var h = Runner.Where(p); Map(h.X, h.Y, 45, 16); if (r.Current != null) Console.WriteLine($"step {r.Current.Kind} {r.Current.From}->{r.Current.To}"); }
