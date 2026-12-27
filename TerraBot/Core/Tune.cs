@@ -83,6 +83,8 @@ namespace TerraBot.Core
         public static float Holes = 0f;
         /// <summary>How fast and how far down before a fall counts as one.</summary>
         public static float FallV = 6f, FallD = 9f;
+        /// <summary>1 clears the spot a step starts from when it is not in it yet.</summary>
+        public static float Body = 1f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

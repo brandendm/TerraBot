@@ -120,7 +120,7 @@ namespace TerraBot.Core
                 // Dodged, and still next to the path: just carry on from there.
                 Player p = Main.LocalPlayer; Spot here = Where(p);
                 for (int k = Math.Min(Steps.Count - 1, Index + 8); k >= Math.Max(0, Index - 3); k--)
-                    if (Grounded(p) && Close(here, Steps[k].From) && Steps[k].Kind is not Move.Jump) { Index = k; stepTicks = idleTicks = offTicks = runUp = 0; jumping = landed = false; return; }
+                    if (Grounded(p) && Close(here, Steps[k].From) && Steps[k].Kind is not Move.Jump && (here.X == Steps[k].From.X || !InTheWay(Steps[k].From, out _))) { Index = k; stepTicks = idleTicks = offTicks = runUp = 0; jumping = landed = false; return; }
             }
             if (Steps.Count - Index - skip < 4) { Forget(); return; }
             var tail = Steps.GetRange(Index + skip, Steps.Count - Index - skip);
@@ -515,8 +515,17 @@ namespace TerraBot.Core
         bool FirstDig(PathStep s, out Point dig)
         {
             foreach (Point d in s.Digs) if (Grid.Blocks(d.X, d.Y)) { dig = d; return true; }
+            // One column short of where this step starts, and something solid between: that was the step before, and it got skipped.
+            if (Tune.Body > 0f && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Fall && s == Current && Where(Main.LocalPlayer).X != s.From.X && InTheWay(s.From, out dig)) return true;
             dig = default;
             return false;
+        }
+
+        /// <summary>Something solid where the body would have to stand.</summary>
+        static bool InTheWay(Spot s, out Point tile)
+        {
+            for (int y = s.Y - 2; y <= s.Y; y++) for (int x = s.X; x <= s.X + 1; x++) if (Tune.Body > 0f && Grid.InBounds(x, y) && Grid.Blocks(x, y)) { tile = new Point(x, y); return true; }
+            tile = default; return false;
         }
 
         void Restock(Spot here, string why)
