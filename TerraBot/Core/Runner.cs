@@ -224,6 +224,19 @@ namespace TerraBot.Core
             for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Cost; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
             return 99999;
         }
+        /// <summary>The next stretch of hot ground on the way: how many ticks until it, how many on it. False when there is none soon, or the path ends in the middle of it.</summary>
+        public bool HotStretch(out float until, out float on)
+        {
+            until = 0f; on = 0f; bool any = false;
+            for (int k = Index; k < Steps.Count && k < Index + 60; k++)
+            {
+                Spot s = Steps[k].To; bool hot = PathFinder.Toasts(s.X, s.Y + 1) || PathFinder.Toasts(s.X + 1, s.Y + 1);
+                if (hot) { any = true; on += Math.Max(5f, Steps[k].Cost - PathFinder.Toast(Main.LocalPlayer)); }
+                else if (any) return true;
+                else if ((until += Steps[k].Cost) > 60f) return false;
+            }
+            return false;
+        }
         int blind;
         /// <summary>Air left, in ticks: one breath every seven.</summary>
         public static int AirLeft(Player p) => p.breath * 7;

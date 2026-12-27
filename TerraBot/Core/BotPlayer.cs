@@ -268,13 +268,43 @@ namespace TerraBot.Core
             return false;
         }
 
+        int hotWay; uint hotWayAt; bool hotHands;
+        /// <summary>Any hot block its feet rest on: three columns when it stands across them, not two.</summary>
+        static bool HotUnder(Player p)
+        {
+            int y = (int)((p.position.Y + p.height + 1f) / 16f);
+            for (int x = (int)(p.position.X / 16f); x <= (int)((p.position.X + p.width - 0.01f) / 16f); x++) if (Hot(x, y)) return true;
+            return false;
+        }
+        static bool Clutter(int x, int y) => Grid.InBounds(x, y) && Main.tile[x, y].HasTile && !Grid.Blocks(x, y) && !Main.tileCut[Main.tile[x, y].TileType];
+        int breaths, crossed; float crossX;
+        static float Burnt(float ticks) => (ticks * 1.3f + 20f) * 0.5f;   // 30 life a second, and a third of a second after
+        bool Crossing(Player p)
+        {
+            if (Math.Abs(p.position.X - crossX) > 12f) { crossX = p.position.X; crossed = 0; }
+            if (!HotUnder(p)) { crossed = 0; return false; }
+            return ++crossed < 40 && Legs.HotStretch(out float until, out float on) && until < 12f && p.statLife > Burnt(on) + 5f;
+        }
+        /// <summary>Safe on cool ground, but with too little life for the next hot stretch: get it back first, as long as nothing is after it.</summary>
+        bool Breathe(ref Inputs io)
+        {
+            Player p = Player;
+            if (Main.GameUpdateCount - LastHot > 60 * 60) breaths = 0;
+            if (Tune.Breather <= 0f || p.position.Y / 16f < Main.UnderworldLayer - 30 || p.velocity.Y != 0f || HotUnder(p) || breaths > 60 * 45 || Fighter.Dodging || Fighter.NearestDistance < 420f || Legs.Current == null) return false;
+            if (!Legs.HotStretch(out float until, out float on) || until > 25f || p.statLife > Math.Min(p.statLifeMax2 * 0.9f, Burnt(on) + p.statLifeMax2 * Tune.Breather)) return false;
+            breaths++; io.Dir = 0; return true;
+        }
         bool Hotfoot(ref Inputs io)
         {
             Player p = Player;
             if (p.fireWalk || p.wet) { hotTicks = 0; return false; }
             Spot s = Runner.Where(p);
             if (p.velocity.Y == 0f && (Hot(s.X, s.Y + 1) || Hot(s.X + 1, s.Y + 1))) { if (hotRow != s.Y) { hotRow = s.Y; hotTicks = 60 * 7; } }
-            if (hotTicks <= 0) { if (p.velocity.Y == 0f) hotRow = 0; return false; }
+            if (hotTicks <= 0) { if (p.velocity.Y == 0f) hotRow = 0; return Tune.Cool > 0f && Breathe(ref io); }
+            // The path leads over it and out the other side: go on, turning back only burns twice.
+            if (Tune.Cool > 0f && Mode == BotMode.Running && !Fighter.Dodging && Crossing(p)) { LastHot = Main.GameUpdateCount; hotTicks = 0; hotRow = 0; hotWay = 0; return false; }
+            // Cool under both feet: that's it, no wandering back over the hot blocks in search of somewhere better.
+            if (Tune.Cool > 0f && p.velocity.Y == 0f && !HotUnder(p) && Grid.Support(s.X, s.Y + 1) | Grid.Support(s.X + 1, s.Y + 1)) { hotTicks = 0; hotRow = 0; hotWay = 0; return Breathe(ref io); }
             hotTicks--;
             LastHot = Main.GameUpdateCount;
             // Cool ground a few steps away is quicker than building, and the only way out when building doesn't work.
@@ -286,11 +316,15 @@ namespace TerraBot.Core
                     for (int q = 1; q <= k && ok; q++) ok = !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 1) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y - 2) && !Grid.Blocks(s.X + (d > 0 ? q + 1 : -q), s.Y) && !Grid.BadLiquid(s.X + (d > 0 ? q + 1 : -q), s.Y + 1);
                     if (ok && !Hot(s.X + d * k, hotRow + 1) && !Hot(s.X + 1 + d * k, hotRow + 1) && Grid.Support(s.X + d * k, hotRow + 1)) { walk = d; break; }
                 }
-            if (walk != 0) { io.Dir = walk; return true; }
+            hotHands = walk == 0;
+            if (walk != 0) { if (Tune.Cool > 0f) { if (hotWay != 0 && walk != hotWay && Main.GameUpdateCount - hotWayAt < 90) walk = hotWay; else { hotWay = walk; hotWayAt = Main.GameUpdateCount; } } io.Dir = walk; return true; }
             int slot = Pack.FillerSlot(p);
             bool need = Hot(s.X, hotRow + 1) && !Grid.Blocks(s.X, hotRow) || Hot(s.X + 1, hotRow + 1) && !Grid.Blocks(s.X + 1, hotRow);
             if (slot < 0 || !need) { hotTicks = 0; return false; }
-            if (Pack.Hold(p, slot) && p.Bottom.Y <= hotRow * 16 + 1)
+            // Furniture in the spot the block has to go: that comes off first.
+            int full = Tune.Cool <= 0f ? -1 : Hot(s.X, hotRow + 1) && Clutter(s.X, hotRow) ? s.X : Hot(s.X + 1, hotRow + 1) && Clutter(s.X + 1, hotRow) ? s.X + 1 : -1;
+            if (full >= 0) { int pick = Pack.BestPick(p); if (pick >= 0 && Pack.Hold(p, pick)) { io.Aim = new Vector2(full * 16 + 8, hotRow * 16 + 8); io.Use = true; } }
+            else if (Pack.Hold(p, slot) && p.Bottom.Y <= hotRow * 16 + 1)
             {
                 int x = Hot(s.X, hotRow + 1) && !Grid.Blocks(s.X, hotRow) ? s.X : s.X + 1;
                 io.Aim = new Vector2(x * 16 + 8, hotRow * 16 + 8); io.Use = true;
@@ -327,7 +361,7 @@ namespace TerraBot.Core
             Trail();
             if (Buried(ref io)) { Doing = "digging itself out"; wasInterrupted = true; return io; }
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
-            if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
+            if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use && !(Tune.Cool > 0f && hotHands)) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;

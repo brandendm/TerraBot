@@ -58,7 +58,7 @@ namespace TerraBot.Core
         /// <summary>Extra cost of a step through a spider nest. 1 doesn't try to dodge while stuck in cobweb.</summary>
         public static float Nest = 90f, Web = 1f;
         /// <summary>1 digs itself out of sand first. 1 sticks to one way off hot ground (off: it changes nothing).</summary>
-        public static float Sand = 1f, Steady = 0f;
+        public static float Sand = 1f, Steady = 0f, Cool = 1f, Toast = 25f, Breather = 0.3f;
         /// <summary>Part of its life below which it drinks a potion.</summary>
         public static float Drink = 0.42f;
         /// <summary>Columns of the bridge it should have seen in two and a half minutes of hunting, or it goes to the other end.</summary>
@@ -87,6 +87,8 @@ namespace TerraBot.Core
         public static float Body = 1f;
         /// <summary>Seconds it goes out of its way for a life crystal it happens to see, whatever it is doing.</summary>
         public static float Snatch = 15f;
+        /// <summary>The network that steers in a fight: 0 off, 1 when it is time to dodge, 2 whenever something it knows is this close. Which one: 0 is pilot.bin, n is pilotn.bin.</summary>
+        public static float Pilot = 0f, PilotNear = 260f, PilotGen = 0f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;

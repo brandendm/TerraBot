@@ -1,2 +1,1 @@
-# nothing to test, code only
 smoke|303-bridge|from 2 303-bridge hell|120||

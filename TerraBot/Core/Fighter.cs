@@ -104,6 +104,8 @@ namespace TerraBot.Core
         {
             if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
+            // The network that taught itself: 1 lets it pick the way out once there is reason to dodge, 2 lets it steer whenever something is close.
+            if (Tune.Pilot >= 2f && !boss && Pilot.Ready && Pilot.Knows(p, Tune.PilotNear)) return Fly(p, stats, ref io, heading);
             if (hold > 0)
             {
                 hold--; jumpAge++;
@@ -119,6 +121,8 @@ namespace TerraBot.Core
             if (boss) nerve = 0f;   // no getting used to a boss
             if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
                 : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
+
+            if (Tune.Pilot == 1f && !boss && Pilot.Ready && Pilot.Knows(p, 1000f)) { flying = 0; return Fly(p, stats, ref io, heading, (int)Tune.Commit); }
 
             float best = asPlanned - (boss ? 1f : Tune.Gain); int bd = 0, bj = -1;
             bool ground = p.velocity.Y == 0f && p.releaseJump;
@@ -159,6 +163,22 @@ namespace TerraBot.Core
             nerve = Math.Min(40f, nerve + Tune.Nerve);
             hold = boss ? 5 : (int)Tune.Commit; heldDir = bd; heldJump = bj; jumpAge = 0;
             io.Dir = bd; io.Jump = bj > 0; io.Down = false;
+            return true;
+        }
+
+        int flying, flyDir; bool flyJump;
+        bool Fly(Player p, in MoveStats stats, ref Inputs io, int heading, int keep = 0)
+        {
+            if (flying <= 0)
+            {
+                // Which way the trip goes, a few steps ahead.
+                var legs = p.GetModPlayer<BotPlayer>().Legs; if (heading == 0 && legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); }
+                (flyDir, flyJump) = Pilot.Steer(p, stats, heading); flying = 3; Dodges++;
+            }
+            flying--;
+            // When it only picks the way out, it keeps at it for a bit.
+            if (keep > 0) { hold = 2; heldDir = flyDir; heldJump = flyJump ? 99 : 0; jumpAge = 0; } else hold = 0;
+            io.Dir = flyDir; io.Jump = flyJump; io.Down = false;
             return true;
         }
 
