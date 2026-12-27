@@ -1,0 +1,37 @@
+{
+  "scheduled": 20,
+  "wall": 15,
+  "entered": 7,
+  "terminal": 7,
+  "completed": 0,
+  "both_vendors": 7,
+  "snapshot": 7,
+  "shop_gate": 7,
+  "obsidian_gate": 1,
+  "any_obsidian": 2,
+  "any_hellstone": 0,
+  "bought": 210,
+  "used": 2,
+  "deaths": 50,
+  "respawns": 50,
+  "median_stage_min": 40.0,
+  "median_win_min": null,
+  "statuses": {
+    "postwall_miss": 13,
+    "molten_failure": 7
+  },
+  "reasons": {
+    "stage time limit": 8,
+    "game_time_limit": 7,
+    "world is not in Hardmode": 4,
+    "prewall_limit": 1
+  },
+  "doing": {
+    "collecting the Pwnhammer": 12,
+    "waiting at home to heal": 3,
+    "molten: obsidian 0/20": 2,
+    "hunting for a Voodoo Demon": 1,
+    "dodging Wraith": 1,
+    "molten: obsidian 17/20": 1
+  }
+}

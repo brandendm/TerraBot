@@ -239,24 +239,26 @@ namespace TerraBot
             // The stock full-game route ends at the Wall. Extend only the test
             // queue; no edits to Trips, Gear, survival, village or later bosses.
             var route = new Hardmode();
-            bp.Later.Enqueue(new PickUp());
-            bp.Later.Enqueue(route);
+            bp.Later.Enqueue(route); // Hardmode now prioritizes the actual Wall drops itself.
             Runner.ThinkTicks = 1f / 2600f;
-            int ticks = 0, stageStart = -1, stageDeaths = 0, stageRespawns = 0, deadTicks = 0, err0 = errs;
+            int ticks = 0, wallAt = -1, stageStart = -1, stageDeaths = 0, stageRespawns = 0, deadTicks = 0, err0 = errs;
             bool wasDead = p.dead, wall = false;
             var clock = Stopwatch.StartNew();
-            double stageReal = 0;
+            double stageReal = 0, wallReal = 0;
             bool won() => Pack.Count(p, i => i.type == ItemID.MoltenPickaxe) > 0;
             string reason = "prewall_limit";
             try
             {
                 while (bp.Mode == BotMode.Running && errs == err0)
                 {
-                    if (stageStart < 0 && (ticks >= preLimit || clock.Elapsed.TotalSeconds >= 1000)) break;
+                    if (stageStart < 0 && wallAt < 0 && (ticks >= preLimit || clock.Elapsed.TotalSeconds >= 1000)) break;
+                    if (stageStart < 0 && wallAt >= 0 && (ticks-wallAt >= 3600*20 || clock.Elapsed.TotalSeconds-wallReal >= 240))
+                    { reason="loot_time_limit"; break; }
                     if (stageStart >= 0 && (ticks - stageStart >= moltenLimit || clock.Elapsed.TotalSeconds - stageReal >= 1000))
                     { reason = ticks - stageStart >= moltenLimit ? "game_time_limit" : "wall_clock_limit"; break; }
                     Tick(); ticks++;
-                    wall |= Main.hardMode;
+                    wall |= route.WallDefeated || Main.hardMode;
+                    if(wall && wallAt<0){wallAt=ticks;wallReal=clock.Elapsed.TotalSeconds;}
                     if (stageStart < 0 && route.Current == Hardmode.Stage.Molten)
                     {
                         if (!wall || Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
@@ -268,7 +270,9 @@ namespace TerraBot
                         Console.WriteLine("RESULT POSTWALL_BAG " + label + " " + string.Join(", ", p.inventory.Concat(p.armor).Where(i=>!i.IsAir).Select(i=>i.Name+"x"+i.stack)));
                         // This is immediately before the Molten job acts, with the
                         // true world Hardmode flag, NPCs and actual carried loot.
-                        Snap(p,label,Home+"/b/"+label+"/postwall-checkpoint");
+                        for(int k=0;k<600&&WorldGen.IsGeneratingHardMode;k++)System.Threading.Thread.Sleep(100);
+                        if(!WorldGen.IsGeneratingHardMode)Snap(p,label,Home+"/b/"+label+"/postwall-checkpoint");
+                        else Console.WriteLine("RESULT snapshot skipped: world conversion not finished");
                     }
                     else if (stageStart >= 0)
                     {

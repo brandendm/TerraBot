@@ -28,3 +28,14 @@ for variant in control control-v2; do
     cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/$variant/TerraBot.tmod"
   fi
 done
+
+
+# Paired Molten comparison: use the previous stage implementation, not a
+# recreated approximation, with the same harness/world/inventory/RNG.
+if grep -q '|molten-control$' "$HERE/jobs.txt"; then
+  cp "$HERE/../TerraBot/Core/Bosses/WallFight.cs" "$S/TerraBot/Core/Bosses/WallFight.cs"
+  cp "$HERE/molten/Control.cs.txt" "$S/TerraBot/Core/Hardmode.cs"
+  mkdir -p "$OUT/mods/molten-control"
+  dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+  cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/molten-control/TerraBot.tmod"
+fi

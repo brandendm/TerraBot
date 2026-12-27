@@ -18,6 +18,7 @@ namespace TerraBot.Core
         public Stage Current { get; private set; }
         public bool Finished { get; private set; }
         public bool Succeeded { get; private set; }
+        public bool WallDefeated { get; private set; }
         public string Failure { get; private set; }
         public Runner Legs { get; } = new();
         public string Doing { get; private set; } = "collecting the Pwnhammer";
@@ -114,6 +115,7 @@ namespace TerraBot.Core
             if(t is ItemID.Pwnhammer or ItemID.MoltenPickaxe or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian
                 or ItemID.SoulofNight or ItemID.RottenChunk or ItemID.Vertebrae or ItemID.MechanicalWorm
                 or ItemID.Hellforge or ItemID.StoneBlock or ItemID.Torch || Explosive(t) || Gear.IsWood(i))return true;
+            if(Current==Stage.Molten && (t is ItemID.EmptyBucket or ItemID.WaterBucket))return true;
             if(i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils or TileID.MythrilAnvil)return true;
             foreach(Metal m in First.Concat(Second).Concat(Soft))
                 if(t==m.Ore||t==m.Bar||t==m.Pick||t==m.Anvil||t==m.Repeater||t==m.Head||t==m.Body||t==m.Legs)return true;
@@ -140,14 +142,20 @@ namespace TerraBot.Core
             ActiveTicks++; stageTicks++;
             if(cooldown>0)cooldown--;
             Legs.Stats=stats; Legs.Synchronous=sync;
-            if(!Main.hardMode){End("world is not in Hardmode");return default;}
+            if(!Main.hardMode)
+            {
+                // A genuine Wall win is reported before conversion has necessarily completed.
+                if(Current==Stage.Hammer&&WallDefeated&&stageTicks<3600){Doing="waiting for the world to enter Hardmode";return default;}
+                End("world is not in Hardmode");return default;
+            }
             if(ActiveTicks>3600*180){End("route time limit");return default;}
-            if(stageTicks>3600*(Current==Stage.Hammer?3:Current==Stage.Molten?60:Current==Stage.Altars?35:50))
+            if(stageTicks>3600*(Current==Stage.Hammer?15:Current==Stage.Molten?60:Current==Stage.Altars?35:50))
             {End("stage time limit");return default;}
             if(ActiveTicks%60==1)Protect(p);
             if(ActiveTicks%3600==1)BotLog.Write($"hardmode inventory: stage={Current} pick={PickPower(p)} hellstone={Count(p,ItemID.Hellstone)} obsidian={Count(p,ItemID.Obsidian)} hellbars={Count(p,ItemID.HellstoneBar)} explosives={Pack.Count(p,i=>Explosive(i.type))} arrows={Pack.Count(p,i=>i.ammo==AmmoID.Arrow)}");
             if(heading==0)heading=Runner.Where(p).X<Main.maxTilesX/2?1:-1;
             if(ActiveTicks%90==1)RememberEvil(p);
+            if(Current==Stage.Hammer)return Hammer(p);
             if(Current==Stage.Molten)
             {
                 if(Has(p,ItemID.MoltenPickaxe)){Next(Stage.Altars);return default;}
@@ -164,10 +172,6 @@ namespace TerraBot.Core
             if(cooldown>0)return default;
             switch(Current)
             {
-                case Stage.Hammer:
-                    Doing="collecting the Pwnhammer";
-                    if(Has(p,ItemID.Pwnhammer)){Next(Stage.Molten);return default;}
-                    return Explore(p,Runner.Where(p).Y);
                 case Stage.Altars:
                     if(Altars>=3){Next(Stage.FirstPick);return default;}
                     return Altar(p);
@@ -207,6 +211,122 @@ namespace TerraBot.Core
                     return Worm(p);
                 default:return default;
             }
+        }
+
+        // Post-Wall handoff: remember only the boss's last on-screen position,
+        // and the already-built bridge. A death does not erase this memory.
+        Point? wallSeen, wallApproach, hammerSeen, wallDropTarget;
+        int wallLootQuiet, wallLootAge, wallSweep, wallDropAge, wallDropId=-1;
+        readonly HashSet<int> ignoredWallDrops=new();
+        internal void ObserveWall(Player p,NPC n,Bosses.WallFight fight,bool killed)
+        {
+            Point at=TileAt(n.Center);
+            if(InView(p,at))
+            {
+                wallSeen=at;
+                if(fight.Deck is {} b && at.X>=Math.Min(b.From,b.To) && at.X<=Math.Max(b.From,b.To))
+                    wallApproach=new Point(at.X,b.DeckAt(at.X)-1);
+                else wallApproach=new Point(at.X,Runner.Where(p).Y);
+            }
+            if(killed)
+            {
+                WallDefeated=true;
+                BotLog.Write($"hardmode Wall loot handoff: seen={wallSeen?.ToString()??"unknown"}, approach={wallApproach?.ToString()??"unknown"}",true);
+            }
+        }
+        static bool WallReward(Item i) => i.type is ItemID.Pwnhammer or ItemID.BreakerBlade or ItemID.ClockworkAssaultRifle or ItemID.LaserRifle
+            or ItemID.Firecracker or ItemID.WarriorEmblem or ItemID.RangerEmblem or ItemID.SorcererEmblem or ItemID.SummonerEmblem;
+        Inputs Hammer(Player p)
+        {
+            bool has=Has(p,ItemID.Pwnhammer);
+            if(has&&++wallLootAge==1)
+            {
+                Protect(p);Legs.Forget();
+                BotLog.Write($"hardmode earned Pwnhammer at {Runner.Where(p)}",true);
+            }
+            // Stop chasing other drops once the essential loot is in the bag and
+            // the remaining nearby Wall rewards are no longer safe/reachable.
+            if(has&&(wallLootAge>1800||p.statLife<p.statLifeMax2*.5f))
+            {Next(Stage.Molten);return default;}
+            Item best=null;float score=float.MaxValue;
+            foreach(Item i in Main.ActiveItems)
+            {
+                Point q=TileAt(i.Center);
+                if(!Visible(p,q))continue;
+                if(i.type==ItemID.Pwnhammer&&!has)hammerSeen=q;
+                if(!WallReward(i)&&!(has&&i.IsACoin&&wallSeen is Point ws&&Math.Abs(q.X-ws.X)<18&&Math.Abs(q.Y-ws.Y)<18))continue;
+                if(i.type!=ItemID.Pwnhammer&&!has)continue; // no distractions until the hammer is earned
+                if(Unsafe(q)||ignoredWallDrops.Contains(i.whoAmI))continue;
+                float d=Vector2.DistanceSquared(p.Center,i.Center);
+                if(d<score){best=i;score=d;}
+            }
+            if(best!=null)
+            {
+                Point at=TileAt(best.Center);
+                if(wallDropId!=best.whoAmI)
+                {
+                    wallDropId=best.whoAmI;wallDropAge=0;wallDropTarget=null;Legs.Forget();
+                    BotLog.Write($"hardmode Wall drop: {best.Name} at {at}",true);
+                }
+                if(++wallDropAge>1800)
+                {
+                    BotLog.Write($"hardmode could not reach {best.Name} at {at}, retrying from the last seen Wall position",true);
+                    if(has)ignoredWallDrops.Add(best.whoAmI);
+                    wallDropId=-1;wallDropTarget=null;Legs.Forget();wallSweep++;
+                    return default;
+                }
+                wallLootQuiet=0;Doing="collecting Wall loot: "+best.Name;
+                if(Stash.FreeSlots(p)==0 && ActiveTicks%60==0)Stash.TossOne(p);
+                if(score<36*36&&Collision.CanHitLine(p.position,p.width,p.height,best.position,best.width,best.height))return default;
+                // Item position is its centre; the standing goal is the row of
+                // the feet. Demand actual pickup rather than accepting a nearby
+                // ledge on the far side of a solid loot-box wall.
+                Point goal=new(at.X,at.Y);
+                if(wallDropTarget!=goal || Legs.Want is not SpotGoal || Legs.Finished)
+                {wallDropTarget=goal;Legs.Begin(new SpotGoal(goal.X,goal.Y,0));}
+                // When the planner considers us arrived but the loot is behind
+                // a solid reachable block, mine that block using ordinary inputs.
+                if(score<80*80&&!Collision.CanHitLine(p.position,p.width,p.height,best.position,best.width,best.height))
+                {
+                    Vector2 diff=best.Center-p.Center;float length=diff.Length();
+                    if(length>1)
+                    {
+                        for(float d=16;d<length;d+=8)
+                        {
+                            Point q=TileAt(p.Center+diff*d/length);
+                            if(!Visible(p,q)||!Grid.Blocks(q.X,q.Y))continue;
+                            if(Reach(p,q)&&!Unsafe(q)&&Grid.DigTicks(q.X,q.Y,PickPower(p),15)>0&&Pack.Hold(p,Pack.BestPick(p)))
+                                return new Inputs{Use=true,Aim=Center(q)};
+                            break;
+                        }
+                    }
+                }
+                return Legs.Tick(p);
+            }
+            wallDropId=-1;wallDropTarget=null;
+            if(has)
+            {
+                Doing="checking nearby Wall rewards";
+                if(++wallLootQuiet>=90){Next(Stage.Molten);return default;}
+                return default;
+            }
+            // If the loot isn't currently visible, do not wander around spawn.
+            // Go back to the previously seen Wall/hammer on the known bridge.
+            Point? remembered=hammerSeen is Point lastHammer?new Point(lastHammer.X,wallApproach?.Y??lastHammer.Y):wallApproach??wallSeen;
+            if(remembered is Point near)
+            {
+                Spot here=Runner.Where(p);
+                int[] sweep={0,20,-20,40,-40,60,-60};
+                int x=Math.Clamp(near.X+sweep[wallSweep%sweep.Length],60,Main.maxTilesX-61);
+                Doing=$"returning to the seen Wall loot at ({x},{near.Y})";
+                if(Math.Abs(here.X-x)<=3&&Math.Abs(here.Y-near.Y)<=7)
+                {wallSweep++;Legs.Forget();return default;}
+                if(Legs.Want is not SpotGoal g||g.Target.X!=x||g.Target.Y!=near.Y||Legs.Finished)
+                    Legs.Begin(new SpotGoal(x,near.Y,3));
+                return Legs.Tick(p);
+            }
+            Doing="looking for the Wall loot in the underworld";
+            return Explore(p,Main.UnderworldLayer+18);
         }
 
         // The nearest visible useful drop, never the world item list outside the viewport.
@@ -554,6 +674,12 @@ namespace TerraBot.Core
         Point? moltenDeposit, moltenLaunch, moltenObsidianSource, moltenDrop;
         bool moltenShot, moltenRetreatForHealth;
         readonly Dictionary<Point,int> moltenAvoid = new();
+        // A known, actually visited obsidian site survives every return to town.
+        Point? obsidianSite, obsidianFrontier, fluidTarget, fluidStand;
+        bool obsidianResume;
+        int obsidianResumeTicks, obsidianBand, obsidianNextScan, obsidianLastProgress, bucketPrep,
+            fluidKind, fluidAge, fluidBefore=-1, fluidSettle, fluidNextScan;
+        readonly Dictionary<Point,int> fluidAvoid=new();
         public bool AllowShelter => Current != Stage.Molten || moltenFuseUntil == 0;
         static int Sticks(Player p) => Pack.Count(p,i=>BigBomb(i.type));
         static int Drinks(Player p) => Pack.Count(p,i=>i.potion&&i.healLife>0);
@@ -566,6 +692,8 @@ namespace TerraBot.Core
             if(moltenPhase!=phase)BotLog.Write($"molten route {moltenPhase} -> {phase} at {ActiveTicks/60.0:0}s",true);
             moltenPhase=phase; moltenVisit=ActiveTicks; moltenRecall=0; moltenTradeAt=0; moltenFundUntil=0;
             moltenDeposit=null; moltenLaunch=null; moltenDrop=null; moltenScanAt=0; moltenGoalAge=0;
+            fluidTarget=null;fluidStand=null;fluidAge=0;fluidBefore=-1;fluidSettle=0;
+            if(phase==MoltenPhase.Obsidian){obsidianResume=obsidianSite!=null||obsidianFrontier!=null;obsidianResumeTicks=0;}
             ForgetTarget(); exploreTicks=1201; exploreLeg=0;
         }
         Inputs MoltenHome(Player p)
@@ -824,12 +952,149 @@ namespace TerraBot.Core
                     }
             return best;
         }
+        // An obsidian search is a round trip, not a fresh random expedition
+        // from spawn each time. Prefer the last productive site over the depth
+        // frontier, both observed while physically travelling in the caves.
+        Inputs ObsidianExplore(Player p,int fallbackDepth)
+        {
+            Spot here=Runner.Where(p);
+            if(obsidianResume && (obsidianSite??obsidianFrontier) is Point saved)
+            {
+                if(Math.Abs(here.X-saved.X)<=6&&Math.Abs(here.Y-saved.Y)<=6 || ++obsidianResumeTicks>60*180)
+                {obsidianResume=false;Legs.Forget();}
+                else
+                {
+                    Doing=$"returning to the seen obsidian area {saved}";
+                    if(Legs.Want is not SpotGoal g||g.Target.X!=saved.X||g.Target.Y!=saved.Y||Legs.Finished)
+                        Legs.Begin(new SpotGoal(saved.X,saved.Y,5));
+                    return Legs.Tick(p);
+                }
+            }
+            if(!p.wet&&p.statLife>=p.statLifeMax2*.65f&&here.Y<Main.UnderworldLayer-20&&
+                (obsidianFrontier==null||here.Y>obsidianFrontier.Value.Y+15))obsidianFrontier=new Point(here.X,here.Y);
+            // Stay at the productive depth for several lateral probes, then
+            // widen the vertical search instead of circling a barren shelf.
+            int depth=obsidianBand>0?obsidianBand:fallbackDepth;
+            if(obsidianBand>0 && ActiveTicks-obsidianLastProgress>3600*5)
+                depth=Math.Clamp(obsidianBand+((exploreLeg/3)%3-1)*65,(int)Main.rockLayer+20,Main.UnderworldLayer-25);
+            return Explore(p,depth);
+        }
+        static int Buckets(Player p)=>Count(p,ItemID.EmptyBucket)+Count(p,ItemID.WaterBucket);
+        bool PrepareBuckets(Player p,out Inputs io)
+        {
+            io=default;
+            if(!NearHome(p)||Buckets(p)>=3||bucketPrep++>900||Math.Max(Count(p,ItemID.IronBar),Count(p,ItemID.LeadBar))<3)return false;
+            Doing="molten: preparing real water buckets";
+            if(Make(p,ItemID.EmptyBucket))
+            {BotLog.Write($"molten crafted a bucket, total {Buckets(p)}",true);return true;}
+            if(Adj(p,TileID.Anvils))return false;
+            if(!p.inventory.Any(i=>i.createTile==TileID.Anvils)&&Find(p,(q,t)=>t.TileType==TileID.Anvils)==null)return false;
+            io=Anvil(p);return true;
+        }
+        // Liquid operations are restricted to ordinary visible cells and dry,
+        // existing ledges within actual interaction range. Never fill a lava
+        // cell with a block, or stand in the prospective water/lava flow.
+        static Point? FluidStand(Player p,Point target,bool dangerous)
+        {
+            Spot here=Runner.Where(p);Point? best=null;float cost=float.MaxValue;
+            for(int dx=-4;dx<=3;dx++)for(int dy=-3;dy<=4;dy++)
+            {
+                Point q=new(target.X+dx,target.Y+dy);
+                if(dangerous&&(Math.Abs(dx)<3||q.Y>target.Y))continue;
+                if(!InView(p,q)||!new ReachGoal(target).Done(new Spot(q.X,q.Y))||!MoltenDry(p,new Point(q.X,q.Y-1),2))continue;
+                bool ok=true;
+                for(int x=q.X;x<=q.X+1;x++)
+                {
+                    ok&=Grid.Solid(x,q.Y+1)&&!Grid.Hurts(x,q.Y+1);
+                    for(int y=q.Y-2;y<=q.Y;y++)ok&=!Grid.Blocks(x,y)&&!Grid.Damp(x,y)&&!Grid.Hurts(x,y);
+                }
+                if(!ok)continue;
+                float score=Math.Abs(q.X-here.X)+Math.Abs(q.Y-here.Y)*2;
+                if(score<cost){cost=score;best=q;}
+            }
+            return best;
+        }
+        static bool IsWater(int x,int y)=>Grid.InBounds(x,y)&&Main.tile[x,y].LiquidType==LiquidID.Water&&Main.tile[x,y].LiquidAmount>=120;
+        bool FluidValid(Player p,Point q,int kind)
+        {
+            if(!Visible(p,q)||q.Y>=Main.UnderworldLayer-20)return false;
+            Tile t=Main.tile[q.X,q.Y];
+            if(kind==1)return IsWater(q.X,q.Y)&&MoltenDry(p,q,1);
+            if(kind==2)return !t.HasTile&&t.LiquidAmount==0&&Grid.Lava(q.X,q.Y+1);
+            // Release a natural pool down into lava only through one ordinary
+            // separator, never through a side/ceiling holding back lava.
+            return Grid.Solid(q.X,q.Y)&&!Grid.Hurts(q.X,q.Y)&&!Grid.BadLiquid(q.X,q.Y)
+                &&(IsWater(q.X,q.Y-1)||IsWater(q.X-1,q.Y)||IsWater(q.X+1,q.Y))&&Grid.Lava(q.X,q.Y+1)
+                &&Grid.DigTicks(q.X,q.Y,PickPower(p),15)>0;
+        }
+        bool TryMoltenFluid(Player p,out Inputs io)
+        {
+            io=default;
+            if(fluidSettle>0){fluidSettle--;Doing="waiting for real water and lava to settle";return true;}
+            if(fluidTarget is Point q && fluidStand is Point stand)
+            {
+                int empty=Count(p,ItemID.EmptyBucket),water=Count(p,ItemID.WaterBucket);
+                bool changed=fluidBefore>=0&&(fluidKind==1?empty<fluidBefore:fluidKind==2?water<fluidBefore:InView(p,q)&&!Grid.Solid(q.X,q.Y));
+                if(changed)
+                {
+                    BotLog.Write($"molten liquid {(fluidKind==1?"filled water bucket":fluidKind==2?"poured water":"opened water channel")} at {q}, water buckets={water}",true);
+                    if(fluidKind!=1){obsidianSite=stand;obsidianBand=q.Y;moltenObsidianSource=q;}
+                    fluidAvoid[q]=ActiveTicks+600;fluidTarget=null;fluidStand=null;fluidBefore=-1;fluidAge=0;fluidSettle=fluidKind==1?15:180;
+                    Legs.Forget();return true;
+                }
+                if(++fluidAge>900 || fluidBefore<0&&InView(p,q)&&!FluidValid(p,q,fluidKind))
+                {fluidAvoid[q]=ActiveTicks+1800;fluidTarget=null;fluidStand=null;fluidBefore=-1;Legs.Forget();return false;}
+                Doing=$"molten: {(fluidKind==1?"filling water bucket":fluidKind==2?"pouring water onto lava":"opening a water channel")} at {q}";
+                Spot here=Runner.Where(p);
+                if(Math.Abs(here.X-stand.X)>1||Math.Abs(here.Y-stand.Y)>1||p.velocity.Y!=0f)
+                {
+                    if(Legs.Want is not SpotGoal g||g.Target.X!=stand.X||g.Target.Y!=stand.Y||Legs.Finished)
+                        Legs.Begin(new SpotGoal(stand.X,stand.Y,0));
+                    io=Legs.Tick(p);return true;
+                }
+                if(!FluidValid(p,q,fluidKind)||!MoltenDry(p,new Point(here.X,here.Y-1),2)||!Reach(p,q))
+                {fluidAvoid[q]=ActiveTicks+1800;fluidTarget=null;fluidStand=null;fluidBefore=-1;Legs.Forget();return false;}
+                int slot=fluidKind==1?Pack.Slot(p,i=>i.type==ItemID.EmptyBucket):fluidKind==2?Pack.Slot(p,i=>i.type==ItemID.WaterBucket):Pack.BestPick(p);
+                if(slot<0){fluidTarget=null;fluidStand=null;fluidBefore=-1;return false;}
+                if(Pack.Hold(p,slot)&&p.releaseUseItem&&p.itemAnimation==0)
+                {
+                    if(fluidBefore<0)fluidBefore=fluidKind==1?empty:fluidKind==2?water:1;
+                    io=new Inputs{Use=true,Aim=Center(q)};
+                }
+                return true;
+            }
+            if(ActiveTicks<fluidNextScan)return false;
+            fluidNextScan=ActiveTicks+100;Spot s=Runner.Where(p);
+            // Prefer actual conversion over filling more buckets if water is
+            // already carried; otherwise use natural water channels or fill.
+            foreach(int kind in new[]{2,3,1})
+            {
+                if(kind==2&&!Has(p,ItemID.WaterBucket)||kind==1&&!Has(p,ItemID.EmptyBucket))continue;
+                Point? best=null,where=null;float score=float.MaxValue;
+                for(int x=Math.Max(46,s.X-48);x<=Math.Min(Main.maxTilesX-47,s.X+48);x++)
+                    for(int y=Math.Max(46,s.Y-27);y<=Math.Min(Main.UnderworldLayer-21,s.Y+27);y++)
+                    {
+                        Point at=new(x,y);
+                        if(fluidAvoid.TryGetValue(at,out int until)&&until>ActiveTicks||!FluidValid(p,at,kind))continue;
+                        if(FluidStand(p,at,kind!=1) is not Point ledge)continue;
+                        float cost=Math.Abs(ledge.X-s.X)+Math.Abs(ledge.Y-s.Y)*2;
+                        if(kind==2&&Grid.Solid(x,y+2))cost-=8; // shallow edge is easier to turn dry
+                        if(cost<score){score=cost;best=at;where=ledge;}
+                    }
+                if(best==null)continue;
+                fluidTarget=best;fluidStand=where;fluidKind=kind;fluidAge=0;fluidBefore=-1;Legs.Forget();return true;
+            }
+            return false;
+        }
+
         Inputs MoltenMining(Player p,bool hell,int required)
         {
             int item=hell?ItemID.Hellstone:ItemID.Obsidian,tile=hell?TileID.Hellstone:TileID.Obsidian;
             int depth=hell?Main.UnderworldLayer+12:Main.UnderworldLayer-85;
             Doing=$"molten: {(hell?"sheltered hellstone":"obsidian")} {Count(p,item)}/{required}";
             if(MoltenDropInput(p,item,out Inputs collect))return collect;
+            if(!hell&&fluidTarget!=null&&TryMoltenFluid(p,out Inputs fluidAction))return fluidAction;
+            if(!hell&&fluidSettle>0&&TryMoltenFluid(p,out Inputs settleAction))return settleAction;
             if(hell&&!InHell(p))
             {
                 if(Legs.Want is not SpotGoal g||g.Target.Y!=depth||Legs.Finished)
@@ -855,6 +1120,12 @@ namespace TerraBot.Core
                 if(ore is Point at)
                 {
                     moltenDeposit=at;moltenGoalAge=0;
+                    if(!hell)
+                    {
+                        Spot h=Runner.Where(p);obsidianSite=new Point(h.X,h.Y);obsidianBand=at.Y;
+                        obsidianResume=false;obsidianLastProgress=ActiveTicks;
+                        BotLog.Write($"molten sighted obsidian vein {at}, standing at {h}, pick={power}",true);
+                    }
                     if(hell||power<55)
                     {
                         moltenLaunch=MoltenLaunchPoint(p,at,hell);
@@ -866,7 +1137,22 @@ namespace TerraBot.Core
             if(moltenDeposit is not Point targetOre)
             {
                 // Probe another dry band of ash; no attempt to fill lava.
-                return Explore(p,hell?depth+8:depth);
+                if(hell)return Explore(p,depth+8);
+                if(ActiveTicks>=obsidianNextScan)
+                {
+                    obsidianNextScan=ActiveTicks+3600;
+                    int visibleOre=0,safeOre=0,water=0,lava=0;Spot h=Runner.Where(p);
+                    for(int x=Math.Max(46,h.X-58);x<=Math.Min(Main.maxTilesX-47,h.X+58);x++)
+                        for(int y=Math.Max(46,h.Y-32);y<=Math.Min(Main.maxTilesY-47,h.Y+32);y++)
+                        {
+                            Point q=new(x,y);if(!Visible(p,q))continue;
+                            if(TileIs(q,TileID.Obsidian)){visibleOre++;if(MoltenDry(p,q,1))safeOre++;}
+                            if(IsWater(x,y))water++;if(Grid.Lava(x,y))lava++;
+                        }
+                    BotLog.Write($"molten obsidian survey at {h}: visible={visibleOre} dry={safeOre} water={water} lava={lava}, buckets={Buckets(p)}",true);
+                }
+                if(TryMoltenFluid(p,out Inputs liquid))return liquid;
+                return ObsidianExplore(p,depth);
             }
             if(!hell&&PickPower(p)>=55)
             {
@@ -913,6 +1199,12 @@ namespace TerraBot.Core
             if(moltenObsidian!=currentObs)
             {
                 BotLog.Write($"molten obsidian: {currentObs}/{obs}, delta={currentObs-Math.Max(0,moltenObsidian)}, source={(moltenObsidian<0?"checkpoint/player bag":moltenObsidianSource?.ToString()??Runner.Where(p).ToString())}",true);
+                if(moltenObsidian>=0&&currentObs>moltenObsidian)
+                {
+                    Spot h=Runner.Where(p);obsidianSite=new Point(h.X,h.Y);obsidianBand=h.Y;
+                    obsidianLastProgress=ActiveTicks;obsidianResume=false;
+                    BotLog.Write($"molten saved productive obsidian site {obsidianSite}",true);
+                }
                 moltenObsidian=currentObs;
             }
             int deaths=p.GetModPlayer<BotPlayer>().Runner.Deaths;
@@ -978,6 +1270,7 @@ namespace TerraBot.Core
                     MoltenGo(Sticks(p)<5?MoltenPhase.Home:MoltenPhase.Hellstone);return default;
                 }
                 if(PickPower(p)<55&&(Make(p,ItemID.NightmarePickaxe)||Make(p,ItemID.DeathbringerPickaxe)||Make(p,ItemID.GoldPickaxe)||Make(p,ItemID.PlatinumPickaxe)))return default;
+                if(PrepareBuckets(p,out Inputs bucket))return bucket;
                 return MoltenMining(p,false,obs);
             }
             if(currentObs<obs){MoltenGo(MoltenPhase.Obsidian);return default;}
@@ -1041,4 +1334,22 @@ namespace TerraBot.Core
             return Explore(p,depth,Count(p,ItemID.SoulofNight)>=6);
         }
     }
+    // The full-game queue can already contain Hardmode while HellRun is fighting.
+    // No modification to the Wall controller: this observes its visible position
+    // and the normal kill event, just like a player remembering where loot fell.
+    public sealed class HardmodeWallLootObserver : GlobalNPC
+    {
+        static void Notice(NPC n,bool killed)
+        {
+            if(n.type!=NPCID.WallofFlesh||Main.netMode!=NetmodeID.SinglePlayer)return;
+            Player p=Main.LocalPlayer;
+            var bot=p.GetModPlayer<BotPlayer>();
+            if(bot.Mode!=BotMode.Running||bot.Wall is not {} fight)return;
+            var route=bot.Later.OfType<Hardmode>().FirstOrDefault();
+            if(route!=null)route.ObserveWall(p,n,fight,killed);
+        }
+        public override void PostAI(NPC npc)=>Notice(npc,false);
+        public override void OnKill(NPC npc)=>Notice(npc,true);
+    }
+
 }
