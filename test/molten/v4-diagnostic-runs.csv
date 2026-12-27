@@ -1,0 +1,41 @@
+name,fixture,cohort,finished,actual_variant,mod_sha,error,win,deaths,hellstone,obsidian,bars,used,reached_hell,dry_ore_seen,plans,bored,throws,released,blasts,dry_drops,wet_drops,no_bore,old_no_cover,reasons,first_ore_tick,reason
+v4-candidate-live-5701-r1,v3-live-5701-obsidian,candidate,True,candidate,,False,0,3,7,20,0,4,True,24,5,4,4,4,4,0,10,73,0,"{""ore moved out of view or became wet"": 1}",86666,game_time_limit
+v4-candidate-live-5705-r1,v3-live-5705-obsidian,candidate,True,candidate,,False,0,28,0,20,0,0,True,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5711-1-r1,v3-molten-5711-1-obsidian,candidate,True,candidate,,False,0,23,0,20,0,0,True,18,0,0,0,0,0,0,0,28,0,{},,game_time_limit
+v4-candidate-molten-5742-2-r1,v3-molten-5742-2-obsidian,candidate,True,candidate,,False,0,19,0,26,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5747-1-r1,v3-molten-5747-1-obsidian,candidate,True,candidate,,False,0,6,0,22,0,0,True,48,3,2,0,0,0,0,0,99,0,"{""roof has no safe anchor"": 2}",,game_time_limit
+v4-control-live-5701-r1,v3-live-5701-obsidian,mislabelled-candidate,True,candidate,,False,0,12,0,20,0,1,True,16,2,1,1,1,1,0,0,16,0,"{""ore moved out of view or became wet"": 1}",,game_time_limit
+v4-control-live-5705-r1,v3-live-5705-obsidian,mislabelled-candidate,True,candidate,,False,0,21,0,20,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5711-1-r1,v3-molten-5711-1-obsidian,mislabelled-candidate,True,candidate,,False,0,10,0,20,0,0,True,48,2,0,0,0,0,0,0,63,0,"{""90s excavation deadline"": 1}",,game_time_limit
+v4-control-molten-5742-2-r1,v3-molten-5742-2-obsidian,mislabelled-candidate,True,candidate,,False,0,14,0,26,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5747-1-r1,v3-molten-5747-1-obsidian,mislabelled-candidate,True,candidate,,False,0,6,0,22,0,1,True,19,2,2,1,1,1,0,0,1,0,"{""roof has no safe anchor"": 1}",,game_time_limit
+v4-candidate-live-5701-r2,v3-live-5701-obsidian,candidate,True,candidate,,False,0,30,0,20,0,1,True,27,5,2,1,1,1,0,0,8,0,"{""ore moved out of view or became wet"": 2, ""launch wetted"": 1}",,game_time_limit
+v4-candidate-live-5705-r2,v3-live-5705-obsidian,candidate,True,candidate,,False,0,27,0,20,0,0,True,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5711-1-r2,v3-molten-5711-1-obsidian,candidate,True,candidate,,False,0,16,0,20,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5742-2-r2,v3-molten-5742-2-obsidian,candidate,True,candidate,,False,0,21,0,26,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5747-1-r2,v3-molten-5747-1-obsidian,candidate,True,candidate,,False,0,6,0,22,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-live-5701-r2,v3-live-5701-obsidian,mislabelled-candidate,True,candidate,,False,0,1,9,20,0,3,True,25,5,4,4,3,4,0,12,139,0,"{""ore moved out of view or became wet"": 1}",108907,game_time_limit
+v4-control-live-5705-r2,v3-live-5705-obsidian,mislabelled-candidate,True,candidate,,False,0,24,0,20,0,0,True,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5711-1-r2,v3-molten-5711-1-obsidian,mislabelled-candidate,True,candidate,,False,0,12,0,20,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5742-2-r2,v3-molten-5742-2-obsidian,mislabelled-candidate,True,candidate,,False,0,28,0,26,0,0,True,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5747-1-r2,v3-molten-5747-1-obsidian,mislabelled-candidate,True,candidate,,False,0,3,0,22,0,1,True,19,3,2,1,1,1,0,0,1,0,"{""roof has no safe anchor"": 1}",,game_time_limit
+v4-candidate-live-5701-r3,v3-live-5701-obsidian,candidate,True,candidate,,False,0,7,0,20,0,1,True,0,4,1,1,1,1,0,0,6,0,"{""ore moved out of view or became wet"": 2}",,game_time_limit
+v4-candidate-live-5705-r3,v3-live-5705-obsidian,candidate,True,candidate,,False,0,22,0,20,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5711-1-r3,v3-molten-5711-1-obsidian,candidate,True,candidate,,False,0,12,0,20,0,0,True,16,0,0,0,0,0,0,0,34,0,{},,game_time_limit
+v4-candidate-molten-5742-2-r3,v3-molten-5742-2-obsidian,candidate,True,candidate,,False,0,17,0,26,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-candidate-molten-5747-1-r3,v3-molten-5747-1-obsidian,candidate,True,candidate,,False,0,6,2,22,0,2,True,29,5,5,2,2,2,0,0,7,0,"{""roof has no safe anchor"": 1, ""cannot place dry support"": 2}",101931,game_time_limit
+v4-control-live-5701-r3,v3-live-5701-obsidian,mislabelled-candidate,True,candidate,,False,0,1,9,20,0,4,True,21,6,4,4,4,4,0,17,98,0,"{""ore moved out of view or became wet"": 1}",18990,game_time_limit
+v4-control-live-5705-r3,v3-live-5705-obsidian,mislabelled-candidate,True,candidate,,False,0,19,0,20,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5711-1-r3,v3-molten-5711-1-obsidian,mislabelled-candidate,True,candidate,,False,0,14,0,20,0,0,True,16,0,0,0,0,0,0,0,23,0,{},,game_time_limit
+v4-control-molten-5742-2-r3,v3-molten-5742-2-obsidian,mislabelled-candidate,True,candidate,,False,0,20,0,26,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-control-molten-5747-1-r3,v3-molten-5747-1-obsidian,mislabelled-candidate,True,candidate,,False,0,11,0,22,0,2,True,19,5,3,2,2,2,0,0,7,0,"{""ore moved out of view or became wet"": 1, ""roof has no safe anchor"": 1}",,game_time_limit
+v4-alternate-molten-5711-3,v3-molten-5711-3-obsidian,alternate,True,candidate,,False,0,28,0,28,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-alternate-molten-5742-3,v3-molten-5742-3-obsidian,alternate,True,candidate,,False,0,16,0,21,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-alternate-molten-5747-2,v3-molten-5747-2-obsidian,alternate,True,candidate,,False,0,7,0,22,0,2,True,19,3,3,2,2,2,0,0,1,0,"{""roof has no safe anchor"": 1}",,game_time_limit
+v4-alternate-molten-5747-3,v3-molten-5747-3-obsidian,alternate,True,candidate,,False,0,7,0,24,0,0,True,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-integrated-live-5711,live-5711,integrated,True,candidate,,False,0,13,0,0,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-integrated-live-5742,live-5742,integrated,True,candidate,,False,0,14,0,0,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-integrated-live-5747,live-5747,integrated,True,candidate,,False,0,7,0,24,0,4,True,21,7,2,2,2,2,0,0,40,0,"{""ore moved out of view or became wet"": 5}",,game_time_limit
+v4-integrated-v2-live-5710,v2-live-5710,integrated,True,candidate,,False,0,1,0,12,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-integrated-v2-live-5745,v2-live-5745,integrated,True,candidate,,False,0,28,0,0,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
+v4-integrated-live-5708,live-5708,integrated,True,candidate,,False,0,1,0,0,0,0,False,0,0,0,0,0,0,0,0,0,0,{},,game_time_limit
