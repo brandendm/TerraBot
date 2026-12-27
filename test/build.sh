@@ -3,7 +3,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); TML=${TML:-$HOME/tml}; OUT=${OUT:-$HOME/tb}
 S=$OUT/src; rm -rf "$S"; mkdir -p "$S" "$OUT/save" "$OUT/mods"
-cp -r "$HERE/../TerraBot" "$S/TerraBot"; cp "$HERE/Harness.cs" "$HERE/Moments.cs" "$HERE/Evolve.cs" "$S/TerraBot/"
+cp -r "$HERE/../TerraBot" "$S/TerraBot"; cp "$HERE/Harness.cs" "$HERE/Moments.cs" "$HERE/Evolve.cs" "$HERE/Trace.cs" "$S/TerraBot/"
 # Include the stock Hunt in the disposable rig only. All other code is shared.
 H="$S/TerraBot/Core/HellRun.cs"
 sed -i "/if (done != null) return Hunt(p, here, stats);/i\\            if (done != null \&\& HarnessCommand.StockHunt) return ControlHunt(p, here, stats);" "$H"
