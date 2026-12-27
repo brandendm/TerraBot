@@ -38,6 +38,17 @@ namespace TerraBot
             Console.WriteLine("TESTDONE"); }; Main.OnTickForThirdPartySoftwareOnly += job;
         }
 
+        // Save a real second-stage fixture only after the actual route has
+        // passed shopping and all obsidian, immediately before hell mining.
+        static bool MoltenGate(Player p,Hardmode route,string label,int ticks)
+        {
+            if(p.dead||route.Current!=Hardmode.Stage.Molten||F(route,"moltenPhase")?.GetValue(route)?.ToString()!="Hellstone"||
+                Pack.Count(p,i=>i.type==ItemID.Obsidian)<20||!Main.hardMode||WorldGen.IsGeneratingHardMode)return false;
+            Console.WriteLine($"RESULT MOLTEN_GATE {label} ticks={ticks} hp={p.statLife} def={p.statDefense} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} sticks={Pack.Count(p,i=>i.type==ItemID.Dynamite)}");
+            Snap(p,label+"-obsidian",Home+"/b/"+label+"/obsidian-checkpoint");
+            return true;
+        }
+
         // ---- checkpoints: the world file plus what the player carries, and the finished bridge if there is one ----
         static string Home => Environment.GetEnvironmentVariable("TB_HOME") ?? "/root";
         static FieldInfo F(object o, string n) => o.GetType().GetField(n, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
@@ -242,7 +253,8 @@ namespace TerraBot
             bp.Later.Enqueue(route); // Hardmode now prioritizes the actual Wall drops itself.
             Runner.ThinkTicks = 1f / 2600f;
             int ticks = 0, wallAt = -1, stageStart = -1, stageDeaths = 0, stageRespawns = 0, deadTicks = 0, err0 = errs;
-            bool wasDead = p.dead, wall = false;
+            int wallDeathsAt=0, earlyWallDeaths=0;
+            bool wasDead = p.dead, wall = false, gateSaved = false;
             var clock = Stopwatch.StartNew();
             double stageReal = 0, wallReal = 0;
             bool won() => Pack.Count(p, i => i.type == ItemID.MoltenPickaxe) > 0;
@@ -258,7 +270,8 @@ namespace TerraBot
                     { reason = ticks - stageStart >= moltenLimit ? "game_time_limit" : "wall_clock_limit"; break; }
                     Tick(); ticks++;
                     wall |= route.WallDefeated || Main.hardMode;
-                    if(wall && wallAt<0){wallAt=ticks;wallReal=clock.Elapsed.TotalSeconds;}
+                    if(wall && wallAt<0){wallAt=ticks;wallReal=clock.Elapsed.TotalSeconds;wallDeathsAt=bp.Runner.Deaths;}
+                    if(wallAt>=0&&ticks-wallAt<=600)earlyWallDeaths=Math.Max(earlyWallDeaths,bp.Runner.Deaths-wallDeathsAt);
                     if (stageStart < 0 && route.Current == Hardmode.Stage.Molten)
                     {
                         if (!wall || Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
@@ -280,6 +293,7 @@ namespace TerraBot
                         if (wasDead && !p.dead) stageRespawns++;
                         wasDead = p.dead;
                     }
+                    if (stageStart >= 0 && !gateSaved) gateSaved=MoltenGate(p,route,label,ticks-stageStart);
                     if (stageStart >= 0 && won()) { reason = "complete"; break; }
                     if (route.Finished) { reason = route.Failure ?? "stopped"; break; }
                     if (ticks % 3600 == 0) Console.WriteLine($" {ticks/3600}min at {Runner.Where(p)} hp {p.statLife}/{p.statLifeMax2} deaths {bp.Runner.Deaths} wall={wall} stage={route.Current} {bp.Doing}");
@@ -288,6 +302,7 @@ namespace TerraBot
             finally { MoltenMeter.Active = false; }
             if (errs != err0) reason = "harness_error";
             else if (stageStart < 0 && bp.Mode != BotMode.Running && !route.Finished) reason = "prewall_stopped";
+            Console.WriteLine($"RESULT WALL_HANDOFF {label} wall={wall} entered={stageStart>=0} ticks={(wallAt<0?0:(stageStart>=0?stageStart:ticks)-wallAt)} deaths={(wallAt<0?0:(stageStart>=0?stageDeaths:bp.Runner.Deaths)-wallDeathsAt)} first10sDeaths={earlyWallDeaths}");
             if (stageStart < 0)
             {
                 Console.WriteLine($"RESULT POSTWALL_MISS {label} wall={wall} ticks={ticks} deaths={bp.Runner.Deaths} pwnhammer={Pack.Count(p,i=>i.type==ItemID.Pwnhammer)} coins={Market.Purse(p)} merchant={NPC.AnyNPCs(NPCID.Merchant)} demolitionist={NPC.AnyNPCs(NPCID.Demolitionist)} errs={errs-err0} reason={reason} doing={bp.Doing}");
@@ -437,7 +452,8 @@ namespace TerraBot
                 bp.Job=route; Runner.ThinkTicks=1f/2600f;
                 var clock=Stopwatch.StartNew();
                 int frames=0,start=errs,respawns=0,deadTicks=0;
-                bool wasDead=p.dead;
+                bool wasDead=p.dead,gateSaved=false;
+                string jobLabel=Environment.GetEnvironmentVariable("TB_JOB")??(a[2]+"-"+rep);
                 MoltenMeter.Active=true; MoltenMeter.Used=0;
                 bool won()=>Pack.Count(p,i=>i.type==ItemID.MoltenPickaxe)>0;
                 Console.WriteLine($"RESULT MOLTEN_FIXTURE {a[2]} coins={Market.Purse(p)} NPCs={string.Join(",", Main.npc.Where(n=>n.active&&n.townNPC).Select(n=>n.TypeName))}");
@@ -448,6 +464,7 @@ namespace TerraBot
                         if(p.dead)deadTicks++;
                         if(wasDead&&!p.dead)respawns++;
                         wasDead=p.dead;
+                        if(!gateSaved)gateSaved=MoltenGate(p,route,jobLabel,frames);
                         if(frames%3600==0)Console.WriteLine($" {frames/3600}min at {Runner.Where(p)} hp {p.statLife} dead={p.dead} {route.Doing}");
                     }
                 } finally { MoltenMeter.Active=false; }

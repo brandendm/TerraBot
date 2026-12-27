@@ -115,7 +115,9 @@ namespace TerraBot.Core
             if(t is ItemID.Pwnhammer or ItemID.MoltenPickaxe or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian
                 or ItemID.SoulofNight or ItemID.RottenChunk or ItemID.Vertebrae or ItemID.MechanicalWorm
                 or ItemID.Hellforge or ItemID.StoneBlock or ItemID.Torch || Explosive(t) || Gear.IsWood(i))return true;
-            if(Current==Stage.Molten && (t is ItemID.EmptyBucket or ItemID.WaterBucket))return true;
+            if(Current==Stage.Molten && (t is ItemID.EmptyBucket or ItemID.WaterBucket or ItemID.ClockworkAssaultRifle
+                or ItemID.GoldBar or ItemID.GoldOre or ItemID.PlatinumBar or ItemID.PlatinumOre
+                or ItemID.SilverBar or ItemID.SilverOre or ItemID.TungstenBar or ItemID.TungstenOre))return true;
             if(i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils or TileID.MythrilAnvil)return true;
             foreach(Metal m in First.Concat(Second).Concat(Soft))
                 if(t==m.Ore||t==m.Bar||t==m.Pick||t==m.Anvil||t==m.Repeater||t==m.Head||t==m.Body||t==m.Legs)return true;
@@ -216,6 +218,9 @@ namespace TerraBot.Core
         // Post-Wall handoff: remember only the boss's last on-screen position,
         // and the already-built bridge. A death does not erase this memory.
         Point? wallSeen, wallApproach, hammerSeen, wallDropTarget;
+        uint wallClearUntil;
+        int wallEscapeDir;
+        Bosses.WallBridge wallDeck;
         int wallLootQuiet, wallLootAge, wallSweep, wallDropAge, wallDropId=-1;
         readonly HashSet<int> ignoredWallDrops=new();
         internal void ObserveWall(Player p,NPC n,Bosses.WallFight fight,bool killed)
@@ -231,6 +236,12 @@ namespace TerraBot.Core
             if(killed)
             {
                 WallDefeated=true;
+                // The winning shot is not necessarily the last live explosive.
+                // In five of six observed wins, turning back immediately killed
+                // the bot with its own dynamite. Remain on the known dry deck.
+                wallClearUntil=Main.GameUpdateCount+360;
+                wallEscapeDir=fight.Direction;
+                wallDeck=fight.Deck;
                 BotLog.Write($"hardmode Wall loot handoff: seen={wallSeen?.ToString()??"unknown"}, approach={wallApproach?.ToString()??"unknown"}",true);
             }
         }
@@ -238,6 +249,45 @@ namespace TerraBot.Core
             or ItemID.WarriorEmblem or ItemID.RangerEmblem or ItemID.SorcererEmblem or ItemID.SummonerEmblem;
         Inputs Hammer(Player p)
         {
+            if(wallClearUntil!=0)
+            {
+                // Observe only on-screen projectiles. Wait a complete fuse
+                // even when the last projectile went off-screen behind us.
+                Projectile danger=null;float distance=320*320;
+                foreach(Projectile q in Main.ActiveProjectiles)
+                {
+                    if(q.owner!=p.whoAmI || !(q.type is ProjectileID.Dynamite or ProjectileID.StickyDynamite or ProjectileID.BouncyDynamite or ProjectileID.Bomb or ProjectileID.StickyBomb or ProjectileID.BouncyBomb)
+                       || !InView(p,TileAt(q.Center)))continue;
+                    float d=Vector2.DistanceSquared(p.Center,q.Center);
+                    if(d<distance){danger=q;distance=d;}
+                }
+                if(Main.GameUpdateCount<wallClearUntil||danger!=null)
+                {
+                    Doing="waiting for remaining Wall explosives to detonate";
+                    if(danger!=null&&distance<250*250)
+                    {
+                        Spot h=Runner.Where(p);
+                        int dir=p.Center.X>danger.Center.X?1:-1;
+                        // Never run off the end of the known bridge in the
+                        // name of escaping a bomb. Limit to verified dry deck.
+                        if(dir==0)dir=wallEscapeDir;
+                        if(wallDeck!=null)
+                        {
+                            int x=Math.Clamp(h.X+dir*12,Math.Min(wallDeck.From,wallDeck.To)+1,Math.Max(wallDeck.From,wallDeck.To)-2);
+                            int y=wallDeck.DeckAt(x)-1;
+                            if(Math.Abs(x-h.X)>=3&&InView(p,new Point(x,y))&&MoltenDry(p,new Point(x,y-1),2))
+                            {
+                                if(Legs.Want is not SpotGoal g||g.Target.X!=x||g.Target.Y!=y||Legs.Finished)
+                                    Legs.Begin(new SpotGoal(x,y,2));
+                                return Legs.Tick(p);
+                            }
+                        }
+                    }
+                    return default;
+                }
+                wallClearUntil=0;Legs.Forget();
+                BotLog.Write("hardmode Wall explosives clear; recovering earned loot",true);
+            }
             bool has=Has(p,ItemID.Pwnhammer);
             if(has&&++wallLootAge==1)
             {
@@ -678,9 +728,28 @@ namespace TerraBot.Core
         Point? obsidianSite, obsidianFrontier, fluidTarget, fluidStand;
         bool obsidianResume;
         int obsidianResumeTicks, obsidianBand, obsidianNextScan, obsidianLastProgress, bucketPrep,
+            obsidianSearchTicks, observedLavaDepth, prepTicks, ammoShopTicks, hellSurveyAt, hellResumeTicks;
+        Point? fluidVerify, hellTrail;
+        int fluidVerifyBefore;
+        bool hellResume;
+        int
             fluidKind, fluidAge, fluidBefore=-1, fluidSettle, fluidNextScan;
         readonly Dictionary<Point,int> fluidAvoid=new();
-        public bool AllowShelter => Current != Stage.Molten || moltenFuseUntil == 0;
+        public bool AllowShelter
+        {
+            get
+            {
+                if(Current==Stage.Hammer&&wallClearUntil!=0)return false;
+                if(Current!=Stage.Molten)return true;
+                if(moltenFuseUntil!=0)return false;
+                Player p=Main.LocalPlayer;
+                // During a real recall retreat, hiding in a box delays the
+                // exit and has killed the bot against phasing enemies.
+                if((moltenPhase==MoltenPhase.Home||p.statLife<p.statLifeMax2*.5f)&&RecallSlot(p)>=0)return false;
+                return true;
+            }
+        }
+        static int RecallSlot(Player p)=>Pack.Slot(p,i=>i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion);
         static int Sticks(Player p) => Pack.Count(p,i=>BigBomb(i.type));
         static int Drinks(Player p) => Pack.Count(p,i=>i.potion&&i.healLife>0);
         static bool InHell(Player p) => Runner.Where(p).Y>=Main.UnderworldLayer;
@@ -692,8 +761,10 @@ namespace TerraBot.Core
             if(moltenPhase!=phase)BotLog.Write($"molten route {moltenPhase} -> {phase} at {ActiveTicks/60.0:0}s",true);
             moltenPhase=phase; moltenVisit=ActiveTicks; moltenRecall=0; moltenTradeAt=0; moltenFundUntil=0;
             moltenDeposit=null; moltenLaunch=null; moltenDrop=null; moltenScanAt=0; moltenGoalAge=0;
-            fluidTarget=null;fluidStand=null;fluidAge=0;fluidBefore=-1;fluidSettle=0;
-            if(phase==MoltenPhase.Obsidian){obsidianResume=obsidianSite!=null||obsidianFrontier!=null;obsidianResumeTicks=0;}
+            fluidTarget=null;fluidStand=null;fluidAge=0;fluidBefore=-1;fluidSettle=0;fluidVerify=null;
+            if(phase==MoltenPhase.Shop){prepTicks=0;ammoShopTicks=0;}
+            if(phase==MoltenPhase.Obsidian){obsidianResume=obsidianSite!=null;obsidianResumeTicks=0;}
+            if(phase==MoltenPhase.Hellstone){hellResume=hellTrail!=null;hellResumeTicks=0;}
             ForgetTarget(); exploreTicks=1201; exploreLeg=0;
         }
         Inputs MoltenHome(Player p)
@@ -765,15 +836,19 @@ namespace TerraBot.Core
         Inputs MoltenShop(Player p,int obs)
         {
             int sticks=Sticks(p);
-            bool needDrink=moltenHealBought==0||Drinks(p)<6;
-            bool needSticks=moltenShopBought<30||sticks<30;
-            if(!needDrink&&!needSticks)
+            bool needDrink=moltenHealBought==0||Drinks(p)<3;
+            bool needSticks=moltenShopBought<30||sticks<5;
+            bool needArrows=!needDrink&&!needSticks&&moltenShopBought>=30&&ammoShopTicks<900&&
+                Pack.Slot(p,i=>i.useAmmo==AmmoID.Arrow)>=0&&Pack.Count(p,i=>i.ammo==AmmoID.Arrow)<120&&Market.Purse(p)>6000;
+            if(needArrows)ammoShopTicks++;
+            if(!needDrink&&!needSticks&&!needArrows)
             {
                 if(moltenRetreatForHealth&&p.statLife<p.statLifeMax2*0.85f)
                 {
                     Doing="waiting at home to heal";
                     return default; // Stash/vanilla handle normal healing and regeneration.
                 }
+                if(MoltenPrepare(p,out Inputs prep))return prep;
                 moltenRetreatForHealth=false;
                 BotLog.Write($"molten stocked: {sticks} dynamite, {Drinks(p)} healing potions, purse={Market.Purse(p)}",true);
                 MoltenGo(Count(p,ItemID.Obsidian)>=obs?MoltenPhase.Hellstone:MoltenPhase.Obsidian);return default;
@@ -781,11 +856,11 @@ namespace TerraBot.Core
             // Look for town NPCs only within the rendered viewport. Merchant first
             // so explosives cannot eat the potion budget.
             NPC seller=null;
-            int want=needDrink?NPCID.Merchant:NPCID.Demolitionist;
+            int want=needDrink||needArrows?NPCID.Merchant:NPCID.Demolitionist;
             foreach(NPC n in Main.ActiveNPCs)
                 if(n.type==want&&Visible(p,TileAt(n.Center)) &&
                     (seller==null||Vector2.DistanceSquared(p.Center,n.Center)<Vector2.DistanceSquared(p.Center,seller.Center)))seller=n;
-            Doing=$"molten: shopping for {(needDrink?"healing potions":"dynamite")} ({sticks}/30 sticks, {Market.Purse(p)/10000f:0.00}g)";
+            Doing=$"molten: shopping for {(needDrink?"healing potions":needArrows?"arrows":"dynamite")} ({sticks}/30 sticks, {Market.Purse(p)/10000f:0.00}g)";
             if(ActiveTicks<moltenFundUntil)return MoltenEarn(p);
             if(seller!=null)
             {
@@ -796,7 +871,14 @@ namespace TerraBot.Core
                 moltenTradeAt=ActiveTicks+180;
                 p.SetTalkNPC(seller.whoAmI);
                 MoltenSell(p);
-                if(needDrink)
+                if(needArrows)
+                {
+                    int arrows=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
+                    int added=MoltenBuy(p,ItemID.WoodenArrow,MoltenPrice(p,seller,ItemID.WoodenArrow),300-arrows,5000);
+                    BotLog.Write($"molten bought {added} wooden arrows",true);
+                    ammoShopTicks=900; // no endless extra shopping trip
+                }
+                else if(needDrink)
                 {
                     int type=ItemID.HealingPotion;
                     long price=MoltenPrice(p,seller,type);
@@ -804,6 +886,14 @@ namespace TerraBot.Core
                     int bought=MoltenBuy(p,type,price,Math.Max(moltenHealBought==0?1:0,8-Drinks(p)));
                     moltenHealBought+=bought;
                     BotLog.Write($"molten bought {bought} healing potions, purse={Market.Purse(p)}",true);
+                    // At the Merchant, stock ordinary ammunition with actual
+                    // remaining funds. Don't spend the initial dynamite budget.
+                    int arrows=Pack.Count(p,i=>i.ammo==AmmoID.Arrow);
+                    if(moltenShopBought>=30&&arrows<300)
+                    {
+                        int added=MoltenBuy(p,ItemID.WoodenArrow,MoltenPrice(p,seller,ItemID.WoodenArrow),300-arrows,5000);
+                        if(added>0)BotLog.Write($"molten bought {added} wooden arrows",true);
+                    }
                 }
                 else
                 {
@@ -813,7 +903,7 @@ namespace TerraBot.Core
                     BotLog.Write($"hardmode bought {bought} dynamite; have {Sticks(p)}, price={price}, purse={Market.Purse(p)}",true);
                 }
                 p.SetTalkNPC(-1);Main.playerInventory=false;
-                if((needDrink&&Drinks(p)<6)||(!needDrink&&Sticks(p)<30))
+                if((needDrink&&Drinks(p)<3)||(!needDrink&&(moltenShopBought<30||Sticks(p)<5)))
                 {
                     Doing="molten: insufficient money for supplies";
                     moltenTradeAt=ActiveTicks+600;
@@ -843,6 +933,87 @@ namespace TerraBot.Core
             }
             return Legs.Tick(p);
         }
+        // Spend no time on a new mining trip for gear. Use only ore, bars,
+        // stations and buff potions already earned before/during this stage.
+        static readonly (int Ore,int Bar,int Pick,int Head,int Body,int Legs)[] ExpeditionMetals={
+            (ItemID.PlatinumOre,ItemID.PlatinumBar,ItemID.PlatinumPickaxe,ItemID.PlatinumHelmet,ItemID.PlatinumChainmail,ItemID.PlatinumGreaves),
+            (ItemID.GoldOre,ItemID.GoldBar,ItemID.GoldPickaxe,ItemID.GoldHelmet,ItemID.GoldChainmail,ItemID.GoldGreaves),
+            (ItemID.TungstenOre,ItemID.TungstenBar,ItemID.TungstenPickaxe,ItemID.TungstenHelmet,ItemID.TungstenChainmail,ItemID.TungstenGreaves),
+            (ItemID.SilverOre,ItemID.SilverBar,ItemID.SilverPickaxe,ItemID.SilverHelmet,ItemID.SilverChainmail,ItemID.SilverGreaves),
+            (ItemID.LeadOre,ItemID.LeadBar,ItemID.LeadPickaxe,ItemID.LeadHelmet,ItemID.LeadChainmail,ItemID.LeadGreaves),
+            (ItemID.IronOre,ItemID.IronBar,ItemID.IronPickaxe,ItemID.IronHelmet,ItemID.IronChainmail,ItemID.IronGreaves)
+        };
+        bool MoltenPrepare(Player p,out Inputs io)
+        {
+            io=default;
+            if(++prepTicks>3600||Runner.Where(p).Y>Main.worldSurface+25)return false;
+            // Choose a legitimate pick capable of mining obsidian, reserving
+            // gold/platinum for that purpose instead of using it on armor.
+            int output=0,bar=0,ore=0,need=0,bestGain=0;
+            foreach(var m in ExpeditionMetals)
+            {
+                int cost=BarCost(m.Pick,m.Bar);
+                if(PickPower(p)<55&&new Item(m.Pick).pick>=55&&cost>0&&Gear.Wood(p)>=4&&
+                    Count(p,m.Bar)+Count(p,m.Ore)/OreCost(m.Bar,m.Ore)>=cost)
+                {output=m.Pick;bar=m.Bar;ore=m.Ore;need=cost;break;}
+            }
+            if(output==0)
+            {
+                foreach(var m in ExpeditionMetals)
+                {
+                    if(PickPower(p)<55&&(m.Bar==ItemID.GoldBar||m.Bar==ItemID.PlatinumBar))continue;
+                    int[] pieces={m.Head,m.Body,m.Legs};
+                    for(int slot=0;slot<3;slot++)
+                    {
+                        int item=pieces[slot],cost=BarCost(item,m.Bar),gain=new Item(item).defense-p.armor[slot].defense;
+                        if(gain<2||gain<=bestGain||cost<=0||Own(p,item)||Count(p,m.Bar)+Count(p,m.Ore)/OreCost(m.Bar,m.Ore)<cost)continue;
+                        output=item;bar=m.Bar;ore=m.Ore;need=cost;bestGain=gain;
+                    }
+                }
+            }
+            if(output!=0)
+            {
+                Doing="molten: preparing earned "+new Item(output).Name;
+                if(cooldown>0)return true;
+                if(Count(p,bar)<need)
+                {
+                    if(Make(p,bar))return true;
+                    if(Has(p,ItemID.Furnace)||Has(p,ItemID.Hellforge)||Find(p,(q,t)=>t.TileType is TileID.Furnaces or TileID.Hellforge)!=null)
+                    {io=Furnace(p);return true;}
+                }
+                else
+                {
+                    if(Make(p,output)){BotLog.Write($"molten preparedness crafted {new Item(output).Name}",true);return true;}
+                    if(!Adj(p,TileID.Anvils)&&(p.inventory.Any(i=>i.createTile==TileID.Anvils)||Find(p,(q,t)=>t.TileType==TileID.Anvils)!=null))
+                    {io=Anvil(p);return true;}
+                }
+            }
+            // Use actual consumables through the normal item-use controls.
+            foreach(int buff in new[]{BuffID.Calming,BuffID.Invisibility,BuffID.Ironskin,BuffID.Regeneration,BuffID.Endurance,BuffID.Swiftness})
+            {
+                if(p.HasBuff(buff))continue;
+                int slot=Pack.Slot(p,i=>i.buffType==buff&&i.consumable);
+                if(slot<0)continue;
+                Doing="molten: drinking expedition buff";
+                if(Pack.Hold(p,slot)&&p.releaseUseItem&&p.itemAnimation==0)io=new Inputs{Use=true,Aim=p.Center};
+                return true;
+            }
+            // Opportunistic, never require an additional NPC or delay the trip.
+            if(prepTicks%60==1&&Pack.Slot(p,i=>i.useAmmo==AmmoID.Bullet)>=0&&Pack.Count(p,i=>i.ammo==AmmoID.Bullet)<150)
+            {
+                foreach(NPC n in Main.ActiveNPCs)
+                    if(n.type==NPCID.ArmsDealer&&Visible(p,TileAt(n.Center))&&Vector2.Distance(p.Center,n.Center)<76)
+                    {
+                        p.SetTalkNPC(n.whoAmI);
+                        int added=MoltenBuy(p,ItemID.MusketBall,MoltenPrice(p,n,ItemID.MusketBall),200-Pack.Count(p,i=>i.ammo==AmmoID.Bullet),5000);
+                        p.SetTalkNPC(-1);Main.playerInventory=false;
+                        if(added>0)BotLog.Write($"molten bought {added} musket balls with earned money",true);
+                        break;
+                    }
+            }
+            return false;
+        }
+
         Inputs MoltenEarn(Player p)
         {
             Doing="molten: collecting visible loot to pay for supplies";
@@ -958,7 +1129,7 @@ namespace TerraBot.Core
         Inputs ObsidianExplore(Player p,int fallbackDepth)
         {
             Spot here=Runner.Where(p);
-            if(obsidianResume && (obsidianSite??obsidianFrontier) is Point saved)
+            if(obsidianResume && obsidianSite is Point saved)
             {
                 if(Math.Abs(here.X-saved.X)<=6&&Math.Abs(here.Y-saved.Y)<=6 || ++obsidianResumeTicks>60*180)
                 {obsidianResume=false;Legs.Forget();}
@@ -974,9 +1145,13 @@ namespace TerraBot.Core
                 (obsidianFrontier==null||here.Y>obsidianFrontier.Value.Y+15))obsidianFrontier=new Point(here.X,here.Y);
             // Stay at the productive depth for several lateral probes, then
             // widen the vertical search instead of circling a barren shelf.
-            int depth=obsidianBand>0?obsidianBand:fallbackDepth;
-            if(obsidianBand>0 && ActiveTicks-obsidianLastProgress>3600*5)
-                depth=Math.Clamp(obsidianBand+((exploreLeg/3)%3-1)*65,(int)Main.rockLayer+20,Main.UnderworldLayer-25);
+            obsidianSearchTicks++;
+            int band=obsidianBand>0?obsidianBand:observedLavaDepth;
+            // Probe the lava line instead of racing to the floor of the world.
+            // Once a lava/water interface has been seen, explore it laterally.
+            int depth=band>0?band:Math.Min(fallbackDepth,(int)Main.rockLayer+110+60*(obsidianSearchTicks/7200));
+            if(band>0 && ActiveTicks-obsidianLastProgress>3600*3)
+                depth=Math.Clamp(band+((obsidianSearchTicks/10800)%3-1)*35,(int)Main.rockLayer+20,Main.UnderworldLayer-25);
             return Explore(p,depth);
         }
         static int Buckets(Player p)=>Count(p,ItemID.EmptyBucket)+Count(p,ItemID.WaterBucket);
@@ -1020,17 +1195,41 @@ namespace TerraBot.Core
             if(!Visible(p,q)||q.Y>=Main.UnderworldLayer-20)return false;
             Tile t=Main.tile[q.X,q.Y];
             if(kind==1)return IsWater(q.X,q.Y)&&MoltenDry(p,q,1);
-            if(kind==2)return !t.HasTile&&t.LiquidAmount==0&&Grid.Lava(q.X,q.Y+1);
+            if(kind==2)return !t.HasTile&&t.LiquidAmount==0&&Grid.Lava(q.X,q.Y+1)
+                &&Grid.Solid(q.X,q.Y+2)&&(Grid.Solid(q.X-1,q.Y+1)||Grid.Solid(q.X+1,q.Y+1));
             // Release a natural pool down into lava only through one ordinary
             // separator, never through a side/ceiling holding back lava.
             return Grid.Solid(q.X,q.Y)&&!Grid.Hurts(q.X,q.Y)&&!Grid.BadLiquid(q.X,q.Y)
                 &&(IsWater(q.X,q.Y-1)||IsWater(q.X-1,q.Y)||IsWater(q.X+1,q.Y))&&Grid.Lava(q.X,q.Y+1)
                 &&Grid.DigTicks(q.X,q.Y,PickPower(p),15)>0;
         }
+        static int LocalObsidian(Player p,Point at)
+        {
+            int count=0;
+            for(int x=at.X-4;x<=at.X+4;x++)for(int y=at.Y-4;y<=at.Y+4;y++)
+                if(Visible(p,new Point(x,y))&&TileIs(new Point(x,y),TileID.Obsidian))count++;
+            return count;
+        }
         bool TryMoltenFluid(Player p,out Inputs io)
         {
             io=default;
-            if(fluidSettle>0){fluidSettle--;Doing="waiting for real water and lava to settle";return true;}
+            if(fluidSettle>0)
+            {
+                fluidSettle--;Doing="waiting for real water and lava to settle";
+                if(fluidSettle==0&&fluidVerify is Point mix)
+                {
+                    int after=LocalObsidian(p,mix);
+                    BotLog.Write($"molten liquid reaction at {mix}: visible obsidian {fluidVerifyBefore} -> {after}",true);
+                    if(after>fluidVerifyBefore)
+                    {
+                        Spot h=Runner.Where(p);obsidianSite=new Point(h.X,h.Y);obsidianBand=mix.Y;
+                        obsidianLastProgress=ActiveTicks;moltenObsidianSource=mix;
+                    }
+                    else fluidAvoid[mix]=ActiveTicks+3600;
+                    fluidVerify=null;moltenScanAt=0;
+                }
+                return true;
+            }
             if(fluidTarget is Point q && fluidStand is Point stand)
             {
                 int empty=Count(p,ItemID.EmptyBucket),water=Count(p,ItemID.WaterBucket);
@@ -1038,7 +1237,7 @@ namespace TerraBot.Core
                 if(changed)
                 {
                     BotLog.Write($"molten liquid {(fluidKind==1?"filled water bucket":fluidKind==2?"poured water":"opened water channel")} at {q}, water buckets={water}",true);
-                    if(fluidKind!=1){obsidianSite=stand;obsidianBand=q.Y;moltenObsidianSource=q;}
+                    if(fluidKind!=1)fluidVerify=q;
                     fluidAvoid[q]=ActiveTicks+600;fluidTarget=null;fluidStand=null;fluidBefore=-1;fluidAge=0;fluidSettle=fluidKind==1?15:180;
                     Legs.Forget();return true;
                 }
@@ -1058,7 +1257,11 @@ namespace TerraBot.Core
                 if(slot<0){fluidTarget=null;fluidStand=null;fluidBefore=-1;return false;}
                 if(Pack.Hold(p,slot)&&p.releaseUseItem&&p.itemAnimation==0)
                 {
-                    if(fluidBefore<0)fluidBefore=fluidKind==1?empty:fluidKind==2?water:1;
+                    if(fluidBefore<0)
+                    {
+                        fluidBefore=fluidKind==1?empty:fluidKind==2?water:1;
+                        fluidVerifyBefore=fluidKind==1?0:LocalObsidian(p,q);
+                    }
                     io=new Inputs{Use=true,Aim=Center(q)};
                 }
                 return true;
@@ -1097,8 +1300,30 @@ namespace TerraBot.Core
             if(!hell&&fluidSettle>0&&TryMoltenFluid(p,out Inputs settleAction))return settleAction;
             if(hell&&!InHell(p))
             {
-                if(Legs.Want is not SpotGoal g||g.Target.Y!=depth||Legs.Finished)
-                    Legs.Begin(new SpotGoal(Runner.Where(p).X,depth,6));
+                Spot h=Runner.Where(p);
+                if(hellResume&&hellTrail is Point saved)
+                {
+                    if(Math.Abs(h.X-saved.X)<=6&&Math.Abs(h.Y-saved.Y)<=6||++hellResumeTicks>7200)
+                    {hellResume=false;Legs.Forget();}
+                    else
+                    {
+                        Doing=$"molten: returning through known hell approach {saved}";
+                        if(Legs.Want is not SpotGoal g||g.Target.X!=saved.X||g.Target.Y!=saved.Y||Legs.Finished)
+                            Legs.Begin(new SpotGoal(saved.X,saved.Y,4));
+                        return Legs.Tick(p);
+                    }
+                }
+                if(h.Y>Main.rockLayer+50&&p.statLife>=p.statLifeMax2*.7f&&!p.wet&&p.velocity.Y==0&&
+                    MoltenDry(p,new Point(h.X,h.Y-1),3)&&(hellTrail==null||h.Y>hellTrail.Value.Y+25))
+                {
+                    hellTrail=new Point(h.X,h.Y);
+                    BotLog.Write($"molten safe hell approach saved {hellTrail}",true);
+                }
+                // Keep the descent column stable; otherwise every completed
+                // local leg chooses a new shaft and abandons the old one.
+                int x=hellTrail?.X??h.X;
+                if(Legs.Want is not SpotGoal go||go.Target.Y!=depth||Legs.Finished)
+                    Legs.Begin(new SpotGoal(x,depth,6));
                 return Legs.Tick(p);
             }
             // Avoid straying into hell while looking for obsidian.
@@ -1114,22 +1339,27 @@ namespace TerraBot.Core
                 moltenScanAt=ActiveTicks+40;
                 int power=PickPower(p);
                 Point? ore=Find(p,(q,t)=>t.TileType==tile&&(!moltenAvoid.TryGetValue(q,out int until)||until<=ActiveTicks)
-                    &&MoltenDry(p,q,hell?6:1)&& (hell||q.Y<Main.UnderworldLayer-15),
+                    &&MoltenDry(p,q,hell?3:1)&& (hell||q.Y<Main.UnderworldLayer-15),
                     q=>{int n=0;for(int x=q.X-3;x<=q.X+3;x++)for(int y=q.Y-3;y<=q.Y+3;y++)
                         if(Visible(p,new Point(x,y))&&TileIs(new Point(x,y),tile))n++;return n*2.5f;});
                 if(ore is Point at)
                 {
                     moltenDeposit=at;moltenGoalAge=0;
+                    if(hell)BotLog.Write($"molten sighted dry hellstone at {at}",true);
                     if(!hell)
                     {
-                        Spot h=Runner.Where(p);obsidianSite=new Point(h.X,h.Y);obsidianBand=at.Y;
+                        Spot h=Runner.Where(p);obsidianBand=at.Y;
                         obsidianResume=false;obsidianLastProgress=ActiveTicks;
                         BotLog.Write($"molten sighted obsidian vein {at}, standing at {h}, pick={power}",true);
                     }
                     if(hell||power<55)
                     {
                         moltenLaunch=MoltenLaunchPoint(p,at,hell);
-                        if(moltenLaunch==null)MoltenReject();
+                        if(moltenLaunch==null)
+                        {
+                            if(hell)BotLog.Write($"molten no covered dry launch for hellstone {at}",true);
+                            MoltenReject();
+                        }
                     }
                     Legs.Forget();
                 }
@@ -1137,7 +1367,22 @@ namespace TerraBot.Core
             if(moltenDeposit is not Point targetOre)
             {
                 // Probe another dry band of ash; no attempt to fill lava.
-                if(hell)return Explore(p,depth+8);
+                if(hell)
+                {
+                    if(ActiveTicks>=hellSurveyAt)
+                    {
+                        hellSurveyAt=ActiveTicks+900;Spot h=Runner.Where(p);int seen=0,dry=0;
+                        for(int x=Math.Max(46,h.X-45);x<=Math.Min(Main.maxTilesX-47,h.X+45);x++)
+                            for(int y=Math.Max(46,h.Y-27);y<=Math.Min(Main.maxTilesY-47,h.Y+27);y++)
+                            {
+                                Point q=new(x,y);
+                                if(!Visible(p,q)||!TileIs(q,TileID.Hellstone))continue;
+                                seen++;if(MoltenDry(p,q,3))dry++;
+                            }
+                        BotLog.Write($"molten hellstone survey at {h}: visible={seen} dry={dry}",true);
+                    }
+                    return Explore(p,depth+8);
+                }
                 if(ActiveTicks>=obsidianNextScan)
                 {
                     obsidianNextScan=ActiveTicks+3600;
@@ -1147,7 +1392,13 @@ namespace TerraBot.Core
                         {
                             Point q=new(x,y);if(!Visible(p,q))continue;
                             if(TileIs(q,TileID.Obsidian)){visibleOre++;if(MoltenDry(p,q,1))safeOre++;}
-                            if(IsWater(x,y))water++;if(Grid.Lava(x,y))lava++;
+                            if(IsWater(x,y))water++;
+                            if(Grid.Lava(x,y))
+                            {
+                                lava++;
+                                if(y<Main.UnderworldLayer-30&&(observedLavaDepth==0||y<observedLavaDepth))
+                                    observedLavaDepth=y;
+                            }
                         }
                     BotLog.Write($"molten obsidian survey at {h}: visible={visibleOre} dry={safeOre} water={water} lava={lava}, buckets={Buckets(p)}",true);
                 }
@@ -1171,7 +1422,7 @@ namespace TerraBot.Core
                 return Legs.Tick(p);
             }
             float range=Vector2.Distance(p.Center,Center(targetOre));
-            if(range<176||range>285||!Visible(p,targetOre)||!MoltenDry(p,targetOre,hell?6:1)||
+            if(range<176||range>285||!Visible(p,targetOre)||!MoltenDry(p,targetOre,hell?3:1)||
                 !MoltenDry(p,new Point(here.X,here.Y-1),3)||hell&&!MoltenCovered(p,here))
             {MoltenReject();return default;}
             Vector2 toward=Center(targetOre)-p.Center;

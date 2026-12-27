@@ -1,0 +1,51 @@
+# 0.13.0.2: 21 matched, legitimate Molten replays per variant; 8 fresh full-game handoff probes. (retry after correcting optional loot ID)
+candidate-5702-1|live-5702|from 40 live-5702 molten-real 1|1100||
+control-5702-1|live-5702|from 40 live-5702 molten-real 1|1100|||molten-control
+candidate-5703-1|live-5703|from 40 live-5703 molten-real 1|1100||
+control-5703-1|live-5703|from 40 live-5703 molten-real 1|1100|||molten-control
+candidate-5706-1|live-5706|from 40 live-5706 molten-real 1|1100||
+control-5706-1|live-5706|from 40 live-5706 molten-real 1|1100|||molten-control
+candidate-5708-1|live-5708|from 40 live-5708 molten-real 1|1100||
+control-5708-1|live-5708|from 40 live-5708 molten-real 1|1100|||molten-control
+candidate-5711-1|live-5711|from 40 live-5711 molten-real 1|1100||
+control-5711-1|live-5711|from 40 live-5711 molten-real 1|1100|||molten-control
+candidate-5742-1|live-5742|from 40 live-5742 molten-real 1|1100||
+control-5742-1|live-5742|from 40 live-5742 molten-real 1|1100|||molten-control
+candidate-5747-1|live-5747|from 40 live-5747 molten-real 1|1100||
+control-5747-1|live-5747|from 40 live-5747 molten-real 1|1100|||molten-control
+candidate-5702-2|live-5702|from 40 live-5702 molten-real 2|1100||
+control-5702-2|live-5702|from 40 live-5702 molten-real 2|1100|||molten-control
+candidate-5703-2|live-5703|from 40 live-5703 molten-real 2|1100||
+control-5703-2|live-5703|from 40 live-5703 molten-real 2|1100|||molten-control
+candidate-5706-2|live-5706|from 40 live-5706 molten-real 2|1100||
+control-5706-2|live-5706|from 40 live-5706 molten-real 2|1100|||molten-control
+candidate-5708-2|live-5708|from 40 live-5708 molten-real 2|1100||
+control-5708-2|live-5708|from 40 live-5708 molten-real 2|1100|||molten-control
+candidate-5711-2|live-5711|from 40 live-5711 molten-real 2|1100||
+control-5711-2|live-5711|from 40 live-5711 molten-real 2|1100|||molten-control
+candidate-5742-2|live-5742|from 40 live-5742 molten-real 2|1100||
+control-5742-2|live-5742|from 40 live-5742 molten-real 2|1100|||molten-control
+candidate-5747-2|live-5747|from 40 live-5747 molten-real 2|1100||
+control-5747-2|live-5747|from 40 live-5747 molten-real 2|1100|||molten-control
+candidate-5702-3|live-5702|from 40 live-5702 molten-real 3|1100||
+control-5702-3|live-5702|from 40 live-5702 molten-real 3|1100|||molten-control
+candidate-5703-3|live-5703|from 40 live-5703 molten-real 3|1100||
+control-5703-3|live-5703|from 40 live-5703 molten-real 3|1100|||molten-control
+candidate-5706-3|live-5706|from 40 live-5706 molten-real 3|1100||
+control-5706-3|live-5706|from 40 live-5706 molten-real 3|1100|||molten-control
+candidate-5708-3|live-5708|from 40 live-5708 molten-real 3|1100||
+control-5708-3|live-5708|from 40 live-5708 molten-real 3|1100|||molten-control
+candidate-5711-3|live-5711|from 40 live-5711 molten-real 3|1100||
+control-5711-3|live-5711|from 40 live-5711 molten-real 3|1100|||molten-control
+candidate-5742-3|live-5742|from 40 live-5742 molten-real 3|1100||
+control-5742-3|live-5742|from 40 live-5742 molten-real 3|1100|||molten-control
+candidate-5747-3|live-5747|from 40 live-5747 molten-real 3|1100||
+control-5747-3|live-5747|from 40 live-5747 molten-real 3|1100|||molten-control
+v2-live-5701|5701|postwall 150 40 v2-live-5701|2400||
+v2-live-5705|5705|postwall 150 40 v2-live-5705|2400||
+v2-live-5709|5709|postwall 150 40 v2-live-5709|2400||
+v2-live-5710|5710|postwall 150 40 v2-live-5710|2400||
+v2-live-5712|5712|postwall 150 40 v2-live-5712|2400||
+v2-live-5743|5743|postwall 150 40 v2-live-5743|2400||
+v2-live-5745|5745|postwall 150 40 v2-live-5745|2400||
+v2-live-5746|5746|postwall 150 40 v2-live-5746|2400||
