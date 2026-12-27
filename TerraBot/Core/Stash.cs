@@ -50,14 +50,14 @@ namespace TerraBot.Core
 
         public static void Drink(Player p, Fighter f)
         {
-            if (p.statLife < p.statLifeMax2 * Tune.Drink && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
+            if ((p.statLife < p.statLifeMax2 * Tune.Drink || Tune.Mortal > 0f && p.statLife < p.statLifeMax2 * 0.75f && f.Mortal(p)) && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
             {
                 int was = p.statLife;
                 p.QuickHeal();
                 BotLog.Write($"drank a potion, {was} -> {p.statLife} hp", true);
             }
             // Buffs are for when a fight is going badly, not for every slime.
-            if (f.NearestDistance < 250f && p.statLife < p.statLifeMax2 * 0.75f && Main.GameUpdateCount > nextBuff)
+            if (f.NearestDistance < 250f && p.statLife < p.statLifeMax2 * Tune.Sips && Main.GameUpdateCount > nextBuff)
             {
                 foreach (int b in Fighting) Sip(p, b);
                 nextBuff = Main.GameUpdateCount + 300;

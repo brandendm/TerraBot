@@ -66,9 +66,13 @@ namespace TerraBot.Core
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
         /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
-        public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.7f, Explore = 0f, Gen = 1f;
+        public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.5f, Explore = 0f, Gen = 1f;
         /// <summary>In a fight: how fast it calms down, how much better a dodge has to be, when it thinks two moves ahead, what a jump costs, from how far it sees them coming.</summary>
         public static float Calm = 0.04f, Gain = 3f, PlanAt = 4f, Leap = 0f, See = 420f;
+        /// <summary>Extra damage it counts for what sets it on fire, and extra for a hit that kills. How much hurt ahead makes it think again halfway a dodge (0 is never). 1 tries more kinds of jumps.</summary>
+        public static float Scald = 0f, Fatal = 0f, Again = 0f, Fine = 0f;
+        /// <summary>1 drinks when the next hit could kill. Part of its life below which it takes fighting potions.</summary>
+        public static float Mortal = 0f, Sips = 0.75f;
         /// <summary>How bad: thorns, a long fall, ending up in lava, head under water. How much more a hit counts the sooner it comes, and what getting along is worth.</summary>
         public static float Thorns = 45f, Plunge = 70f, Burn = 120f, Head = 8f, Soon = 1f, Press = 0.012f;
         /// <summary>Which one it shoots: more for one that hits hard, and more for the one it is shooting at already.</summary>

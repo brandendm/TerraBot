@@ -83,11 +83,11 @@ namespace TerraBot.Core
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
                 bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
                 if (d < (n.boss ? 620f : Tune.See) && open)
-                    threats.Add(Of(n));
+                    threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
             }
             foreach (Projectile q in Main.ActiveProjectiles)
                 if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f)
-                    threats.Add(Of(q));
+                    threats.Add(Tune.Scald > 0f && q.type == Terraria.ID.ProjectileID.BurningSphere && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(q)) : Of(q));
         }
 
         /// <summary>Stuck in cobweb: it hardly moves, whatever keys are down.</summary>
@@ -107,9 +107,12 @@ namespace TerraBot.Core
             if (hold > 0)
             {
                 hold--; jumpAge++;
+                // Things changed since: better think again than run into it.
+                if (Tune.Again > 0f && !boss && hold > 0 && hold % 3 == 0 && Risk(p, stats, heldDir, Math.Max(0, heldJump - jumpAge), heading) >= 0f && hurt > Tune.Again) { hold = 0; goto think; }
                 io.Dir = heldDir; io.Jump = jumpAge < heldJump; io.Down = false;
                 return true;
             }
+        think:
             nerve = Math.Max(0f, nerve - Tune.Calm);
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
@@ -120,7 +123,7 @@ namespace TerraBot.Core
             float best = asPlanned - (boss ? 1f : Tune.Gain); int bd = 0, bj = -1;
             bool ground = p.velocity.Y == 0f && p.releaseJump;
             for (int d = -1; d <= 1; d++)
-                foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
+                foreach (int j in ground ? Tune.Fine > 0f && !boss ? jumpsFine : jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
                 {
                     float r = Risk(p, stats, d, j, heading) + (boss || j == 0 ? 0f : Tune.Leap);
                     if (r < best) { best = r; bd = d; bj = j; }
@@ -257,9 +260,20 @@ namespace TerraBot.Core
             e.Pos += e.Vel;
         }
 
-        static readonly int[] jumpsGround = { 0, 5, 16 }, jumpsAir = { 0, 14 }, jumpsNone = { 0 };
+        static readonly int[] jumpsGround = { 0, 5, 16 }, jumpsFine = { 0, 3, 6, 10, 16 }, jumpsAir = { 0, 14 }, jumpsNone = { 0 };
 
         float hurt, outlook;   // of the last look ahead: what hits, and what the judge thinks of the rest
+        /// <summary>Those that set you on fire: the burning costs more than the bite.</summary>
+        static bool Fiery(int t) => t is Terraria.ID.NPCID.Hellbat or Terraria.ID.NPCID.Lavabat or Terraria.ID.NPCID.LavaSlime or Terraria.ID.NPCID.FireImp or Terraria.ID.NPCID.BurningSphere or Terraria.ID.NPCID.MeteorHead;
+        static Threat Hotter(Threat t) { t.Damage += (int)Tune.Scald; return t; }
+
+        /// <summary>The next hit could be the last one.</summary>
+        public bool Mortal(Player p)
+        {
+            foreach (Threat t in threats) if (Vector2.Distance(t.Pos, p.position) < 260f && t.Damage * 1.15f - p.statDefense * 0.5f >= p.statLife) return true;
+            return false;
+        }
+
         internal List<Threat> Seen => threats;
 
         float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0, int turn = 999, int then = 0, int hop = 0)
@@ -290,6 +304,7 @@ namespace TerraBot.Core
                     }
                 }
             }
+            if (!boss && risk > 95f) risk += Tune.Fatal;   // this one it does not walk away from
             hurt = risk;
             // What comes after that: ask what became of others who ended up like this.
             if (judge) { outlook = Judge.Of(p, g, sim, risk * p.statLife / 100f); risk += outlook * 100f * Tune.Judge; }

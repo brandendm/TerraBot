@@ -188,9 +188,41 @@ namespace TerraBot.Core
         /// </summary>
         struct Arc { public int Hold; public ArcEvent[] Events; }
         struct ArcEvent { public short X, Y, Right, LandX, Tick; public bool Landing; }
-        List<Arc>[] standing, running;
+        /// <summary>All jumps to one side as a tree: they start out through the same tiles, and those are looked at once.</summary>
+        class Tree
+        {
+            public ArcEvent[] E; public int[] Off, Child, Next, First; public int[] Hold; public bool Tight;
+            public static Tree From(List<Arc> arcs)
+            {
+                var e = new List<ArcEvent>(); var child = new List<int>(); var next = new List<int>(); var first = new List<int>();
+                e.Add(default); child.Add(-1); next.Add(-1); first.Add(0);
+                for (int a = 0; a < arcs.Count; a++)
+                {
+                    int at = 0;
+                    foreach (ArcEvent v in arcs[a].Events)
+                    {
+                        int k = child[at], last = -1;
+                        while (k >= 0 && !Same(e[k], v)) { last = k; k = next[k]; }
+                        if (k < 0)
+                        {
+                            k = e.Count; e.Add(v); child.Add(-1); next.Add(-1); first.Add(a);
+                            if (last < 0) child[at] = k; else next[last] = k;
+                        }
+                        at = k;
+                    }
+                }
+                var t = new Tree { E = e.ToArray(), Child = child.ToArray(), Next = next.ToArray(), First = first.ToArray(), Hold = new int[arcs.Count], Off = new int[e.Count] };
+                for (int a = 0; a < arcs.Count; a++) t.Hold[a] = arcs[a].Hold;
+                t.Tight = true;
+                for (int i = 0; i < t.E.Length; i++) { t.Off[i] = t.E[i].Y * TileMap.Row + t.E[i].X; t.Tight &= t.E[i].X > -19 && Math.Max(t.E[i].X, t.E[i].Right) < 19 && t.E[i].Y > -19 && t.E[i].Y < 78; }
+                return t;
+            }
+            static bool Same(in ArcEvent a, in ArcEvent b) => a.X == b.X && a.Y == b.Y && a.Landing == b.Landing && (!a.Landing || a.Right == b.Right && a.LandX == b.LandX && a.Tick == b.Tick);
+        }
+        Tree[] standing, running;
+        readonly (Spot To, int Tick, bool Any)[] lands = new (Spot, int, bool)[15];
         /// <summary>Jumps only depend on how fast the body runs, so they are worked out once and shared.</summary>
-        static readonly System.Collections.Concurrent.ConcurrentDictionary<(float, float, float, float, float, int), (List<Arc>[], List<Arc>[])> known = new();
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(float, float, float, float, float, int), (Tree[], Tree[])> known = new();
 
         public PathFinder(PathRequest request)
         {
@@ -203,15 +235,17 @@ namespace TerraBot.Core
         {
             var key = (rq.Stats.MaxRun, rq.Stats.AccRun, rq.Stats.Accel, rq.Stats.Slow, Player.jumpSpeed, Player.jumpHeight);
             if (known.TryGetValue(key, out var have)) { (standing, running) = have; return; }
-            standing = new List<Arc>[] { new(), new() }; running = new List<Arc>[] { new(), new() };
+            standing = new Tree[2]; running = new Tree[2];
             for (int side = 0; side < 2; side++)
             {
                 int d = side == 0 ? -1 : 1;
+                List<Arc> still = new(), moving = new();
                 foreach (int hold in new[] { 5, 10, 15 })
                 {
-                    foreach (int dx in new[] { 1, 2, 3, 4, 5 }) standing[side].Add(MakeArc(d, dx, hold, 0f));
-                    foreach (int dx in new[] { 4, 6, 7, 8, 9 }) running[side].Add(MakeArc(d, dx, hold, rq.Stats.MaxRun * 0.95f));
+                    foreach (int dx in new[] { 1, 2, 3, 4, 5 }) still.Add(MakeArc(d, dx, hold, 0f));
+                    foreach (int dx in new[] { 4, 6, 7, 8, 9 }) moving.Add(MakeArc(d, dx, hold, rq.Stats.MaxRun * 0.95f));
                 }
+                standing[side] = Tree.From(still); running[side] = Tree.From(moving);
             }
             if (known.Count > 200) known.Clear();
             known[key] = (standing, running);
@@ -282,6 +316,7 @@ namespace TerraBot.Core
             var r = new PathResult { ReachesGoal = goal != null, Expanded = expanded, End = end.Spot };
             for (Node n = end; n.Parent != null; n = n.Parent) r.Steps.Add(n.Step);
             r.Steps.Reverse();
+            map.Free();
             r.Millis = sw.Elapsed.TotalMilliseconds;
             return r;
         }
@@ -392,34 +427,52 @@ namespace TerraBot.Core
         void Jumps(Node n, int d)
         {
             int side = d < 0 ? 0 : 1;
-            foreach (Arc a in standing[side]) TryArc(n, a);
-            if (n.Run * d >= 4) foreach (Arc a in running[side]) TryArc(n, a);
+            Leap(n, standing[side]);
+            if (n.Run * d >= 4) Leap(n, running[side]);
         }
 
-        void TryArc(Node n, in Arc a)
+        void Leap(Node n, Tree t)
         {
-            int x = n.Spot.X, y = n.Spot.Y;
-            foreach (ref readonly ArcEvent e in a.Events.AsSpan())
+            for (int a = 0; a < t.Hold.Length; a++) lands[a].Any = false;
+            int mid = t.Tight ? map.Middle(n.Spot.X, n.Spot.Y) : -1;
+            for (int k = t.Child[0]; k >= 0; k = t.Next[k]) Follow(n.Spot, t, k, mid);
+            for (int a = 0; a < t.Hold.Length; a++)
             {
-                if (!e.Landing)
+                if (!lands[a].Any) continue;
+                Spot to = lands[a].To; digs.Clear();
+                Add(n, to, Move.Jump, lands[a].Tick + 7f + LavaBelow((n.Spot.X + to.X) / 2, Math.Max(n.Spot.Y, to.Y) + 2), null, t.Hold[a]);
+            }
+        }
+
+        /// <summary>Along one branch of the tree until something is in the way, or it comes down.</summary>
+        void Follow(Spot s, Tree t, int k, int mid)
+        {
+            int x = s.X, y = s.Y;
+            while (true)
+            {
+                ref readonly ArcEvent e = ref t.E[k];
+                if (!e.Landing) { if (!(mid >= 0 ? map.OpenAt(mid + t.Off[k], x + e.X, y + e.Y) : map.Open(x + e.X, y + e.Y))) return; }
+                else
                 {
-                    if (!map.Open(x + e.X, y + e.Y)) return;
-                    continue;
+                    int row = y + e.Y; bool touches = false;
+                    if (mid >= 0) { int i = mid + t.Off[k]; for (int c = e.X; c <= e.Right && !touches; c++) touches = map.SupportAt(i + c - e.X, x + c, row); }
+                    else for (int c = x + e.X; c <= x + e.Right; c++) touches |= map.Support(c, row);
+                    if (touches)
+                    {
+                        if (e.LandX == short.MinValue) return;
+                        int lx = x + e.LandX;
+                        if (!map.Support(lx, row) && !map.Support(lx + 1, row)) return;
+                        if (map.Hurts(lx, row) || map.Hurts(lx + 1, row)) return;
+                        var to = new Spot(lx, row - 1);
+                        if (to.Equals(s) || !BodyOpen(lx, row - 1) || !Safe(lx, row - 1)) return;
+                        if (row - 1 - y > rq.SafeFall - 6) return;
+                        lands[t.First[k]] = (to, e.Tick, true);
+                        return;
+                    }
                 }
-                int row = y + e.Y;
-                bool touches = false;
-                for (int c = x + e.X; c <= x + e.Right; c++) touches |= map.Support(c, row);
-                if (!touches) continue;
-                if (e.LandX == short.MinValue) return;
-                int lx = x + e.LandX;
-                if (!map.Support(lx, row) && !map.Support(lx + 1, row)) return;
-                if (map.Hurts(lx, row) || map.Hurts(lx + 1, row)) return;
-                var to = new Spot(lx, row - 1);
-                if (to.Equals(n.Spot) || !BodyOpen(lx, row - 1) || !Safe(lx, row - 1)) return;
-                if (row - 1 - y > rq.SafeFall - 6) return;
-                digs.Clear();
-                Add(n, to, Move.Jump, e.Tick + 7f + LavaBelow((x + lx) / 2, Math.Max(y, row - 1) + 2), null, a.Hold);
-                return;
+                k = t.Child[k];
+                if (k < 0) return;
+                for (int o = t.Next[k]; o >= 0; o = t.Next[o]) Follow(s, t, o, mid);
             }
         }
 

@@ -9,12 +9,31 @@ namespace TerraBot.Core
         const int HalfW = 340, HalfH = 260;
         const byte Known = 1, FBlocks = 2, FSolid = 4, FSupport = 8, FBad = 16, FHurts = 32, FWet = 64, FDamp = 128;
         readonly int x0, y0;
-        readonly byte[] cells = new byte[HalfW * 2 * HalfH * 2];
+        byte[] cells; short[] digs;   // digs: ticks + 2, 0 is not looked up yet
+        static readonly System.Collections.Concurrent.ConcurrentBag<(byte[], short[])> spare = new();
 
         /// <summary>Things that hurt from standing next to them, as far as the search has come across any.</summary>
         public readonly System.Collections.Generic.List<Microsoft.Xna.Framework.Point> Prickly = new();
 
-        public TileMap(int cx, int cy) { x0 = cx - HalfW; y0 = cy - HalfH; }
+        public TileMap(int cx, int cy)
+        {
+            x0 = cx - HalfW; y0 = cy - HalfH;
+            if (spare.TryTake(out var s)) { (cells, digs) = s; System.Array.Clear(cells); System.Array.Clear(digs); }
+            else { cells = new byte[HalfW * 2 * HalfH * 2]; digs = new short[HalfW * 2 * HalfH * 2]; }
+        }
+        /// <summary>Done with it. A megabyte per plan is a lot to throw away.</summary>
+        public void Free() { if (cells != null && spare.Count < 4) spare.Add((cells, digs)); cells = null; digs = null; }
+
+        public const int Row = HalfW * 2;
+        /// <summary>Index of a tile that has room for a whole jump around it, or -1.</summary>
+        public int Middle(int x, int y)
+        {
+            int cx = x - x0, cy = y - y0;
+            return cx < 20 || cy < 20 || cx >= HalfW * 2 - 20 || cy >= HalfH * 2 - 80 ? -1 : cy * Row + cx;
+        }
+        /// <summary>Open, by index: for tiles near one that Middle found.</summary>
+        public bool OpenAt(int i, int x, int y) { byte c = cells[i]; if (c == 0) c = At(x, y); return (c & (FBlocks | FBad | FHurts)) == 0; }
+        public bool SupportAt(int i, int x, int y) { byte c = cells[i]; if (c == 0) c = At(x, y); return (c & FSupport) != 0; }
 
         public bool Inside(int x, int y) => x > x0 + 2 && y > y0 + 6 && x < x0 + HalfW * 2 - 3 && y < y0 + HalfH * 2 - 4 && Grid.InBounds(x, y);
 
@@ -38,8 +57,6 @@ namespace TerraBot.Core
             }
             return c = v;
         }
-
-        readonly short[] digs = new short[HalfW * 2 * HalfH * 2];   // ticks + 2, 0 is not looked up yet
 
         /// <summary>Ticks to mine, or -1.</summary>
         public int Dig(int x, int y, int pick, int useTime)
