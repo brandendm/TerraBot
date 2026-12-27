@@ -105,7 +105,7 @@ static void tick(Fight *f, int dir, int jump)
         Mob *q = &f->q[i]; if (q->life <= 0) continue; V2 c = { b->p.x + PW / 2, b->p.y + PH / 2 };
         if (q->type == HELLBAT || q->type == DEMON)
         {
-            if (flyer(&f->m, q, b->p, RND(&f->r, 300), b->wet)) { float x = c.x - (q->p.x + q->w * 0.5f) + RND(&f->r, 201) - 100, y = c.y - (q->p.y + q->h * 0.5f) + RND(&f->r, 201) - 100, d = 0.2f / hypotf(x, y); loose(f, (Shot){ {q->p.x + q->w * 0.5f - 21, q->p.y + q->h * 0.5f - 21}, {x * d, y * d}, 44, 1, 43, 43, 21, 0 }); }
+            if (flyer(&f->m, q, b->p, RND(&f->r, 300), b->wet)) { float x = c.x - (q->p.x + q->w * 0.5f) + RND(&f->r, 201) - 100, y = c.y - (q->p.y + q->h * 0.5f) + RND(&f->r, 201) - 100, d = 0.2f / hypotf(x, y); loose(f, (Shot){ {q->p.x + q->w * 0.5f - 21, q->p.y + q->h * 0.5f - 21}, {x * d, y * d}, 44, 1, 43, 43, 42, 0 }); }
         }
         else if (q->type == IMP)
         {

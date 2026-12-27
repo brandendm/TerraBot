@@ -59,7 +59,7 @@ namespace TerraBot.Core
             {
                 if (!q.hostile || q.damage <= 0) continue; float d = Math.Abs(q.position.X + q.width / 2 - cx) + Math.Abs(q.position.Y + q.height / 2 - cy); if (d >= 1100f) continue;
                 if (q.type != ProjectileID.DemonSickle) { if (d < within) return false; continue; }
-                close |= d < within; near.Add((d, q.position.X + q.width / 2 - cx, q.position.Y + q.height / 2 - cy, q.velocity.X, q.velocity.Y, q.width, q.height, q.damage, 7));
+                close |= d < within; near.Add((d, q.position.X + q.width / 2 - cx, q.position.Y + q.height / 2 - cy, q.velocity.X, q.velocity.Y, q.width, q.height, q.damage * 2, 7));
             }
             return close;
         }
