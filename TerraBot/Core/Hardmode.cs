@@ -732,7 +732,7 @@ namespace TerraBot.Core
             public int Dir, Phase, Age;
             public Point? PendingPlace;
             public readonly HashSet<Point> Placed = new();
-            public int OreBefore, LastOre, LastDrops;
+            public int OreBefore;
             public Vector2? LastBlast;
         }
         HellTunnel hellTunnel;
@@ -1408,9 +1408,9 @@ namespace TerraBot.Core
                 {
                     hellSurveyAt=ActiveTicks+900;int seen=0,dry=0;
                     for(int x=Math.Max(46,h.X-45);x<=Math.Min(Main.maxTilesX-47,h.X+45);x++)
-                        for(int y=Math.Max(46,h.Y-27);y<=Math.Min(Main.maxTilesY-47,h.Y+27);y++)
+                        for(int row=Math.Max(46,h.Y-27);row<=Math.Min(Main.maxTilesY-47,h.Y+27);row++)
                         {
-                            Point q=new(x,y);
+                            Point q=new(x,row);
                             if(!Visible(p,q)||!TileIs(q,TileID.Hellstone))continue;
                             seen++;if(MoltenDry(p,q,3))dry++;
                         }
@@ -1526,7 +1526,7 @@ namespace TerraBot.Core
             int slot=Pack.Slot(p,i=>i.type==ItemID.Dynamite);
             if(slot<0)return HellFail("no regular dynamite");
             if(!Pack.Hold(p,slot)||!p.releaseUseItem||p.itemAnimation!=0)return default;
-            t.OreBefore=HellVein(p,t.Ore);t.LastOre=t.OreBefore;
+            t.OreBefore=HellVein(p,t.Ore);
             moltenFuseSlotCount=Sticks(p);moltenShot=false;moltenFuseUntil=Main.GameUpdateCount+360;
             Doing="molten: throwing dynamite down dry ash corridor";
             BotLog.Write($"molten hell tunnel throw from {h} at {t.Ore}, range={range:0}px, ore={t.OreBefore}, covered=True",true);

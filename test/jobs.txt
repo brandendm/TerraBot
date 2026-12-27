@@ -1,4 +1,4 @@
-# 0.13.0.4: 30 matched real obsidian-gate replays + 4 alternate snapshots + 6 complete Molten replays.
+# 0.13.0.4 (build retry: survey row name): 30 matched real obsidian-gate replays + 4 alternate snapshots + 6 complete Molten replays.
 v4-candidate-live-5701-r1|v3-live-5701-obsidian|from 40 v3-live-5701-obsidian molten-hell-real 1|1100||
 v4-candidate-live-5705-r1|v3-live-5705-obsidian|from 40 v3-live-5705-obsidian molten-hell-real 1|1100||
 v4-candidate-molten-5711-1-r1|v3-molten-5711-1-obsidian|from 40 v3-molten-5711-1-obsidian molten-hell-real 1|1100||
