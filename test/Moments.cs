@@ -164,6 +164,30 @@ namespace TerraBot
             if (t % Every == 0) ring[n++ % Keep].Take(p, bp, t);
         }
 
+        // ---- lessons for the judge: what it looked like, and how much it hurt afterwards ----
+        static BinaryWriter lessons; static readonly List<(int T, float[] X)> looks = new(); static readonly List<(int T, float Loss)> hurts = new(); static int lifeWas;
+        static void Watch(Player p, BotPlayer bp, int t)
+        {
+            if (t == 0) { looks.Clear(); hurts.Clear(); lifeWas = p.statLife; }
+            if (p.dead) { if (lifeWas > 0) hurts.Add((t, lifeWas)); lifeWas = 0; return; }
+            if (p.statLife < lifeWas - 1) hurts.Add((t, lifeWas - p.statLife));
+            lifeWas = p.statLife;
+            if (t % 8 == 0 && bp.Fighter.Seen.Count > 0) { var x = new float[Judge.Inputs]; Judge.See(p, Ghost.From(p, MoveStats.Default), bp.Fighter.Seen, 0f, x); looks.Add((t, x)); }
+        }
+        static void Learn(Player p, string file, int rep)
+        {
+            int id = 0; foreach (char ch in Path.GetFileName(Path.GetDirectoryName(file)) + Path.GetFileName(file)) id = id * 31 + ch;
+            int end = lifeWas == 0 ? int.MaxValue : hurts.Count > 0 ? Math.Max(hurts[^1].T, looks.Count > 0 ? looks[^1].T : 0) : looks.Count > 0 ? looks[^1].T : 0;
+            foreach (var (t, x) in looks)
+            {
+                if (end - t < 300) continue;   // too close to the end to know
+                float life = Math.Max(1f, x[0] * 200f), y = 0f;
+                foreach (var h in hurts) if (h.T > t && h.T <= t + 420) y += h.Loss / life * MathF.Pow(0.5f, (h.T - t) / 150f);
+                if (p.dead && hurts.Count > 0 && hurts[^1].T <= t + 420) y += 0.5f * MathF.Pow(0.5f, (hurts[^1].T - t) / 150f);
+                lessons.Write(id); lessons.Write((Half)Math.Min(y, 3f)); foreach (float v in x) lessons.Write((Half)v);
+            }
+        }
+
         /// <summary>Follows the Wall's life. The world is marked as changed just before the end, or it would really be turned over.</summary>
         static void Boss(ref int life, ref bool won)
         {
@@ -211,9 +235,12 @@ namespace TerraBot
         {
             int secs = int.Parse(a[2]), reps = int.Parse(a[3]), shard = a.Length > 5 ? int.Parse(a[4]) : 0, shards = a.Length > 5 ? int.Parse(a[5]) : 1;
             if (a[1] == "LIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/library";
+            if (a[1] == "EXAM") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/exam";
             if (a[1] == "WLIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/walls";
             var files = Directory.GetFiles(a[1], a[0] == "walls" ? "*.wal" : "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
             var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true;
+            if (Environment.GetEnvironmentVariable("TB_DEMONS") == "learn")
+            { string to = (Environment.GetEnvironmentVariable("TB_HOME") ?? "/root") + "/b/" + Path.GetFileName(Main.SavePath.TrimEnd('/')); Directory.CreateDirectory(to); lessons = new BinaryWriter(new GZipStream(File.Create(to + "/lessons.gz"), CompressionLevel.SmallestSize)); }
             foreach (string f in files)
             {
                 Moment m = Moment.Load(f); if (m.MaxX != Main.maxTilesX || m.MaxY != Main.maxTilesY) continue;
@@ -221,11 +248,13 @@ namespace TerraBot
                 {
                     Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife, boss = 0; bool won = false; Vector2 from = p.position; float far = 0;
                     int show = int.TryParse(Environment.GetEnvironmentVariable("TB_SHOW"), out int sh) ? sh : 0;
-                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") Boss(ref boss, ref won); if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") Boss(ref boss, ref won); if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); if (lessons != null) Watch(p, bp, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    if (lessons != null) Learn(p, f, r);
                     all++; if (a[0] == "walls" ? won : !p.dead) lived++;
                     Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(a[0] == "walls" ? won ? "lived" : "died" : p.dead ? "died" : "lived")} {t}{(a[0] == "walls" ? $" boss {boss} lost {bp.Wall?.Doing}" : "")} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");
                 }
             }
+            lessons?.Dispose();
             if (guess) Guessed();
             Console.WriteLine($"RESULT moments lived {lived} of {all}, {ticks / 216000.0:0.00} game hours in {clock.Elapsed.TotalSeconds:0}s, {clock.Elapsed.TotalMilliseconds * 1000 / Math.Max(1, ticks):0} us a tick");
         }

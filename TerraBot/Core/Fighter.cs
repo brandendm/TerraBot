@@ -114,7 +114,8 @@ namespace TerraBot.Core
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
             if (boss) nerve = 0f;   // no getting used to a boss
-            if (asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
+            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < Tune.JudgeCare
+                : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
 
             float best = asPlanned - (boss ? 1f : 3f); int bd = 0, bj = -1;
             bool ground = p.velocity.Y == 0f && p.releaseJump;
@@ -147,6 +148,8 @@ namespace TerraBot.Core
                                     if (r < best) { best = r; bd = d; bj = j; }
                                 }
             }
+            // Only while it is being taught: something else now and then, or it never finds out what that would have done.
+            if (Tune.Explore > 0f && Main.rand.NextFloat() < Tune.Explore) { bd = Main.rand.Next(-1, 2); bj = ground ? jumpsGround[Main.rand.Next(jumpsGround.Length)] : 0; }
             if (bj < 0) return false;
             Dodges++;
             nerve = Math.Min(40f, nerve + Tune.Nerve);
@@ -255,13 +258,16 @@ namespace TerraBot.Core
 
         static readonly int[] jumpsGround = { 0, 5, 16 }, jumpsAir = { 0, 14 }, jumpsNone = { 0 };
 
+        float hurt, outlook;   // of the last look ahead: what hits, and what the judge thinks of the rest
+        internal List<Threat> Seen => threats;
+
         float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0, int turn = 999, int then = 0, int hop = 0)
         {
             Ghost g = Ghost.From(p, stats);
             sim.Clear(); sim.AddRange(threats);
             float risk = 0f, startY = p.position.Y; bool trapped = false;
             int safeUntil = p.immune ? p.immuneTime : 0;
-            int look = Look;
+            bool judge = Tune.Judge > 0f && !boss && Judge.Ready; int look = judge ? (int)Tune.JudgeAt : Look; float full = judge ? Look : look;
             for (int t = 0; t < look; t++)
             {
                 if (t < turn) g.Step(dir, t >= wait && t < wait + jump); else g.Step(then, t < turn + hop);
@@ -278,11 +284,14 @@ namespace TerraBot.Core
                     sim[i] = e;
                     if (t >= safeUntil && e.Pos.X < g.Pos.X + Ghost.W + 3f && e.Pos.X + e.W > g.Pos.X - 3f && e.Pos.Y < g.Pos.Y + Ghost.H + 2f && e.Pos.Y + e.H > g.Pos.Y - 2f)
                     {
-                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (1.3f - t / (float)look);
+                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (1.3f - t / full);
                         safeUntil = t + 40;
                     }
                 }
             }
+            hurt = risk;
+            // What comes after that: ask what became of others who ended up like this.
+            if (judge) { outlook = Judge.Of(p, g, sim, risk * p.statLife / 100f); risk += outlook * 100f * Tune.Judge; }
             // Don't dodge into something worse.
             float fell = (g.Pos.Y - startY) / 16f;
             if (fell > 12f || (g.Vel.Y > 7f)) risk += 70f;

@@ -1,75 +1,73 @@
-# the Wall tuner, and roaming on medium worlds
-base-0|303-hell|walls WLIB 330 2 0 3|1500||
-base-1|303-hell|walls WLIB 330 2 1 3|1500||
-base-2|303-hell|walls WLIB 330 2 2 3|1500||
-gap40-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=40|
-gap40-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=40|
-gap40-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=40|
-gapm40-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=-40|
-gapm40-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=-40|
-gapm40-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=-40|
-gap90-0|303-hell|walls WLIB 330 2 0 3|1500|WallGap=90|
-gap90-1|303-hell|walls WLIB 330 2 1 3|1500|WallGap=90|
-gap90-2|303-hell|walls WLIB 330 2 2 3|1500|WallGap=90|
-near450-0|303-hell|walls WLIB 330 2 0 3|1500|WallNear=450|
-near450-1|303-hell|walls WLIB 330 2 1 3|1500|WallNear=450|
-near450-2|303-hell|walls WLIB 330 2 2 3|1500|WallNear=450|
-near250-0|303-hell|walls WLIB 330 2 0 3|1500|WallNear=250|
-near250-1|303-hell|walls WLIB 330 2 1 3|1500|WallNear=250|
-near250-2|303-hell|walls WLIB 330 2 2 3|1500|WallNear=250|
-hungry-0|303-hell|walls WLIB 330 2 0 3|1500|WallHungry=1|
-hungry-1|303-hell|walls WLIB 330 2 1 3|1500|WallHungry=1|
-hungry-2|303-hell|walls WLIB 330 2 2 3|1500|WallHungry=1|
-hungry170-0|303-hell|walls WLIB 330 2 0 3|1500|WallHungry=1;WallClose=170|
-hungry170-1|303-hell|walls WLIB 330 2 1 3|1500|WallHungry=1;WallClose=170|
-hungry170-2|303-hell|walls WLIB 330 2 2 3|1500|WallHungry=1;WallClose=170|
-hop2-0|303-hell|walls WLIB 330 2 0 3|1500|WallHop=2|
-hop2-1|303-hell|walls WLIB 330 2 1 3|1500|WallHop=2|
-hop2-2|303-hell|walls WLIB 330 2 2 3|1500|WallHop=2|
-hop12-0|303-hell|walls WLIB 330 2 0 3|1500|WallHop=12|
-hop12-1|303-hell|walls WLIB 330 2 1 3|1500|WallHop=12|
-hop12-2|303-hell|walls WLIB 330 2 2 3|1500|WallHop=12|
-lead0-0|303-hell|walls WLIB 330 2 0 3|1500|Lead=1|
-lead0-1|303-hell|walls WLIB 330 2 1 3|1500|Lead=1|
-lead0-2|303-hell|walls WLIB 330 2 2 3|1500|Lead=1|
-lead60-0|303-hell|walls WLIB 330 2 0 3|1500|Lead=60|
-lead60-1|303-hell|walls WLIB 330 2 1 3|1500|Lead=60|
-lead60-2|303-hell|walls WLIB 330 2 2 3|1500|Lead=60|
-drink65-0|303-hell|walls WLIB 330 2 0 3|1500|Drink=0.65|
-drink65-1|303-hell|walls WLIB 330 2 1 3|1500|Drink=0.65|
-drink65-2|303-hell|walls WLIB 330 2 2 3|1500|Drink=0.65|
-bow0-0|303-hell|walls WLIB 330 2 0 3|1500|Bow=0|
-bow0-1|303-hell|walls WLIB 330 2 1 3|1500|Bow=0|
-bow0-2|303-hell|walls WLIB 330 2 2 3|1500|Bow=0|
-roam-3881|m3881|all 150|1100||
-box-3881|m3881|all 150|1100|Roam=0|
-roam-3882|m3882|all 150|1100||
-box-3882|m3882|all 150|1100|Roam=0|
-roam-3883|m3883|all 150|1100||
-box-3883|m3883|all 150|1100|Roam=0|
-roam-3884|m3884|all 150|1100||
-box-3884|m3884|all 150|1100|Roam=0|
-roam-3885|m3885|all 150|1100||
-box-3885|m3885|all 150|1100|Roam=0|
-roam-3886|m3886|all 150|1100||
-box-3886|m3886|all 150|1100|Roam=0|
-roam-3887|m3887|all 150|1100||
-box-3887|m3887|all 150|1100|Roam=0|
-roam-3888|m3888|all 150|1100||
-box-3888|m3888|all 150|1100|Roam=0|
-roam-3889|m3889|all 150|1100||
-box-3889|m3889|all 150|1100|Roam=0|
-roam-3890|m3890|all 150|1100||
-box-3890|m3890|all 150|1100|Roam=0|
-roam-3891|m3891|all 150|1100||
-box-3891|m3891|all 150|1100|Roam=0|
-roam-3892|m3892|all 150|1100||
-box-3892|m3892|all 150|1100|Roam=0|
-roam-3893|m3893|all 150|1100||
-box-3893|m3893|all 150|1100|Roam=0|
-roam-3894|m3894|all 150|1100||
-box-3894|m3894|all 150|1100|Roam=0|
-roam-3895|m3895|all 150|1100||
-box-3895|m3895|all 150|1100|Roam=0|
-roam-3896|m3896|all 150|1100||
-box-3896|m3896|all 150|1100|Roam=0|
+# lessons for the judge
+la-0|303-hell|moments LIB 20 8 0 36|1800|Explore=0.08|learn
+la-1|303-hell|moments LIB 20 8 1 36|1800|Explore=0.08|learn
+la-2|303-hell|moments LIB 20 8 2 36|1800|Explore=0.08|learn
+la-3|303-hell|moments LIB 20 8 3 36|1800|Explore=0.08|learn
+la-4|303-hell|moments LIB 20 8 4 36|1800|Explore=0.08|learn
+la-5|303-hell|moments LIB 20 8 5 36|1800|Explore=0.08|learn
+la-6|303-hell|moments LIB 20 8 6 36|1800|Explore=0.08|learn
+la-7|303-hell|moments LIB 20 8 7 36|1800|Explore=0.08|learn
+la-8|303-hell|moments LIB 20 8 8 36|1800|Explore=0.08|learn
+la-9|303-hell|moments LIB 20 8 9 36|1800|Explore=0.08|learn
+la-10|303-hell|moments LIB 20 8 10 36|1800|Explore=0.08|learn
+la-11|303-hell|moments LIB 20 8 11 36|1800|Explore=0.08|learn
+la-12|303-hell|moments LIB 20 8 12 36|1800|Explore=0.08|learn
+la-13|303-hell|moments LIB 20 8 13 36|1800|Explore=0.08|learn
+la-14|303-hell|moments LIB 20 8 14 36|1800|Explore=0.08|learn
+la-15|303-hell|moments LIB 20 8 15 36|1800|Explore=0.08|learn
+la-16|303-hell|moments LIB 20 8 16 36|1800|Explore=0.08|learn
+la-17|303-hell|moments LIB 20 8 17 36|1800|Explore=0.08|learn
+la-18|303-hell|moments LIB 20 8 18 36|1800|Explore=0.08|learn
+la-19|303-hell|moments LIB 20 8 19 36|1800|Explore=0.08|learn
+la-20|303-hell|moments LIB 20 8 20 36|1800|Explore=0.08|learn
+la-21|303-hell|moments LIB 20 8 21 36|1800|Explore=0.08|learn
+la-22|303-hell|moments LIB 20 8 22 36|1800|Explore=0.08|learn
+la-23|303-hell|moments LIB 20 8 23 36|1800|Explore=0.08|learn
+la-24|303-hell|moments LIB 20 8 24 36|1800|Explore=0.08|learn
+la-25|303-hell|moments LIB 20 8 25 36|1800|Explore=0.08|learn
+la-26|303-hell|moments LIB 20 8 26 36|1800|Explore=0.08|learn
+la-27|303-hell|moments LIB 20 8 27 36|1800|Explore=0.08|learn
+la-28|303-hell|moments LIB 20 8 28 36|1800|Explore=0.08|learn
+la-29|303-hell|moments LIB 20 8 29 36|1800|Explore=0.08|learn
+la-30|303-hell|moments LIB 20 8 30 36|1800|Explore=0.08|learn
+la-31|303-hell|moments LIB 20 8 31 36|1800|Explore=0.08|learn
+la-32|303-hell|moments LIB 20 8 32 36|1800|Explore=0.08|learn
+la-33|303-hell|moments LIB 20 8 33 36|1800|Explore=0.08|learn
+la-34|303-hell|moments LIB 20 8 34 36|1800|Explore=0.08|learn
+la-35|303-hell|moments LIB 20 8 35 36|1800|Explore=0.08|learn
+lb-0|303-hell|moments LIB 20 8 0 36|1800|Explore=0.25|learn
+lb-1|303-hell|moments LIB 20 8 1 36|1800|Explore=0.25|learn
+lb-2|303-hell|moments LIB 20 8 2 36|1800|Explore=0.25|learn
+lb-3|303-hell|moments LIB 20 8 3 36|1800|Explore=0.25|learn
+lb-4|303-hell|moments LIB 20 8 4 36|1800|Explore=0.25|learn
+lb-5|303-hell|moments LIB 20 8 5 36|1800|Explore=0.25|learn
+lb-6|303-hell|moments LIB 20 8 6 36|1800|Explore=0.25|learn
+lb-7|303-hell|moments LIB 20 8 7 36|1800|Explore=0.25|learn
+lb-8|303-hell|moments LIB 20 8 8 36|1800|Explore=0.25|learn
+lb-9|303-hell|moments LIB 20 8 9 36|1800|Explore=0.25|learn
+lb-10|303-hell|moments LIB 20 8 10 36|1800|Explore=0.25|learn
+lb-11|303-hell|moments LIB 20 8 11 36|1800|Explore=0.25|learn
+lb-12|303-hell|moments LIB 20 8 12 36|1800|Explore=0.25|learn
+lb-13|303-hell|moments LIB 20 8 13 36|1800|Explore=0.25|learn
+lb-14|303-hell|moments LIB 20 8 14 36|1800|Explore=0.25|learn
+lb-15|303-hell|moments LIB 20 8 15 36|1800|Explore=0.25|learn
+lb-16|303-hell|moments LIB 20 8 16 36|1800|Explore=0.25|learn
+lb-17|303-hell|moments LIB 20 8 17 36|1800|Explore=0.25|learn
+lb-18|303-hell|moments LIB 20 8 18 36|1800|Explore=0.25|learn
+lb-19|303-hell|moments LIB 20 8 19 36|1800|Explore=0.25|learn
+lb-20|303-hell|moments LIB 20 8 20 36|1800|Explore=0.25|learn
+lb-21|303-hell|moments LIB 20 8 21 36|1800|Explore=0.25|learn
+lb-22|303-hell|moments LIB 20 8 22 36|1800|Explore=0.25|learn
+lb-23|303-hell|moments LIB 20 8 23 36|1800|Explore=0.25|learn
+lb-24|303-hell|moments LIB 20 8 24 36|1800|Explore=0.25|learn
+lb-25|303-hell|moments LIB 20 8 25 36|1800|Explore=0.25|learn
+lb-26|303-hell|moments LIB 20 8 26 36|1800|Explore=0.25|learn
+lb-27|303-hell|moments LIB 20 8 27 36|1800|Explore=0.25|learn
+lb-28|303-hell|moments LIB 20 8 28 36|1800|Explore=0.25|learn
+lb-29|303-hell|moments LIB 20 8 29 36|1800|Explore=0.25|learn
+lb-30|303-hell|moments LIB 20 8 30 36|1800|Explore=0.25|learn
+lb-31|303-hell|moments LIB 20 8 31 36|1800|Explore=0.25|learn
+lb-32|303-hell|moments LIB 20 8 32 36|1800|Explore=0.25|learn
+lb-33|303-hell|moments LIB 20 8 33 36|1800|Explore=0.25|learn
+lb-34|303-hell|moments LIB 20 8 34 36|1800|Explore=0.25|learn
+lb-35|303-hell|moments LIB 20 8 35 36|1800|Explore=0.25|learn
