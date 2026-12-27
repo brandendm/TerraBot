@@ -41,9 +41,9 @@ namespace TerraBot
         // ---- checkpoints: the world file plus what the player carries, and the finished bridge if there is one ----
         static string Home => Environment.GetEnvironmentVariable("TB_HOME") ?? "/root";
         static FieldInfo F(object o, string n) => o.GetType().GetField(n, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-        static void Snap(Player p, string name)
+        static void Snap(Player p, string name, string destination = null)
         {
-            string dir = Home + "/checkpoints/" + name; System.IO.Directory.CreateDirectory(dir);
+            string dir = destination ?? Home + "/checkpoints/" + name; System.IO.Directory.CreateDirectory(dir);
             var w = new List<string> { $"P {p.position.X} {p.position.Y} {p.statLife} {p.statLifeMax} {p.ConsumedLifeCrystals} {Main.dayTime} {Main.time}" };
             void It(string k, Item[] a) { for (int i = 0; i < a.Length; i++) if (a[i] != null && !a[i].IsAir) w.Add($"{k} {i} {a[i].type} {a[i].stack} {a[i].prefix}"); }
             It("I", p.inventory); It("A", p.armor);
@@ -226,6 +226,75 @@ namespace TerraBot
             }
         }
 
+        // A real end-to-end fixture: play the existing route from a new world, pick up
+        // the Wall's actual drops and enter Hardmode normally. No handed-out items,
+        // forced Hardmode flag, enemy edits, or injected NPCs. The clock for Molten
+        // begins only once the Pwnhammer has actually been picked up.
+        static void PostWall(Player p, BotPlayer bp, string[] a)
+        {
+            int preLimit = 3600 * int.Parse(a[1]), moltenLimit = 3600 * int.Parse(a[2]);
+            string label = a[3];
+            if (Main.hardMode || !Mobs) throw new Exception("postwall requires a fresh world with natural enemies");
+            Trips.Everything();
+            // The stock full-game route ends at the Wall. Extend only the test
+            // queue; no edits to Trips, Gear, survival, village or later bosses.
+            var route = new Hardmode();
+            bp.Later.Enqueue(new PickUp());
+            bp.Later.Enqueue(route);
+            Runner.ThinkTicks = 1f / 2600f;
+            int ticks = 0, stageStart = -1, stageDeaths = 0, stageRespawns = 0, deadTicks = 0, err0 = errs;
+            bool wasDead = p.dead, wall = false;
+            var clock = Stopwatch.StartNew();
+            double stageReal = 0;
+            bool won() => Pack.Count(p, i => i.type == ItemID.MoltenPickaxe) > 0;
+            string reason = "prewall_limit";
+            try
+            {
+                while (bp.Mode == BotMode.Running && errs == err0)
+                {
+                    if (stageStart < 0 && (ticks >= preLimit || clock.Elapsed.TotalSeconds >= 1000)) break;
+                    if (stageStart >= 0 && (ticks - stageStart >= moltenLimit || clock.Elapsed.TotalSeconds - stageReal >= 1000))
+                    { reason = ticks - stageStart >= moltenLimit ? "game_time_limit" : "wall_clock_limit"; break; }
+                    Tick(); ticks++;
+                    wall |= Main.hardMode;
+                    if (stageStart < 0 && route.Current == Hardmode.Stage.Molten)
+                    {
+                        if (!wall || Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
+                            throw new Exception("postwall route entered Molten without an earned Pwnhammer");
+                        stageStart = ticks; stageDeaths = bp.Runner.Deaths; stageReal = clock.Elapsed.TotalSeconds;
+                        wasDead = p.dead;
+                        MoltenMeter.Used = 0; MoltenMeter.Active = true;
+                        Console.WriteLine($"RESULT POSTWALL {label} ticks={ticks} deaths={stageDeaths} hp={p.statLife}/{p.statLifeMax2} def={p.statDefense} coins={Market.Purse(p)} merchant={NPC.AnyNPCs(NPCID.Merchant)} demolitionist={NPC.AnyNPCs(NPCID.Demolitionist)} NPCs={Village.Town()}");
+                        Console.WriteLine("RESULT POSTWALL_BAG " + label + " " + string.Join(", ", p.inventory.Concat(p.armor).Where(i=>!i.IsAir).Select(i=>i.Name+"x"+i.stack)));
+                        // This is immediately before the Molten job acts, with the
+                        // true world Hardmode flag, NPCs and actual carried loot.
+                        Snap(p,label,Home+"/b/"+label+"/postwall-checkpoint");
+                    }
+                    else if (stageStart >= 0)
+                    {
+                        if (p.dead) deadTicks++;
+                        if (wasDead && !p.dead) stageRespawns++;
+                        wasDead = p.dead;
+                    }
+                    if (stageStart >= 0 && won()) { reason = "complete"; break; }
+                    if (route.Finished) { reason = route.Failure ?? "stopped"; break; }
+                    if (ticks % 3600 == 0) Console.WriteLine($" {ticks/3600}min at {Runner.Where(p)} hp {p.statLife}/{p.statLifeMax2} deaths {bp.Runner.Deaths} wall={wall} stage={route.Current} {bp.Doing}");
+                }
+            }
+            finally { MoltenMeter.Active = false; }
+            if (errs != err0) reason = "harness_error";
+            else if (stageStart < 0 && bp.Mode != BotMode.Running && !route.Finished) reason = "prewall_stopped";
+            if (stageStart < 0)
+            {
+                Console.WriteLine($"RESULT POSTWALL_MISS {label} wall={wall} ticks={ticks} deaths={bp.Runner.Deaths} pwnhammer={Pack.Count(p,i=>i.type==ItemID.Pwnhammer)} coins={Market.Purse(p)} merchant={NPC.AnyNPCs(NPCID.Merchant)} demolitionist={NPC.AnyNPCs(NPCID.Demolitionist)} errs={errs-err0} reason={reason} doing={bp.Doing}");
+                return;
+            }
+            BotLog.Close();
+            string log = System.IO.File.Exists(BotLog.FilePath) ? System.IO.File.ReadAllText(BotLog.FilePath) : "";
+            int bought = System.Text.RegularExpressions.Regex.Matches(log,@"hardmode bought (\d+) (?:bombs|dynamite)").Cast<System.Text.RegularExpressions.Match>().Sum(m=>int.Parse(m.Groups[1].Value));
+            Console.WriteLine($"RESULT MOLTEN {label} rep=1 win={(won()?1:0)} ticks={ticks-stageStart} deaths={bp.Runner.Deaths-stageDeaths} respawns={stageRespawns} deadTicks={deadTicks} bought={bought} used={MoltenMeter.Used} hp={p.statLife} hellstone={Pack.Count(p,i=>i.type==ItemID.Hellstone)} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} hellbars={Pack.Count(p,i=>i.type==ItemID.HellstoneBar)} coins={Market.Purse(p)} errs={errs-err0} real={clock.Elapsed.TotalSeconds-stageReal:0.0}s reason={reason} doing={bp.Doing}");
+        }
+
         static void Run(string[] a)
         {
             Runner.Clock = new();
@@ -241,6 +310,8 @@ namespace TerraBot
             Console.WriteLine($"spawned {Runner.Where(p)} vel {p.velocity} surface {Grid.SurfaceY(Main.spawnTileX)}");
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
+            if (a[0] == "moments") { Moments.Replay(a, p, bp, Tick); return; }
+            if (a[0] == "postwall") { PostWall(p, bp, a); return; }
             if (a[0] == "act1")
             {
                 // Everything earned from scratch except the summoning item, which takes an altar it can't look for yet.
@@ -311,13 +382,48 @@ namespace TerraBot
                 bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; bp.Job = new Core.Bosses.DestroyerFight();
                 BotLog.Write($"test: gear handed out for the bench: {string.Join(" ", g)}");
             }
-            else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
-            if(a[0]=="from" && a.Length>3 && a[3]=="molten")
+            else if (a[0] == "route")
             {
-                if(bp.Job is not HellRun h || F(h,"done").GetValue(h)==null)
-                    throw new Exception("molten requires a completed bridge checkpoint");
-                // Only the requested Hardmode flag and job entry point differ from the save.
-                Main.hardMode=true;
+                // Planner only: how long is the way down it would take, as it adds it up itself, and how long does it think?
+                foreach (int side in new[] { -300, 300, -700, 700 })
+                {
+                    var at = new Spot(Main.spawnTileX, Main.spawnTileY - 1); int column = Main.maxTilesX / 2 + side; var was = new Dictionary<Point, (bool, ushort)>(); double ms = 0, worst = 0, total = 0; int plans = 0, nodes = 0, empty = 0, digs = 0; bool ok = false;
+                    var goal = new SpotGoal(column, Main.UnderworldLayer - 20, 25);
+                    while (plans < 60 && empty < 5)
+                    {
+                        var res = new PathFinder(new PathRequest { Start = at, Goal = goal, Pick = 55, DigTime = 17, Blocks = 900, Greed = goal.Greed * (1 << empty), Rough = empty == 0 }).Find();
+                        plans++; ms += res.Millis; worst = Math.Max(worst, res.Millis); nodes += res.Expanded;
+                        if (res.Steps.Count > 0 && !res.ReachesGoal && goal.Estimate(res.End) >= goal.Estimate(at) - 10f && empty < 4) { empty++; continue; }
+                        if (res.Steps.Count == 0) { empty++; if (empty == 5) { Console.WriteLine($"DEAD {at} expanded {res.Expanded} flow {new Flow(new PathRequest { Start = at, Goal = goal, Pick = 55, DigTime = 17 }, new TileMap(at.X, at.Y)).At(at):0} est {goal.Estimate(at):0} left {Main.UnderworldLayer - 20 - at.Y}"); for (int ry = at.Y - 7; ry < at.Y + 6; ry++) { string row = ""; for (int rx = at.X - 14; rx < at.X + 16; rx++) row += rx >= at.X && rx <= at.X + 1 && ry <= at.Y && ry > at.Y - 3 ? "@" : Grid.Lava(rx, ry) ? "L" : Grid.Solid(rx, ry) ? (Grid.DigTicks(rx, ry, 55, 17) < 0 ? "X" : "#") : Grid.Hurts(rx, ry) ? "!" : Grid.Wet(rx, ry) ? "~" : Main.tile[rx, ry].HasTile ? "," : "."; Console.WriteLine("  " + row); } } continue; }
+                        empty = 0; foreach (var st in res.Steps)
+                        {
+                            total += st.Cost; digs += st.Digs.Length;
+                            void Keep(Point k) { if (!was.ContainsKey(k)) was[k] = (Main.tile[k.X, k.Y].HasTile, Main.tile[k.X, k.Y].TileType); }
+                            foreach (Point k in st.Digs) { Keep(k); Main.tile[k.X, k.Y].Get<TileWallWireStateData>().HasTile = false; }
+                            if (st.Place is Point pk && !Main.tile[pk.X, pk.Y].HasTile) { Keep(pk); var pt = Main.tile[pk.X, pk.Y]; pt.HasTile = true; pt.TileType = TileID.Dirt; }
+                        }
+                        at = res.End;
+                        if (res.ReachesGoal) { ok = true; break; }
+                    }
+                    foreach (var kv in was) { var rt = Main.tile[kv.Key.X, kv.Key.Y]; rt.HasTile = kv.Value.Item1; rt.TileType = kv.Value.Item2; }
+                    Console.WriteLine($"ROUTE side {side} ok {ok} sec {total / 60:0} digs {digs} plans {plans} nodes {nodes} ms {ms:0} worst {worst:0} flows {Flow.Built} {Flow.Spent / Math.Max(1, Flow.Built):0} end {at}");
+                }
+            }
+            else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            if(a[0]=="from" && a.Length>3 && a[3] is "molten" or "molten-real")
+            {
+                if(a[3]=="molten-real")
+                {
+                    if(!Main.hardMode || Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
+                        throw new Exception("molten-real requires a real post-Wall checkpoint with an earned Pwnhammer");
+                }
+                else
+                {
+                    if(bp.Job is not HellRun h || F(h,"done").GetValue(h)==null)
+                        throw new Exception("molten requires a completed bridge checkpoint");
+                    // Historical artificial fixture, retained for reproducibility only.
+                    Main.hardMode=true;
+                }
                 int rep=a.Length>4?int.Parse(a[4]):1;
                 Main.rand=new Terraria.Utilities.UnifiedRandom(rep*7919+13);
                 bp.Start(new ColumnGoal(Runner.Where(p).X,100000));
@@ -480,6 +586,7 @@ namespace TerraBot
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
                 if (t < 10) pooled = false; PutPool(bp);
+                if (a[0] is "all" or "from" or "hell") Moments.Watch(p, bp, t, Home);
                 if (Environment.GetEnvironmentVariable("TB_RUNWAY") != null && t == 5) { int ry = Main.spawnTileY - 32; for (int rx = Main.spawnTileX - 110; rx < Main.spawnTileX + 110; rx++) if (!Main.tile[rx, ry].HasTile) WorldGen.PlaceTile(rx, ry, TileID.Dirt, true, true); BotLog.Write($"test: runway at row {ry}"); }
                 if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();

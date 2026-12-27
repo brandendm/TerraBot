@@ -31,6 +31,18 @@ namespace TerraBot.Core
             now.Add(p);
         }
 
+        readonly List<Point> graves = new();
+        /// <summary>Died on the way down. Twice in the same place is not bad luck: that way is no good, and neither is its lower half.</summary>
+        public void Died(Point at)
+        {
+            int near = 0; foreach (Point g in graves) if (Math.Abs(g.X - at.X) < 40 && Math.Abs(g.Y - at.Y) < 40) near++;
+            graves.Add(at);
+            if (near == 0 || best.Count == 0) return;
+            Forget($"it has died around {at} {near + 1} times"); followed = -1;
+        }
+        /// <summary>Somewhere to go around: the way there keeps killing it.</summary>
+        public bool Deadly(Point at) { int n = 0; foreach (Point g in graves) if (Math.Abs(g.X - at.X) < 40 && Math.Abs(g.Y - at.Y) < 40) n++; return n >= 2; }
+
         /// <summary>The trip is over: it got there, or died on the way.</summary>
         public void Close(bool arrived)
         {

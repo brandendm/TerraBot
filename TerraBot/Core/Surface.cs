@@ -10,6 +10,7 @@ namespace TerraBot.Core
     public class Surface
     {
         const int Highest = 24;
+        int blind;
         bool active; int column, ticks, quiet, lowest; uint again;
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
@@ -31,11 +32,11 @@ namespace TerraBot.Core
             return -1;
         }
 
-        public bool Tick(Player p, in MoveStats stats, ref Inputs io)
+        public bool Tick(Player p, in MoveStats stats, ref Inputs io, Runner legs = null)
         {
             Spot here = Runner.Where(p);
             int pick = Pack.BestPick(p);
-            bool under = Grid.HeadUnder(here.X, here.Y);
+            bool under = Grid.HeadUnder(p);
             if (!active)
             {
                 if (!under || p.breath > p.breathMax * 0.55f || pick < 0 || p.lavaWet || Main.GameUpdateCount < again || Pack.FillerSlot(p) < 0) return false;
@@ -45,6 +46,14 @@ namespace TerraBot.Core
                     if (k != 0 && (Grid.Blocks(here.X + k, here.Y) || Grid.Blocks(here.X + k + 1, here.Y) || Grid.Blocks(here.X + k, here.Y - 1) || Grid.Blocks(here.X + k + 1, here.Y - 1))) continue;
                     int r = Rise(here.X + k, here.Y, p.inventory[pick].pick);
                     if (r >= 0 && r + System.Math.Abs(k) < cost) { cost = r + System.Math.Abs(k); best = here.X + k; }
+                }
+                // Swimming on is quicker as long as the path comes out before the air is gone. Building up takes about forty ticks a row.
+                if (best >= 0 && Tune.Breath > 0f && legs != null)
+                {
+                    int dry = legs.DryIn(), left = Runner.AirLeft(p); bool hurry = left < cost * 60 + 300;
+                    // Between two paths for a moment: no reason to panic with air to spare.
+                    blind = dry > 9999 ? blind + 1 : 0;
+                    if (dry * 1.3f + 100f < left && dry < cost * 60 + 240 || !hurry && blind < 90) return false;
                 }
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;

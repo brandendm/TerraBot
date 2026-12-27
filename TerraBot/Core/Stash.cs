@@ -50,7 +50,7 @@ namespace TerraBot.Core
 
         public static void Drink(Player p, Fighter f)
         {
-            if (p.statLife < p.statLifeMax2 * 0.5f && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
+            if (p.statLife < p.statLifeMax2 * Tune.Drink && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
             {
                 int was = p.statLife;
                 p.QuickHeal();

@@ -73,12 +73,19 @@ namespace TerraBot.Core
             if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
 
             // Air before anything else: let the legs find some, and forget about whatever is down here.
-            if (Grid.HeadUnder(here.X, here.Y) && p.breath < p.breathMax * 0.75f || legs.Goal is AirGoal)
+            if (Grid.HeadUnder(p) && legs.NeedsAir(p) || legs.Goal is AirGoal)
             {
-                if (hasTarget) Drop();
+                if (hasTarget)
+                {
+                    // Nothing in this pool is worth coming up for again and again.
+                    if (Tune.Hold > 0f && (Ore.IsTile(targetTile) || targetTile == TileID.Pots))
+                        for (int x = target.X - 22; x <= target.X + 22; x++) for (int y = Math.Max(here.Y - 2, target.Y - 16); y <= target.Y + 16; y++)
+                            if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && (Ore.IsTile(Main.tile[x, y].TileType) || Main.tile[x, y].TileType == TileID.Pots)) done.Add(new Point(x, y));
+                    Drop();
+                }
                 if (legs.Goal is not AirGoal) legs.Begin(new AirGoal());
                 Doing = "coming up for air";
-                if (p.velocity.Y == 0f && !Grid.HeadUnder(here.X, here.Y)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
+                if (p.velocity.Y == 0f && !Grid.HeadUnder(p)) { if (p.breath > p.breathMax * 0.9f) legs.Begin(new CaveGoal(here.X, Depth)); return io; }
                 return legs.Tick(p);
             }
 
@@ -86,10 +93,23 @@ namespace TerraBot.Core
             int crystal = Pack.Slot(p, i => i.type == ItemID.LifeCrystal);
             if (crystal >= 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && ground)
             {
+                if (Doing != "using a life crystal") BotLog.Write("got a life crystal", true);
                 Doing = "using a life crystal";
                 if (Pack.Hold(p, crystal)) io.Use = p.releaseUseItem;
                 return io;
             }
+
+            // A broken crystal still lies there: it isn't had until it is in the bag.
+            if (p.chest < 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && Dropped(p) is Item heart)
+            {
+                Doing = "picking up a life crystal";
+                if (++fetching > 60 * 25) { fetching = 0; left.Add(heart.whoAmI); BotLog.Write("can't get to that life crystal", true); legs.Forget(); return io; }
+                if (Vector2.Distance(heart.Center, p.Center) < 44f && ground && fetching % 45 == 44) Stash.TossOne(p);   // on top of it and still not picked up: the bag is full
+                int hx = (int)(heart.Center.X / 16f), hy = (int)(heart.Center.Y / 16f);
+                if (legs.Want is not SpotGoal hg || Math.Abs(hg.Target.X - hx) > 1 || Math.Abs(hg.Target.Y - hy) > 1 || legs.Finished) legs.Begin(new SpotGoal(hx, hy, 1));
+                return legs.Tick(p);
+            }
+            if (fetching > 0) { fetching = 0; legs.Forget(); }
 
             if (p.chest >= 0) { EmptyChest(p); return io; }
 
@@ -114,13 +134,21 @@ namespace TerraBot.Core
             if (hasTarget)
             {
                 if (!Main.tile[target.X, target.Y].HasTile || Main.tile[target.X, target.Y].TileType != targetTile) { Got(); return io; }
-                if (++targetTicks > 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110)) { BotLog.Write($"giving up on {Name(targetTile)} at {target}"); Drop(); return io; }
+                if (++targetTicks > allowed) { BotLog.Write($"giving up on {Name(targetTile)} at {target}"); Drop(); return io; }
                 Doing = "going for " + Name(targetTile);
                 if (ground && new ReachGoal(target).Done(here)) { Take(p, here, stats, ref io); return io; }
                 if (arrived || legs.Want is not ReachGoal g || g.At != target) { arrived = false; legs.Begin(new ReachGoal(target)); }
                 io = legs.Tick(p);
+                // The plan says what it takes to get there. Decide now, not after half the digging is done.
+                if (Tune.Weigh > 0f && !weighed && legs.Current != null)
+                {
+                    weighed = true; bool small = Ore.IsTile(targetTile) || targetTile == TileID.Pots; float need = legs.Left();
+                    if (small && (need > 60f * Tune.Weigh || !legs.Reaches)) { skipped++; Skip(need); return io; }
+                    allowed = (int)Math.Max(60 * (small ? 12 : 60), need * 2.2f + 600f);
+                }
                 // No way to it: that shows quickly, no need to stare at it.
                 noWay = legs.Current == null && ground ? noWay + 1 : 0;
+                if (legs.Pacing >= 4) { BotLog.Write($"only pacing up and down for {Name(targetTile)} at {target}"); Drop(); return io; }
                 if (noWay > 300) { noWay = 0; BotLog.Write($"no way to {Name(targetTile)} at {target}"); Drop(); }
                 return io;
             }
@@ -216,7 +244,7 @@ namespace TerraBot.Core
                     if (score < best) { best = score; at = new Point(x, y); }
                 }
             if (best == float.MaxValue) return;
-            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false;
+            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false; weighed = false; allowed = 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110);
             if (targetTile != TileID.Pots && !Ore.IsTile(targetTile)) BotLog.Write($"spotted {Name(targetTile)} at {at}", true);
         }
 
@@ -248,6 +276,15 @@ namespace TerraBot.Core
 
         int noWay;
 
+        bool weighed; int allowed, skipped;
+        /// <summary>Too much digging from here. It may be close by later on, so it isn't off the list for good.</summary>
+        void Skip(float need)
+        {
+            BotLog.Write($"{Name(targetTile)} at {target} would take {need / 60:0} s, not worth it");
+            for (int x = target.X - 5; x <= target.X + 5; x++) for (int y = target.Y - 5; y <= target.Y + 5; y++)
+                if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == targetTile) later[new Point(x, y)] = ticks + 60 * 25;
+            hasTarget = false; looked = -999; legs.Forget();
+        }
         void Drop()
         {
             // The rest of a vein is no easier to get at than the bit that just failed.
@@ -261,9 +298,21 @@ namespace TerraBot.Core
             hasTarget = false; legs.Forget();
         }
 
+        int fetching; readonly HashSet<int> left = new();
+        Item Dropped(Player p)
+        {
+            for (int i = 0; i < Main.maxItems; i++)
+            {
+                Item it = Main.item[i];
+                if (!it.active || it.type != ItemID.LifeCrystal) { left.Remove(i); continue; }
+                if (!left.Contains(i) && Math.Abs(it.Center.X - p.Center.X) < 900f && Math.Abs(it.Center.Y - p.Center.Y) < 520f && !Grid.BadLiquid((int)(it.Center.X / 16f), (int)(it.Center.Y / 16f))) return it;
+            }
+            return null;
+        }
+
         void Got()
         {
-            if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("got a life crystal", true); }
+            if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("broke a life crystal loose", true); }
             else if (targetTile == TileID.Pots) Pots++;
             else OreMined++;
             // Ore comes in veins: look again straight away.

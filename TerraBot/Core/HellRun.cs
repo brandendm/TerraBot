@@ -128,6 +128,16 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
+        Point lastAt; int detours;
+        /// <summary>Own way down next time, starting well to the side of the place that keeps killing it.</summary>
+        void Around(Player p, Point at)
+        {
+            if (done != null || Building != null) return;
+            column = Math.Clamp(at.X + (detours++ % 2 == 0 == at.X < Main.maxTilesX / 2 ? 140 : -140) * (1 + detours / 2), 420, Main.maxTilesX - 420);
+            BotLog.Write($"that way down is deadly, trying around column {column}", true);
+            legs.Forget();
+        }
+
         /// <summary>Where to try next.</summary>
         void Elsewhere(Point from)
         {
@@ -188,12 +198,12 @@ namespace TerraBot.Core
             int deathsNow = p.GetModPlayer<BotPlayer>().Runner.Deaths;
             if (deathsNow > died)
             {
-                died = deathsNow; shopped = false; if (!below) trail.Close(false); else if (ticks - arrivedAt < 60 * 60 && ++shortStays >= 2) { shortStays = 0; trail.Forget("it leads somewhere deadly"); } else if (ticks - arrivedAt >= 60 * 60) shortStays = 0; below = false;
+                died = deathsNow; shopped = false; if (!below) { trail.Close(false); trail.Died(lastAt); if (trail.Deadly(lastAt)) Around(p, lastAt); } else if (ticks - arrivedAt < 60 * 60 && ++shortStays >= 2) { shortStays = 0; trail.Forget("it leads somewhere deadly"); } else if (ticks - arrivedAt >= 60 * 60) shortStays = 0; below = false;
                 if (lastX > 0) graves.Add(lastX);
                 // Long enough already: no walking back for the last bit.
                 if (Building != null && Building.Length >= Enough) { done = Building; Building = null; legs.Forget(); BotLog.Write($"died, but {done.Length} tiles of bridge will do", true); BotLog.Write($"bridge done after {ticks / 3600} min", true); }
             }
-            if (!p.dead) lastX = InHell(p) ? here.X : 0;
+            if (!p.dead) { lastX = InHell(p) ? here.X : 0; lastAt = new Point(here.X, here.Y); }
             if (!p.dead) { if (!InHell(p)) { trail.Record(here); below = false; } else if (!below) { below = true; arrivedAt = ticks; trail.Close(true); } }
             Restless(p, here);
 

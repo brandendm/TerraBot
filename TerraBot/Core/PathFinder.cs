@@ -134,6 +134,9 @@ namespace TerraBot.Core
         public Goal Goal;
         public int Pick = 35, DigTime = 15, Blocks, MaxNodes = 14000;
         public int SafeFall = 22;
+        public bool Rough = true;
+        /// <summary>Ends of partial paths that only led back again.</summary>
+        public List<Spot> Stale;
         /// <summary>Ticks already spent without air.</summary>
         public int AirUsed;
         /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
@@ -246,10 +249,16 @@ namespace TerraBot.Core
             return new Arc { Hold = hold, Events = events.ToArray() };
         }
 
+        Flow flow; float greed;
+        float Guess(Spot s) { float f = flow?.At(s) ?? -1f; return f >= 0f ? f : rq.Goal.Estimate(s); }
+
         public PathResult Find()
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var start = new Node { Spot = rq.Start, H = rq.Goal.Estimate(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
+            // Rough is rough: once that led nowhere, the plain estimate gets its turn.
+            if (Tune.Flow > 0f && rq.Rough && rq.Goal is SpotGoal or BankGoal or TrailGoal or CaveGoal or ReachGoal && rq.Goal.Estimate(rq.Start) > 350f) { flow = new Flow(rq, map); greed = Tune.FlowGreed * Math.Max(1f, rq.Greed / rq.Goal.Greed); }
+            else greed = rq.Greed;
+            var start = new Node { Spot = rq.Start, H = Guess(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
             nodes[start.Spot] = start;
             open.Enqueue(start, start.H);
             Node best = start, goal = null;
@@ -262,8 +271,8 @@ namespace TerraBot.Core
                 n.Closed = true;
                 if (rq.Goal.Done(n.Spot)) { goal = n; break; }
                 // Best partial result: closest to the goal, with a little weight on what it took to get there.
-                float score = n.H + n.G * 0.3f / rq.Greed;
-                if (score < bestScore && Far(n.Spot)) { best = n; bestScore = score; }
+                float score = n.H + n.G * 0.3f / greed;
+                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot)) { best = n; bestScore = score; }
                 expanded++;
                 // The goal is far off and this already leads well towards it: walk that and look further on the way.
                 if (expanded >= 3000 && expanded % 200 == 0 && start.H - best.H > 600f && Math.Abs(best.Spot.X - rq.Start.X) + Math.Abs(best.Spot.Y - rq.Start.Y) > 45) break;
@@ -279,6 +288,8 @@ namespace TerraBot.Core
 
         /// <summary>A partial path has to actually go somewhere, or the bot would sit in a dip forever.</summary>
         bool Far(Spot s) => Math.Abs(s.X - rq.Start.X) + Math.Abs(s.Y - rq.Start.Y) >= 6;
+
+        bool Stale(Spot s) { if (rq.Stale != null) foreach (Spot q in rq.Stale) if (Math.Abs(q.X - s.X) + Math.Abs(q.Y - s.Y) < 5) return true; return false; }
 
         // ---- moves ----
 
@@ -496,6 +507,8 @@ namespace TerraBot.Core
             if (under > MaxUnderwater && under > rq.AirUsed + 200) return;
             if (rq.Penalties.TryGetValue((from.Spot, to), out float extra)) cost += extra;
             if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
+            // A spider nest: webs to get stuck in and what lives there. Only when there is no way around.
+            if (Tune.Nest > 0f && Main.tile[to.X, to.Y - 1].WallType == Terraria.ID.WallID.SpiderUnsafe) cost += Tune.Nest * Math.Max(1, Math.Max(Math.Abs(to.X - from.Spot.X), Math.Abs(to.Y - from.Spot.Y)));
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
             if (rq.Danger.Count > 0)
                 foreach (Point d in rq.Danger) if (Math.Abs(d.X - to.X) < 7 && Math.Abs(d.Y - to.Y) < 9) { cost += 45f; break; }
@@ -504,7 +517,7 @@ namespace TerraBot.Core
             {
                 if (n.Closed || n.G <= g) return;
             }
-            else nodes[to] = n = new Node { Spot = to, H = rq.Goal.Estimate(to) };
+            else nodes[to] = n = new Node { Spot = to, H = Guess(to) };
             int dir = Math.Sign(to.X - from.Spot.X);
             n.Parent = from; n.G = g; n.Under = under;
             n.Blocks = from.Blocks - (place.HasValue ? 1 : 0) + (kind == Move.Jump ? 0 : digs.Count);
@@ -515,7 +528,7 @@ namespace TerraBot.Core
                 Kind = kind, From = from.Spot, To = to, Cost = cost, Place = place, JumpHold = hold,
                 Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
             };
-            open.Enqueue(n, g + n.H * rq.Greed);
+            open.Enqueue(n, g + n.H * greed);
         }
     }
 }

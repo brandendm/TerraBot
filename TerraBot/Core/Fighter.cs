@@ -13,12 +13,41 @@ namespace TerraBot.Core
     /// </summary>
     public class Fighter
     {
-        struct Threat
+        /// <summary>How the different kinds get about.</summary>
+        internal enum Way { Plain, Still, Slime, Bat, Worm, Segment, Crawl }
+
+        internal struct Threat
         {
             public Vector2 Pos, Vel; public int W, H, Damage; public bool Flies, Shot; public float Top; public bool Ghostly, Charging;
+            public Way Way; public int Who, Ahead; public float Gap, Accel; public bool Twice;
         }
 
-        const int Look = 48;
+        internal static Threat Of(NPC n)
+        {
+            Threat e = Plain(n); e.Who = n.whoAmI; e.Ahead = -1;
+            if (Tune.Models <= 0f) return e;
+            switch (n.aiStyle)
+            {
+                case NPCAIStyleID.Worm:
+                    // The game moves the parts of a worm by hand, their speed always reads zero.
+                    e.Vel = n.position - n.oldPosition; e.Ghostly = true;
+                    if (n.ai[1] > 0f && n.ai[1] < 200f && Main.npc[(int)n.ai[1]].active) { e.Way = Way.Segment; e.Ahead = (int)n.ai[1]; e.Gap = Vector2.Distance(n.Center, Main.npc[(int)n.ai[1]].Center); break; }
+                    e.Way = Way.Worm; e.Vel = n.velocity;
+                    (e.Top, e.Accel) = n.type switch { NPCID.BoneSerpentHead => (9f, 0.1f), NPCID.TombCrawlerHead => (7f, 0.1f), NPCID.GiantWormHead => (6f, 0.05f), NPCID.DiggerHead => (5.5f, 0.045f), NPCID.DevourerHead => (9f, 0.1f), NPCID.EaterofWorldsHead => (10f, 0.07f), NPCID.LeechHead => (10f, 0.3f), _ => (8f, 0.07f) };
+                    break;
+                case NPCAIStyleID.Bat:
+                    e.Way = Way.Bat; e.Twice = n.type is NPCID.CaveBat or NPCID.JungleBat or NPCID.Hellbat or NPCID.Demon or NPCID.VoodooDemon or NPCID.GiantBat or NPCID.IlluminantBat or NPCID.IceBat;
+                    break;
+                case NPCAIStyleID.Caster: case NPCAIStyleID.Antlion: e.Way = Way.Still; break;
+                case NPCAIStyleID.Slime: e.Way = Way.Slime; break;
+                case NPCAIStyleID.Spider: e.Way = Way.Crawl; (e.Top, e.Accel) = n.type switch { NPCID.JungleCreeperWall => (3f, 0.12f), NPCID.DesertScorpionWall => (4f, 0.16f), _ => (2f, 0.08f) }; break;
+            }
+            return e;
+        }
+        static Threat Plain(NPC n) => new Threat { Pos = n.position, Vel = n.velocity, W = n.width, H = n.height, Damage = n.damage, Flies = n.noGravity, Ghostly = n.noTileCollide, Charging = n.boss && n.velocity.Length() > 4.5f, Top = Math.Clamp(n.velocity.Length() * 1.15f, n.noGravity ? 3f : 1.2f, 9f) };
+        internal static Threat Of(Projectile q) => new Threat { Pos = q.position, Vel = q.velocity * (q.extraUpdates + 1), W = q.width, H = q.height, Damage = q.damage * 2, Shot = true };
+
+        static int Look => (int)Tune.Look;
         readonly List<Threat> threats = new();
         readonly List<Threat> sim = new();
         int hold, heldDir, heldJump, jumpAge;
@@ -33,12 +62,14 @@ namespace TerraBot.Core
         public NPC Nearest { get; private set; }
         /// <summary>How many enemies are close enough to matter.</summary>
         public int Crowd { get; private set; }
+        /// <summary>Of those within sight, how many come straight through walls.</summary>
+        public int Diggers { get; private set; }
         public float NearestDistance { get; private set; } = float.MaxValue;
 
         public void Look4Threats(Player p)
         {
             threats.Clear();
-            boss = false;
+            boss = false; Diggers = 0;
             Nearest = null; NearestDistance = float.MaxValue; Crowd = 0;
             foreach (NPC n in Main.ActiveNPCs)
             {
@@ -47,20 +78,31 @@ namespace TerraBot.Core
                 boss |= n.boss;
                 if (d > (n.boss ? 1100f : LongShots ? 800f : 700f)) continue;
                 if (d < 500f) Crowd++;
+                if (n.noTileCollide || n.aiStyle == NPCAIStyleID.Worm) Diggers++;
                 if (!n.dontTakeDamage && d < NearestDistance) { NearestDistance = d; Nearest = n; }
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
                 bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
                 if (d < (n.boss ? 620f : 420f) && open)
-                    threats.Add(new Threat { Pos = n.position, Vel = n.velocity, W = n.width, H = n.height, Damage = n.damage, Flies = n.noGravity, Ghostly = n.noTileCollide, Charging = n.boss && n.velocity.Length() > 4.5f, Top = Math.Clamp(n.velocity.Length() * 1.15f, n.noGravity ? 3f : 1.2f, 9f) });
+                    threats.Add(Of(n));
             }
             foreach (Projectile q in Main.ActiveProjectiles)
                 if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f)
-                    threats.Add(new Threat { Pos = q.position, Vel = q.velocity * (q.extraUpdates + 1), W = q.width, H = q.height, Damage = q.damage * 2, Shot = true });
+                    threats.Add(Of(q));
+        }
+
+        /// <summary>Stuck in cobweb: it hardly moves, whatever keys are down.</summary>
+        static bool InWeb(Player p)
+        {
+            for (int x = (int)(p.position.X / 16f); x <= (int)((p.position.X + p.width) / 16f); x++)
+                for (int y = (int)(p.position.Y / 16f); y <= (int)((p.position.Y + p.height) / 16f); y++)
+                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Cobweb) return true;
+            return false;
         }
 
         /// <summary>Overrides the movement in io if following it would get the player hit. Returns true if it did.</summary>
         public bool Dodge(Player p, in MoveStats stats, ref Inputs io, int heading)
         {
+            if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             if (hold > 0)
             {
@@ -90,10 +132,25 @@ namespace TerraBot.Core
                         float r = Risk(p, stats, d, 16, heading, wait) + 0.5f;
                         if (r < best) { best = r; bd = d; bj = 0; }
                     }
+            // One move is rarely the whole answer: over it and then back, wait and then jump. Only the first part is done, then it looks again.
+            if (Tune.Plans > 0f && best > 4f)
+            {
+                long stop = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
+                for (int d = -1; d <= 1 && best > 4f; d++)
+                    foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
+                        for (int turn = 14; turn <= 34; turn += 20)
+                            for (int e = -1; e <= 1; e++)
+                                for (int h = 0; h <= 14; h += 14)
+                                {
+                                    if (e == d && h == 0 || System.Diagnostics.Stopwatch.GetTimestamp() > stop) continue;
+                                    float r = Risk(p, stats, d, j, heading, 0, turn, e, h) + 0.7f;
+                                    if (r < best) { best = r; bd = d; bj = j; }
+                                }
+            }
             if (bj < 0) return false;
             Dodges++;
             nerve = Math.Min(40f, nerve + Tune.Nerve);
-            hold = boss ? 5 : 9; heldDir = bd; heldJump = bj; jumpAge = 0;
+            hold = boss ? 5 : (int)Tune.Commit; heldDir = bd; heldJump = bj; jumpAge = 0;
             io.Dir = bd; io.Jump = bj > 0; io.Down = false;
             return true;
         }
@@ -105,17 +162,109 @@ namespace TerraBot.Core
             return Grid.InBounds(x, y) && Grid.Solid(x, y);
         }
 
+        /// <summary>The same rules the game moves these by, as far as they can be known from watching.</summary>
+        static void Special(ref Threat e, Vector2 c, float floor, Vector2? ahead)
+        {
+            Vector2 mid = e.Pos + new Vector2(e.W, e.H) * 0.5f;
+            switch (e.Way)
+            {
+                case Way.Still: return;
+                case Way.Segment:
+                    if (ahead is Vector2 a) { Vector2 to = a - mid; float len = to.Length(); if (len > 0.1f) { e.Vel = to * ((len - e.Gap) / len); } }
+                    e.Pos += e.Vel; return;
+                case Way.Slime:
+                    if (e.Vel.Y == 0f) { e.Vel.X *= 0.8f; }
+                    else { e.Vel.Y = Math.Min(e.Vel.Y + 0.3f, 10f); if (Hits(e.Pos, e.Vel, e.W, e.H)) e.Vel.X = 0f; int fy = (int)((e.Pos.Y + e.H + e.Vel.Y) / 16f), fx = (int)(mid.X / 16f); if (e.Vel.Y > 0f && Grid.InBounds(fx, fy) && Grid.Support(fx, fy)) e.Vel.Y = 0f; }
+                    e.Pos += e.Vel; return;
+                case Way.Bat:
+                    int dx = c.X < mid.X ? -1 : 1, dy = c.Y < mid.Y ? -1 : 1;
+                    for (int k = e.Twice ? 2 : 1; k > 0; k--)
+                    {
+                        if (e.Vel.X * dx < 4f) { e.Vel.X += 0.1f * dx; if (e.Vel.X * dx < -4f) e.Vel.X += 0.1f * dx; else if (e.Vel.X * dx < 0f) e.Vel.X -= 0.05f * dx; if (e.Vel.X * dx > 4f) e.Vel.X = 4f * dx; }
+                        if (e.Vel.Y * dy < 1.5f) { e.Vel.Y += 0.04f * dy; if (e.Vel.Y * dy < -1.5f) e.Vel.Y += 0.05f * dy; else if (e.Vel.Y * dy < 0f) e.Vel.Y -= 0.03f * dy; if (e.Vel.Y * dy > 1.5f) e.Vel.Y = 1.5f * dy; }
+                    }
+                    if (!e.Ghostly && Hits(e.Pos, new Vector2(e.Vel.X, 0f), e.W, e.H)) { e.Vel.X *= -0.5f; if (Math.Abs(e.Vel.X) < 2f) e.Vel.X = 2f * Math.Sign(e.Vel.X); }
+                    if (!e.Ghostly) { int hy = (int)((e.Vel.Y > 0f ? e.Pos.Y + e.H + e.Vel.Y : e.Pos.Y + e.Vel.Y) / 16f), hx = (int)(mid.X / 16f); if (Grid.InBounds(hx, hy) && Grid.Solid(hx, hy)) { e.Vel.Y *= -0.5f; if (Math.Abs(e.Vel.Y) < 1f) e.Vel.Y = Math.Sign(e.Vel.Y); } }
+                    e.Pos += e.Vel; return;
+                case Way.Crawl:
+                    Vector2 way = c - mid; way *= e.Top / Math.Max(1f, way.Length());
+                    if (e.Vel.X < way.X) e.Vel.X += e.Vel.X < 0f && way.X > 0f ? e.Accel * 2f : e.Accel; else if (e.Vel.X > way.X) e.Vel.X -= e.Vel.X > 0f && way.X < 0f ? e.Accel * 2f : e.Accel;
+                    if (e.Vel.Y < way.Y) e.Vel.Y += e.Vel.Y < 0f && way.Y > 0f ? e.Accel * 2f : e.Accel; else if (e.Vel.Y > way.Y) e.Vel.Y -= e.Vel.Y > 0f && way.Y < 0f ? e.Accel * 2f : e.Accel;
+                    if (Hits(e.Pos, new Vector2(e.Vel.X, 0f), e.W, e.H)) e.Vel.X *= -0.5f;
+                    int cy = (int)((e.Vel.Y > 0f ? e.Pos.Y + e.H + e.Vel.Y : e.Pos.Y + e.Vel.Y) / 16f), cx = (int)(mid.X / 16f); if (Grid.InBounds(cx, cy) && Grid.Solid(cx, cy)) e.Vel.Y *= -0.5f;
+                    e.Pos += e.Vel; return;
+                case Way.Worm:
+                    bool dig = false; float top = e.Top, acc = e.Accel;
+                    for (int x = (int)(e.Pos.X / 16f); x <= (int)((e.Pos.X + e.W) / 16f) && !dig; x++) for (int y = (int)(e.Pos.Y / 16f); y <= (int)((e.Pos.Y + e.H) / 16f) && !dig; y++) dig = Grid.InBounds(x, y) && (Grid.Solid(x, y) || Main.tile[x, y].LiquidAmount > 64);
+                    ref Vector2 v = ref e.Vel; Vector2 want = c - mid;
+                    if (!dig)
+                    {
+                        v.Y = Math.Min(top, v.Y + 0.11f);
+                        if (Math.Abs(v.X) + Math.Abs(v.Y) < top * 0.4f) v.X += acc * 1.1f * (v.X < 0f ? -1 : 1);
+                        else if (v.Y == top) v.X += acc * Math.Sign(want.X - v.X);
+                        else if (v.Y > 4f) v.X += acc * 0.9f * (v.X < 0f ? 1 : -1);
+                    }
+                    else
+                    {
+                        float ax = Math.Abs(want.X), ay = Math.Abs(want.Y); want *= top / Math.Max(1f, want.Length());
+                        if (v.X * want.X > 0f || v.Y * want.Y > 0f)
+                        {
+                            v.X += acc * Math.Sign(want.X - v.X); v.Y += acc * Math.Sign(want.Y - v.Y);
+                            if (Math.Abs(want.Y) < top * 0.2f && v.X * want.X < 0f) v.Y += acc * 2f * (v.Y > 0f ? 1 : -1);
+                            if (Math.Abs(want.X) < top * 0.2f && v.Y * want.Y < 0f) v.X += acc * 2f * (v.X > 0f ? 1 : -1);
+                        }
+                        else if (ax > ay) { v.X += acc * 1.1f * Math.Sign(want.X - v.X); if (Math.Abs(v.X) + Math.Abs(v.Y) < top * 0.5f) v.Y += acc * (v.Y > 0f ? 1 : -1); }
+                        else { v.Y += acc * 1.1f * Math.Sign(want.Y - v.Y); if (Math.Abs(v.X) + Math.Abs(v.Y) < top * 0.5f) v.X += acc * (v.X > 0f ? 1 : -1); }
+                    }
+                    e.Pos += v; return;
+            }
+        }
+
+        /// <summary>Middle of the part a worm segment hangs on, where it is by now. Heads first, so the chain pulls along.</summary>
+        static Vector2? Ahead(List<Threat> all, in Threat e)
+        {
+            if (e.Way != Way.Segment) return null;
+            foreach (Threat o in all) if (!o.Shot && o.Who == e.Ahead) return o.Pos + new Vector2(o.W, o.H) * 0.5f;
+            return null;
+        }
+
+        /// <summary>One tick of what an enemy or a shot is going to do, with the player's middle at c.</summary>
+        internal static void Advance(ref Threat e, Vector2 c, float floor, Vector2? ahead = null)
+        {
+            if (e.Way != Way.Plain && !e.Charging) { Special(ref e, c, floor, ahead); return; }
+            if (!e.Shot && !e.Charging)   // a boss in mid-charge flies straight, it doesn't steer
+            {
+                Vector2 to = c - (e.Pos + new Vector2(e.W, e.H) * 0.5f);
+                if (e.Flies)
+                {
+                    float len = Math.Max(1f, to.Length());
+                    e.Vel += to / len * 0.09f;
+                    float sp = e.Vel.Length();
+                    if (sp > e.Top) e.Vel *= e.Top / sp;
+                }
+                else
+                {
+                    e.Vel.X = MathHelper.Clamp(e.Vel.X + Math.Sign(to.X) * 0.07f, -e.Top, e.Top);
+                    if (e.Vel.Y != 0f) e.Vel.Y = Math.Min(e.Vel.Y + 0.3f, 10f);
+                    if (e.Vel.Y > 0f && e.Pos.Y + e.H >= floor) e.Vel.Y = 0f;
+                }
+            }
+            if (!e.Shot && !e.Ghostly && Hits(e.Pos, e.Vel, e.W, e.H)) { e.Vel.X = 0f; if (Hits(e.Pos, e.Vel, e.W, e.H)) e.Vel.Y = 0f; }
+            e.Pos += e.Vel;
+        }
+
         static readonly int[] jumpsGround = { 0, 5, 16 }, jumpsAir = { 0, 14 }, jumpsNone = { 0 };
 
-        float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0)
+        float Risk(Player p, in MoveStats stats, int dir, int jump, int heading, int wait = 0, int turn = 999, int then = 0, int hop = 0)
         {
             Ghost g = Ghost.From(p, stats);
             sim.Clear(); sim.AddRange(threats);
             float risk = 0f, startY = p.position.Y; bool trapped = false;
             int safeUntil = p.immune ? p.immuneTime : 0;
-            for (int t = 0; t < Look; t++)
+            int look = Look;
+            for (int t = 0; t < look; t++)
             {
-                g.Step(dir, t >= wait && t < wait + jump);
+                if (t < turn) g.Step(dir, t >= wait && t < wait + jump); else g.Step(then, t < turn + hop);
                 Vector2 c = g.Pos + new Vector2(10f, 21f);
                 if (!trapped && t % 3 == 0)
                 {
@@ -125,29 +274,11 @@ namespace TerraBot.Core
                 for (int i = 0; i < sim.Count; i++)
                 {
                     Threat e = sim[i];
-                    if (!e.Shot && !e.Charging)   // a boss in mid-charge flies straight, it doesn't steer
-                    {
-                        Vector2 to = c - (e.Pos + new Vector2(e.W, e.H) * 0.5f);
-                        if (e.Flies)
-                        {
-                            float len = Math.Max(1f, to.Length());
-                            e.Vel += to / len * 0.09f;
-                            float sp = e.Vel.Length();
-                            if (sp > e.Top) e.Vel *= e.Top / sp;
-                        }
-                        else
-                        {
-                            e.Vel.X = MathHelper.Clamp(e.Vel.X + Math.Sign(to.X) * 0.07f, -e.Top, e.Top);
-                            if (e.Vel.Y != 0f) e.Vel.Y = Math.Min(e.Vel.Y + 0.3f, 10f);
-                            if (e.Vel.Y > 0f && e.Pos.Y + e.H >= startY + Ghost.H) e.Vel.Y = 0f;
-                        }
-                    }
-                    if (!e.Shot && !e.Ghostly && Hits(e.Pos, e.Vel, e.W, e.H)) { e.Vel.X = 0f; if (Hits(e.Pos, e.Vel, e.W, e.H)) e.Vel.Y = 0f; }
-                    e.Pos += e.Vel;
+                    Advance(ref e, c, startY + Ghost.H, Ahead(sim, e));
                     sim[i] = e;
                     if (t >= safeUntil && e.Pos.X < g.Pos.X + Ghost.W + 3f && e.Pos.X + e.W > g.Pos.X - 3f && e.Pos.Y < g.Pos.Y + Ghost.H + 2f && e.Pos.Y + e.H > g.Pos.Y - 2f)
                     {
-                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (1.3f - t / (float)Look);
+                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (1.3f - t / (float)look);
                         safeUntil = t + 40;
                     }
                 }
@@ -189,7 +320,7 @@ namespace TerraBot.Core
         public bool Attack(Player p, ref Inputs io, bool handsNeeded)
         {
             if (Nearest == null) return false;
-            float range = handsNeeded ? 190f : LongShots ? 760f : Tune.Range;
+            float range = handsNeeded ? Tune.Hands : LongShots ? 760f : Tune.Range;
             NPC target = null; float best = float.MaxValue;
             foreach (NPC n in Main.ActiveNPCs)
             {
@@ -197,7 +328,7 @@ namespace TerraBot.Core
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
-                float score = d + n.life * 0.5f;
+                float score = d + n.life * Tune.Weak;
                 if (score < best) { best = score; target = n; }
             }
             if (target == null) return false;
@@ -206,8 +337,10 @@ namespace TerraBot.Core
             int melee = Pack.MeleeSlot(p), bow = Pack.BowSlot(p);
             float reach = melee < 0 ? 0f : p.inventory[melee].useStyle == ItemUseStyleID.Rapier ? 46f : 52f;
             // With a bow and arrows, stay out of arm's reach business: a swing locks it in place next to the enemy and hits for less.
-            if (bow >= 0) reach = Math.Min(reach, Tune.Swing);
-            int slot = gap < reach && melee >= 0 ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
+            // Unless the sword is simply the better weapon: then whatever comes close gets that.
+            if (bow >= 0 && !(Tune.Blade > 0f && melee >= 0 && Better(p, p.inventory[melee], p.inventory[bow], target, ref reach))) reach = Math.Min(reach, Tune.Swing);
+            // Right on top of it counts as closer than nothing: still the bow, not whatever sword is in the bag.
+            int slot = gap < reach && melee >= 0 && (Tune.Point <= 0f || bow < 0 || reach > 0f) ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
             if (slot < 0) return false;
             Item it = p.inventory[slot];
             bool ready = Pack.Hold(p, slot);
@@ -216,11 +349,39 @@ namespace TerraBot.Core
             return true;
         }
 
+        /// <summary>Damage per second after defense, up close: is the sword worth it? A longer blade reaches further.</summary>
+        static bool Better(Player p, Item sword, Item bow, NPC n, ref float reach)
+        {
+            if (sword.pick > 0 || sword.axe > 0 || sword.noMelee || p.HasBuff(Terraria.ID.BuffID.Burning)) return false;
+            int arrow = 0;
+            for (int i = 54; i < 58 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
+            for (int i = 0; i < 54 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
+            float Rate(float damage, int every) => Math.Max(1f, damage - n.defense * 0.5f) * 60f / Math.Max(1, every);
+            float cut = Rate(p.GetWeaponDamage(sword), sword.useAnimation), shot = Rate(p.GetWeaponDamage(bow) + arrow, bow.useTime);
+            if (sword.useStyle == ItemUseStyleID.Swing) reach = Math.Max(40f, sword.width * sword.scale * p.GetAdjustedItemScale(sword) / Math.Max(0.01f, sword.scale) + 14f);
+            // A swing hits everything in front, and knocks it back.
+            int close = 0;
+            foreach (NPC o in Main.ActiveNPCs) if (!o.friendly && o.damage > 0 && !o.dontTakeDamage && Vector2.Distance(o.Center, p.Center) - o.width * 0.5f < reach) close++;
+            return cut * Math.Max(1, close) > shot * 1.15f;
+        }
+
         /// <summary>Where to point so the arrow and the target arrive together. Arrows fly flat for 15 ticks, then drop.</summary>
         static Vector2 Lead(Player p, NPC n, Item bow)
         {
             float speed = bow.shootSpeed + 3f;
             Vector2 aim = n.Center;
+            if (Tune.Aim > 0f && !n.boss && n.aiStyle != NPCAIStyleID.Worm)
+            {
+                // Play it forward the way it moves, until an arrow would have caught up with it.
+                Threat e = Of(n);
+                for (int t = 1; t <= 70; t++)
+                {
+                    Advance(ref e, p.Center, p.Bottom.Y);
+                    aim = e.Pos + new Vector2(e.W, e.H) * 0.5f;
+                    if (Vector2.Distance(aim, p.Center) <= speed * t) { float f = Math.Max(0f, t - 15f); return aim - new Vector2(0f, 0.05f * f * f); }
+                }
+                aim = n.Center;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float t = Vector2.Distance(aim, p.Center) / speed;

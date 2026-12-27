@@ -85,7 +85,7 @@ namespace TerraBot.Core
             Finished = false;
             penalties.Clear();
             unbreakable.Clear();
-            emptyPlans = 0;
+            emptyPlans = 0; Pacing = 0; stale.Clear(); starts.Clear();
             Forget();
             BotLog.Write($"goal set: {Describe(goal)}");
         }
@@ -112,13 +112,23 @@ namespace TerraBot.Core
         /// </summary>
         public void Rejoin(int skip = 0)
         {
-            if (Goal == null || Steps.Count - Index - skip < 4) { Forget(); return; }
+            if (Goal == null) { Forget(); return; }
+            if (Tune.Hold > 0f && skip == 0)
+            {
+                // Interrupted again before it was back on the path: what it was heading for is still the same.
+                if (Steps.Count == 0 && (oldTail ?? held) is { } keep) { bool r = oldReaches; Forget(); oldTail = held = keep; oldReaches = r; return; }
+                // Dodged, and still next to the path: just carry on from there.
+                Player p = Main.LocalPlayer; Spot here = Where(p);
+                for (int k = Math.Min(Steps.Count - 1, Index + 8); k >= Math.Max(0, Index - 3); k--)
+                    if (Grounded(p) && Close(here, Steps[k].From) && Steps[k].Kind is not Move.Jump) { Index = k; stepTicks = idleTicks = offTicks = runUp = 0; jumping = landed = false; return; }
+            }
+            if (Steps.Count - Index - skip < 4) { Forget(); return; }
             var tail = Steps.GetRange(Index + skip, Steps.Count - Index - skip);
             bool reaches = pathReachesGoal;
             Forget();
-            oldTail = tail; oldReaches = reaches;
+            oldTail = held = tail; oldReaches = reaches;
         }
-        List<PathStep> oldTail;
+        List<PathStep> oldTail, held;   // held: what the search for the way back is about
         bool oldReaches;
         RejoinGoal rejoin;
 
@@ -146,8 +156,8 @@ namespace TerraBot.Core
 
             Spot here = Where(p);
             CollectPlan(p, here);
-            bool noAir = Grid.HeadUnder(here.X, here.Y);
-            if (Goal is not AirGoal && noAir && p.breath < p.breathMax * 0.75f)
+            bool noAir = Grid.HeadUnder(p);
+            if (Goal is not AirGoal && noAir && NeedsAir(p))
             {
                 if (Goal is not RestockGoal) mainGoal = Goal;
                 Goal = new AirGoal();
@@ -204,6 +214,30 @@ namespace TerraBot.Core
             return io;
         }
 
+        /// <summary>What the rest of the plan is supposed to take, in ticks, and whether it gets there.</summary>
+        public float Left() { float t = 0f; for (int k = Index; k < Steps.Count; k++) t += Steps[k].Cost; return t; }
+        public bool Reaches => pathReachesGoal;
+        /// <summary>Ticks until the path it is on gets the head out of the water. Very many if it doesn't.</summary>
+        public int DryIn()
+        {
+            float t = 0f;
+            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Cost; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
+            return 99999;
+        }
+        int blind;
+        /// <summary>Air left, in ticks: one breath every seven.</summary>
+        public static int AirLeft(Player p) => p.breath * 7;
+        /// <summary>Time to look for air? Not while the way ahead comes out in time.</summary>
+        public bool NeedsAir(Player p)
+        {
+            if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
+            if (p.breath >= p.breathMax * 0.75f) return false;
+            int dry = DryIn();
+            if (dry > 9999) return ++blind > 45;   // no path for a moment, or one that stays under
+            blind = 0;
+            return dry * 1.3f + 150f > AirLeft(p);
+        }
+
         // ---- planning ----
 
         void StartPlan(Player p, Spot from, bool append)
@@ -215,8 +249,9 @@ namespace TerraBot.Core
                 Pick = pick < 0 ? 0 : p.inventory[pick].pick,
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),
+                Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
-                MaxNodes = 14000 << (Want is BankGoal ? 0 : Math.Min(emptyPlans, 2)),
+                MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
                 Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(),
@@ -234,6 +269,10 @@ namespace TerraBot.Core
             else planning = Task.Run(() => new PathFinder(rq).Find());
         }
 
+        /// <summary>How often a plan has led back to where it came from since the last one that got somewhere.</summary>
+        public int Pacing { get; private set; }
+        readonly List<(Spot At, uint When)> starts = new(); readonly List<Spot> stale = new();
+
         void CollectPlan(Player p, Spot here)
         {
             if (planning == null || !planning.IsCompleted) return;
@@ -248,7 +287,7 @@ namespace TerraBot.Core
             if (rejoin != null)
             {
                 var tail = oldTail; var goal = rejoin; bool reaches = oldReaches;
-                rejoin = null; oldTail = null;
+                rejoin = null; oldTail = held = null;
                 if (r.ReachesGoal && tail != null && goal.Steps.TryGetValue(r.End, out int at))
                 {
                     Steps = r.Steps; Steps.AddRange(tail.GetRange(at + 1, tail.Count - at - 1));
@@ -268,6 +307,14 @@ namespace TerraBot.Core
                 return;
             }
             emptyPlans = gains ? 0 : emptyPlans + 1;
+            // Back to where it just came from: pacing. Those places don't count as progress any more.
+            if (!r.ReachesGoal && !planAppends && Tune.Hold > 0f)
+            {
+                starts.RemoveAll(q => Main.GameUpdateCount - q.When > 1800);
+                if (starts.Exists(q => Math.Abs(q.At.X - r.End.X) + Math.Abs(q.At.Y - r.End.Y) < 5)) { Pacing++; if (stale.Count < 24) { stale.Add(r.End); stale.Add(planStart); } }
+                starts.Add((planStart, Main.GameUpdateCount));
+            }
+            else if (r.ReachesGoal) { Pacing = 0; stale.Clear(); starts.Clear(); }
             if (planAppends && Steps.Count > 0 && Steps[^1].To.Equals(planStart)) Steps.AddRange(r.Steps);
             else { Steps = r.Steps; Index = 0; stepTicks = 0; jumping = false; }
             pathReachesGoal = r.ReachesGoal;
@@ -373,6 +420,9 @@ namespace TerraBot.Core
                     DoJump(p, s, ref io, ground);
                     break;
             }
+
+            // Standing on the water itself: down is the only way in.
+            if (ground && (p.waterWalk || p.waterWalk2) && s.Kind is Move.Fall or Move.Drop or Move.DigDown && ground && s.To.Y > here.Y && !Grid.Support(here.X, here.Y + 1) && !Grid.Support(here.X + 1, here.Y + 1) && (Grid.Wet(here.X, here.Y + 1) || Grid.Wet(here.X + 1, here.Y + 1)) && !Grid.BadLiquid(here.X, here.Y + 1) && !Grid.BadLiquid(here.X + 1, here.Y + 1)) io.Down = true;
 
             if (s.Kind != Move.Jump || !jumping) Work(p, s, ref io);
         }

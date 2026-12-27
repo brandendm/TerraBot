@@ -548,7 +548,7 @@ namespace TerraBot.Core
         // have both passed, this job never targets hellstone or descends into hell.
         enum MoltenPhase { Home, Shop, Obsidian, Hellstone, Forge }
         MoltenPhase moltenPhase;
-        int moltenDeaths, moltenObsidian = -1, moltenShopBought, moltenHealBought, moltenRecall,
+        int moltenDeaths = -1, moltenObsidian = -1, moltenShopBought, moltenHealBought, moltenRecall,
             moltenVisit, moltenTradeAt, moltenScanAt, moltenFuseSlotCount, moltenGoalAge, moltenFundUntil;
         uint moltenFuseUntil;
         Point? moltenDeposit, moltenLaunch, moltenObsidianSource, moltenDrop;
@@ -916,6 +916,9 @@ namespace TerraBot.Core
                 moltenObsidian=currentObs;
             }
             int deaths=p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            // Full games carry pre-Wall deaths in the Runner counter. They
+            // are not deaths of this expedition.
+            if(moltenDeaths<0)moltenDeaths=deaths;
             if(deaths!=moltenDeaths)
             {
                 moltenDeaths=deaths;moltenFuseUntil=0;moltenRetreatForHealth=true;

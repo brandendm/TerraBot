@@ -18,6 +18,10 @@ namespace TerraBot.Core
         public static float Stand = 0f, StandSeconds = 12f;
         /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
         public static float Swing = 0f;
+        /// <summary>1 swings the sword up close when that does clearly more damage than the bow. Off: 27 more deaths out of 342 with it.</summary>
+        public static float Blade = 0f;
+        /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks. Off: it ended up building its way up more often.</summary>
+        public static float Breath = 0f;
         /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
         public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
         /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>
@@ -35,6 +39,28 @@ namespace TerraBot.Core
         public static float Hop = 1f;
         /// <summary>1 goes back down to hell the way it went before.</summary>
         public static float Trail = 1f;
+        /// <summary>1 looks over the land roughly before planning a long trip, and how firmly it then goes by that.</summary>
+        public static float Flow = 1f, FlowGreed = 1.3f;
+        /// <summary>1 keeps to its path through a dodge, and notices when it is pacing up and down.</summary>
+        public static float Hold = 1f;
+        /// <summary>1 knows how worms, bats and slimes move, 0 guesses the same for all.</summary>
+        public static float Models = 1f;
+        /// <summary>How many ticks ahead a dodge is weighed, and how long it sticks to one.</summary>
+        public static float Look = 100f, Commit = 9f;
+        /// <summary>Seconds of walking and digging a bit of ore or a pot is worth. 0 finds out the hard way.</summary>
+        public static float Weigh = 9f;
+        /// <summary>1 doesn't wall itself in with a worm around. 1 keeps shooting while it gets off hot ground, and walks away from whatever is there.</summary>
+        public static float Open = 1f, HotFight = 1f;
+        /// <summary>1 keeps the bow at point blank. 1 aims by the way the target moves. Range at which it stops digging to shoot. How much a point of life makes a target less attractive.</summary>
+        public static float Point = 1f, Aim = 1f, Hands = 190f, Weak = 0.5f;
+        /// <summary>1 weighs dodges of two moves in a row as well.</summary>
+        public static float Plans = 1f;
+        /// <summary>Extra cost of a step through a spider nest. 1 doesn't try to dodge while stuck in cobweb.</summary>
+        public static float Nest = 45f, Web = 1f;
+        /// <summary>1 digs itself out of sand first. 1 sticks to one way off hot ground (off: it changes nothing).</summary>
+        public static float Sand = 1f, Steady = 0f;
+        /// <summary>Part of its life below which it drinks a potion.</summary>
+        public static float Drink = 0.5f;
         public static float Leg = 200f;
         /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
         public static float HellBox = 0f;
