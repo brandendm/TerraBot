@@ -82,7 +82,7 @@ namespace TerraBot.Core
                 if (!n.dontTakeDamage && d < NearestDistance) { NearestDistance = d; Nearest = n; }
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
                 bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
-                if (d < (n.boss ? 620f : 420f) && open)
+                if (d < (n.boss ? 620f : Tune.See) && open)
                     threats.Add(Of(n));
             }
             foreach (Projectile q in Main.ActiveProjectiles)
@@ -110,19 +110,19 @@ namespace TerraBot.Core
                 io.Dir = heldDir; io.Jump = jumpAge < heldJump; io.Down = false;
                 return true;
             }
-            nerve = Math.Max(0f, nerve - 0.04f);
+            nerve = Math.Max(0f, nerve - Tune.Calm);
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
             if (boss) nerve = 0f;   // no getting used to a boss
             if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < Tune.JudgeCare
                 : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
 
-            float best = asPlanned - (boss ? 1f : 3f); int bd = 0, bj = -1;
+            float best = asPlanned - (boss ? 1f : Tune.Gain); int bd = 0, bj = -1;
             bool ground = p.velocity.Y == 0f && p.releaseJump;
             for (int d = -1; d <= 1; d++)
                 foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
                 {
-                    float r = Risk(p, stats, d, j, heading);
+                    float r = Risk(p, stats, d, j, heading) + (boss || j == 0 ? 0f : Tune.Leap);
                     if (r < best) { best = r; bd = d; bj = j; }
                 }
             // Against a charge, the right jump is often one that starts a moment from now.
@@ -134,10 +134,11 @@ namespace TerraBot.Core
                         if (r < best) { best = r; bd = d; bj = 0; }
                     }
             // One move is rarely the whole answer: over it and then back, wait and then jump. Only the first part is done, then it looks again.
-            if (Tune.Plans > 0f && best > 4f)
+            float ask = boss ? 4f : Tune.PlanAt;
+            if (Tune.Plans > 0f && best > ask)
             {
                 long stop = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
-                for (int d = -1; d <= 1 && best > 4f; d++)
+                for (int d = -1; d <= 1 && best > ask; d++)
                     foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
                         for (int turn = 14; turn <= 34; turn += 20)
                             for (int e = -1; e <= 1; e++)
@@ -275,7 +276,7 @@ namespace TerraBot.Core
                 if (!trapped && t % 3 == 0)
                 {
                     int fy = (int)((g.Bottom - 2f) / 16f), fl = (int)(g.Pos.X / 16f), fr = (int)((g.Pos.X + Ghost.W) / 16f);
-                    if (Grid.InBounds(fl, fy) && (Grid.Hurts(fl, fy) || Grid.Hurts(fr, fy))) { trapped = true; risk += 45f; }   // pressure plates, thorns
+                    if (Grid.InBounds(fl, fy) && (Grid.Hurts(fl, fy) || Grid.Hurts(fr, fy))) { trapped = true; risk += Tune.Thorns; }   // pressure plates, thorns
                 }
                 for (int i = 0; i < sim.Count; i++)
                 {
@@ -284,7 +285,7 @@ namespace TerraBot.Core
                     sim[i] = e;
                     if (t >= safeUntil && e.Pos.X < g.Pos.X + Ghost.W + 3f && e.Pos.X + e.W > g.Pos.X - 3f && e.Pos.Y < g.Pos.Y + Ghost.H + 2f && e.Pos.Y + e.H > g.Pos.Y - 2f)
                     {
-                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (1.3f - t / full);
+                        risk += Math.Max(2f, e.Damage - p.statDefense * 0.5f) * 100f / Math.Max(20f, p.statLife) * (boss ? 1.3f - t / full : 0.8f + Tune.Soon * (0.5f - t / full));
                         safeUntil = t + 40;
                     }
                 }
@@ -294,19 +295,19 @@ namespace TerraBot.Core
             if (judge) { outlook = Judge.Of(p, g, sim, risk * p.statLife / 100f); risk += outlook * 100f * Tune.Judge; }
             // Don't dodge into something worse.
             float fell = (g.Pos.Y - startY) / 16f;
-            if (fell > 12f || (g.Vel.Y > 7f)) risk += 70f;
+            if (fell > 12f || (g.Vel.Y > 7f)) risk += Tune.Plunge;
             int cx = (int)(g.Pos.X + 10f) / 16, cy = (int)(g.Bottom - 4f) / 16;
             // Still in the air at the end of it: what is down there? Look until there is ground.
             for (int k = 0; k < (g.Vel.Y == 0f ? 4 : 45); k++)
             {
                 if (!Grid.InBounds(cx, cy + k) || k > 0 && Grid.Support(cx, cy + k) && Grid.Support(cx + 1, cy + k)) break;
-                if (Grid.BadLiquid(cx, cy + k) || Grid.BadLiquid(cx + 1, cy + k)) { risk += 120f; break; }
+                if (Grid.BadLiquid(cx, cy + k) || Grid.BadLiquid(cx + 1, cy + k)) { risk += Tune.Burn; break; }
             }
-            if (Grid.HeadUnder((int)Math.Round((g.Pos.X - 6f) / 16f), cy)) risk += 8f;
-            return risk - (g.Pos.X - p.position.X) * heading * 0.012f;
+            if (Grid.HeadUnder((int)Math.Round((g.Pos.X - 6f) / 16f), cy)) risk += Tune.Head;
+            return risk - (g.Pos.X - p.position.X) * heading * (boss ? 0.012f : Tune.Press);
         }
 
-        NPC foe; int foeLife, foeTicks;
+        NPC foe, aimed; int foeLife, foeTicks;
         /// <summary>Worth stopping for: close, in plain sight, and getting hurt by what we throw at it.</summary>
         public bool Engaged(Player p)
         {
@@ -337,9 +338,10 @@ namespace TerraBot.Core
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
-                float score = d + n.life * Tune.Weak;
+                float score = d + n.life * Tune.Weak - (n.boss ? 0f : n.damage * Tune.Fierce + (n == aimed ? Tune.Stick : 0f));
                 if (score < best) { best = score; target = n; }
             }
+            aimed = target;
             if (target == null) return false;
 
             float gap = Vector2.Distance(target.Center, p.Center) - target.width * 0.5f;

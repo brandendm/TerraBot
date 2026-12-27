@@ -67,6 +67,12 @@ namespace TerraBot.Core
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
         /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
         public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.7f, Explore = 0f, Gen = 1f;
+        /// <summary>In a fight: how fast it calms down, how much better a dodge has to be, when it thinks two moves ahead, what a jump costs, from how far it sees them coming.</summary>
+        public static float Calm = 0.04f, Gain = 3f, PlanAt = 4f, Leap = 0f, See = 420f;
+        /// <summary>How bad: thorns, a long fall, ending up in lava, head under water. How much more a hit counts the sooner it comes, and what getting along is worth.</summary>
+        public static float Thorns = 45f, Plunge = 70f, Burn = 120f, Head = 8f, Soon = 1f, Press = 0.012f;
+        /// <summary>Which one it shoots: more for one that hits hard, and more for the one it is shooting at already.</summary>
+        public static float Fierce = 0f, Stick = 0f;
         /// <summary>1 looks where it is going to come down on the bridge.</summary>
         public static float Holes = 0f;
         /// <summary>How fast and how far down before a fall counts as one.</summary>

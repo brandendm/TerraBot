@@ -242,6 +242,7 @@ namespace TerraBot
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
             if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
+            if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
             if (a[0] == "act1")
             {
                 // Everything earned from scratch except the summoning item, which takes an altar it can't look for yet.
