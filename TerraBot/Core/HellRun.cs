@@ -82,7 +82,8 @@ namespace TerraBot.Core
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
-        public Runner Legs => shop?.Legs ?? wood?.Legs ?? fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? legs;
+        public Runner Legs => shop?.Legs ?? wood?.Legs ?? fetch?.Legs ?? Building?.Legs ?? Fight?.Legs ?? (snatch.Busy ? snatch.Legs : legs);
+        readonly Snatch snatch = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "heading for the underworld";
         int ticks, column = -1, tries, deaths, resumes, resting, hunted, walk, moves, lastSay, quarry, tunnel, noQuarry, quarryHad, quarryGain;
@@ -214,6 +215,14 @@ namespace TerraBot.Core
             if (!p.dead) { lastX = InHell(p) ? here.X : 0; lastAt = new Point(here.X, here.Y); }
             if (!p.dead) { if (!InHell(p)) { trail.Record(here); below = false; } else if (!below) { below = true; arrivedAt = ticks; trail.Close(true); } }
             Restless(p, here);
+
+            // A life crystal along the way down is worth a few seconds.
+            if (!InHell(p) && fetch == null && Fight == null && shop == null && wood == null)
+            {
+                bool was = snatch.Busy; var grab = new Inputs();
+                if (snatch.Tick(p, stats, sync, ref grab)) { if (snatch.Busy) legs.Forget(); Doing = snatch.Doing; return grab; }
+                if (was) legs.Forget();
+            }
 
             if (Building != null && Building.Length > 30 && p.GetModPlayer<BotPlayer>().Runner.Deaths > deaths && resumes < 6)
             {
