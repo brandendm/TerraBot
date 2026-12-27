@@ -429,9 +429,9 @@ namespace TerraBot
                 }
             }
             else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
-            if(a[0]=="from" && a.Length>3 && a[3] is "molten" or "molten-real")
+            if(a[0]=="from" && a.Length>3 && a[3] is "molten" or "molten-real" or "molten-hell-real")
             {
-                if(a[3]=="molten-real")
+                if(a[3]!="molten")
                 {
                     if(!Main.hardMode || Pack.Count(p,i=>i.type==ItemID.Pwnhammer)==0)
                         throw new Exception("molten-real requires a real post-Wall checkpoint with an earned Pwnhammer");
@@ -449,10 +449,25 @@ namespace TerraBot
                 bp.Gear=null;
                 var route=new Hardmode();
                 typeof(Hardmode).GetProperty(nameof(Hardmode.Current)).SetValue(route,Hardmode.Stage.Molten);
+                bool hellOnly=a[3]=="molten-hell-real";
+                if(hellOnly)
+                {
+                    // run.sh extracts these immutable snapshots only from a
+                    // recorded MOLTEN_GATE. Restore the phase and accomplished
+                    // shop bookkeeping, not a single item, NPC, or tile.
+                    if(!a[2].EndsWith("-obsidian")||Pack.Count(p,i=>i.type==ItemID.Obsidian)<20||
+                        Pack.Count(p,i=>i.type==ItemID.Dynamite)<5)
+                        throw new Exception("molten-hell-real requires an earned obsidian-complete checkpoint");
+                    FieldInfo phase=F(route,"moltenPhase");
+                    phase.SetValue(route,Enum.Parse(phase.FieldType,"Hellstone"));
+                    F(route,"moltenShopBought").SetValue(route,30);
+                    F(route,"moltenHealBought").SetValue(route,1);
+                    Console.WriteLine($"RESULT HELL_FIXTURE {a[2]} obsidian={Pack.Count(p,i=>i.type==ItemID.Obsidian)} dynamite={Pack.Count(p,i=>i.type==ItemID.Dynamite)} hp={p.statLife} pick={p.inventory[Pack.BestPick(p)].pick}");
+                }
                 bp.Job=route; Runner.ThinkTicks=1f/2600f;
                 var clock=Stopwatch.StartNew();
                 int frames=0,start=errs,respawns=0,deadTicks=0;
-                bool wasDead=p.dead,gateSaved=false;
+                bool wasDead=p.dead,gateSaved=hellOnly;
                 string jobLabel=Environment.GetEnvironmentVariable("TB_JOB")??(a[2]+"-"+rep);
                 MoltenMeter.Active=true; MoltenMeter.Used=0;
                 bool won()=>Pack.Count(p,i=>i.type==ItemID.MoltenPickaxe)>0;

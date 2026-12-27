@@ -724,6 +724,19 @@ namespace TerraBot.Core
         Point? moltenDeposit, moltenLaunch, moltenObsidianSource, moltenDrop;
         bool moltenShot, moltenRetreatForHealth;
         readonly Dictionary<Point,int> moltenAvoid = new();
+        // Only observed cells are used. A lane is cut with the carried pick,
+        // then the bot walks back to a real solid roof before using dynamite.
+        sealed class HellTunnel
+        {
+            public Point Ore, Launch, Face, Cursor;
+            public int Dir, Phase, Age;
+            public Point? PendingPlace;
+            public readonly HashSet<Point> Placed = new();
+            public int OreBefore, LastOre, LastDrops;
+            public Vector2? LastBlast;
+        }
+        HellTunnel hellTunnel;
+        int hellOreLogged=-1;
         // A known, actually visited obsidian site survives every return to town.
         Point? obsidianSite, obsidianFrontier, fluidTarget, fluidStand;
         bool obsidianResume;
@@ -741,7 +754,7 @@ namespace TerraBot.Core
             {
                 if(Current==Stage.Hammer&&wallClearUntil!=0)return false;
                 if(Current!=Stage.Molten)return true;
-                if(moltenFuseUntil!=0)return false;
+                if(moltenFuseUntil!=0||hellTunnel!=null)return false;
                 Player p=Main.LocalPlayer;
                 // During a real recall retreat, hiding in a box delays the
                 // exit and has killed the bot against phasing enemies.
@@ -760,7 +773,7 @@ namespace TerraBot.Core
         {
             if(moltenPhase!=phase)BotLog.Write($"molten route {moltenPhase} -> {phase} at {ActiveTicks/60.0:0}s",true);
             moltenPhase=phase; moltenVisit=ActiveTicks; moltenRecall=0; moltenTradeAt=0; moltenFundUntil=0;
-            moltenDeposit=null; moltenLaunch=null; moltenDrop=null; moltenScanAt=0; moltenGoalAge=0;
+            moltenDeposit=null; moltenLaunch=null; moltenDrop=null; moltenScanAt=0; moltenGoalAge=0; hellTunnel=null;
             fluidTarget=null;fluidStand=null;fluidAge=0;fluidBefore=-1;fluidSettle=0;fluidVerify=null;
             if(phase==MoltenPhase.Shop){prepTicks=0;ammoShopTicks=0;}
             if(phase==MoltenPhase.Obsidian){obsidianResume=obsidianSite!=null;obsidianResumeTicks=0;}
@@ -1102,7 +1115,7 @@ namespace TerraBot.Core
         void MoltenReject()
         {
             if(moltenDeposit is Point q)moltenAvoid[q]=ActiveTicks+3600;
-            moltenDeposit=null;moltenLaunch=null;moltenScanAt=ActiveTicks+15;moltenGoalAge=0;Legs.Forget();
+            moltenDeposit=null;moltenLaunch=null;hellTunnel=null;moltenScanAt=ActiveTicks+15;moltenGoalAge=0;Legs.Forget();
         }
         Point? MoltenLaunchPoint(Player p,Point ore,bool hell)
         {
@@ -1290,6 +1303,236 @@ namespace TerraBot.Core
             return false;
         }
 
+        // A dry three-cell-high bore, supported along its entire length.
+        // No tile is excavated if its neighbours could release lava or it is
+        // itself hot. Empty floor cells are only filled with real carried blocks.
+        bool HellLaneCell(Player p,int x,int y,int power,out int digs,out int gaps)
+        {
+            digs=0;gaps=0;
+            if(!MoltenDry(p,new Point(x,y-1),2)||!InView(p,new Point(x,y+1))||
+                Grid.Hurts(x,y+1)||Main.tile[x,y+1].LiquidAmount!=0)return false;
+            if(!Grid.Solid(x,y+1))
+            {
+                if(Main.tile[x,y+1].HasTile)return false;
+                gaps++;
+            }
+            for(int yy=y-2;yy<=y;yy++)
+            {
+                if(Grid.Hurts(x,yy))return false;
+                if(!Grid.Blocks(x,yy))continue;
+                if(Grid.DigTicks(x,yy,power,15)<=0)return false;
+                digs++;
+            }
+            return true;
+        }
+        int HellVein(Player p,Point at)
+        {
+            int n=0;
+            for(int x=at.X-6;x<=at.X+6;x++)
+                for(int y=at.Y-6;y<=at.Y+6;y++)
+                {
+                    Point q=new(x,y);
+                    if(InView(p,q)&&TileIs(q,TileID.Hellstone))n++;
+                }
+            return n;
+        }
+        HellTunnel PlanHellTunnel(Player p,Point ore)
+        {
+            Spot h=Runner.Where(p);
+            int power=PickPower(p), filler=Pack.FillerCount(p);
+            if(power<=0)return null;
+            float best=float.MaxValue;HellTunnel plan=null;
+            foreach(int dir in new[]{-1,1})
+                for(int dist=13;dist<=16;dist++)
+                    for(int off=-1;off<=2;off++)
+                    {
+                        int y=ore.Y+off;
+                        int launch=ore.X-dir*dist-(dir<0?1:0);
+                        int face=ore.X-dir*5-(dir<0?1:0);
+                        Point q=new(launch,y);
+                        if(!MoltenDry(p,new Point(launch,y-1),3)||
+                            !Grid.Solid(launch,y+1)||!Grid.Solid(launch+1,y+1))continue;
+                        int digs=0,gaps=0;bool okay=true;
+                        for(int x=Math.Min(launch,face);x<=Math.Max(launch,face)+1;x++)
+                        {
+                            if(!HellLaneCell(p,x,y,power,out int d,out int g)){okay=false;break;}
+                            digs+=d;gaps+=g;
+                        }
+                        if(!okay||gaps>Math.Min(3,filler))continue;
+                        int roofs=(Grid.Solid(launch,y-3)?0:1)+(Grid.Solid(launch+1,y-3)?0:1);
+                        int back=dir>0?launch-1:launch+2;
+                        if(roofs>0&&(!MoltenDry(p,new Point(back,y-1),3)||filler<gaps+roofs+4||
+                            !Grid.Solid(back,y+1)||Grid.Hurts(back,y+1)))continue;
+                        // Don't excavate beneath a hot roof, and don't stand on ore.
+                        if(Grid.Hurts(launch,y-3)||Grid.Hurts(launch+1,y-3))continue;
+                        float cost=Math.Abs(h.X-launch)+2*Math.Abs(h.Y-y)+digs*1.8f+gaps*10+roofs*5;
+                        if(cost>=best)continue;
+                        best=cost;plan=new HellTunnel{Ore=ore,Launch=q,Face=new Point(face,y),Cursor=q,Dir=dir};
+                    }
+            return plan;
+        }
+        Inputs HellWalk(Player p,Point at)
+        {
+            if(Legs.Want is not SpotGoal g||g.Target.X!=at.X||g.Target.Y!=at.Y||Legs.Finished)
+                Legs.Begin(new SpotGoal(at.X,at.Y,0));
+            return Legs.Tick(p);
+        }
+        bool HellAt(Player p,Point at)
+        {
+            Spot h=Runner.Where(p);
+            return h.X==at.X&&h.Y==at.Y&&p.velocity.Y==0f&&Math.Abs(p.position.X-Steer.ColumnX(at.X))<3;
+        }
+        Inputs HellStep(Player p,int x)=>new Inputs{Dir=Steer.To(p.position.X,p.velocity.X,Steer.ColumnX(x),Legs.Stats.Slow)};
+        Inputs HellFail(string reason)
+        {
+            BotLog.Write($"molten hell tunnel rejected {hellTunnel?.Ore}: {reason}",true);
+            MoltenReject();return default;
+        }
+        Inputs HellPlace(Player p,HellTunnel t,Point q)
+        {
+            if(!InView(p,q)||!Reach(p,q)||Main.tile[q.X,q.Y].HasTile||Main.tile[q.X,q.Y].LiquidAmount!=0)
+                return HellFail("cannot place dry support");
+            if(Pack.FillerSlot(p)<0)return HellFail("out of carried blocks");
+            if(Pack.Hold(p,Pack.FillerSlot(p)))
+            {
+                t.PendingPlace=q;return new Inputs{Use=true,Aim=Center(q)};
+            }
+            return default;
+        }
+        Inputs MoltenHellstone(Player p,int required)
+        {
+            Spot h=Runner.Where(p);
+            if(hellTunnel==null)
+            {
+                if(ActiveTicks>=hellSurveyAt)
+                {
+                    hellSurveyAt=ActiveTicks+900;int seen=0,dry=0;
+                    for(int x=Math.Max(46,h.X-45);x<=Math.Min(Main.maxTilesX-47,h.X+45);x++)
+                        for(int y=Math.Max(46,h.Y-27);y<=Math.Min(Main.maxTilesY-47,h.Y+27);y++)
+                        {
+                            Point q=new(x,y);
+                            if(!Visible(p,q)||!TileIs(q,TileID.Hellstone))continue;
+                            seen++;if(MoltenDry(p,q,3))dry++;
+                        }
+                    BotLog.Write($"molten hellstone survey at {h}: visible={seen} dry={dry}",true);
+                }
+                if(ActiveTicks>=moltenScanAt)
+                {
+                    moltenScanAt=ActiveTicks+30;
+                    Point? ore=Find(p,(q,t)=>t.TileType==TileID.Hellstone&&MoltenDry(p,q,3)&&
+                        (!moltenAvoid.TryGetValue(q,out int until)||until<=ActiveTicks));
+                    if(ore is Point at)
+                    {
+                        hellTunnel=PlanHellTunnel(p,at);
+                        if(hellTunnel==null)
+                        {
+                            moltenAvoid[at]=ActiveTicks+1800;
+                            BotLog.Write($"molten no dry bore for hellstone {at}",true);
+                        }
+                        else
+                        {
+                            moltenDeposit=at;Legs.Forget();
+                            BotLog.Write($"molten hell tunnel planned ore={at} launch={hellTunnel.Launch} face={hellTunnel.Face} vein={HellVein(p,at)}",true);
+                        }
+                    }
+                }
+                if(hellTunnel==null)return Explore(p,Main.UnderworldLayer+20);
+            }
+            HellTunnel t=hellTunnel;
+            if(++t.Age>60*90)return HellFail("90s excavation deadline");
+            if(!InView(p,t.Ore)||!TileIs(t.Ore,TileID.Hellstone)||!MoltenDry(p,t.Ore,3))
+                return HellFail("ore moved out of view or became wet");
+            if(t.PendingPlace is Point placed&&Grid.Solid(placed.X,placed.Y))
+            {
+                t.Placed.Add(placed);t.PendingPlace=null;
+            }
+            int y=t.Launch.Y;
+            if(t.Phase==0)
+            {
+                Doing=$"molten: approaching dry tunnel launch {t.Launch}";
+                if(!HellAt(p,t.Launch))
+                {
+                    if(h.X==t.Launch.X&&h.Y==y&&p.velocity.Y==0)return HellStep(p,t.Launch.X);
+                    return HellWalk(p,t.Launch);
+                }
+                Legs.Forget();t.Phase=1;
+            }
+            if(t.Phase==1)
+            {
+                Doing=$"molten: boring covered ash corridor {h} -> {t.Face}";
+                if(h.Y!=y||p.velocity.Y!=0||t.Dir*(h.X-t.Launch.X)<0||t.Dir*(h.X-t.Face.X)>0)
+                    return HellWalk(p,t.Cursor);
+                if(HellAt(p,t.Face)){t.Phase=2;Legs.Forget();}
+                else
+                {
+                    if(!HellAt(p,t.Cursor))return HellStep(p,t.Cursor.X);
+                    int next=t.Cursor.X+t.Dir, lead=t.Dir>0?next+1:next;
+                    if(!HellLaneCell(p,lead,y,PickPower(p),out _,out _))return HellFail("bore no longer dry or mineable");
+                    if(!Grid.Solid(lead,y+1))return HellPlace(p,t,new Point(lead,y+1));
+                    for(int yy=y-2;yy<=y;yy++)
+                    {
+                        Point q=new(lead,yy);
+                        if(!Grid.Blocks(lead,yy))continue;
+                        if(!Reach(p,q))return HellFail("bore block out of reach");
+                        if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(q)};
+                        return default;
+                    }
+                    t.Cursor=new Point(next,y);
+                    return HellStep(p,next);
+                }
+            }
+            if(t.Phase==2)
+            {
+                Doing=$"molten: backing down cleared corridor to {t.Launch}";
+                if(!HellAt(p,t.Launch))
+                {
+                    if(h.Y==y&&p.velocity.Y==0&&t.Dir*(h.X-t.Launch.X)>=0&&t.Dir*(h.X-t.Face.X)<=0)
+                        return HellStep(p,t.Launch.X);
+                    return HellWalk(p,t.Launch);
+                }
+                Legs.Forget();t.Phase=3;
+                BotLog.Write($"molten hell tunnel bored; sheltering at {t.Launch}",true);
+            }
+            Doing=$"molten: closing launch roof {t.Launch}";
+            int back=t.Dir>0?t.Launch.X-1:t.Launch.X+2;
+            if(!MoltenDry(p,new Point(h.X,h.Y-1),3))return HellFail("launch wetted");
+            if(!HellAt(p,t.Launch))return HellWalk(p,t.Launch);
+            for(int x=t.Launch.X;x<=t.Launch.X+1;x++)
+            {
+                if(Grid.Solid(x,y-3))continue;
+                Point q=new(x,y-3);
+                if(Grid.Solid(x-1,y-3)||Grid.Solid(x+1,y-3)||Grid.Solid(x,y-4))
+                    return HellPlace(p,t,q);
+                // Build a dry scaffold against the rear, then take down only
+                // its own lower blocks so the retreat is not sealed.
+                for(int yy=y;yy>=y-3;yy--)
+                    if(!Grid.Solid(back,yy))return HellPlace(p,t,new Point(back,yy));
+                return HellFail("roof has no safe anchor");
+            }
+            for(int yy=y-2;yy<=y;yy++)
+            {
+                Point q=new(back,yy);
+                if(!t.Placed.Contains(q)||!Grid.Blocks(q.X,q.Y))continue;
+                if(!Reach(p,q)||Grid.DigTicks(q.X,q.Y,PickPower(p),15)<=0)return HellFail("scaffold cannot reopen");
+                if(Pack.Hold(p,Pack.BestPick(p)))return new Inputs{Use=true,Aim=Center(q)};
+                return default;
+            }
+            if(!MoltenCovered(p,h))return HellFail("roof or floor not solid");
+            float range=Vector2.Distance(p.Center,Center(t.Ore));
+            Vector2 toward=Center(t.Ore)-p.Center;
+            toward.Normalize();
+            if(range<190||range>285||!Collision.CanHitLine(p.Center,6,6,p.Center+toward*112,6,6))
+                return HellFail($"blocked throw range={range:0}");
+            int slot=Pack.Slot(p,i=>i.type==ItemID.Dynamite);
+            if(slot<0)return HellFail("no regular dynamite");
+            if(!Pack.Hold(p,slot)||!p.releaseUseItem||p.itemAnimation!=0)return default;
+            t.OreBefore=HellVein(p,t.Ore);t.LastOre=t.OreBefore;
+            moltenFuseSlotCount=Sticks(p);moltenShot=false;moltenFuseUntil=Main.GameUpdateCount+360;
+            Doing="molten: throwing dynamite down dry ash corridor";
+            BotLog.Write($"molten hell tunnel throw from {h} at {t.Ore}, range={range:0}px, ore={t.OreBefore}, covered=True",true);
+            return new Inputs{Use=true,Aim=Center(t.Ore)};
+        }
+
         Inputs MoltenMining(Player p,bool hell,int required)
         {
             int item=hell?ItemID.Hellstone:ItemID.Obsidian,tile=hell?TileID.Hellstone:TileID.Obsidian;
@@ -1326,6 +1569,7 @@ namespace TerraBot.Core
                     Legs.Begin(new SpotGoal(x,depth,6));
                 return Legs.Tick(p);
             }
+            if(hell)return MoltenHellstone(p,required);
             // Avoid straying into hell while looking for obsidian.
             if(!hell&&Runner.Where(p).Y>=Main.UnderworldLayer-15)
             {
@@ -1447,6 +1691,12 @@ namespace TerraBot.Core
             int bar=ItemID.HellstoneBar,needed=Math.Max(0,BarCost(ItemID.MoltenPickaxe,bar)-Count(p,bar));
             int ore=needed*OreCost(bar,ItemID.Hellstone),obs=needed*OreCost(bar,ItemID.Obsidian);
             int currentObs=Count(p,ItemID.Obsidian);
+            int currentOre=Count(p,ItemID.Hellstone);
+            if(currentOre!=hellOreLogged)
+            {
+                BotLog.Write($"molten hellstone inventory: {currentOre}/{ore}, delta={currentOre-Math.Max(0,hellOreLogged)}",true);
+                hellOreLogged=currentOre;
+            }
             if(moltenObsidian!=currentObs)
             {
                 BotLog.Write($"molten obsidian: {currentObs}/{obs}, delta={currentObs-Math.Max(0,moltenObsidian)}, source={(moltenObsidian<0?"checkpoint/player bag":moltenObsidianSource?.ToString()??Runner.Where(p).ToString())}",true);
@@ -1471,6 +1721,32 @@ namespace TerraBot.Core
             {
                 if(Sticks(p)<moltenFuseSlotCount&&!moltenShot){moltenShot=true;BotLog.Write("molten dynamite released",true);}
                 Doing="molten: waiting in cover for dynamite blast";
+                if(hellTunnel is HellTunnel tunnel)
+                {
+                    Projectile live=null;
+                    foreach(Projectile q in Main.ActiveProjectiles)
+                        if(q.owner==p.whoAmI&&q.type==ProjectileID.Dynamite&&InView(p,TileAt(q.Center)))
+                        {live=q;tunnel.LastBlast=q.Center;break;}
+                    if(live!=null && Vector2.Distance(p.Center,live.Center)<165 && live.velocity.Length()<2)
+                    {
+                        int dir=p.Center.X<live.Center.X?-1:1;
+                        Spot h=Runner.Where(p);int next=h.X+dir;
+                        if(HellLaneCell(p,next,h.Y,PickPower(p),out int a,out int b)&&a==0&&b==0&&
+                           HellLaneCell(p,next+1,h.Y,PickPower(p),out a,out b)&&a==0&&b==0)
+                            return HellStep(p,next);
+                        int recall=RecallSlot(p);
+                        if(recall>=0&&Pack.Hold(p,recall))
+                            return new Inputs{Use=p.releaseUseItem||p.itemAnimation>0,Aim=p.Center};
+                    }
+                    if(Main.GameUpdateCount<moltenFuseUntil||live!=null)return default;
+                    int remaining=InView(p,tunnel.Ore)?HellVein(p,tunnel.Ore):-1;
+                    int dryDrops=0,wetDrops=0;
+                    foreach(Item i in Main.ActiveItems)
+                        if(i.type==ItemID.Hellstone&&Visible(p,TileAt(i.Center)))
+                        {if(MoltenDry(p,TileAt(i.Center),2))dryDrops+=i.stack;else wetDrops+=i.stack;}
+                    BotLog.Write($"molten hell tunnel blast released={moltenShot} last={tunnel.LastBlast} oreBefore={tunnel.OreBefore} remaining={remaining} dropsDry={dryDrops} dropsWet={wetDrops}",true);
+                    moltenFuseUntil=0;MoltenReject();return default;
+                }
                 if(Main.GameUpdateCount<moltenFuseUntil)
                 {
                     // If an explosive landed near us instead of the intended

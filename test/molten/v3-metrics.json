@@ -1,0 +1,38 @@
+{
+  "molten": {
+    "scheduled": 21,
+    "wall": 0,
+    "entered": 21,
+    "gate": 7,
+    "win": 0,
+    "deaths": 244,
+    "used": 6,
+    "immediate": 0,
+    "any_obsidian": 10,
+    "any_hellstone": 0
+  },
+  "holdout": {
+    "scheduled": 6,
+    "wall": 0,
+    "entered": 6,
+    "gate": 0,
+    "win": 0,
+    "deaths": 75,
+    "used": 0,
+    "immediate": 0,
+    "any_obsidian": 3,
+    "any_hellstone": 0
+  },
+  "live": {
+    "scheduled": 12,
+    "wall": 9,
+    "entered": 4,
+    "gate": 2,
+    "win": 0,
+    "deaths": 23,
+    "used": 0,
+    "immediate": 0,
+    "any_obsidian": 2,
+    "any_hellstone": 0
+  }
+}

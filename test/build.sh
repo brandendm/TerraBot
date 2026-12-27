@@ -39,3 +39,12 @@ if grep -q '|molten-control$' "$HERE/jobs.txt"; then
   dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
   cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/molten-control/TerraBot.tmod"
 fi
+
+
+if grep -q '|molten-control-v3$' "$HERE/jobs.txt"; then
+  cp "$HERE/../TerraBot/Core/Bosses/WallFight.cs" "$S/TerraBot/Core/Bosses/WallFight.cs"
+  cp "$HERE/molten/ControlV3.cs.txt" "$S/TerraBot/Core/Hardmode.cs"
+  mkdir -p "$OUT/mods/molten-control-v3"
+  dotnet build -t:Rebuild -p:ExtraBuildModFlags="-savedirectory $OUT/save -tmlsavedirectory $OUT/save"
+  cp "$OUT/save/Mods/TerraBot.tmod" "$OUT/mods/molten-control-v3/TerraBot.tmod"
+fi

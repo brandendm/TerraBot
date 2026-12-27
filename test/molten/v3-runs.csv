@@ -1,0 +1,40 @@
+name,kind,fixture,wall,entered,gate,win,deaths,obsidian,hellstone,used,immediate,reason,doing
+v3-molten-5702-1,molten,live-5702,,True,False,0,5,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5703-1,molten,live-5703,,True,False,0,4,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5706-1,molten,live-5706,,True,False,0,4,6,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5708-1,molten,live-5708,,True,False,0,2,0,0,0,0,game_time_limit,molten: obsidian 0/20
+v3-molten-5711-1,molten,live-5711,,True,True,0,13,24,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5742-1,molten,live-5742,,True,False,0,27,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5747-1,molten,live-5747,,True,True,0,7,32,0,1,0,game_time_limit,molten: returning through known hell approach {X:1931 Y:845}
+v3-holdout-5710-1,holdout,v2-live-5710,,True,False,0,1,10,0,0,0,game_time_limit,molten: obsidian 10/20
+v3-holdout-5745-1,holdout,v2-live-5745,,True,False,0,21,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5702-2,molten,live-5702,,True,False,0,5,0,0,0,0,game_time_limit,molten: obsidian 0/20
+v3-molten-5703-2,molten,live-5703,,True,False,0,5,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5706-2,molten,live-5706,,True,False,0,13,6,0,0,0,game_time_limit,molten: obsidian 6/20
+v3-molten-5708-2,molten,live-5708,,True,False,0,1,0,0,0,0,game_time_limit,molten: obsidian 0/20
+v3-molten-5711-2,molten,live-5711,,True,False,0,15,0,0,0,0,game_time_limit,"molten: shopping for healing potions (43/30 sticks, 3.47g)"
+v3-molten-5742-2,molten,live-5742,,True,True,0,14,55,0,1,0,game_time_limit,waiting for daylight and healing near town
+v3-molten-5747-2,molten,live-5747,,True,True,0,8,31,0,2,0,game_time_limit,molten: returning through known hell approach {X:1966 Y:968}
+v3-holdout-5710-2,holdout,v2-live-5710,,True,False,0,2,10,0,0,0,game_time_limit,molten: obsidian 10/20
+v3-holdout-5745-2,holdout,v2-live-5745,,True,False,0,24,0,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5702-3,molten,live-5702,,True,False,0,9,0,0,0,0,game_time_limit,molten: returning home to heal
+v3-molten-5703-3,molten,live-5703,,True,False,0,2,0,0,0,0,game_time_limit,molten: returning home to heal
+v3-molten-5706-3,molten,live-5706,,True,False,0,3,6,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5708-3,molten,live-5708,,True,False,0,81,0,0,0,0,game_time_limit,"molten: shopping for healing potions (11/30 sticks, 0.03g)"
+v3-molten-5711-3,molten,live-5711,,True,True,0,15,24,0,0,0,game_time_limit,waiting at home to heal
+v3-molten-5742-3,molten,live-5742,,True,True,0,5,47,0,1,0,game_time_limit,"molten: shopping for healing potions (40/30 sticks, 2.58g)"
+v3-molten-5747-3,molten,live-5747,,True,True,0,6,24,0,1,0,game_time_limit,molten: returning through known hell approach {X:1776 Y:965}
+v3-holdout-5710-3,holdout,v2-live-5710,,True,False,0,2,10,0,0,0,game_time_limit,returning to the seen obsidian area {X:1951 Y:836}
+v3-holdout-5745-3,holdout,v2-live-5745,,True,False,0,25,0,0,0,0,game_time_limit,molten: obsidian 0/20
+v3-live-5701,live,5701,True,True,True,0,1,20,0,0,0,game_time_limit,molten: sheltered hellstone 0/60
+v3-live-5705,live,5705,True,True,True,0,15,20,0,0,0,game_time_limit,dodging Possessed Armor
+v3-live-5709,live,5709,True,False,False,0,,,,,0,,
+v3-live-5710,live,5710,True,True,False,0,0,0,0,0,0,game_time_limit,waiting at home to heal
+v3-live-5712,live,5712,False,False,False,0,,,,,0,,
+v3-live-5743,live,5743,True,True,False,0,7,0,0,0,0,game_time_limit,waiting for daylight and healing near town
+v3-live-5745,live,5745,True,False,False,0,,,,,0,,
+v3-live-5746,live,5746,True,False,False,0,,,,,0,,
+v3-live-5751,live,5751,False,False,False,0,,,,,0,,
+v3-live-5752,live,5752,True,False,False,0,,,,,0,,
+v3-live-5753,live,5753,False,False,False,0,,,,,0,,
+v3-live-5754,live,5754,True,False,False,0,,,,,0,,

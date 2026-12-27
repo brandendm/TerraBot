@@ -19,7 +19,21 @@ for archive in "$HERE/postwall-fixtures.tar.xz" "$HERE/postwall-fixtures-v2.tar.
   done
   rm -rf "$tmp"
 done
-one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; if [ "$variant" = control ] || [ "$variant" = control-v2 ] || [ "$variant" = molten-control ]; then cp "$OUT/mods/$variant/TerraBot.tmod" "$D/Mods/"; else cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"; fi
+# Only actual obsidian-gate checkpoints from 0.13.0.3 qualify for the
+# isolated Hellstone replay. Never manufacture a world/inventory for this job.
+archive="$HERE/postwall-fixtures-v3.tar.xz"
+if [ -f "$archive" ]; then
+  tmp="$(mktemp -d)"
+  tar -xJf "$archive" -C "$tmp" --wildcards './v3-*/obsidian-checkpoint/*' || exit 1
+  for dir in "$tmp"/*/obsidian-checkpoint; do
+    [ -f "$dir/w.wld" ] && [ -f "$dir/w.twld" ] && [ -f "$dir/p.txt" ] || exit 1
+    name="$(basename "$(dirname "$dir")")-obsidian"
+    mkdir -p "$OUT/checkpoints/$name"
+    cp "$dir"/{w.wld,w.twld,p.txt} "$OUT/checkpoints/$name/" || exit 1
+  done
+  rm -rf "$tmp"
+fi
+one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; if [ "$variant" = control ] || [ "$variant" = control-v2 ] || [ "$variant" = molten-control ] || [ "$variant" = molten-control-v3 ]; then cp "$OUT/mods/$variant/TerraBot.tmod" "$D/Mods/"; else cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"; fi
   if [ -d "$OUT/checkpoints/$w" ]; then cp $OUT/checkpoints/$w/w.* $D/; A=""; else A="-autocreate ${SIZE:-1} -worldname s$w -seed $w"; [[ "$w" == m* ]] && A="-autocreate 2 -worldname s$w -seed ${w#m}"; fi
   local envargs=(); [ -z "$demons" ] || envargs+=("TB_DEMONS=$demons");
   cd $TML; env "${envargs[@]}" TB_JOB="$n" TB_HOME=$OUT TB_FAST=1 TB_CMD="$c" TB_SET="$s" timeout -k 5 $((l+200)) dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld $A -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 < /dev/null

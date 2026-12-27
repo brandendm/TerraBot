@@ -23,3 +23,17 @@ Full official result [run 52069621543](https://github.com/brandendm/TerraBot/act
 - 0.13.0.1 vs 0.13.0.2, 21 matched attempts each: 0 vs 0 pickaxes, 5 vs 3 obsidian gates, 225 vs 155 deaths, no hellstone. Same original seven world/player snapshots.
 - Eight fresh retests: six Wall wins, two Molten entries; five of six observed wins followed by death to residual dynamite within ten seconds. Pwnhammer memory worked but the bot frequently turned back into its own live blast.
 - 0.13.0.3 is a new experimental candidate, not a proven improvement. Twenty-one matched 40-minute replays on the original seven saves use the same three RNG seeds; six extra replays use the two new true saves not used to tune the previous version. Eight full fresh handoff repeats and four new seeds (5751–5754). Logs capture first-10-second handoff deaths, actual reaction tile counts, dry hellstone and launch failures, and an independent checkpoint at the actual obsidian gate. No gifts, no NPC spawning, no tile edits, no later stage tested.
+
+## 0.13.0.3 results and 0.13.0.4 isolated Hellstone diagnostic
+
+[Run 52071969121](https://github.com/brandendm/TerraBot/actions/runs/52071969121), commit fe8ce91ca1b0f21059b00df2256a16970a939d56. Full immutable archive `test/postwall-fixtures-v3.tar.xz`, Git blob 89f29fc5762a75392cd1d8d0bd37194bcebfb0ca. See v3-runs.csv and v3-metrics.json.
+
+| Cohort | Runs | Obsidian gate | Molten-stage deaths | Hellstone / wins |
+|---|---:|---:|---:|---:|
+| Original matched replay worlds | 21 | 7 | 244 | 0 / 0 |
+| New earned post-Wall saves | 6 | 0 | 75 | 0 / 0 |
+| Fresh full games | 12 (4 entered Molten) | 2 | 23 | 0 / 0 |
+
+Nine Wall victories had no deaths within ten seconds of the logged handoff. The old natural-launch preconditions prevented any hellstone dynamite throw in this batch, despite the bot observing dry ore. The old water-bucket reaction logs likewise show no newly created obsidian; the earned gates came from real existing obsidian, not bucket manipulation. Neither candidate meets the success bar.
+
+The new `molten-hell-real` replay restores only the already-earned gate checkpoints from the archive. The recorded phase is Hellstone, and the completed historical shopping bookkeeping is restored; the actual inventory, world, NPCs and money are unchanged. This deliberately isolates the later bottleneck; it does **not** establish that the whole route works. Five independent worlds (5701, 5705, 5711, 5742, 5747) each have three paired RNG seeds, with exact preceding code in ControlV3.cs.txt vs the new candidate. Four additional snapshots from three of those same worlds assess alternate entry positions, not independent holdouts. Six real post-Wall runs retain the upstream integration gate. Primary outcomes: actual hellstone acquisition and pickaxe, deaths, dry/unsafe drops, real thrown sticks, blast outcome, and plan rejection counts. Win counts include deaths and all scheduled attempts; no gifts, forced Hardmode, NPC spawning, or world edits.
