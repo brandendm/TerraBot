@@ -14,7 +14,7 @@ namespace TerraBot.Core
     internal static class Pilot
     {
         const int Slots = 8, GX = 10, GY = 7, Self = 16, Per = 14, Inputs = Self + Slots * Per + (2 * GX + 1) * (2 * GY + 1) * 2;
-        static float[][] w, b, layer; static int loaded = -1; static readonly float[] see = new float[Inputs];
+        static float[][] w, b, layer; static int loaded = -1; internal static float[] Seen => see; static readonly float[] see = new float[Inputs];
         static readonly List<(float d, float x, float y, float vx, float vy, int w, int h, float dmg, int slot)> near = new();
 
         public static bool Ready { get { if (loaded != (int)Tune.PilotGen) Load(); return w != null; } }
@@ -69,12 +69,12 @@ namespace TerraBot.Core
         {
             float[] o = see; Array.Clear(o); int k = 0; void Put(float v) => o[k++] = v;
             Put(p.velocity.X / 6f); Put(p.velocity.Y / 10f); Put(p.velocity.Y == 0f ? 1 : 0); Put(p.jump / 15f); Put(p.releaseJump ? 1 : 0); Put(p.wet ? 1 : 0); Put(p.HasBuff(BuffID.OnFire) ? 1 : 0); Put(p.HasBuff(BuffID.Burning) ? 1 : 0);
-            Put(p.statLife / (float)p.statLifeMax2); Put(p.statLife / 200f); Put(p.statDefense / 30f); Put(p.immune ? Math.Min(p.immuneTime, 40) / 40f : 0f); Put(heading); Put(s.MaxRun / 6f); Put(s.AccRun / 6f); Put(Player.jumpSpeed / 10f);
+            Put(p.statLife / (float)p.statLifeMax2); Put(p.statLife / 200f); Put((int)p.statDefense / 30f); Put(p.immune ? Math.Min(p.immuneTime, 40) / 40f : 0f); Put(heading); Put(s.MaxRun / 6f); Put(s.AccRun / 6f); Put(Player.jumpSpeed / 10f);
             near.Sort((a, c) => a.d.CompareTo(c.d));
             for (int i = 0; i < Slots && i < near.Count; i++)
             {
                 var n = near[i]; int q = Self + i * Per; o[q + n.slot] = 1f; o[q + 8] = n.x / 300f; o[q + 9] = n.y / 300f; o[q + 10] = n.vx / 8f; o[q + 11] = n.vy / 8f;
-                o[q + 12] = Math.Min(2f, (n.dmg - p.statDefense * 0.5f) / Math.Max(1, p.statLife)); o[q + 13] = (n.w + n.h) / 60f;
+                o[q + 12] = Math.Min(2f, (n.dmg - (int)p.statDefense * 0.5f) / Math.Max(1, p.statLife)); o[q + 13] = (n.w + n.h) / 60f;
             }
             k = Self + Slots * Per; int tx = (int)((p.position.X + 10) / 16f), ty = (int)((p.position.Y + 21) / 16f);
             for (int y = ty - GY; y <= ty + GY; y++) for (int x = tx - GX; x <= tx + GX; x++)

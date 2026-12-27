@@ -240,6 +240,30 @@ static int canHit(const Map *m, V2 p, int W, int H, V2 q, int W2, int H2)
     } while (OPENISH(k));
     return 0;
 }
+/// The stricter line of sight, which the bot shoots by: no solid block beside the line either.
+static int canHitLine(const Map *m, V2 p, int W, int H, V2 q, int W2, int H2)
+{
+    int x = (int)((p.x + W / 2) / 16), y = (int)((p.y + H / 2) / 16), u = (int)((q.x + W2 / 2) / 16), v = (int)((q.y + H2 / 2) / 16), nx = abs(x - u), ny = abs(y - v), sx = u > x ? 1 : u < x ? -1 : 0, sy = v > y ? 1 : v < y ? -1 : 0;
+    float ax = 1, ay = 1, cx = 0, cy = 0; if (!nx && !ny) return 1; if (!nx || !ny) { if (!nx) ax = 0; if (!ny) ay = 0; } else if (nx > ny) ax = nx / (float)ny; else ay = ny / (float)nx;
+    int turn = y < v ? 2 : 1, end = 0;
+    for (int guard = 0; guard < 600 && !end; guard++)
+    {
+        if (turn == 2)
+        {
+            cx += ax; int k = (int)cx; cx = fmodf(cx, 1);
+            for (int j = 0; j < k; j++) { if (!OPENISH(TILE(x, y - 1)) || !OPENISH(TILE(x, y + 1)) || !OPENISH(TILE(x, y))) return 0; if (!nx && !ny) { end = 1; break; } x += sx; nx--; if (!nx && !ny && k == 1) end = 1; }
+            if (ny) turn = 1;
+        }
+        else
+        {
+            cy += ay; int k = (int)cy; cy = fmodf(cy, 1);
+            for (int j = 0; j < k; j++) { if (!OPENISH(TILE(x - 1, y)) || !OPENISH(TILE(x + 1, y)) || !OPENISH(TILE(x, y))) return 0; if (!nx && !ny) { end = 1; break; } y += sy; ny--; if (!nx && !ny && k == 1) end = 1; }
+            if (nx) turn = 2;
+        }
+        if (!OPENISH(TILE(x, y))) return 0;
+    }
+    return 1;
+}
 /// Bats and demons. Returns 1 when a demon throws a sickle; where that goes is up to chance.
 static int flyer(const Map *m, Mob *n, V2 player, int nextShots, int wetPlayer)
 {

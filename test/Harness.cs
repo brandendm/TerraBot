@@ -244,6 +244,7 @@ namespace TerraBot
             if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
             if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
             if (a[0] == "land") { Trace.Land(a); return; }
+            if (a[0] == "loop") { Mobs = true; Trace.Loop(a, p, bp, Tick); return; }
             if (a[0] == "starts") { Mobs = false; Drive = true; Trace.Starts(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }
             if (a[0] == "trace") { Mobs = true; Drive = true; Trace.Run(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }
             if (a[0] == "act1")

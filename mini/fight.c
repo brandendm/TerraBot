@@ -18,17 +18,21 @@ static uint16_t *mirror(const uint16_t *t, int w, int h)
     static const uint8_t sw[16] = {0, 1, 2, 4, 3, 6, 5, 7, 9, 8, 11, 10, 12, 13, 14, 15}; uint16_t *m = malloc(w * h * 2);
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint16_t v = t[y * w + w - 1 - x]; m[y * w + x] = (v & ~15) | sw[v & 15]; } return m;
 }
-typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell; } Fight;
+typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell, n[8], shots, strikes, dealt, lavaHits; float fuzz[3]; } Fight;
 
 static const struct { int id, type, w, h, dmg, def, life; float kb; } KIND[] = { {60, HELLBAT, 24, 19, 35, 8, 46, .8f}, {62, DEMON, 28, 48, 32, 8, 120, .8f}, {24, IMP, 18, 40, 30, 16, 70, .5f}, {59, LAVASLIME, 26, 19, 15, 10, 50, 1},
     {16, MOTHER, 45, 30, 20, 7, 90, .6f}, {1, SLIME, 24, 18, 7, 2, 25, 1}, {-5, SLIME, 21, 16, 13, 4, 30, .95f}, {-3, SLIME, 21, 16, 6, 0, 14, 1.2f}, {-7, SLIME, 28, 21, 12, 6, 40, .9f}, {-8, SLIME, 24, 18, 12, 4, 35, 1}, {-9, SLIME, 28, 21, 15, 7, 45, 1} };
+/// For holding it against the real game: nothing new turns up, no potion.
+static int calm = 0; void setCalm(int c) { calm = c; }
 static float unit(unsigned *r) { return RND(r, 1 << 20) / 1048576.f; }
 static void born(Fight *f, int id, V2 at, V2 v)
 {
     for (int i = 0; i < MOBS; i++) if (f->q[i].life <= 0)
     {
         int k = 0; while (KIND[k].id != id) k++;
-        f->q[i] = (Mob){ at, v, {0, 0}, 0, 0, 1, 1, KIND[k].w, KIND[k].h, 0, KIND[k].life, KIND[k].type, 0, 0, 0, 0, KIND[k].life, KIND[k].dmg, KIND[k].def, KIND[k].kb }; return;
+        f->q[i] = (Mob){ at, v, {0, 0}, 0, 0, 1, 1, KIND[k].w, KIND[k].h, 0, KIND[k].life, KIND[k].type, 0, 0, 0, 0, KIND[k].life, KIND[k].dmg, KIND[k].def, KIND[k].kb };
+        // While practising every fight is a bit harder or easier than the game, so that no single number has to be exactly right.
+        if (f->fuzz[0] > 0) { Mob *q = &f->q[i]; q->damage = q->damage * f->fuzz[0] + 0.5f; q->life = q->life * f->fuzz[1] + 0.5f; if (q->life < 1) q->life = 1; q->lifeMax = q->life; } return;
     }
 }
 static int alive(Fight *f) { int n = 0; for (int i = 0; i < MOBS; i++) n += f->q[i].life > 0; return n; }
@@ -52,6 +56,7 @@ static void reset(Fight *f, int which)
 #pragma omp critical
         if (!s->mir) s->mir = mirror(s->t, s->w, s->h); } f->m.t = s->mir; f->flip = 1; }
     if (roam && nLand && RND(&f->r, 5)) { Start *l; do l = &Lnd[RND(&f->r, nLand)]; while (l->hell != hell && RND(&f->r, 4)); f->flip = RND(&f->r, 2); f->m = (Map){ f->flip ? l->mir : l->t, l->x0, l->y0, l->w, l->h }; hell = l->hell; } f->hell = hell;
+    if (which < 0 && !calm) { f->fuzz[0] = 0.85f + 0.4f * unit(&f->r); f->fuzz[1] = 0.8f + 0.5f * unit(&f->r); }
     f->b = (Body){ {s->s[0], s->s[1]}, {s->s[2], s->s[3]}, 0, 1, 0, 0, s->maxRun, s->accRun, s->accel, s->slow, s->jumpSpeed, s->jumpHeight };
     int plain = !roam; if (f->flip && plain) { f->b.p.x = (2 * s->x0 + s->w) * 16.f - s->s[0] - PW; f->b.v.x = -s->s[2]; }
     if (roam)
@@ -71,17 +76,21 @@ static void reset(Fight *f, int which)
 }
 static void shoot(Fight *f)
 {
-    V2 c = { f->b.p.x + PW / 2, f->b.p.y + PH / 2 }; int best = -1; float bd = 520;
-    for (int i = 0; i < MOBS; i++) { Mob *q = &f->q[i]; if (q->life <= 0) continue; float d = hypotf(q->p.x + q->w / 2 - c.x, q->p.y + q->h / 2 - c.y); if (d < bd && canHit(&f->m, f->b.p, PW, PH, q->p, q->w, q->h)) { bd = d; best = i; } }
+    // Picks what the bot picks: near and weak first, and fireballs are targets too.
+    V2 c = { f->b.p.x + PW / 2, f->b.p.y + PH / 2 }; int best = -1; float bd = 1e9f; V2 at = c, go = {0, 0};
+    for (int i = 0; i < MOBS; i++) { Mob *q = &f->q[i]; if (q->life <= 0) continue; float d = hypotf(q->p.x + q->w / 2 - c.x, q->p.y + q->h / 2 - c.y) - q->w * 0.5f, z = d + q->life * 0.5f; if (d < 520 && z < bd && canHitLine(&f->m, f->b.p, PW, PH, q->p, q->w, q->h)) { bd = z; best = i; at = (V2){ q->p.x + q->w / 2, q->p.y + q->h / 2 }; go = q->v; } }
+    for (int i = 0; i < SHOTS; i++) { Shot *q = &f->h[i]; if (!q->on || q->type != BALL) continue; float d = hypotf(q->p.x + 8 - c.x, q->p.y + 8 - c.y) - 8, z = d + 0.5f; if (d < 520 && z < bd && canHitLine(&f->m, f->b.p, PW, PH, q->p, 16, 16)) { bd = z; best = 1000 + i; at = (V2){ q->p.x + 8, q->p.y + 8 }; go = q->v; } }
     if (best < 0) return;
-    Mob *q = &f->q[best]; V2 a = { q->p.x + q->w / 2, q->p.y + q->h / 2 }, o = a; float sp = f->s->speed;
-    for (int k = 0; k < 3; k++) { float t = hypotf(a.x - c.x, a.y - c.y) / sp, u = t > 15 ? t - 15 : 0, e = t < 24 ? t : 24; a.x = o.x + q->v.x * e; a.y = o.y + q->v.y * e - 0.05f * u * u; }
+    V2 a = at, o = at; float sp = f->s->speed;
+    for (int k = 0; k < 3; k++) { float t = hypotf(a.x - c.x, a.y - c.y) / sp, u = t > 15 ? t - 15 : 0, e = best >= 1000 ? t : t < 24 ? t : 24; a.x = o.x + go.x * e; a.y = o.y + go.y * e - 0.05f * u * u; }
     float d = hypotf(a.x - c.x, a.y - c.y); if (d < 1) d = 1;
-    for (int i = 0; i < SHOTS; i++) if (!f->h[i].on) { f->h[i] = (Shot){ {c.x - 5, c.y - 5}, {(a.x - c.x) / d * sp, (a.y - c.y) / d * sp}, 1, 1, 10, 10, f->dmg, 0 }; f->use = f->s->use; return; }
+    // Holds fire when the arrow would end in a block on the way, as the bot does.
+    float gap = hypotf(at.x - c.x, at.y - c.y); if (gap > 100) { V2 w = { (a.x - c.x) / d * sp, (a.y - c.y) / d * sp }, z = c; const Map *m = &f->m; for (int t = 1; t < 120; t++) { if (t > 15) w.y += 0.1f; z.x += w.x; z.y += w.y; if (hypotf(z.x - c.x, z.y - c.y) > gap - 32) break; if (!OPENISH(TILE((int)(z.x / 16), (int)(z.y / 16)))) return; } }
+    for (int i = 0; i < SHOTS; i++) if (!f->h[i].on) { f->h[i] = (Shot){ {c.x - 5, c.y - 5}, {(a.x - c.x) / d * sp, (a.y - c.y) / d * sp}, 1, 1, 10, 10, f->dmg, 0 }; f->use = f->s->use; f->shots++; return; }
 }
-static void loose(Fight *f, Shot s) { for (int i = 0; i < SHOTS; i++) if (!f->h[i].on) { f->h[i] = s; return; } }
+static void loose(Fight *f, Shot s) { if (f->fuzz[0] > 0) s.damage = s.damage * f->fuzz[0] + 0.5f; for (int i = 0; i < SHOTS; i++) if (!f->h[i].on) { f->h[i] = s; return; } }
 static void lose(Fight *f, int d) { f->life -= d; f->taken += d; if (f->life <= 0) f->dead = 1; }
-static int hurt(Fight *f, int damage, int by) { int d = harm(damage, f->def, 0.85f + 0.3f * unit(&f->r)); lose(f, d); f->hits[by] += d; f->immune = d == 1 ? 20 : 40; return d; }
+static int hurt(Fight *f, int damage, int by) { int d = harm(damage, f->def, 0.85f + 0.3f * unit(&f->r)); lose(f, d); f->hits[by] += d; f->n[by]++; f->immune = d == 1 ? 20 : 40; return d; }
 static int slot(int t) { return t == SLIME ? 0 : t == MOTHER ? 1 : t == LAVASLIME ? 2 : t == HELLBAT ? 3 : t == DEMON ? 4 : t == IMP ? 5 : t == BALL ? 6 : 7; }
 
 static void tick(Fight *f, int dir, int jump)
@@ -94,11 +103,11 @@ static void tick(Fight *f, int dir, int jump)
     int air = b->v.y != 0; bodyStep(&f->m, b, dir, jump, knock); b->maxRun = keep; b->accRun = keep2;
     if (b->v.y <= 0 || b->wet) { if (air && b->v.y == 0 && !b->wet) { int fell = (int)(b->p.y / 16) - (int)(f->fallY / 16); if (fell > 25) lose(f, (fell - 25) * 10); } f->fallY = b->p.y; }
     if (f->lavaCool > 0) f->lavaCool--;
-    if (lavaIn(&f->m, b->p, PW, PH)) { if (f->lavaCool <= 0) { int d = harm(80, f->def, 1); lose(f, d); f->hits[7] += d; f->lavaCool = 40; } f->fire = 420; } else if (b->wet == WATER) f->fire = 0;
+    if (lavaIn(&f->m, b->p, PW, PH)) { if (f->lavaCool <= 0) { int d = harm(80, f->def, 1); lose(f, d); f->hits[7] += d; f->lavaHits++; f->lavaCool = 40; } f->fire = 420; } else if (b->wet == WATER) f->fire = 0;
     if (hotTouch(&f->m, b->p, PW, PH)) f->burn = 20;
     if (f->fire > 0 && f->fire-- % 15 == 0) lose(f, 1);
     if (f->burn > 0 && f->burn-- % 2 == 0) lose(f, 1);
-    if (f->potion && f->life < f->max * 0.42f && f->life > 0) { f->life += 100; if (f->life > f->max) f->life = f->max; f->potion = 0; }
+    if (f->potion && !calm && f->life < f->max * 0.42f && f->life > 0) { f->life += 100; if (f->life > f->max) f->life = f->max; f->potion = 0; }
     if (f->use <= 0) shoot(f);
     for (int i = 0; i < MOBS; i++)
     {
@@ -125,13 +134,13 @@ static void tick(Fight *f, int dir, int jump)
             for (int k = 0; k < MOBS && s->on; k++)
             {
                 Mob *q = &f->q[k]; if (q->life <= 0 || !touch(s->p, 10, 10, q->p, q->w, q->h)) continue;
-                int crit = RND(&f->r, 25) == 0, d = harm(s->damage, q->defense, 0.85f + 0.3f * unit(&f->r)) * (crit ? 2 : 1); strike(q, d, f->s->knock, s->v.x < 0 ? -1 : 1, crit); s->on = 0; if (q->type == IMP) q->ai0 = 400;
-                if (q->life <= 0) { f->kills++; if (q->type == MOTHER) { int n = 2 + RND(&f->r, 2); Mob was = *q; for (int z = 0; z < n; z++) born(f, -5, (V2){ was.p.x + was.w / 2 - 10, was.p.y + was.h - 16 }, (V2){ was.v.x * 2 + (RND(&f->r, 40) - 20) * 0.1f + z * was.dir * 0.3f, was.v.y - RND(&f->r, 10) * 0.1f - z }); } }
+                int crit = RND(&f->r, 25) == 0, d = harm(s->damage, q->defense, 0.85f + 0.3f * unit(&f->r)) * (crit ? 2 : 1); f->strikes++; f->dealt += d; strike(q, d, f->s->knock, s->v.x < 0 ? -1 : 1, crit); s->on = 0; if (q->type == IMP) q->ai0 = 400;
+                if (q->life <= 0) { f->kills++; if (q->type == MOTHER) { int n = 2 + RND(&f->r, 2); Mob was = *q; for (int z = 0; z < n; z++) { int z0 = alive(f); born(f, -5, (V2){ was.p.x + was.w / 2 - 10, was.p.y + was.h - 16 }, (V2){ was.v.x * 2 + (RND(&f->r, 40) - 20) * 0.1f + z * was.dir * 0.3f, was.v.y - RND(&f->r, 10) * 0.1f - z }); if (alive(f) > z0) for (int u = 0; u < MOBS; u++) if (f->q[u].type == SLIME && f->q[u].w == 21 && f->q[u].life == f->q[u].lifeMax && f->q[u].ai0 == 0 && f->q[u].ai2 == 0) f->q[u].ai0 = -1000 * RND(&f->r, 3); } } }
             }
         }
         else if (s->type == 44 && f->immune <= 0 && touch(b->p, PW, PH, s->p, 43, 43)) { hurt(f, s->damage, 7); b->v.x = s->v.x < 0 ? -4.5f : 4.5f; b->v.y = -3.5f; }
     }
-    if (--f->spawn <= 0) { f->spawn = 40 + RND(&f->r, 160); if (alive(f) < 7) spawn(f, 560, 900); }
+    if (!calm && --f->spawn <= 0) { f->spawn = 40 + RND(&f->r, 160); if (alive(f) < 7) spawn(f, 560, 900); }
     f->tick++;
 }
 /// What the network gets to see. The mod fills in the same numbers from the real game.
@@ -191,3 +200,15 @@ void step(Fight *fs, int n, const int *act, float *rew, uint8_t *done, float *o,
 /// The same fights for everybody: place k with luck s.
 void place(Fight *f, int n, const int *k, const int *luck) { for (int i = 0; i < n; i++) { f[i].r = luck[i] * 2654435761u + 12345; for (int j = 0; j < 3; j++) RND(&f[i].r, 7); reset(&f[i], k[i]); } }
 int isDead(Fight *f, int i) { return f[i].dead; }
+/// How a fight stands: life, max, def, heading, dead, ticks, kills, then the enemies as id, x, y, vx, vy, and last the hurt by kind.
+int tell(Fight *fs, int i, float *o)
+{
+    Fight *f = &fs[i]; o[0] = f->life; o[1] = f->max; o[2] = f->def; o[3] = f->heading; o[4] = f->dead; o[5] = f->tick; o[6] = f->kills; int n = 0;
+    for (int k = 0; k < MOBS; k++) if (f->q[k].life > 0) { int j = 0; while (KIND[j].life != f->q[k].lifeMax || KIND[j].dmg != f->q[k].damage) j++; float *q = o + 8 + n++ * 5; q[0] = KIND[j].id; q[1] = f->q[k].p.x; q[2] = f->q[k].p.y; q[3] = f->q[k].v.x; q[4] = f->q[k].v.y; }
+    o[7] = n; for (int k = 0; k < 8; k++) o[100 + k] = f->hits[k]; for (int k = 0; k < 8; k++) o[110 + k] = f->n[k]; o[108] = f->taken; o[109] = f->b.p.x; o[118] = f->lavaHits; o[119] = f->strikes; return n;
+}
+/// Ticks on without starting over when it ends.
+void once(Fight *fs, int n, const int *act, float *o)
+{
+    for (int i = 0; i < n; i++) { Fight *f = &fs[i]; int cx = (int)f->b.p.x / 16 - f->m.x0, cy = (int)f->b.p.y / 16 - f->m.y0; if (cx < 14 || cy < 14 || cx > f->m.w - 16 || cy > f->m.h - 16) { look(f, o + i * OBS); continue; } for (int t = 0; t < EVERY && !f->dead && f->tick < f->limit; t++) tick(f, act[i] % 3 - 1, act[i] >= 3); look(f, o + i * OBS); }
+}

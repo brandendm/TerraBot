@@ -92,6 +92,44 @@ namespace TerraBot
             }
             Console.WriteLine($"RESULT starts {n0}");
         }
+        public static Func<Inputs?> Hands;
+        /// <summary>loop folder setup out policy shard shards: the fights the small copy set up, played here. policy is pilot, still, run or bot.</summary>
+        public static void Loop(string[] a, Player p, BotPlayer bp, Action tick)
+        {
+            if (a[1] == "LIB") a[1] = Environment.GetEnvironmentVariable("HERE") + "/library";
+            var files = Directory.GetFiles(a[1], "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray(); var ok = new List<string>(); foreach (var f in files) { var m = Moment.Load(f); if (m.MaxX == Main.maxTilesX && m.MaxY == Main.maxTilesY) ok.Add(f); }
+            using var r = new BinaryReader(File.OpenRead(a[2])); int n = r.ReadInt32(), shard = int.Parse(a[5]), shards = int.Parse(a[6]); string pol = a[4]; var clock = System.Diagnostics.Stopwatch.StartNew(); int most = a.Length > 7 ? int.Parse(a[7]) : 99999; using var w = new StreamWriter(a[3]);
+            using var eyes = Environment.GetEnvironmentVariable("TB_EYES") != null ? new BinaryWriter(File.Create(a[3] + ".eyes")) : null;
+            for (int f = 0; f < n; f++)
+            {
+                int place = r.ReadInt32(), life = r.ReadInt32(), max = r.ReadInt32(), def = r.ReadInt32(), head = r.ReadInt32(), c = r.ReadInt32(); var mobs = new (int id, float x, float y, float vx, float vy)[c]; for (int i = 0; i < c; i++) mobs[i] = ((int)r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                if (f % shards != shard || f / shards >= most) continue;
+                var m = Moment.Load(ok[place]); Main.rand = new Terraria.Utilities.UnifiedRandom(f * 31 + 7); m.Put(p, bp); bp.Stop(); var pos = p.position; var vel = p.velocity;
+                foreach (var q in Main.npc) q.active = false; foreach (var q in Main.projectile) q.active = false; for (int i = 0; i < p.buffType.Length; i++) { p.buffType[i] = 0; p.buffTime[i] = 0; }
+                // Let its gear count again before it starts, as the setup did.
+                Hands = () => new Inputs(); for (int i = 0; i < 3; i++) { p.immune = true; p.immuneTime = 60; tick(); foreach (var q in Main.npc) q.active = false; }
+                p.position = pos; p.velocity = vel; p.fallStart = (int)(pos.Y / 16); p.immune = false; p.immuneTime = 0; p.statLife = life; p.jump = 0; var mine = new HashSet<int>();
+                foreach (var b in mobs) { int i = NPC.NewNPC(null, 1000, 1000, b.id < 0 ? 1 : b.id); if (b.id < 0) Main.npc[i].SetDefaults(b.id); Main.npc[i].position = new Vector2(b.x, b.y); Main.npc[i].velocity = new Vector2(b.vx, b.vy); Main.npc[i].active = true; Main.npc[i].target = 0; Main.npc[i].value = 0; mine.Add(i); }
+                Array.Clear(LoopHands.Hurts); LoopHands.On = true; Console.WriteLine($"HIT fight {f}"); int kills = 0, t = 0; int kd = 0, kc = 0; bool kj = false; float x0 = p.position.X;
+                Hands = () =>
+                {
+                    var io = new Inputs(); if (pol == "run") io.Dir = head;
+                    else if (pol == "pilot") { if (kc-- <= 0) { kc = 2; Pilot.Knows(p, 99999f); (kd, kj) = Pilot.Steer(p, LoopHands.Stats, head); } io.Dir = kd; io.Jump = kj; }
+                    if (LoopHands.Said++ < 3) Console.WriteLine($"RESULT loop hands t {t} f {f} eyes {eyes != null} pilot {Pilot.Ready} dir {io.Dir} jump {io.Jump}");
+                    if (eyes != null && t % 3 == 1 && t < 180) { Pilot.Knows(p, 99999f); Pilot.Steer(p, LoopHands.Stats, head); eyes.Write(f); eyes.Write(t - 1); eyes.Write((io.Dir + 1) + (io.Jump ? 3 : 0)); eyes.Write(p.position.X); eyes.Write(p.position.Y); foreach (float v in Pilot.Seen) eyes.Write(v); }
+                    bp.Fighter.Look4Threats(p); bp.Fighter.Attack(p, ref io, false); return io;
+                };
+                var seenShots = new HashSet<int>(); int lastAnim = 0, fired = 0; long gaps = 0; int struck = 0, before = mine.Sum(i => Main.npc[i].life);
+                for (; t < 840 && !p.dead; t++)
+                {
+                    int cx = (int)p.position.X / 16 - m.X0, cy = (int)p.position.Y / 16 - m.Y0; if (cx < 14 || cy < 14 || cx > m.W - 16 || cy > Moment.H - 16) break;
+                    tick(); if (p.itemAnimation > lastAnim) { seenShots.Add(t); if (fired > 0) gaps += t - fired; fired = t; } lastAnim = p.itemAnimation; foreach (var q in Main.npc) if (q.active && q.type != 25 && !mine.Contains(q.whoAmI) && q.netID != -5) q.active = false; foreach (int i in mine.ToArray()) if (!Main.npc[i].active) { mine.Remove(i); if (Main.npc[i].life <= 0) kills++; }
+                }
+                Hands = null; LoopHands.On = false; w.WriteLine($"LOOP {f} {(p.dead ? 1 : 0)} {t} {kills} {LoopHands.Hurts.Sum()} {string.Join(" ", LoopHands.Hurts)} life {p.statLife} max {p.statLifeMax2}/{max} def {(int)p.statDefense}/{def} shots {seenShots.Count} time {t} use {p.HeldItem.useTime} {p.HeldItem.useAnimation} {p.HeldItem.autoReuse} name {p.HeldItem.Name}");
+                p.dead = false; p.respawnTimer = 0;
+            }
+            Console.WriteLine($"RESULT loop {n} {clock.Elapsed.TotalSeconds:0}s");
+        }
         /// <summary>land file count: pieces of this world to practise in, half from hell, half from the caves. Gear is filled in later.</summary>
         public static void Land(string[] a)
         {
@@ -114,6 +152,25 @@ namespace TerraBot
             if (t.LiquidAmount > 0) c += t.LiquidType == LiquidID.Lava ? 32 : 16;
             if (t.HasTile && !t.IsActuated && TileID.Sets.TouchDamageHot[t.TileType]) c += 64;
             return (ushort)(c | t.LiquidAmount << 8);
+        }
+    }
+
+    public class LoopHands : Terraria.ModLoader.ModPlayer
+    {
+        public static readonly int[] Hurts = new int[9]; public static bool On; public static int Said; public static MoveStats Stats = MoveStats.Default;
+        public override void PostUpdateRunSpeeds() => Stats = new MoveStats { MaxRun = Player.maxRunSpeed, AccRun = Math.Max(Player.accRunSpeed, Player.maxRunSpeed), Accel = Player.runAcceleration, Slow = Player.runSlowdown };
+        public override void SetControls()
+        {
+            if (Trace.Hands == null || Player.whoAmI != Main.myPlayer) return; Inputs io = Trace.Hands() ?? new Inputs();
+            Player.controlLeft = io.Dir < 0; Player.controlRight = io.Dir > 0; Player.controlJump = io.Jump; Player.controlDown = io.Down; Player.controlUp = false; Player.controlUseItem = io.Use; Player.controlUseTile = false; Player.controlHook = Player.controlMount = Player.controlThrow = false; Player.delayUseItem = false; Player.mouseInterface = false;
+            if (io.Aim is Vector2 a) { Main.mouseX = (int)(a.X - Main.screenPosition.X); Main.mouseY = (int)(a.Y - Main.screenPosition.Y); }
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damage) { if (On) Console.WriteLine($"STRIKE {target.netID} {damage}"); }
+        public override void OnHurt(Player.HurtInfo info)
+        {
+            if (!On) return; var s = info.DamageSource; int k = 8;
+            if (s.SourceNPCIndex >= 0) k = Main.npc[s.SourceNPCIndex].type switch { 1 => 0, 16 => 1, 59 => 2, 60 => 3, 62 => 4, 24 => 5, 25 => 6, _ => 8 }; else if (s.SourceProjectileType == 44) k = 7; else if (s.SourceOtherIndex == 2) k = 7;
+            Hurts[k] += info.Damage; Console.WriteLine($"HIT {k} {info.Damage} base {info.SourceDamage} def {(int)Player.statDefense} npc {(s.SourceNPCIndex >= 0 ? Main.npc[s.SourceNPCIndex].netID + " " + Main.npc[s.SourceNPCIndex].damage + " " + Main.npc[s.SourceNPCIndex].width + "x" + Main.npc[s.SourceNPCIndex].height : "-")}");
         }
     }
 }

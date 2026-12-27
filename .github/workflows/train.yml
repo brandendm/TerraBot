@@ -17,8 +17,24 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         run: echo "jobs=$(grep -v '^#' mini/train.txt | grep . | jq -Rsc 'split("\n")|map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  # The same fights in the small copy and in the real game. When they don't agree, nothing gets trained on the wrong thing.
+  match:
+    runs-on: ubuntu-latest
+    env:
+      TML_VERSION: v2026.10.3.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - run: |
+          cd mini; gunzip -kf *.gz; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o fight.so fight.c -lm; python3 both.py setup /tmp/setup.bin 1; cd ..
+          for p in still run; do for k in 0 1 2 3; do echo "m-$p-$k|303-hell|loop LIB /tmp/setup.bin /tmp/$p-$k $p $k 4|600||"; done; done > /tmp/m.txt
+          bash test/run.sh /tmp/m.txt 4; cat /tmp/still-? > /tmp/still; cat /tmp/run-? > /tmp/run; cd mini; python3 both.py gate /tmp/still /tmp/run
   learn:
-    needs: plan
+    needs: [plan, match]
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
