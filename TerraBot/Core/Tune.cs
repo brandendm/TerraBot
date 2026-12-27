@@ -73,6 +73,8 @@ namespace TerraBot.Core
         public static float Scald = 0f, Fatal = 0f, Again = 0f, Fine = 0f;
         /// <summary>1 drinks when the next hit could kill. Part of its life below which it takes fighting potions.</summary>
         public static float Mortal = 0f, Sips = 0.75f;
+        /// <summary>The same two while hunting on the bridge, where being careful only means waiting longer.</summary>
+        public static float HuntCare = 0.7f, HuntSee = 420f;
         /// <summary>How bad: thorns, a long fall, ending up in lava, head under water. How much more a hit counts the sooner it comes, and what getting along is worth.</summary>
         public static float Thorns = 45f, Plunge = 70f, Burn = 120f, Head = 8f, Soon = 1.6f, Press = 0.012f;
         /// <summary>Which one it shoots: more for one that hits hard, and more for the one it is shooting at already.</summary>

@@ -82,7 +82,7 @@ namespace TerraBot.Core
                 if (!n.dontTakeDamage && d < NearestDistance) { NearestDistance = d; Nearest = n; }
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
                 bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
-                if (d < (n.boss ? 620f : Tune.See) && open)
+                if (d < (n.boss ? 620f : LongShots ? Math.Min(Tune.See, Tune.HuntSee) : Tune.See) && open)
                     threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
             }
             foreach (Projectile q in Main.ActiveProjectiles)
@@ -117,7 +117,7 @@ namespace TerraBot.Core
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
             if (boss) nerve = 0f;   // no getting used to a boss
-            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < Tune.JudgeCare
+            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
                 : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
 
             float best = asPlanned - (boss ? 1f : Tune.Gain); int bd = 0, bj = -1;
