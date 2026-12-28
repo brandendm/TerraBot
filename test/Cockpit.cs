@@ -45,6 +45,7 @@ namespace TerraBot
                 case "tally": foreach (var kv in fate.OrderByDescending(z => z.Value)) Say($"  {kv.Value,4} {kv.Key}"); break;
                 case "feel": Feel(p); break;
                 case "odds": Odds(p, bp, (int)F(1, 25)); break;
+                case "give": p.GetItem(0, new Item((int)F(1, 0), (int)F(2, 1)), GetItemSettings.InventoryUIToInventorySettings); Say("given"); break;
                 case "quit": File.WriteAllText(dir + "/out.ready", "end"); return false;
                 case "look": Look(p, bp, (int)F(1, 40), (int)F(2, 18)); break;
                 case "foes": Foes(p, F(1, 2500)); break;
@@ -68,7 +69,7 @@ namespace TerraBot
             var known = new HashSet<int>(Main.npc.Where(n => n.active).Select(n => n.whoAmI * 1000 + n.type % 1000)); int life = p.statLife, from = p.statLife; string doing = bp.Doing; int told = 0; int logs = BotLog.Recent.Count; string last = BotLog.Recent.LastOrDefault();
             for (int k = 0; k < ticks; k++)
             {
-                Step(p, bp, t); string stop = null;
+                bool was = p.dead; Step(p, bp, t); string stop = null;
                 foreach (NPC n in Main.ActiveNPCs)
                 {
                     int id = n.whoAmI * 1000 + n.type % 1000; if (!known.Add(id) || n.friendly) continue;
@@ -79,7 +80,7 @@ namespace TerraBot
                 if (until == "hurt" && p.statLife < life - 3) stop = "hurt"; life = p.statLife;
                 if (bp.Doing != doing) { doing = bp.Doing; if (until == "change") stop = "change: " + doing; }
                 if (BotLog.Recent.LastOrDefault() is string z && z != last) { last = z; if (!z.Contains("plan") && !z.Contains("goal") && told++ < 25) Say($"  +{k}: \"{z}\""); }
-                if (p.dead) stop = "DEAD"; if (until == "arrive" && bp.Mode != BotMode.Running) stop = "arrived";
+                if (p.dead && !was) stop = "DEAD"; if (until == "arrive" && bp.Mode != BotMode.Running) stop = "arrived";
                 if (stop != null) { Say($"  stopped after {k + 1}: {stop}"); break; }
             }
             Brief(p, bp);

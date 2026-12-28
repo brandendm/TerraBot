@@ -30,8 +30,12 @@ namespace TerraBot.Core
         public static float Cave = 40f;
         /// <summary>1 keeps out of the underground desert: Antlion Chargers and rolling cactus are what kills in the caves.</summary>
         public static float Dunes = 1f;
+        /// <summary>Throws a grenade at a Bone Serpent when it catches at least this many parts of it. 0 never does.</summary>
+        public static float Grenades = 3f;
         /// <summary>Waits for the Voodoo Demon on the best stretch of the bridge, this many tiles long. 0 patrols all of it.</summary>
         public static float Haunt = 60f;
+        /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
+        public static float Clog = 2.5f;
         /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
         public static float Idle = 100f;
         /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>

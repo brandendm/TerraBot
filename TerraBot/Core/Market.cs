@@ -188,6 +188,8 @@ namespace TerraBot.Core
             for (int i = 0; i < 50 && Purse(p) < price * (Sticks - Have(p)); i++)
                 if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { sold++; BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
             while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+            // A handful of grenades against Bone Serpents, for the price of one stick.
+            if (Tune.Grenades > 0f) { p.GetItemExpectedPrice(new Item(ItemID.Grenade), out _, out long small); while (small > 0 && Pack.Count(p, i => i.type == ItemID.Grenade) < 25 && p.BuyItem(small)) p.GetItem(p.whoAmI, new Item(ItemID.Grenade), GetItemSettings.NPCEntityToPlayerInventorySettings); }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
             if (Have(p) < HellRun.Sticks && CoinTrips < 3)

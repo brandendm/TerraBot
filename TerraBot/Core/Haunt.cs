@@ -26,9 +26,22 @@ namespace TerraBot.Core
             Done = true; int wide = Math.Max(1, (int)(Tune.Haunt / Step)); if (share.Count <= wide + 2) return;
             foreach (float s in share) Mean += s / share.Count; int top = 0;
             for (int i = 0; i + wide < share.Count; i++) { float z = 0f; for (int k = 0; k <= wide; k++) z += share[i + k] / (wide + 1); if (z > Best) { Best = z; top = i; } }
-            if (Best < Mean * 1.15f) return;   // much the same everywhere: then the whole bridge
-            From = lo + top * Step; To = Math.Min(hi, From + wide * Step);
-            BotLog.Write($"the best place to wait is {From} to {To}: {Best:P0} of what turns up there can get here, {Mean:P0} on the bridge as a whole", true);
+            int second = -1; float other = 0f;   // and one far enough off that what lives under the first is forgotten
+            for (int i = 0; i + wide < share.Count; i++) { if (Math.Abs(i - top) * Step < 150) continue; float z = 0f; for (int k = 0; k <= wide; k++) z += share[i + k] / (wide + 1); if (z > other) { other = z; second = i; } }
+            if (second < 0) return;   // too short to choose: the whole bridge
+            spots[0] = lo + top * Step; spots[1] = lo + second * Step; Go(0, wide * Step);
+            BotLog.Write($"the best places to wait are {spots[0]} and {spots[1]}: {Best:P0} and {other:P0} of what turns up there can get here, {Mean:P0} on the bridge as a whole", true);
+        }
+        readonly int[] spots = { -1, -1 }; int now, since; public int Moves;
+        void Go(int k, int wide) { now = k; From = spots[k]; To = Math.Min(hi, From + wide); since = 0; }
+
+        /// <summary>What sits in the lava under the bridge never comes up and never leaves, and takes the room of something new. Too much of that: over to the other place.</summary>
+        public void Watch(Player p, int deck)
+        {
+            if (!Done || spots[1] < 0 || p.position.X / 16f < From - 5 || p.position.X / 16f > To + 5 || ++since < 60 * 25 || since % 60 != 0) return;
+            float stuck = 0f; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && n.Center.Y / 16f > deck + 9 && n.type != Terraria.ID.NPCID.VoodooDemon && Math.Abs(n.Center.X - p.Center.X) < 1700f) stuck += n.type is Terraria.ID.NPCID.LavaSlime ? 1f : n.aiStyle == Terraria.ID.NPCAIStyleID.Worm ? 0f : 0.34f;
+            if (stuck < Tune.Clog && since < 60 * 240) return;
+            int wide = To - From; Go(1 - now, wide); Moves++; BotLog.Write($"{stuck:0.#} places taken by what lives under here, over to {From}");
         }
 
         float Reach(int x, int y)

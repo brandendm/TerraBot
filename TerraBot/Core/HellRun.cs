@@ -496,7 +496,7 @@ namespace TerraBot.Core
             if (Tune.Haunt > 0f)
             {
                 haunt ??= new Haunt(done, lo, hi); haunt.Think();
-                if (haunt.Done) { lo = Math.Max(lo, haunt.From); hi = Math.Min(hi, haunt.To); }
+                haunt.Watch(p, done.DeckAt(here.X)); if (haunt.Done) { lo = Math.Max(lo, haunt.From); hi = Math.Min(hi, haunt.To); }
             }
             if (walk == 0) walk = 1;
             // Out of its own box again: the planner digs the way, running into the wall doesn't.
