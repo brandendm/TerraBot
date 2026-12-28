@@ -11,8 +11,8 @@ namespace TerraBot.Core
     /// </summary>
     public class Shaft
     {
-        enum Part { Walk, Up, Beam, Hang, Drop, Ride, Loot, Over }
-        Part part; int ticks, since, col, row, ropeX, stuck, deepest, dry, sweep, thrown, startY; bool bombLast; uint nextUse;
+        enum Part { Walk, Up, Beam, Hang, Drop, Ride, Back, Loot, Over }
+        Part part; int ticks, since, col, row, ropeX, stuck, deepest, dry, backs, sweep, thrown, startY; bool bombLast; uint nextUse;
         public string Doing { get; private set; } = "";
         public bool Finished => part == Part.Over;
         /// <summary>On the rope, or about to be: no dodging about now.</summary>
@@ -22,7 +22,7 @@ namespace TerraBot.Core
 
         public static int Bombs(Player p) => Pack.Count(p, i => i.type == ItemID.Bomb);
         public static int Ropes(Player p) => Pack.Count(p, i => i.type == ItemID.Rope);
-        public static bool Ready(Player p) => Tune.Shaft > 0f && Bombs(p) >= 25 && Ropes(p) >= 80 && Pack.FillerCount(p) >= 14 && Gear.Wood(p) + Pack.Count(p, i => i.createTile == TileID.Platforms) >= 4;
+        public static bool Ready(Player p) => Tune.Shaft > 0f && Bombs(p) >= 25 && Ropes(p) >= Math.Min(500, Bombs(p) * 3 + 60) && Pack.FillerCount(p) >= 14 && Gear.Wood(p) + Pack.Count(p, i => i.createTile == TileID.Platforms) >= 4;
 
         void Go(Part n) { part = n; since = 0; }
         void End(string why) { Go(Part.Over); BotLog.Write($"shaft: {why}, row {startY} to {deepest} in {ticks / 60}s, {thrown} bombs, {Bombs(Main.LocalPlayer)} bombs and {Ropes(Main.LocalPlayer)} rope left", true); }
@@ -35,7 +35,7 @@ namespace TerraBot.Core
                 int y = Grid.SurfaceY(x); bool ok = Grid.InBounds(x, y);
                 for (int i = -3; i <= 9 && ok; i++)
                 {
-                    int s = Grid.SurfaceY(x + i); ok = Math.Abs(s - y) <= 4 && !Village.Home(x + i, s) && !Village.Home(x + i, s - 3);
+                    int s = Grid.SurfaceY(x + i); ok = Math.Abs(s - y) <= 4 && (i < 2 || i > 6 || y - s <= 2) && !Village.Home(x + i, s) && !Village.Home(x + i, s - 3);
                     for (int h = 1; h <= 15 && ok; h++) ok = !Main.tile[x + i, y - 4 - h].HasTile;
                     for (int h = -4; h <= 25 && ok; h++) ok = Main.tile[x + i, y + h].LiquidAmount == 0;
                 }
@@ -87,6 +87,17 @@ namespace TerraBot.Core
                     if (since > 60 * 4) End("missed the rope");
                     return io;
                 case Part.Ride: return Ride(p, here);
+                case Part.Back:
+                {
+                    // Knocked off with bombs left: a few blocks under the feet and the rope is in reach again.
+                    Doing = "back onto the rope"; int end = Bottom();
+                    if (p.pulley) { legs.Forget(); backs++; Go(Part.Ride); return io; }
+                    if (since > 60 * 15 || p.wet) { legs.Forget(); End("could not get back onto the rope"); return io; }
+                    foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.type is ProjectileID.Bomb && Vector2.Distance(q.Center, p.Center) < 150f) { io.Dir = q.Center.X > p.Center.X ? -1 : 1; io.Jump = p.velocity.Y == 0f; return io; }
+                    if (here.Y - 3 <= end && Math.Abs(p.Center.X - ropeX * 16f - 8f) < 14f) { legs.Forget(); io.Up = true; io.Dir = Steer.To(p.position.X, p.velocity.X, ropeX * 16f - 2f, stats.Slow); io.Jump = since % 40 < 14; return io; }
+                    if (legs.Want is not SpotGoal b || b.Target.Y != end + 2 || legs.Finished) legs.Begin(new SpotGoal(ropeX, end + 2, 1));
+                    return legs.Tick(p);
+                }
                 case Part.Loot:
                     Doing = "picking up what the bombs dug";
                     if (since > 60 * 9 || p.wet) { End("at the bottom"); return io; }
@@ -108,7 +119,7 @@ namespace TerraBot.Core
             {
                 // Knocked off, by a bat say. Grab it again.
                 io.Up = true; io.Dir = Steer.To(p.position.X, p.velocity.X, ropeX * 16f - 2f, 0.2f); if (Math.Abs(p.position.X - ropeX * 16f + 2f) < 5f) io.Dir = 0;
-                if (++stuck > (p.velocity.Y == 0f ? 60 : 150)) End(p.velocity.Y == 0f ? "off the rope" : "lost the rope");
+                if (++stuck > (p.velocity.Y == 0f ? 30 : 150)) { if (p.velocity.Y == 0f && !p.wet && backs < 6 && Bombs(p) >= 8 && Ropes(p) >= 20 && here.Y - Bottom() < 25) { stuck = 0; Go(Part.Back); } else End(p.velocity.Y == 0f ? "off the rope" : "lost the rope"); }
                 return io;
             }
             stuck = 0;
@@ -128,6 +139,13 @@ namespace TerraBot.Core
             if (here.Y > deepest) { deepest = here.Y; dry = 0; } else dry++;
             bool low = floor >= Main.UnderworldLayer - 45, last = low || lava || Bombs(p) == 0 && live == 0 || Ropes(p) == 0;
             if (dry > 60 * 14) { last = true; }
+            if (dry > 60 * 45) { io.Jump = p.releaseJump; End("stuck on the rope"); return io; }
+            // Nothing left to lower itself with. A drop that costs little, or else the planner finds a way from here.
+            if (last && live == 0 && !lava && (bottom - 1 - (int)((p.position.Y - 16f) / 16f) <= 1 && Ropes(p) == 0 || dry > 60 * 20))
+            {
+                if (seen && floor - here.Y <= 24 + Math.Max(0, (p.statLife - 60) / 20)) { io.Jump = p.releaseJump; io.Dir = 0; Go(Part.Loot); return io; }
+                if (dry > 60 * 25) { io.Jump = p.releaseJump; End("out of rope, too far to drop"); return io; }
+            }
             if (lava && live == 0 && floor - here.Y < 14) { End("lava below"); return io; }
             // How far down it may hang right now: well above the floor while anything is about to go off there.
             int keep = last && live == 0 ? 0 : Keep, lowest = Math.Min(floor - 1 - keep, closest - 7); if (ledge != default && ledge.Y > here.Y) lowest = Math.Min(lowest, ledge.Y - 1);
@@ -142,7 +160,7 @@ namespace TerraBot.Core
             foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && !n.dontTakeDamage && Vector2.Distance(n.Center, p.Center) < 330f && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) { p.GetModPlayer<BotPlayer>().Fighter.Attack(p, ref io, false); if (io.Use) return io; break; }
             int want = keep == 0 ? floor - 2 : floor - 6;   // some to spare below the hands: whatever knocks it off, there is rope to grab on the way down
             bool more = bottom < Math.Min(want, here.Y + 40) && Ropes(p) > 0;
-            bool bomb = !last && seen && live < 7 && Bombs(p) > 0 && floor - here.Y >= 7;
+            bool bomb = !last && seen && live < 7 && Bombs(p) > 0 && floor - here.Y >= 6;
             if (more && (live > 0 || !bomb || floor - here.Y > 30)) { bombLast = false; Use(p, Pack.Slot(p, i => i.type == ItemID.Rope), ropeX, hands, ref io); return io; }
             if (bomb && Pack.Hold(p, Pack.Slot(p, i => i.type == ItemID.Bomb))) { io.Aim = new Vector2(ropeX * 16 + 8, p.Center.Y + 2000f); io.Use = p.releaseUseItem; if (io.Use) { thrown++; bombLast = true; nextUse = Main.GameUpdateCount + 4; } }
             return io;

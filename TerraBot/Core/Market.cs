@@ -194,10 +194,10 @@ namespace TerraBot.Core
             {
                 while (Have(p) < 24 && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
                 p.GetItemExpectedPrice(new Item(ItemID.Bomb), out _, out long cheap); int more = 0;
-                while (cheap > 0 && Shaft.Bombs(p) < 170 && Purse(p) > 1500 && p.BuyItem(cheap)) { p.GetItem(p.whoAmI, new Item(ItemID.Bomb), GetItemSettings.NPCEntityToPlayerInventorySettings); more++; }
+                while (cheap > 0 && Shaft.Bombs(p) < 170 && Purse(p) > Math.Max(1500, 11 * (3 * Shaft.Bombs(p) + 90 - Shaft.Ropes(p))) + cheap && p.BuyItem(cheap)) { p.GetItem(p.whoAmI, new Item(ItemID.Bomb), GetItemSettings.NPCEntityToPlayerInventorySettings); more++; }
                 BotLog.Write($"bought {more} bombs at {cheap / 100f:0.0} silver for the shaft, {Shaft.Bombs(p)} in the bag", true);
             }
-            long spare = Tune.Shaft > 0f && Shaft.Bombs(p) >= 20 && Shaft.Ropes(p) < 700 && WorldNotes.Bridge == null ? 1500 : 0;   // for the rope
+            long spare = Tune.Shaft > 0f && Shaft.Bombs(p) >= 20 && Shaft.Ropes(p) < 700 && WorldNotes.Bridge == null ? Math.Max(1500, 11 * (Math.Min(700, 260 + 3 * Shaft.Bombs(p)) - Shaft.Ropes(p))) : 0;   // for the rope
             while (Have(p) < Sticks && Purse(p) >= price + spare && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             // A handful of grenades against Bone Serpents, for the price of one stick.
             if (Tune.Grenades > 0f) { p.GetItemExpectedPrice(new Item(ItemID.Grenade), out _, out long small); while (small > 0 && Pack.Count(p, i => i.type == ItemID.Grenade) < 25 && Purse(p) >= small + spare && p.BuyItem(small)) p.GetItem(p.whoAmI, new Item(ItemID.Grenade), GetItemSettings.NPCEntityToPlayerInventorySettings); }
