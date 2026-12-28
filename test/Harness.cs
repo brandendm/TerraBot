@@ -316,6 +316,42 @@ namespace TerraBot
                     }
                 return;
             }
+            if (a[0] == "tomb")
+            {
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int cx = int.Parse(a[1]);
+                { int ty = 9999, tx = 0, cnt = 0; for (int x = cx - 100; x < cx + 100; x++) for (int y = 100; y < 700; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.SandstoneBrick) { cnt++; if (y < ty) { ty = y; tx = x; } } Console.WriteLine($"RESULT top brick {tx},{ty} of {cnt}, surface there {Grid.SurfaceY(tx)}, above it type {Main.tile[tx, ty - 1].TileType} {Main.tile[tx, ty - 1].HasTile} wall {Main.tile[tx, ty].WallType}"); for (int y = ty - 6; y < ty + 44; y += 2) { string rz = ""; for (int x = tx - 60; x < tx + 60; x += 2) { var tz = Main.tile[x, y]; rz += !tz.HasTile ? tz.WallType == 34 ? "_" : "." : tz.TileType == TileID.SandstoneBrick ? "#" : tz.TileType == TileID.Sand ? "s" : "o"; } Console.WriteLine("RESULT " + rz); } } int sx = cx + int.Parse(a[2]), to = cx - Math.Sign(int.Parse(a[2])) * 260;
+                p.inventory[1] = new Item(ItemID.IronPickaxe); p.inventory[2] = new Item(ItemID.IronAxe); p.inventory[20] = new Item(ItemID.StoneBlock, 200); p.inventory[21] = new Item(ItemID.WoodenArrow, 400); p.inventory[22] = new Item(ItemID.IronBow); p.inventory[23] = new Item(ItemID.Torch, 30);
+                p.position = new Vector2(sx * 16, (Grid.SurfaceY(sx) - 4) * 16); p.fallStart = (int)(p.position.Y / 16); Main.dayTime = true; Main.time = 8000;
+                bp.Start(new ColumnGoal(sx, 100000)); bp.Job = new Walk(() => new SpotGoal(to, Grid.SurfaceY(to) - 1, 4), "walking past"); int q0 = 0; for (; q0 < 60 * 240 && bp.Mode == BotMode.Running && bp.Job != null; q0++) { bp.Gear = null; Tick(); }
+                Console.WriteLine($"RESULT tomb {q0 / 60}s deaths {bp.Runner.Deaths} at {Runner.Where(p)} wears {string.Join(",", p.armor.Skip(3).Take(5).Where(i => !i.IsAir).Select(i => i.Name))}"); return;
+            }
+            if (a[0] == "gap")
+            {
+                // Can a hook pull the body through a hole that is too small? A clean room, a wall, a hole, a block to hook behind it.
+                Mobs = false; bp.Job = null; bp.Gear = null; foreach (var i in p.inventory) i.TurnToAir(); p.miscEquips[4] = new Item(int.Parse(a[1]));
+                int ox = 1000, oy = 200;
+                void Fill(int x0, int y0, int x1, int y1, bool on) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) { var tl = Main.tile[x, y]; tl.ClearEverything(); if (on) { tl.HasTile = true; tl.TileType = TileID.Stone; } } }
+                foreach (bool upright in new[] { false, true }) foreach (int size in new[] { 1, 2, 3 }) foreach (int thick in new[] { 1, 3, 8 })
+                {
+                    int through = 0, tried = 0, entered = 0;
+                    for (int off = -24; off <= 24; off += 3) foreach (int start in new[] { 40, 90 })
+                    {
+                        Fill(ox - 14, oy - 20, ox + 34, oy + 20, true); Fill(ox - 12, oy - 18, ox + 32, oy + 18, false);
+                        Vector2 from, hold; 
+                        if (!upright) { Fill(ox + 5, oy - 18, ox + 4 + thick, oy + 18, true); Fill(ox + 5, oy, ox + 4 + thick, oy + size - 1, false); Fill(ox + 5 + thick + 4, oy - 1, ox + 5 + thick + 4, oy + size, true);
+                            from = new Vector2((ox + 5) * 16 - start - 20, oy * 16 + size * 8 - 21 + off); hold = new Vector2((ox + 5 + thick + 4) * 16 + 8, oy * 16 + size * 8); }
+                        else { Fill(ox - 12, oy - 2 - thick, ox + 32, oy - 3, true); Fill(ox, oy - 2 - thick, ox + size - 1, oy - 3, false); Fill(ox - 1, oy - 2 - thick - 5, ox + size, oy - 2 - thick - 5, true);
+                            from = new Vector2(ox * 16 + size * 8 - 10 + off, (oy - 2) * 16 + start); hold = new Vector2(ox * 16 + size * 8, (oy - 2 - thick - 5) * 16 + 8); }
+                        p.RemoveAllGrapplingHooks(); p.position = from; p.velocity = Vector2.Zero; p.statLife = 100; if (Collision.SolidCollision(p.position, 20, 42)) continue; tried++;
+                        int id = Projectile.NewProjectile(p.GetSource_FromThis(), hold, Vector2.Zero, p.miscEquips[4].shoot, 0, 0, 0); Main.projectile[id].ai[0] = 0; Main.projectile[id].Center = hold;
+                        bool In() => !upright ? p.position.X + 20 > (ox + 5) * 16 + 4 : p.position.Y < (oy - 2) * 16 - 4; bool Out() => !upright ? p.position.X >= (ox + 5 + thick) * 16 : p.position.Y + 42 <= (oy - 2 - thick) * 16; bool en = false, ou = false;
+                        for (int k = 0; k < 60 && !ou; k++) { Tick(); en |= In(); ou |= Out(); }
+                        if (en) entered++; if (ou) through++;
+                    }
+                    Console.WriteLine($"RESULT gap {(upright ? "shaft up" : "tunnel sideways")} {size} wide, {thick} thick: through {through}, got in {entered}, of {tried}");
+                }
+                return;
+            }
             if (a[0] == "pool")
             {
                 // From given places, down through whatever is there: how often up for air, how far it got.

@@ -141,3 +141,13 @@ It loops less, but it did not get down faster (448 s and 468 s in all): instead 
 Hook the wall high up, one block underfoot, stand, again. Seen in games: 93 ticks for a climb the planner put at 469. Rare so far, a few times a game.
 
 **Lid (0.21.2, `Cap`).** Branden: monsters fall into the narrow holes it digs. With more digging down ahead it puts two blocks overhead, once a hole. No time lost on three descents (212 and 213 s).
+
+### Pyramids and the Flying Carpet (0.22.0, `Tomb`, `Glide`)
+
+Branden's idea. 4 of 20 fresh small worlds had a pyramid. By the game's own dice the chest holds a Flying Carpet 4 times in 9, a Sandstorm in a Bottle 4 in 9, a Pharaoh's set 1 in 9. The bot loots one that is on its screen (sand on top or not, the same rule as for ore and chests in the dark) and looks across a desert it stands at the edge of, once a side, 70 s at most. Started near them, it got the chest in 4 of 4, in 59 to 112 s.
+
+On the carpet it hovers for five seconds and runs half again as fast (4.5 instead of 3, measured). The bot plays flights out in advance like throws of the hook, from a jump or straight off a swing, and uses the carpet to land softly. Only seen in a few flights so far.
+
+### Can a hook pull you through a gap that is too small? No.
+
+Tried in the real game: Grappling Hook, 34 positions each. Tunnels 1 and 2 high: 0 got in. Tunnels 3 high: all. Shafts 1 wide: 0. Shafts 2 wide: 20 of 34. The body keeps its size on the line. Slopes were not tried.

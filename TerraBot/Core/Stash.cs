@@ -14,6 +14,7 @@ namespace TerraBot.Core
             ItemID.HermesBoots or ItemID.FlurryBoots or ItemID.SailfishBoots or ItemID.SandBoots => 100,
             ItemID.BandofRegeneration => 90,
             // A second jump. The planner never counts on it for getting up, only for landing softly.
+            ItemID.FlyingCarpet when Tune.Hurry > 0f => 95,
             ItemID.SandstorminaBottle when Tune.Hurry > 0f => 72,
             ItemID.BlizzardinaBottle when Tune.Hurry > 0f => 71,
             ItemID.CloudinaBottle when Tune.Hurry > 0f => 70,
@@ -29,6 +30,7 @@ namespace TerraBot.Core
             _ => 0
         };
 
+        static bool Bottle(int t) => t is ItemID.CloudinaBottle or ItemID.BlizzardinaBottle or ItemID.SandstorminaBottle;
         static bool Boots(int t) => Worth(t) == 100;
 
         public static void WearAccessories(Player p)
@@ -42,7 +44,9 @@ namespace TerraBot.Core
                 {
                     Item on = p.armor[s];
                     if (!on.IsAir && (on.type == it.type || Boots(on.type) && Boots(it.type))) dupe = true;
-                    int v = on.IsAir ? -1 : Worth(on.type);
+                    // A bottle keeps the carpet from opening until its jump is used up: one or the other.
+                    if (Bottle(it.type) && on.type == ItemID.FlyingCarpet) dupe = true;
+                    int v = on.IsAir ? -1 : it.type == ItemID.FlyingCarpet && Bottle(on.type) ? -2 : Worth(on.type);
                     if (v < low) { low = v; put = s; }
                 }
                 if (dupe || put < 0) continue;
@@ -56,7 +60,7 @@ namespace TerraBot.Core
         /// <summary>Another jump left in the air, from a bottle.</summary>
         public static bool Spring(Player p) => p.GetJumpState(ExtraJump.CloudInABottle).Available || p.GetJumpState(ExtraJump.BlizzardInABottle).Available || p.GetJumpState(ExtraJump.SandstormInABottle).Available;
         /// <summary>How deep it may drop: with something to land on softly there is no need to go down in steps.</summary>
-        public static int SafeFall(Player p) => Tune.Hurry <= 0f ? 22 : p.noFallDmg ? 100 : Bottled(p) ? 80 : 22;
+        public static int SafeFall(Player p) => Tune.Hurry <= 0f ? 22 : p.noFallDmg ? 100 : p.carpet ? 80 : Bottled(p) ? 80 : 22;
         static bool Bottled(Player p) => p.GetJumpState(ExtraJump.CloudInABottle).Enabled || p.GetJumpState(ExtraJump.BlizzardInABottle).Enabled || p.GetJumpState(ExtraJump.SandstormInABottle).Enabled;
 
         /// <summary>Whatever makes it faster at what it is doing, the moment it does it.</summary>

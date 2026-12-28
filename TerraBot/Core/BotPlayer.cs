@@ -100,7 +100,8 @@ namespace TerraBot.Core
         /// <summary>Whichever job is doing the walking right now.</summary>
         /// <summary>Whatever it is doing: a life crystal close by is taken along.</summary>
         readonly Snatch snatch = new();
-        public Runner Legs => snatch.Busy ? snatch.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
+        readonly Tomb tomb = new();
+        public Runner Legs => tomb.Busy ? tomb.Legs : snatch.Busy ? snatch.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
         bool wasInterrupted;
 
         /// <summary>
@@ -112,6 +113,14 @@ namespace TerraBot.Core
             Player p = Player;
             if (p.velocity.Y < Tune.FallV || p.wet || p.noFallDmg) return false;
             int fallen = (int)(p.position.Y / 16f) - p.fallStart, safe = 24 + p.extraFall;
+            // The carpet: a moment on it right above the ground, and the fall starts over from there.
+            if (Tune.Hurry > 0f && p.carpet && (p.canCarpet || p.carpetTime > 0) && p.jump == 0 && !p.AnyExtraJumpUsable())
+            {
+                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = 99;
+                for (int k = 1; k <= 5 && near == 99; k++) for (int x = a; x <= z; x++) if (Grid.Support(x, foot + k) || Grid.BadLiquid(x, foot + k)) near = k; else if (Grid.Wet(x, foot + k)) return false;
+                if (near == 99 || fallen + near < safe) return false;
+                io.Jump = true; return true;
+            }
             if (Tune.Hurry > 0f && Stash.Spring(p))
             {
                 int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = 99;
@@ -366,6 +375,14 @@ namespace TerraBot.Core
             return true;
         }
 
+        bool Tombs(ref Inputs io)
+        {
+            // Not before it has a weapon and houses, and not from the middle of a build or a fight.
+            bool may = Gear == null && Job is HellRun { Building: null } or Caver or Walk or Chop or DirtRun or Carpenter or Market && Wall == null && Main.wofNPCIndex < 0 && !snatch.Busy;
+            bool was = tomb.Busy, has = may && tomb.Tick(Player, seen, Runner.Synchronous, ref io);
+            if (!may) tomb.Stop(); if (was && !tomb.Busy) Legs.Rejoin(); if (!has) io = new Inputs();
+            return has;
+        }
         bool Grab(ref Inputs io)
         {
             // The caves have their own way of picking what to go for; a boss or a doll doesn't wait.
@@ -417,6 +434,7 @@ namespace TerraBot.Core
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
                 else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
+                else if (Tombs(ref io)) Doing = tomb.Doing;
                 else if (Grab(ref io)) Doing = snatch.Doing;
                 else if (Gear != null)
                 {

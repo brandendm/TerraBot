@@ -394,6 +394,13 @@ namespace TerraBot.Core
         void EmptyChest(Player p)
         {
             Doing = "looting a chest";
+            Empty(p);
+            Chests++; chestWait = 0;
+            done.Add(target); hasTarget = false; legs.Forget();
+        }
+        /// <summary>Everything out of the open chest, and on with what can be worn.</summary>
+        public static void Empty(Player p)
+        {
             Stash.MakeRoom(p);
             Chest c = Main.chest[p.chest];
             var got = new List<string>();
@@ -401,9 +408,7 @@ namespace TerraBot.Core
             ChestUI.LootAll();
             p.chest = -1;
             Main.playerInventory = false;
-            Chests++; chestWait = 0;
             BotLog.Write("chest: " + string.Join(", ", got), true);
-            done.Add(target); hasTarget = false; legs.Forget();
             Gear.PutOnArmor(p); Stash.WearAccessories(p);
         }
     }
