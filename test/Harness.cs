@@ -117,6 +117,7 @@ namespace TerraBot
             int gift = 30; foreach (string g in (Environment.GetEnvironmentVariable("TB_GIVE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { var q = g.Split(':'); p.inventory[gift++] = new Item(int.Parse(q[0]), q.Length > 1 ? int.Parse(q[1]) : 1); }
             p.Spawn(PlayerSpawnContext.SpawningIntoWorld);
             BotLog.Open();
+            if (int.TryParse(Environment.GetEnvironmentVariable("TB_OFF"), out int off)) { int ox = Main.spawnTileX + off; p.position = new Vector2(ox * 16, (Grid.SurfaceY(ox) - 4) * 16); p.fallStart = (int)(p.position.Y / 16); }
             Main.BestiaryUI ??= (Terraria.GameContent.UI.States.UIBestiaryTest)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Terraria.GameContent.UI.States.UIBestiaryTest));
             return p;
         }
@@ -324,6 +325,29 @@ namespace TerraBot
                 p.position = new Vector2(sx * 16, (Grid.SurfaceY(sx) - 4) * 16); p.fallStart = (int)(p.position.Y / 16); Main.dayTime = true; Main.time = 8000;
                 bp.Start(new ColumnGoal(sx, 100000)); bp.Job = new Walk(() => new SpotGoal(to, Grid.SurfaceY(to) - 1, 4), "walking past"); int q0 = 0; for (; q0 < 60 * 240 && bp.Mode == BotMode.Running && bp.Job != null; q0++) { bp.Gear = null; Tick(); }
                 Console.WriteLine($"RESULT tomb {q0 / 60}s deaths {bp.Runner.Deaths} at {Runner.Where(p)} wears {string.Join(",", p.armor.Skip(3).Take(5).Where(i => !i.IsAir).Select(i => i.Name))}"); return;
+            }
+            if (a[0] == "mash")
+            {
+                // Somebody gets through a one-block hole with a hook. Press everything at random until it happens here too, and print how.
+                Settings(); Mobs = false; int ox = 1000, oy = 200; var rnd = new Random(int.Parse(a[2])); 
+                void Fill(int x0, int y0, int x1, int y1, bool on) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) { var tl = Main.tile[x, y]; tl.ClearEverything(); if (on) { tl.HasTile = true; tl.TileType = TileID.Stone; } } }
+                foreach (string kind in new[] { "side3", "up2", "side1", "side2", "up1", "down1" }) foreach (int thick in new[] { 1 })
+                {
+                    int size = kind[^1] - 48, grabs = 0, ok = 0, tried = 0; string how = ""; var clock = Stopwatch.StartNew(); Rectangle hole, goal;
+                    while (clock.ElapsedMilliseconds < 20000)
+                    {
+                        tried++; Fill(ox - 16, oy - 16, ox + 26, oy + 16, true); Fill(ox - 10, oy - 10, ox + 20, oy + 10, false);
+                        if (kind[0] == 's') { int hy = oy + rnd.Next(4, 11 - size + 1); int back = ox + 5 + thick + rnd.Next(1, 7); Fill(back, oy - 10, back + 1, oy + 10, true); hole = new Rectangle(ox + 5, hy, thick, size); Fill(ox + 5, oy - 10, ox + 4 + thick, oy + 10, true); p.position = new Vector2((ox + rnd.Next(-6, 3)) * 16, (oy + 8) * 16 + 6); }
+                        else { int hx = ox + rnd.Next(-4, 5); bool up = kind[0] == 'u'; int back = up ? oy - rnd.Next(3, 9) : oy + thick + rnd.Next(2, 8); Fill(ox - 10, back, ox + 20, back, true); hole = new Rectangle(hx, oy, size, thick); Fill(ox - 10, oy, ox + 20, oy - 1 + thick, true); p.position = new Vector2((ox + rnd.Next(-6, 6)) * 16, up ? (oy + 8) * 16 + 6 : (oy - 3) * 16 + 6); }
+                        Fill(hole.X, hole.Y, hole.Right - 1, hole.Bottom - 1, false);
+                        p.RemoveAllGrapplingHooks(); p.velocity = Vector2.Zero; p.statLife = 100; foreach (var i in p.inventory) i.TurnToAir(); p.miscEquips[4] = new Item(int.Parse(a[1]));
+                        bp.Start(new ColumnGoal(ox, 100000)); bp.Job = new Mash(rnd, hole); bool past = false; var trace = new List<string>(); int k = 0;
+                        for (; k < 240 && !past; k++) { Tick(); if (p.grappling[0] >= 0) grabs++; if (k > 230 || true) trace.Add($"{p.position.X / 16f - hole.X:0.00},{p.position.Y / 16f - hole.Y:0.00} v{p.velocity.X:0.0},{p.velocity.Y:0.0} g{p.grappling[0]} L{(p.controlLeft ? 1 : 0)}R{(p.controlRight ? 1 : 0)}U{(p.controlUp ? 1 : 0)}D{(p.controlDown ? 1 : 0)}J{(p.controlJump ? 1 : 0)}H{(p.controlHook ? 1 : 0)}"); past = kind[0] == 's' ? p.position.X >= hole.Right * 16 - 2 : kind[0] == 'u' ? p.position.Y + 42 <= hole.Y * 16 + 2 : p.position.Y >= hole.Bottom * 16 - 2; }
+                        if (past) { ok++; if (how == "") how = string.Join(" | ", trace.Skip(Math.Max(0, trace.Count - 22))); }
+                    }
+                    Console.WriteLine($"RESULT mash {kind} thick {thick}: {ok} of {tried}, hooked {grabs} ticks  {how}");
+                }
+                return;
             }
             if (a[0] == "gap")
             {
@@ -880,3 +904,17 @@ namespace TerraBot
         }
     }
 }
+namespace TerraBot { public class Mash : IJob
+{
+    readonly Random r; readonly Rectangle hole; int left; Vector2 at; Inputs io; bool hook;
+    public Mash(Random r, Rectangle hole) { this.r = r; this.hole = hole; }
+    public bool Finished => false; public Runner Legs { get; } = new(); public string Doing => "mashing"; public bool AllowShelter => false;
+    public Inputs Tick(Player p, in MoveStats stats, bool sync)
+    {
+        if (left-- <= 0) { left = r.Next(2, 22); io = new Inputs { Dir = r.Next(-1, 2), Jump = r.Next(3) == 0, Down = r.Next(4) == 0, Up = r.Next(4) == 0, Hook = r.Next(2) == 0 };
+            }
+        // Straight through a point of the hole, wherever it stands by then.
+        var q = new Vector2((hole.X + hole.Width / 2f) * 16 + at.X, (hole.Y + hole.Height / 2f) * 16 + at.Y); io.Aim = p.Center + Vector2.Normalize(q - p.Center) * 400f; if (left == 0) at = new Vector2(r.Next(-9, 10), r.Next(-9, 10)); 
+        return io;
+    }
+} }

@@ -151,3 +151,9 @@ On the carpet it hovers for five seconds and runs half again as fast (4.5 instea
 ### Can a hook pull you through a gap that is too small? No.
 
 Tried in the real game: Grappling Hook, 34 positions each. Tunnels 1 and 2 high: 0 got in. Tunnels 3 high: all. Shafts 1 wide: 0. Shafts 2 wide: 20 of 34. The body keeps its size on the line. Slopes were not tried.
+
+### 0.22.1
+- Building site: the walk to it now counts. In one of the owner's worlds the bot walked 1100 blocks to a flat spot and used up its dirt on the way. Out of dirt it now builds with spare wood, and a failed village gets a second try.
+- `Pass`: walkers being left behind, or on another level, don't get an arrow. Three worlds each way, about 16 minutes: roughly 12% fewer arrow batches per minute, 1 death with it and 0 without. Too few games to call.
+- Shooting takes 0.2 to 0.4% of the ticks in which the hands had work to do, so this is about survival and arrows, not time.
+- One-block gap with a hook: a person reports doing it. The fixed-throw test and the random-key test (hook rarely attached) both failed to copy it. `Watch.cs` records it when a player does it by hand.

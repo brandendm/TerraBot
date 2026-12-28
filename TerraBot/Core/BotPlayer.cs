@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -383,6 +384,7 @@ namespace TerraBot.Core
             if (!may) tomb.Stop(); if (was && !tomb.Busy) Legs.Rejoin(); if (!has) io = new Inputs();
             return has;
         }
+        public static int Working, Taken; public static readonly System.Collections.Generic.Dictionary<string, int> Takers = new();
         bool Grab(ref Inputs io)
         {
             // The caves have their own way of picking what to go for; a boss or a doll doesn't wait.
@@ -450,7 +452,7 @@ namespace TerraBot.Core
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
-                if (!Fighter.Dodge(Player, seen, ref io, heading)) { Fighter.Attack(Player, ref io, io.Use || Tune.Body > 0f && Legs.Placing); return io; }
+                if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
             Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");
@@ -466,6 +468,7 @@ namespace TerraBot.Core
         public override void PostUpdate()
         {
             if (borrowed) { Main.mouseX = realX; Main.mouseY = realY; borrowed = false; }
+            if (Mode != BotMode.Running && Player.whoAmI == Main.myPlayer) Watch.Tick(Player);
         }
 
         public override void SetControls()

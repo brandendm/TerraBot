@@ -367,6 +367,7 @@ namespace TerraBot.Core
             return risk - (g.Pos.X - p.position.X) * heading * (boss ? 0.012f : Tune.Press);
         }
 
+        public string Aimed => aimed?.TypeName ?? "";
         NPC foe, aimed; int foeLife, foeTicks;
         /// <summary>Worth stopping for: close, in plain sight, and getting hurt by what we throw at it.</summary>
         public bool Engaged(Player p)
@@ -399,6 +400,7 @@ namespace TerraBot.Core
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
+                if (Tune.Pass > 0f && !LongShots && Outrun(p, n, d, io.Dir)) continue;
                 if (handsNeeded && Main.GameUpdateCount < vain[n.whoAmI] && d > 60f) continue;   // couldn't hit that one, and there is work to do
                 float score = d + n.life * Tune.Weak - (n.boss ? 0f : n.damage * Tune.Fierce + (n == aimed ? Tune.Stick : 0f));
                 if (score < best) { best = score; target = n; }
@@ -429,6 +431,17 @@ namespace TerraBot.Core
             io.Aim = slot == bow ? Lead(p, target, it) : target.Center;
             io.Use = ready && (it.autoReuse || p.releaseUseItem);
             return true;
+        }
+
+        /// <summary>Walks, and is being left behind or on another level: saves the arrow, and doesn't make it come closer.
+        /// Whatever flies or shoots gets shot, and so do slimes while there is no gel for torches.</summary>
+        static bool Outrun(Player p, NPC n, float d, int dir)
+        {
+            if (n.boss || n.noGravity || n.noTileCollide || d < 110f || dir == 0 || Math.Abs(p.velocity.X) < 1.5f || n.life < n.lifeMax) return false;
+            if (n.aiStyle is not (NPCAIStyleID.Slime or NPCAIStyleID.Fighter) || NPCID.Sets.ProjectileNPC[n.type] || n.type is NPCID.GoblinArcher or NPCID.SkeletonArcher or NPCID.Salamander) return false;
+            if (n.aiStyle == NPCAIStyleID.Slime && Pack.Count(p, i => i.type == ItemID.Gel) < 12) return false;
+            float dx = n.Center.X - p.Center.X;
+            return dx * dir < 0f && Math.Abs(n.velocity.X) <= Math.Abs(p.velocity.X) + 0.5f || Math.Abs(n.Center.Y - p.Center.Y) > 110f && dx * dir < 200f;
         }
 
         static bool Reaches(Player p, Vector2 aim, NPC n, float speed)

@@ -15,6 +15,10 @@ namespace TerraBot.Core
         /// <summary>Extra cost per step over the surface, on a normal night and under a blood moon.</summary>
         public static float Night = 6f, BloodNight = 45f;
         /// <summary>Stop travelling and finish the fight when an enemy in plain sight is this close, in pixels. 0 is never.</summary>
+        /// <summary>1: the houses go up near where it is, not only near spawn.</summary>
+        public static float Nearby = 1f;
+        /// <summary>1: walkers that are being left behind don't get an arrow.</summary>
+        public static float Pass = 1f;
         public static float Stand = 0f, StandSeconds = 12f;
         /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
         public static float Swing = 0f;

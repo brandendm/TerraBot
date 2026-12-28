@@ -20,6 +20,7 @@ namespace TerraBot.Core
         public bool Repair;
         /// <summary>Been here before, and ran out of torches.</summary>
         public bool Second;
+        int nearest = int.MaxValue;
         Point oldSite; int oldRooms; bool oldStanding;
         /// <summary>One room right here, on the bridge through hell. Flip has the chair to the left.</summary>
         public Point? Here; public bool Flip;
@@ -87,10 +88,12 @@ namespace TerraBot.Core
         bool Frame(int x, int y) => y == Site.Y - High - 1 || x == Site.X || x == Site.X + Wide - 1 || open && (x - Site.X) % Step == 0;
 
         /// <summary>The levellest dry stretch close to spawn, without trees in the way.</summary>
-        static bool Choose(out Point site)
+        static bool Choose(Player p, out Point site)
         {
             site = default; float best = float.MaxValue;
-            for (int x = Main.spawnTileX - 380; x < Main.spawnTileX + 380 - Wide; x += 1)
+            // The walk there counts as well: a flat spot 1100 blocks away once cost four minutes and all the dirt it had brought.
+            int me = (int)(p.Center.X / 16f), home = Main.spawnTileX; if (Tune.Nearby <= 0f) me = home;
+            for (int x = Math.Max(50, Math.Min(home, me) - 380); x < Math.Min(Main.maxTilesX - 50, Math.Max(home, me) + 380) - Wide; x += 1)
             {
                 var tops = new int[Wide]; bool ok = true; int trees = 0, sand = 0, hollow = 0;
                 for (int k = 0; k < Wide && ok; k++)
@@ -105,14 +108,14 @@ namespace TerraBot.Core
                 if (!ok || hollow > Wide / 5) continue;
                 var sorted = (int[])tops.Clone(); Array.Sort(sorted); int f = sorted[Wide / 2], work = 0, worst = 0;
                 int pit = 0; foreach (int t in tops) { pit = Math.Max(pit, t - f); if (t > f) work += 3 * (t - f); work += Math.Abs(t - f); worst = Math.Max(worst, Math.Abs(t - f)); }
-                if (worst > 12 || pit > 3 || Math.Abs(f - Main.spawnTileY) > 45) continue;   // and not on a floating island
+                if (worst > 12 || pit > 3 || Math.Abs(f - Main.spawnTileY) > (Math.Abs(x - home) < 380 ? 45 : 70)) continue;   // and not on a floating island
                 for (int k = 0; k < Wide && ok; k++) for (int h = 1; h <= High + 1 && ok; h++) { Tile t = Main.tile[x + k, f - h]; ok = !(t.HasTile && !Main.tileAxe[t.TileType] && (Main.tileContainer[t.TileType] || t.TileType == TileID.Sunflower)) && t.LiquidAmount == 0; }
                 if (!ok) continue;
                 int lined = 0; for (int k = 1; k < Wide - 1; k++) for (int h = 1; h <= High; h++) { int w = Main.tile[x + k, f - h].WallType; if (w > 0 && !Main.wallHouse[w]) lined++; }
-                float score = sand * 2.5f + lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - Main.spawnTileX) * 0.12f;
+                float score = sand * 2.5f + lined * 0.5f + work * 1.5f + trees * 25f + Math.Abs(x + Wide / 2 - home) * 0.12f + (Tune.Nearby > 0f ? Math.Abs(x + Wide / 2 - me) * 0.12f : 0f);
                 if (score < best && !Evil(x, f)) { best = score; site = new Point(x, f); }
             }
-            return best < 60f + 65f * Rooms;
+            return best < 60f + 65f * Rooms + (Tune.Nearby > 0f ? Math.Abs(home - me) * 0.12f : 0f);
         }
 
         /// <summary>The way the record runs do it: roof and inner walls out of platforms. Not on the bridge, where grenades fly.</summary>
@@ -170,7 +173,8 @@ namespace TerraBot.Core
 
         static int Slot(Player p, Do w) => w switch
         {
-            Do.Block => Pack.FillerSlot(p),
+            // Out of dirt with wood to spare: a plank floor is a floor.
+            Do.Block => Pack.FillerSlot(p) is int b && b >= 0 ? b : Gear.Wood(p) > 60 ? Pack.Slot(p, Gear.IsWood) : -1,
             Do.Wall => Pack.Slot(p, i => i.createWall > 0),
             Do.Platform => Pack.Slot(p, i => i.createTile == TileID.Platforms),
             Do.Bench => Pack.Slot(p, i => i.createTile == TileID.WorkBenches),
@@ -194,6 +198,14 @@ namespace TerraBot.Core
             };
         }
 
+        /// <summary>Not enough of something: fetch dirt and try once more, before anything else.</summary>
+        void Retry(Player p, int dirt)
+        {
+            if (Here != null || Repair || Second) return;
+            var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
+            bot.Later.Enqueue(new DirtRun(dirt)); bot.Later.Enqueue(new Village { Second = true }); foreach (var j in rest) bot.Later.Enqueue(j);
+        }
+
         Inputs End(string why, bool ok)
         {
             Finished = true; int now = Count();
@@ -211,7 +223,7 @@ namespace TerraBot.Core
             else if (plan == null)
             {
                 oldSite = Site; oldRooms = Rooms; oldStanding = Standing && Count() > 0;
-                bool found = false; for (Rooms = Limit; Rooms >= Math.Min(3, Limit) && !found; Rooms--) { found = Choose(out Site); if (found) break; }
+                bool found = false; for (Rooms = Limit; Rooms >= Math.Min(3, Limit) && !found; Rooms--) { found = Choose(p, out Site); if (found) break; }
                 if (!found) return End("no level ground near spawn", false);
                 BotLog.Write($"building {Rooms} rooms at {Site}", true);
                 Draw();
@@ -237,7 +249,7 @@ namespace TerraBot.Core
             }
             if (Runner.Clock != null) { string key = "V " + o.What + (o.What is Do.Block or Do.Dig ? o.Y > Site.Y ? " under" : o.Y == Site.Y ? " floor" : o.Y == Site.Y - High - 1 ? " roof" : " side" : ""); var v = Runner.Clock.GetValueOrDefault(key); Runner.Clock[key] = (v.n + (o != last ? 1 : 0), v.t + 1); }
             if (o != last && Runner.Clock != null && opTicks > 70) BotLog.Write($"SLOWOP {last.What} {last.X - Site.X},{last.Y - Site.Y} took {opTicks}, now at {here.X - Site.X},{here.Y - Site.Y} doing {Doing}");
-            if (o != last) { last = o; opTicks = away = 0; }
+            if (o != last) { last = o; opTicks = away = 0; nearest = int.MaxValue; }
             if (++opTicks > 60 * 14) { if (passes == 0 && gaveUp++ < 25) BotLog.Write($"village: gave up on {o.What} {o.X - Site.X},{Site.Y - o.Y} ({(Main.tile[o.X, o.Y].HasTile ? TileID.Search.GetName(Main.tile[o.X, o.Y].TileType) : "empty")}) from {here.X - Site.X},{Site.Y - here.Y} holding {p.HeldItem.Name}, reach {p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)}"); tries[o] = tries.GetValueOrDefault(o) + 1; opTicks = 0; at++;
                 if (passes == 0 && ++failed >= 8) { BotLog.Map("village going nowhere", here.X, here.Y, 24, 10); return End("this place doesn't work", Count() > 0); }
                 return io; }
@@ -264,7 +276,7 @@ namespace TerraBot.Core
                 Doing = $"building houses ({100 * at / plan.Count}%)";
                 if (here.X != stuckX) { stuckX = here.X; stuck = 0; } else if (++stuck > 60 * 3) { stuck = 0; proper = ticks + 60 * 8; }
                 bool level = Math.Abs(here.Y - row) <= 3 && here.X >= Site.X - 5 && here.X <= Site.X + Wide + 3 && ticks > proper;
-                if (!level) { if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand) Legs.Begin(new SpotGoal(stand, row, 1));
+                if (!level) { int far = Math.Abs(here.X - stand); if (far > 60 && far < nearest - 8) { nearest = far; away = 0; } if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand) Legs.Begin(new SpotGoal(stand, row, 1));
                     // There, as far as the planner is concerned: the last step goes on foot, or it would arrive forever.
                     if (Legs.Finished) { if (Math.Abs(here.X - stand) > 3 || Math.Abs(here.Y - row) > 3) Legs.Forget(); proper = Math.Min(proper, ticks); io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(stand), stats.Slow); if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return io; }
                     return Legs.Tick(p); }
@@ -285,11 +297,7 @@ namespace TerraBot.Core
                 if (opTicks % 2 != 0) return io;
                 foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true);
                     // No gel yet for the torches. Slimes turn up by themselves while it digs, so dig a while and come back to it.
-                    if (w == Do.Torch && Here == null && !Repair && !Second)
-                    {
-                        var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
-                        bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village { Second = true }); foreach (var j in rest) bot.Later.Enqueue(j);
-                    }
+                    if (w == Do.Torch) Retry(p, 260);
                     return End("ran out of material", false); } return io; }
                 stocked = open = true; return io;
             }
@@ -297,7 +305,7 @@ namespace TerraBot.Core
             if (slot < 0)
             {
                 if (o.What != Do.Block && restocks < 4) { restocks++; stocked = false; at = 0; return io; }
-                if (opTicks % 6 == 0 && !Supply(p, o.What) && opTicks > 60) { BotLog.Write($"village: nothing to make a {o.What} from, {Gear.Wood(p)} wood", true); return End("ran out of material", Count() > 0); }
+                if (opTicks % 6 == 0 && !Supply(p, o.What) && opTicks > 60) { BotLog.Write($"village: nothing to make a {o.What} from, {Gear.Wood(p)} wood", true); if (Count() == 0) Retry(p, 120); return End("ran out of material", Count() > 0); }
                 return io;
             }
             if (Main.tile[o.X, o.Y].HasTile && Main.tileAxe[Main.tile[o.X, o.Y].TileType] && o.What is Do.Dig or Do.Block or Do.Platform) { int axe = Pack.Slot(p, i => i.axe > 0); if (axe >= 0) slot = axe; }
