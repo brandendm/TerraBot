@@ -161,6 +161,17 @@ namespace TerraBot.Core.Bosses
                 }
             lip=wide=0;return false;
         }
+        /// <summary>Would a bridge started here have lava under its first hundred columns? That is where the doll goes in.</summary>
+        public static bool LavaBy(int bank)
+        {
+            int dir=bank<Main.maxTilesX/2?1:-1,run=0,row=Main.UnderworldLayer+45;
+            for(int d=6;d<110;d++)
+            {
+                int x=bank+d*dir;if((Main.maxTilesX/2-x)*dir<8)return false;
+                run=!Grid.Blocks(x,row+3) && Shaft(x,row+3)?run+1:0;if(run>=8)return true;
+            }
+            return false;
+        }
         public Inputs Tick(Player p,in MoveStats stats,bool sync)
         {
             Legs.Stats=stats;

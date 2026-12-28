@@ -184,7 +184,7 @@ namespace TerraBot.Core
         /// </summary>
         bool Trapped(Player p, Spot here)
         {
-            if (Tune.Lips <= 0f || traps < 2 || Math.Abs(here.X - trapX) >= 60 || here.Y < Main.worldSurface) { trapTicks = 0; return false; }
+            if (Tune.Lips <= 0f || traps < 2 || Math.Abs(here.X - trapX) >= 60 || here.Y < Main.worldSurface) { if (trapTicks > 0) { traps = 0; column = Math.Clamp(trapX + (trapX < Main.maxTilesX / 2 ? 260 : -260), 420, Main.maxTilesX - 420); bogY = bogTicks = asideTicks = 0; trail.Forget("it ends in a trap"); legs.Forget(); BotLog.Write($"out of the trap, going down around column {column} instead", true); } trapTicks = 0; return false; }
             int mirror = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion), stick = mirror >= 0 ? mirror : Pack.Slot(p, i => i.type == ItemID.Dynamite);
             if (stick < 0) stick = Pack.Slot(p, i => i.type == ItemID.Bomb); if (stick < 0) return false;
             if (trapTicks++ == 0) BotLog.Write($"trapped at {here}: {(mirror >= 0 ? "home with the mirror" : "blowing a way out")}", true);
@@ -199,7 +199,9 @@ namespace TerraBot.Core
         void NoLava(Player p)
         {
             int lo = Math.Min(done.From, done.To), hi = Math.Max(done.From, done.To); bad.Add(new Point(lo - 25, hi + 25));
-            column = (lo + hi) / 2 < Main.maxTilesX / 2 ? Main.maxTilesX / 2 + 300 : Main.maxTilesX / 2 - 300;
+            int from = Runner.Where(p).X, best = int.MaxValue; column = (lo + hi) / 2 < Main.maxTilesX / 2 ? Main.maxTilesX / 2 + 300 : Main.maxTilesX / 2 - 300;
+            for (int x = 440; x < Main.maxTilesX - 440; x += 20)
+                if (Math.Abs(x - from) < best && !bad.Exists(b => x >= b.X - 20 && x <= b.Y + 20) && Bosses.WallFight.LavaBy(x)) { best = Math.Abs(x - from); column = x; }
             BotLog.Write($"no lava under this bridge to drop the doll in, building another around column {column}", true);
             WorldNotes.Bridge = null; WorldNotes.Camped = false; done = null; camp = null; camped = false; lips.Clear(); lip = lipFor = lipWas = launchFails = fights = 0; lipAt = -9999; lipNone = false; quarry = 0; legs.Forget();
         }
@@ -240,10 +242,18 @@ namespace TerraBot.Core
             return false;
         }
 
+        /// <summary>One that can't be reached is not worth the rest of the game.</summary>
+        static int chasedDoll = -1, dollTicks;
+        static void Fetching(Player p)
+        {
+            int i = Doll(p); if (i < 0) return;
+            if (i != chasedDoll) { chasedDoll = i; dollTicks = 0; }
+            if (++dollTicks == 60 * 150) BotLog.Write("can't get to that doll, hunting for another", true);
+        }
         static int Doll(Player p)
         {
             for (int i = 0; i < Main.maxItems; i++)
-                if (Main.item[i].active && Main.item[i].type == ItemID.GuideVoodooDoll && Vector2.Distance(Main.item[i].Center, p.Center) < 1100f) return i;
+                if (Main.item[i].active && Main.item[i].type == ItemID.GuideVoodooDoll && Vector2.Distance(Main.item[i].Center, p.Center) < 1100f && !(i == chasedDoll && dollTicks > 60 * 150)) return i;
             return -1;
         }
 
@@ -306,14 +316,14 @@ namespace TerraBot.Core
                 return io;
             }
 
-            bool doll = HasDoll(p);
+            bool doll = HasDoll(p); if (doll || Main.item.Length > 0 && chasedDoll >= 0 && !Main.item[chasedDoll].active) { chasedDoll = -1; dollTicks = 0; }
             if (doll && fetch != null) { BotLog.Write("got the Guide Voodoo Doll", true); fetch = null; legs.Forget(); }
             // Its own doll on the way into the lava is not one to go after. Only when it missed.
             if (Fight is { Dropped: true } && Main.wofNPCIndex < 0 && !doll && Doll(p) >= 0) { if (++missed > 60 * 15) { missed = 0; lips.Add(Fight.Lip); launchFails++; if (fights > 0) fights--; Fight = null; var it = Main.item[Doll(p)]; int ix = (int)(it.Center.X / 16f), iy = (int)(it.Center.Y / 16f); BotLog.Write($"the doll missed the lava, picking it up again, it is at ({ix},{iy}) v {it.velocity} wet {it.wet} lava {it.lavaWet}", true); BotLog.Map("missed", ix, iy, 14, 8); } } else missed = 0;
             if (Fight == null && fetch == null && !doll && Doll(p) >= 0) { fetch = new PickUp(); BotLog.Write("a doll dropped, going for it", true); }
             if (fetch != null)
             {
-                Doing = "fetching the doll";
+                Doing = "fetching the doll"; Fetching(p); if (dollTicks > 60 * 150 && Doll(p) < 0) { fetch = null; legs.Forget(); return default; }
                 var io = fetch.Tick(p, stats, sync);
                 if (fetch.Finished) { fetch = null; legs.Forget(); }
                 return io;
