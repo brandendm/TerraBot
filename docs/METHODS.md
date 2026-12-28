@@ -69,6 +69,7 @@ These went in together, so there is no separate number for each.
 | 200 new worlds | 187 (93.5%) | 69 min | 1.5 |
 | The old behavior on the first 100 of those, for comparison | 96 of 100 (0.17.0: 96) | 72 min (0.17.0: 69) | 1.5 (0.17.0: 1.4) |
 | After fixing three bugs from the lost games, 100 other new worlds | 97 of 100 | 61 min | 1.1 |
+| The first automatic nightly run, 100 more new worlds | 95 of 100 | 66 min | 1.5 |
 
 So it is clearly better at the doll and somewhat faster overall. It is not a leap yet.
 

@@ -8,10 +8,10 @@ A bot that plays Terraria by itself, on random worlds, with only the inputs a pl
 
 Whole games on random small worlds, Classic difficulty, December 28, 2026:
 
-| | 0.16.0 (100 games) | 0.17.0 (300 games) |
+| | 0.16.0 (100 games) | 0.17.0 (400 games) |
 |---|---|---|
-| Beat the Wall of Flesh within 150 minutes | 91% | 95% (284) |
-| Typical time to beat it | about 75 minutes of game time | about 68 minutes |
+| Beat the Wall of Flesh within 150 minutes | 91% | 95% (379) |
+| Typical time to beat it | about 75 minutes of game time | about 67 minutes |
 | Fastest | 42 minutes | 38 minutes |
 | Deaths | 2.3 on average | 1.4 on average, one or none in 7 of 10 games |
 
@@ -25,7 +25,7 @@ It plays as a ranger, with a bow, and dynamite for the Wall.
 
 ## How it gets better
 
-Claude gets in the game itself, with built-in senses instead of screenshots, finds out what goes wrong, builds a drill for it, and then proves the fix on whole games. That works far better than what came before: training a neural network got stuck at 86% of practice fights over 30 million of them, and is stopped. The automatic night shift is paused while this method is built into it.
+Claude gets in the game itself, with built-in senses instead of screenshots, finds out what goes wrong, builds a drill for it, and then proves the fix on whole games. That works far better than what came before: training a neural network got stuck at 86% of practice fights over 30 million of them, and is stopped. Every night 100 new worlds are played on GitHub, and a list of what costs the most is written from them: [latest list](https://github.com/brandendm/TerraBot/blob/scout/PROBLEMS.md). Fixing what is on it is still done by hand. The old night shift, which tried out settings, is paused.
 
 **[What worked and what didn't, with numbers](docs/METHODS.md)**
 
