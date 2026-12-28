@@ -208,7 +208,7 @@ namespace TerraBot.Core.Bosses
                     }
                 }
                 // The rest of the bridge is the runway. Better from the other end than to spend it looking.
-                if(launch==0 && (Aim!=0?(x-Aim)*Direction>12 || elapsed>60*25:(x-Bank)*Direction>Reach)){End("no lava near this end");return default;}
+                if(launch==0 && (Aim!=0?(x-Aim)*Direction>24 || elapsed>60*45:(x-Bank)*Direction>Reach)){End("no lava near this end");return default;}
                 if(launch==0)return new Inputs {Dir=Direction,Jump=p.velocity.X==0 && p.releaseJump || p.jump>0};
             }
             float mark=launch*16+8;

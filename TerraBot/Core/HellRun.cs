@@ -157,6 +157,7 @@ namespace TerraBot.Core
         /// <summary>Rock it can't dig, water, a pocket without a way on: after a few minutes without getting any deeper, somewhere else entirely.</summary>
         bool Bogged(Player p, Spot here)
         {
+            if (Trapped(p, here)) return true;
             if (asideTicks > 0)
             {
                 asideTicks--;
@@ -171,8 +172,36 @@ namespace TerraBot.Core
             BotLog.Map("no deeper for four minutes", here.X, here.Y, 24, 16);
             int side = bogs++ % 2 == 0 == here.X < Main.maxTilesX / 2 ? 1 : -1;
             asideX = column = Math.Clamp(here.X + side * (160 + 60 * bogs), 420, Main.maxTilesX - 420); asideTicks = 60 * 60 * 5; bogTicks = 0;
+            if (Math.Abs(here.X - trapX) < 60) traps++; else { traps = 1; trapX = here.X; }
             trail.Forget("no way on from there"); BotLog.Write($"not getting any deeper around {here}, trying around column {column}", true); legs.Forget();
             return true;
+        }
+
+        int traps, trapX = -9999, trapTicks;
+        /// <summary>
+        /// Twice in the same hole: rock the pickaxe can't break all around, and nothing left to climb out with. The mirror if there is one.
+        /// Otherwise dynamite, which either makes a way out or has it wake up at home; both beat two hours in there.
+        /// </summary>
+        bool Trapped(Player p, Spot here)
+        {
+            if (Tune.Lips <= 0f || traps < 2 || Math.Abs(here.X - trapX) >= 60 || here.Y < Main.worldSurface) { trapTicks = 0; return false; }
+            int mirror = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion), stick = mirror >= 0 ? mirror : Pack.Slot(p, i => i.type == ItemID.Dynamite);
+            if (stick < 0) stick = Pack.Slot(p, i => i.type == ItemID.Bomb); if (stick < 0) return false;
+            if (trapTicks++ == 0) BotLog.Write($"trapped at {here}: {(mirror >= 0 ? "home with the mirror" : "blowing a way out")}", true);
+            Doing = "getting out of a trap"; escape = default;
+            if (mirror >= 0 ? trapTicks < 600 : trapTicks % 600 < 40) if (p.velocity.Y == 0f && Pack.Hold(p, stick)) escape = new Inputs { Aim = p.Bottom + new Vector2(0, 8), Use = p.itemAnimation == 0 && p.releaseUseItem };
+            if (trapTicks > 60 * 45) { traps = 0; trapTicks = 0; }
+            return true;
+        }
+        Inputs escape;
+
+        /// <summary>The doll is there, and nothing under this bridge to burn it in: another one, on the other side of the world.</summary>
+        void NoLava(Player p)
+        {
+            int lo = Math.Min(done.From, done.To), hi = Math.Max(done.From, done.To); bad.Add(new Point(lo - 25, hi + 25));
+            column = (lo + hi) / 2 < Main.maxTilesX / 2 ? Main.maxTilesX / 2 + 300 : Main.maxTilesX / 2 - 300;
+            BotLog.Write($"no lava under this bridge to drop the doll in, building another around column {column}", true);
+            WorldNotes.Bridge = null; WorldNotes.Camped = false; done = null; camp = null; camped = false; lips.Clear(); lip = lipFor = lipWas = launchFails = fights = 0; lipAt = -9999; lipNone = false; quarry = 0; legs.Forget();
         }
 
         /// <summary>Where to try next.</summary>
@@ -328,7 +357,7 @@ namespace TerraBot.Core
             { resting++; Doing = "catching its breath above hell"; return default; }
             if (InHell(p)) resting = 0;
 
-            if (!InHell(p) && Bogged(p, here)) return legs.Tick(p);
+            if (!InHell(p) && Bogged(p, here)) return Doing == "getting out of a trap" ? escape : legs.Tick(p);
             if (!InHell(p) || legs.Want is BankGoal && !legs.Finished || p.velocity.Y == 0f && !new BankGoal(here.X, bad).Done(here))
             {
                 Doing = InHell(p) ? "looking for solid ground in hell" : "digging down to hell";
@@ -464,7 +493,7 @@ namespace TerraBot.Core
                 if (Tune.Lips > 0f)
                 {
                     if (ticks - lipAt > 60 * 20 || lipFor != lips.Count) { lipAt = ticks; lipFor = lips.Count; if (!Bosses.WallFight.Pick(done, end < (lo + hi) / 2 ? 1 : -1, camp is { Slept: true }, lips, out lip, out lipWide)) { if (!lipNone) { lipNone = true; BotLog.Write("no lava anywhere along this bridge that would do", true); } } else if (lip != lipWas) { lipWas = lip; BotLog.Write($"the doll goes in at {lip}, {lipWide} wide, bridge {done.From} to {done.To}"); } }
-                    if (lip != 0) end = lip;
+                    if (lip != 0) end = lip; else if (launchFails >= 2) { NoLava(p); return default; }
                 }
                 if (Math.Abs(here.X - endX) > 3) { endX = here.X; endTicks = 0; } else endTicks++;
                 if (Math.Abs(here.X - end) < 60) endTotal++;
@@ -480,7 +509,7 @@ namespace TerraBot.Core
                     return legs.Tick(p);
                 }
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
-                if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
+                if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * (Tune.Lips > 0f && p.statLife < p.statLifeMax2 * 0.9f ? 210 : 75)) return default;   // hurt, three in four fights are won; well, nine in ten. Full life, and a potion that can be drunk
                 resting = endTotal = closing = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
                 Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420; if (Tune.Lips > 0f && lip != 0) { Fight.Aim = lip; Fight.Span = lipWide; }
                 return default;
