@@ -13,12 +13,32 @@ static inline int code(const Map *m, int x, int y) { x -= m->x0; y -= m->y0; ret
 #define HOT 64
 static inline int slopeOf(int c) { return c >= 8 ? c - 7 : c >= 3 && c <= 6 ? c - 2 : 0; }
 
+/// Behind the tiles of a map lie three tables that tell in one go whether a whole box has none of a kind: 0 anything solid, 1 slopes, 2 liquid, 3 hot.
+#ifdef TABLES
+#define KINDS 4
+static size_t roomFor(int w, int h) { return (size_t)w * h * 2 + (size_t)KINDS * (w + 1) * (h + 1) * 2; }
+static void tables(uint16_t *t, int w, int h)
+{
+    for (int k = 0; k < KINDS; k++)
+    {
+        uint16_t *s = t + w * h + k * (w + 1) * (h + 1); memset(s, 0, (w + 1) * 2);
+        for (int y = 0; y < h; y++) { uint16_t row = 0; s[(y + 1) * (w + 1)] = 0; for (int x = 0; x < w; x++) { int v = t[y * w + x], c = v & 15; row += k == 0 ? c != 0 : k == 1 ? c >= 3 && c != 7 : k == 2 ? (v & (WATER | LAVA)) != 0 || v >> 8 : (v & HOT) != 0; s[(y + 1) * (w + 1) + x + 1] = s[y * (w + 1) + x + 1] + row; } }
+    }
+}
+static inline int none(const Map *m, int k, int a, int b, int c, int d)
+{
+    a -= m->x0; b -= m->x0; c -= m->y0; d -= m->y0; if (a < 0 || c < 0 || b > m->w || d > m->h) return 0; int W = m->w + 1; const uint16_t *s = m->t + m->w * m->h + k * W * (m->h + 1);
+    return (uint16_t)(s[d * W + b] - s[c * W + b] - s[d * W + a] + s[c * W + a]) == 0;
+}
+#else
+#define none(m, k, a, b, c, d) 0
+#endif
 /// In water or lava: 0 no, else WATER or LAVA. A small box in the middle counts, the way the game asks it.
 static int wetIn(const Map *m, V2 p, int W, int H)
 {
     int w = 10 > W ? W : 10, h = H / 2; float x = p.x + W / 2 - w / 2, y = p.y + H / 2 - h / 2;
     int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
-    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    if (!none(m, 2, a, b, c, d)) for (int i = a; i < b; i++) for (int j = c; j < d; j++)
     {
         int k = code(m, i, j), l = k >> 8; float ty = j * 16; int th = 16;
         if (l) { float e = (256 - l) / 32.f; ty += e * 2; th -= (int)(e * 2); }
@@ -30,7 +50,7 @@ static int wetIn(const Map *m, V2 p, int W, int H)
 static int lavaIn(const Map *m, V2 p, int W, int H)
 {
     int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
-    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    if (!none(m, 2, a, b, c, d)) for (int i = a; i < b; i++) for (int j = c; j < d; j++)
     {
         int k = code(m, i, j), l = k >> 8; if (!l || !(k & LAVA)) continue; float e = (256 - l) / 32.f, ty = j * 16 + e * 2; int th = 16 - (int)(e * 2);
         if (p.x + W > i * 16 && p.x < i * 16 + 16 && p.y + H > ty && p.y < ty + th) return 1;
@@ -43,7 +63,7 @@ static V2 tileCollision(const Map *m, V2 p, V2 v, int W, int H, int fall, int fa
     int up = 0; V2 r = v; float nx = p.x + v.x, ny = p.y + v.y;
     int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
     int n1 = -1, n2 = -1, n3 = -1, n4 = -1; float n6 = (d + 3) * 16;
-    for (int i = a; i < b; i++) for (int j = c; j < d; j++)
+    if (!none(m, 0, a, b, c, d)) for (int i = a; i < b; i++) for (int j = c; j < d; j++)
     {
         int k = TILE(i, j); if (!k) continue;
         float tx = i * 16, ty = j * 16; int th = 16; if (k == 2) { ty += 8; th = 8; }
@@ -94,6 +114,7 @@ static int slopeCollision(const Map *m, V2 *P, V2 *V, int W, int H, int fall)   
 {
     V2 p = *P, v = *V, r = p, u = v; int ar[5] = {0}, stairFall = 0; float y1 = p.y, y2 = p.y;
     int a = (int)(p.x / 16.f) - 1, b = (int)((p.x + W) / 16.f) + 2, c = (int)(p.y / 16.f) - 1, d = (int)((p.y + H) / 16.f) + 2;
+    if (none(m, 1, a, b, c, d)) return 0;
     for (int i = a; i < b; i++) for (int j = c; j < d; j++)
     {
         int k = TILE(i, j); if (k < 3 || k == 7) continue;       // only slopes do anything here
@@ -245,6 +266,7 @@ static int canHitLine(const Map *m, V2 p, int W, int H, V2 q, int W2, int H2)
 {
     int x = (int)((p.x + W / 2) / 16), y = (int)((p.y + H / 2) / 16), u = (int)((q.x + W2 / 2) / 16), v = (int)((q.y + H2 / 2) / 16), nx = abs(x - u), ny = abs(y - v), sx = u > x ? 1 : u < x ? -1 : 0, sy = v > y ? 1 : v < y ? -1 : 0;
     float ax = 1, ay = 1, cx = 0, cy = 0; if (!nx && !ny) return 1; if (!nx || !ny) { if (!nx) ax = 0; if (!ny) ay = 0; } else if (nx > ny) ax = nx / (float)ny; else ay = ny / (float)nx;
+    if (none(m, 0, (x < u ? x : u) - 1, (x > u ? x : u) + 2, (y < v ? y : v) - 1, (y > v ? y : v) + 2)) return 1;
     int turn = y < v ? 2 : 1, end = 0;
     for (int guard = 0; guard < 600 && !end; guard++)
     {
@@ -373,6 +395,7 @@ static void impPlace(const Map *m, Mob *n, V2 p, V2 v, unsigned *r)
 static int hotTouch(const Map *m, V2 p, int W, int H)
 {
     int a = (int)((p.x - 1) / 16.f), b = (int)((p.x + W + 1) / 16.f), c = (int)((p.y - 1) / 16.f), d = (int)((p.y + H + 1) / 16.f);
+    if (none(m, 3, a, b + 1, c, d + 1)) return 0;
     for (int i = a; i <= b; i++) for (int j = c; j <= d; j++) if (code(m, i, j) & HOT) if (p.x + W + 0.5f > i * 16 && p.x - 0.5f < i * 16 + 16 && p.y + H + 0.5f > j * 16 && p.y - 0.5f < j * 16 + 16) return 1;
     return 0;
 }

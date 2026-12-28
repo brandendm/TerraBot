@@ -1,13 +1,23 @@
 // The practice arena: many fights side by side. The network steers (left, right, stay, with or without jumping) every 3 ticks; shooting is automatic, as in the mod.
 #include <stdio.h>
+#define TABLES
 #include "sim.h"
 #define MOBS 8
 #define SHOTS 28
 #define SLOTS 8
+#ifdef WIDE
+#define GX 15
+#define GY 10
+#else
 #define GX 10
 #define GY 7
+#endif
 #define SELF 16
+#ifdef MORE
+#define PER 18
+#else
 #define PER 14
+#endif
 #define OBS (SELF + SLOTS * PER + (2 * GX + 1) * (2 * GY + 1) * 2)
 #define EVERY 3
 typedef struct { int x0, y0, w, h; uint16_t *t, *mir; float s[4]; int life, max, def; float maxRun, accRun, accel, slow, jumpSpeed; int jumpHeight, dmg, use; float speed, knock; int hell, near, n; struct { int id; float x, y, vx, vy; int life; } m[8]; } Start;
@@ -15,8 +25,8 @@ static Start *S; static int nS, nLand; static Start *Lnd; static float wander = 
 /// The same place seen in a mirror: slopes swap sides.
 static uint16_t *mirror(const uint16_t *t, int w, int h)
 {
-    static const uint8_t sw[16] = {0, 1, 2, 4, 3, 6, 5, 7, 9, 8, 11, 10, 12, 13, 14, 15}; uint16_t *m = malloc(w * h * 2);
-    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint16_t v = t[y * w + w - 1 - x]; m[y * w + x] = (v & ~15) | sw[v & 15]; } return m;
+    static const uint8_t sw[16] = {0, 1, 2, 4, 3, 6, 5, 7, 9, 8, 11, 10, 12, 13, 14, 15}; uint16_t *m = malloc(roomFor(w, h));
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint16_t v = t[y * w + w - 1 - x]; m[y * w + x] = (v & ~15) | sw[v & 15]; } tables(m, w, h); return m;
 }
 typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell, n[8], shots, strikes, dealt, lavaHits; float fuzz[3]; } Fight;
 
@@ -156,6 +166,10 @@ static void look(Fight *f, float *o)
         int m = s; for (int j = s + 1; j < n; j++) if (z[j].d < z[m].d) m = j; __typeof__(z[0]) t = z[s]; z[s] = z[m]; z[m] = t; float *q = o + s * PER; int i = z[s].i; float x, y, vx, vy, w, h, d; int type;
         if (i < MOBS) { Mob *a = &f->q[i]; x = a->p.x + a->w / 2; y = a->p.y + a->h / 2; vx = a->v.x; vy = a->v.y; w = a->w; h = a->h; d = a->damage; type = a->type; } else { Shot *a = &f->h[i - MOBS]; x = a->p.x + a->w / 2; y = a->p.y + a->h / 2; vx = a->v.x; vy = a->v.y; w = a->w; h = a->h; d = a->damage; type = a->type; }
         q[slot(type)] = 1; q[8] = (x - cx) / 300; q[9] = (y - cy) / 300; q[10] = vx / 8; q[11] = vy / 8; d = (d - f->def * 0.5f) / (f->life > 0 ? f->life : 1); q[12] = d > 2 ? 2 : d; q[13] = (w + h) / 60;
+#ifdef MORE
+        if (i < MOBS) { Mob *a = &f->q[i]; float c0 = a->ai0 / 300.f, c1 = a->ai1 / 300.f; q[14] = c0 > 2 ? 2 : c0 < -2 ? -2 : c0; q[15] = c1 > 2 ? 2 : c1 < -2 ? -2 : c1; q[16] = a->dir; q[17] = a->life / (float)(a->lifeMax > 0 ? a->lifeMax : 1); }
+#endif
+
     }
     o += SLOTS * PER; int tx = (int)(cx / 16), ty = (int)(cy / 16);
     for (int y = -GY; y <= GY; y++) for (int x = -GX; x <= GX; x++, o += 2) { int v = code(&f->m, tx + x, ty + y), s = v & 15; o[0] = !s ? 0 : PLAT(s) ? 0.5f : 1; o[1] = v & LAVA || v & HOT ? 1 : v & WATER ? 0.3f : 0; }
@@ -164,13 +178,13 @@ static void look(Fight *f, float *o)
 int load(const char *file)
 {
     FILE *f = fopen(file, "rb"); int magic; nS = 0; S = calloc(4000, sizeof(Start));
-    while (fread(&magic, 4, 1, f) == 1) { Start *s = &S[nS++]; fread(&s->x0, 16, 1, f); s->t = malloc(s->w * s->h * 2); fread(s->t, s->w * s->h * 2, 1, f); fread(s->s, 16, 1, f); fread(&s->life, 12, 1, f); fread(&s->maxRun, 20, 1, f); fread(&s->jumpHeight, 12, 1, f); fread(&s->speed, 8, 1, f); fread(&s->hell, 12, 1, f); fread(s->m, 24, s->n, f); }
+    while (fread(&magic, 4, 1, f) == 1) { Start *s = &S[nS++]; fread(&s->x0, 16, 1, f); s->t = malloc(roomFor(s->w, s->h)); fread(s->t, s->w * s->h * 2, 1, f); tables(s->t, s->w, s->h); fread(s->s, 16, 1, f); fread(&s->life, 12, 1, f); fread(&s->maxRun, 20, 1, f); fread(&s->jumpHeight, 12, 1, f); fread(&s->speed, 8, 1, f); fread(&s->hell, 12, 1, f); fread(s->m, 24, s->n, f); }
     fclose(f); return nS;
 }
 int land(const char *file)
 {
     FILE *f = fopen(file, "rb"); if (!f) return 0; int magic; nLand = 0; Lnd = calloc(6000, sizeof(Start));
-    while (nLand < 6000 && fread(&magic, 4, 1, f) == 1) { Start *s = &Lnd[nLand++]; fread(&s->x0, 16, 1, f); fread(&s->hell, 4, 1, f); s->t = malloc(s->w * s->h * 2); fread(s->t, s->w * s->h * 2, 1, f); s->mir = mirror(s->t, s->w, s->h); }
+    while (nLand < 6000 && fread(&magic, 4, 1, f) == 1) { Start *s = &Lnd[nLand++]; fread(&s->x0, 16, 1, f); fread(&s->hell, 4, 1, f); s->t = malloc(roomFor(s->w, s->h)); fread(s->t, s->w * s->h * 2, 1, f); tables(s->t, s->w, s->h); s->mir = mirror(s->t, s->w, s->h); }
     fclose(f); return nLand;
 }
 int obsSize(void) { return OBS; }
@@ -245,3 +259,36 @@ void search(Fight *fs, int n, int *act, int *plan, int span, int dice, float way
         p[0] = ba; p[1] = bt - EVERY; p[2] = bb; act[i] = bt > 0 ? ba : bb;
     }
 }
+
+/// What each of the six moves would come to: the best that can follow it, for teaching. q gets n*6 costs, lower is better.
+void teach(Fight *fs, int n, float *q, int span, float way, int every)
+{
+    static const int T[2] = {6, 18};
+#pragma omp parallel for schedule(dynamic, 1)
+    for (int i = 0; i < n; i++)
+    {
+        Fight *f = &fs[i]; unsigned seed = 1234567u + f->tick * 7919u + i * 31u; if (f->dead) { for (int a = 0; a < 6; a++) q[i * 6 + a] = 0; continue; }
+        for (int a = 0; a < 6; a++)
+        {
+            float best = 1e9f; for (int k = 0; k < 2; k++) for (int b = 0; b < 6; b++) { if (a == b && k) continue; float s = ahead(f, a, T[k], b, span, seed, way, best); if (s < best) best = s; }
+            q[i * 6 + a] = best;
+        }
+    }
+}
+/// The same for some of the fights only.
+void pick(Fight *fs, const int *idx, int n, float *q, int span, float way)
+{
+    static const int T[3] = {6, 12, 18};
+#pragma omp parallel for schedule(dynamic, 1)
+    for (int i = 0; i < n; i++)
+    {
+        Fight *f = &fs[idx[i]]; unsigned seed = 1234567u + f->tick * 7919u + idx[i] * 31u;
+        for (int a = 0; a < 6; a++)
+        {
+            float best = 1e9f; int k = seed % 3; for (int b = 0; b < 6; b++) { float s = ahead(f, a, T[k], b, span, seed, way, best); if (s < best) best = s; }
+            q[i * 6 + a] = best;
+        }
+    }
+}
+/// How far each fight's clock and health stand, to know which moments are worth a lesson.
+void state(Fight *f, int n, float *o) { for (int i = 0; i < n; i++) { float d = 1e9f; for (int k = 0; k < MOBS; k++) if (f[i].q[k].life > 0) { float z = hypotf(f[i].q[k].p.x - f[i].b.p.x, f[i].q[k].p.y - f[i].b.p.y); if (z < d) d = z; } o[i * 2] = d; o[i * 2 + 1] = f[i].life / (float)f[i].max; } }
