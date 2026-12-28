@@ -134,6 +134,7 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
+        Lodge lodge;
         Haunt haunt;
         int footing;
         /// <summary>Nothing to land on in this column for a good while.</summary>
@@ -301,6 +302,7 @@ namespace TerraBot.Core
                 Building.Resume(); legs.Forget();
                 BotLog.Write($"back on the bridge at {Building.Length} tiles, carrying on", true);
             }
+            if (Building != null && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(Building) ? new Lodge() : lodge).Build(p, here, Building, stats, sync, legs, OnDeck(Building, here), false, out Inputs room)) { Doing = lodge.Doing; return room; }
             if (Building != null && Early(p, here, stats, sync, out Inputs early)) return early;
             if (Building != null)
             {
@@ -476,6 +478,9 @@ namespace TerraBot.Core
         Inputs Hunt(Player p, Spot here, in MoveStats stats)
         {
             int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
+            if (lodge is { Stands: true }) { if (lodge.Way > 0) lo = Math.Max(lo, lodge.Edge + 6); else hi = Math.Min(hi, lodge.Edge - 6); }
+            if (lodge is { Shy: true }) { if (lodge.Way > 0) lo = Math.Min(hi - 40, Math.Max(lo, lodge.Edge + 75)); else hi = Math.Max(lo + 40, Math.Min(hi, lodge.Edge - 75)); }
+            if (lodge != null && ticks % 1800 == 0) BotLog.Write("the Guide: " + lodge.State(p));
             bool on = OnDeck(done, here);
             // Hopping about under the bridge brings its feet near the deck for a moment. That's not on it: two minds about where to go is how it stays there for good.
             if (p.velocity.Y == 0f) under = !on && here.Y > done.DeckAt(here.X); else if (under) on = false;
@@ -493,6 +498,9 @@ namespace TerraBot.Core
                 if (camp.Open(p, stats, ref io2)) io2.Dir = camp.Out;
                 return io2;
             }
+            // The Guide has moved in over the lava: nothing to hunt for.
+            if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, on, true, out Inputs late)) { Doing = lodge.Doing; return late; }
+            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && Dynamite(p) >= Needed(p) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Dynamite falls straight through the windows, so they are bricked up first.
@@ -535,7 +543,7 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(Trips.WalkHome());
                 bot0.Later.Enqueue(new Market(15));
                 bot0.Later.Enqueue(new AwaitGuide());
-                bot0.Later.Enqueue(new HellRun { done = done, column = column, errands = errands + 1 });
+                bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 });
                 return default;
             }
             // Shut in upstairs in a ruin on the bridge: walking off it and hunting took turns running into the same wall for half an hour.
@@ -722,7 +730,9 @@ namespace TerraBot.Core
         /// <summary>The finished deck. The route planner may not dig through it.</summary>
         public static bool Deck(int x, int y)
         {
-            if (Main.gameMenu || !Main.LocalPlayer.active || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is not HellRun { done: { } b }) return false;
+            if (Main.gameMenu || !Main.LocalPlayer.active || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is not HellRun hr) return false;
+            if (hr.lodge != null && hr.lodge.Part(x, y)) return true;
+            if (hr.done is not { } b) return false;
             return x > Math.Min(b.From, b.To) && x < Math.Max(b.From, b.To) && y == b.DeckAt(x);
         }
 
@@ -736,7 +746,7 @@ namespace TerraBot.Core
             {
                 int x = here.X + k, y = done.DeckAt(x);
                 if (glazing > 0 && x >= glazing && x < glazing + Glass) continue;
-                if (windowAt > 0 && !windowDone && x >= windowAt && x < windowAt + Pane) continue;   // that one is on purpose
+                if (windowAt > 0 && !windowDone && x >= windowAt && x < windowAt + Pane) continue; if (lodge != null && lodge.Dug(x)) continue;   // that one is on purpose
                 if (x <= Math.Min(done.From, done.To) + 1 || x >= Math.Max(done.From, done.To) - 1 || Math.Abs(y - here.Y - 1) > 3) continue;
                 if (Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType] || Main.tile[x, y].LiquidAmount > 0 && Main.tile[x, y].LiquidType != LiquidID.Water) continue;
                 if (!Grid.Support(x - 1, y) && !Grid.Support(x + 1, y) && !Grid.Solid(x, y + 1)) continue;

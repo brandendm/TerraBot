@@ -17,3 +17,7 @@ For the Claude session that does it. One problem a night, proven or dropped. Nob
 At most two proving runs a night. Leave `main` building. Don't touch the `chatgpt` branch.
 
 Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from test games: `python3 night/averages.py GLOB`, on sets of 100 or more, when a new version is delivered. Branden does not want his own play to change them, so the mod never writes them.
+
+## First thing next (added 28 Dec)
+
+Prove on the same worlds, small and medium: `Lodge=0` against `1`, `Planks=0` against `1`, `Cross=0` against `1`. Watch for: houses that fail for want of torches (`Village.Second` is untested), rooms with fewer townspeople alive, the Guide not moving in.

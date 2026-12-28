@@ -52,7 +52,7 @@ namespace TerraBot.Core
             Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000));
             Bot.FullRun = true;
             var next = Bot.Later;
-            if (!NPC.AnyNPCs(NPCID.Demolitionist) && !WorldNotes.HasVillage()) { next.Enqueue(new Chop(150)); next.Enqueue(new DirtRun(260)); next.Enqueue(new Village()); }
+            if (!NPC.AnyNPCs(NPCID.Demolitionist) && !WorldNotes.HasVillage()) { next.Enqueue(new Chop(Tune.Planks > 0f ? 170 : 150)); next.Enqueue(new DirtRun(Tune.Planks > 0f ? 70 : 260)); next.Enqueue(new Village()); }
             if (!NPC.downedBoss1 && Tune.Eye > 0f)
             {
                 next.Enqueue(new Caver { Quick = true });

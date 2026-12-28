@@ -18,7 +18,11 @@ namespace TerraBot.Core
         int failed; public int Limit = Want;
         /// <summary>Put right what is wrong with the houses there are, instead of building others.</summary>
         public bool Repair;
+        /// <summary>Been here before, and ran out of torches.</summary>
+        public bool Second;
         Point oldSite; int oldRooms; bool oldStanding;
+        /// <summary>One room right here, on the bridge through hell. Flip has the chair to the left.</summary>
+        public Point? Here; public bool Flip;
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
         /// <summary>Shut in by its own shelter blocks in one of the rooms: digging is allowed for a little while.</summary>
@@ -52,6 +56,7 @@ namespace TerraBot.Core
         /// <summary>Things still to be put up, of one kind.</summary>
         int Left(Do w) { int n = 0; foreach (Op o in plan) if (o.What == w && !Met(o)) n++; return n; }
         static int Held(Player p, Do w) { int s = Slot(p, w); if (s < 0) return 0; int t = p.inventory[s].createTile, u = p.inventory[s].createWall; return Pack.Count(p, i => u > 0 ? i.createWall == u : i.createTile == t); }
+        public string Now => plan == null || at >= plan.Count ? "nothing" : $"{plan[at].What} {plan[at].X - Site.X},{Site.Y - plan[at].Y} for {opTicks}, pass {passes}, restocks {restocks}";
         static readonly Do[] Made = { Do.Bench, Do.Wall, Do.Platform, Do.Chair, Do.Torch };
         bool stocked;
 
@@ -62,7 +67,8 @@ namespace TerraBot.Core
             Do.Stock => stocked,
             Do.Dig => Air(o.X, o.Y) || Frame(o.X, o.Y) && (Grid.Solid(o.X, o.Y) || Grid.Platform(o.X, o.Y)) || Has(o.X, o.Y, TileID.WorkBenches) || Has(o.X, o.Y, TileID.Chairs) || Has(o.X, o.Y, TileID.Torches),
             // Nothing stands on a slope.
-            Do.Block => Grid.Solid(o.X, o.Y) && !Grid.Platform(o.X, o.Y) && (o.Y != Site.Y || Main.tile[o.X, o.Y].Slope == 0 && !Main.tile[o.X, o.Y].IsHalfBlock),
+            // A pile of rubble down in the foundations is no reason to stand there for a quarter of a minute.
+            Do.Block => o.Y > Site.Y && Main.tile[o.X, o.Y].HasTile || Grid.Solid(o.X, o.Y) && !Grid.Platform(o.X, o.Y) && (o.Y != Site.Y || Main.tile[o.X, o.Y].Slope == 0 && !Main.tile[o.X, o.Y].IsHalfBlock),
             Do.Wall => Main.wallHouse[Main.tile[o.X, o.Y].WallType],   // the dirt a hill is lined with doesn't count
             Do.Platform => Has(o.X, o.Y, TileID.Platforms),
             Do.Bench => Has(o.X, o.Y, TileID.WorkBenches),
@@ -109,21 +115,24 @@ namespace TerraBot.Core
             return best < 60f + 65f * Rooms;
         }
 
+        /// <summary>The way the record runs do it: roof and inner walls out of platforms. Not on the bridge, where grenades fly.</summary>
+        bool Light => Tune.Planks > 0f && Here == null;
         void Draw()
         {
             int x0 = Site.X, f = Site.Y; plan = new List<Op>();
             for (int x = x0; x < x0 + Wide; x++) { for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); for (int y = Math.Min(f + 3, Math.Max(f, Grid.SurfaceY(x) - 1)); y >= f; y--) plan.Add(new(Do.Block, x, y)); }
-            plan.Add(new(Do.Bench, x0 + 2, f - 1)); plan.Add(new(Do.Stock, x0 + 2, f - 1));
+            int b0 = Here != null ? Flip ? 1 : 7 : 2, c0 = Here != null ? Flip ? 4 : 5 : 6, t0 = Here != null ? Flip ? 7 : 2 : 7;   // his spot is between table and chair, close to the wall it is dug out from
+            plan.Add(new(Do.Bench, x0 + b0, f - 1)); plan.Add(new(Do.Stock, x0 + b0, f - 1));
             for (int x = x0 + 1; x < x0 + Wide - 1; x++) for (int h = 1; h <= High; h++) plan.Add(new(Do.Wall, x, f - h));
             for (int r = Rooms - 1; r >= 0; r--)
             {
                 int l = x0 + r * Step;
                 if (r > 0) plan.Add(new(Do.Bench, l + 2, f - 1));
-                plan.Add(new(Do.Chair, l + 6, f - 1)); plan.Add(new(Do.Torch, l + 7, f - 3));
+                plan.Add(new(Do.Chair, l + c0, f - 1)); plan.Add(new(Do.Torch, l + t0, f - 3));
             }
             for (int h = 1; h <= High + 1; h++) plan.Add(new(Do.Block, x0, f - h));
-            for (int x = x0 + 1; x < x0 + Wide - 1; x++) { int k = (x - x0) % Step; plan.Add(new(k is 4 or 5 ? Do.Platform : Do.Block, x, f - High - 1)); }
-            for (int r = 1; r <= Rooms; r++) for (int h = High; h >= 1; h--) plan.Add(new(Do.Block, x0 + r * Step, f - h));
+            for (int x = x0 + 1; x < x0 + Wide - 1; x++) { int k = (x - x0) % Step; plan.Add(new(k is 4 or 5 || Light ? Do.Platform : Do.Block, x, f - High - 1)); }
+            for (int r = 1; r <= Rooms; r++) for (int h = High; h >= 1; h--) plan.Add(new(Light && r < Rooms ? Do.Platform : Do.Block, x0 + r * Step, f - h));
             plan.Add(new(Do.Block, x0 + Rooms * Step, f - High - 1));
         }
 
@@ -198,6 +207,7 @@ namespace TerraBot.Core
             Legs.Stats = stats; Legs.Synchronous = sync;
             Spot here = Runner.Where(p);
             if (plan == null && Repair && Site != default) { oldSite = Site; oldRooms = Rooms; oldStanding = Standing; Standing = false; BotLog.Write($"putting the houses at {Site} right, {Count()} of {Rooms} are livable", true); Draw(); open = true; }
+            else if (plan == null && Here is Point spot) { Rooms = 1; Site = spot; Standing = false; Draw(); }
             else if (plan == null)
             {
                 oldSite = Site; oldRooms = Rooms; oldStanding = Standing && Count() > 0;
@@ -273,7 +283,14 @@ namespace TerraBot.Core
             {
                 // Everything that needs a bench gets made here, in one go.
                 if (opTicks % 2 != 0) return io;
-                foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true); return End("ran out of material", false); } return io; }
+                foreach (Do w in Made) if (Held(p, w) < Left(w)) { if (Supply(p, w)) return io; if (opTicks > 120 && !p.adjTile[TileID.WorkBenches] && restocks < 4) { restocks++; tries.Clear(); at = 0; return io; } if (opTicks > 200) { BotLog.Map($"bench near {p.adjTile[TileID.WorkBenches]}, wall {Held(p, Do.Wall)}/{Left(Do.Wall)}", here.X, here.Y, 18, 6); BotLog.Write($"village: can't make enough {w}, {Gear.Wood(p)} wood left", true);
+                    // No gel yet for the torches. Slimes turn up by themselves while it digs, so dig a while and come back to it.
+                    if (w == Do.Torch && Here == null && !Repair && !Second)
+                    {
+                        var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
+                        bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Village { Second = true }); foreach (var j in rest) bot.Later.Enqueue(j);
+                    }
+                    return End("ran out of material", false); } return io; }
                 stocked = open = true; return io;
             }
             int slot = Slot(p, o.What);
@@ -291,7 +308,7 @@ namespace TerraBot.Core
                 io.Dir = p.Center.X < (Site.X + Wide / 2) * 16 ? 1 : -1; io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;   // up out of the hole it is filling
                 if (p.velocity.Y >= 0f) return io;
             }
-            if (o.What == Do.Block && o.Y < Site.Y && p.position.X < o.X * 16 + 18 && p.position.X + p.width > o.X * 16 - 2 && p.Bottom.Y > o.Y * 16 - 40) { io.Dir = o.X * 16 + 8 > p.Center.X ? -1 : 1; if (o.X == Site.X) io.Dir = 1; if (o.X == Site.X + Wide - 1) io.Dir = -1; return io; }
+            if (o.What == Do.Block && o.Y < Site.Y && p.position.X < o.X * 16 + 18 && p.position.X + p.width > o.X * 16 - 2 && p.Bottom.Y > o.Y * 16 - 40 && (o.Y > Site.Y - High - 1 || p.position.Y < o.Y * 16 + 16)) { io.Dir = o.X * 16 + 8 > p.Center.X ? -1 : 1; if (o.X == Site.X) io.Dir = 1; if (o.X == Site.X + Wide - 1) io.Dir = -1; return io; }
             // A tree comes down in one go when it is cut at the foot, instead of piece by piece from the top.
             int cut = o.Y;
             if (Main.tile[o.X, o.Y].HasTile && Main.tileAxe[Main.tile[o.X, o.Y].TileType])

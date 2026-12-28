@@ -77,3 +77,16 @@ So it is clearly better at the doll and somewhat faster overall. It is not a lea
 ## What holds it back now
 
 Townspeople only move in by day. The Merchant wants to see 50 silver first, and the Demolitionist, who sells the dynamite, only comes after him. The first night falls about 11 minutes in, before there is usually that much money, so nobody comes until the second morning: the Merchant around minute 23, the Demolitionist around minute 28. Rushing the caves can't change that. Building the bridge in the meantime doesn't help either: 63.5 and 64.8 minutes in two sets of 100 games, against 61.1 without.
+
+## Learned from a world-record run (28 Dec 2026)
+
+Branden pointed out two things from record runs: dynamite straight down to hell, and houses made of platforms. The run watched was Sn0wMak3r's 46:32 (random seed, no major glitches, Terraria 1.4.5.8).
+
+| What the runner does | In the bot? | Result so far |
+|---|---|---|
+| Kills the Guide in lava instead of hunting for his doll | Yes, 0.18.0 (`Lodge`) | Full games: it woke the Wall in most of them, no doll needed. Two faults found and fixed: a stuck roof block, and the hunt staying too close for him to move in |
+| Platform houses | Yes, 0.18.0 (`Planks`) | Houses stood at about 4 min instead of about 6.5 (3 worlds, old and new). 1.4.4 needs a solid floor block per room, so ours stay on the ground with solid ends |
+| Shopkeepers on day one, chest loot sold for about 21 gold, 109 dynamite bought | Not yet | Our bot has about 1 gold left after shopping |
+| Dynamite shaft, surface to hell in about 2.5 min | Not yet | Needs the money first |
+
+These are small checks, not a 100-game proof. The nightly run should compare `Lodge` 0/1 and `Planks` 0/1 on the same worlds.

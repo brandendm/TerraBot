@@ -116,7 +116,7 @@ namespace TerraBot.Core.Bosses
         public int Span=10, Reach=110;
         int launch, floor, lipWait; readonly int[] lipTicks=new int[7];
         bool near;
-        static bool Shaft(int x,int y)
+        internal static bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
             {
