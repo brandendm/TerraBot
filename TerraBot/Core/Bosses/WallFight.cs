@@ -116,14 +116,50 @@ namespace TerraBot.Core.Bosses
         public int Span=10, Reach=110;
         int launch, floor, lipWait; readonly int[] lipTicks=new int[7];
         bool near;
-        bool Shaft(int x,int y)
+        static bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
             {
-                if(Grid.Lava(x,y+i))return true;
+                // A film of it on somebody's roof doesn't burn a doll.
+                if(Grid.Lava(x,y+i))return Tune.Lips<=0f || Grid.Lava(x,y+i+1);
                 if(Grid.Blocks(x,y+i))break;
             }
             return false;
+        }
+        /// <summary>Picked beforehand, from all of the bridge.</summary>
+        public int Aim;
+        static bool Good(int a,int y,int dir,int wide,List<int> avoid)
+        {
+            // On a step the doll lands on the next one up: it has to be level from the feet to where the doll comes down.
+            for(int k=0;k<=7;k++)for(int h=1;h<=3;h++)if(Grid.Blocks(a-k*dir,y-h))return false;
+            if(avoid.Exists(q=>Math.Abs(q-a)<8))return false;
+            // A thrown doll comes down four to six columns behind the feet. That much is always needed.
+            for(int i=wide>=10?1:wide>=5?3:4;i<=Math.Max(6,wide);i++)if(!Shaft(a-i*dir,y))return false;
+            return true;
+        }
+        /// <summary>
+        /// The best place on the whole bridge to drop the doll, before walking anywhere: close to an end, for the runway, and on the side of
+        /// the world that the Wall comes from. The preferred side first, wide openings first.
+        /// </summary>
+        public static bool Pick(WallBridge deck,int prefer,bool only,List<int> avoid,out int lip,out int wide)
+        {
+            int lo=Math.Min(deck.From,deck.To),hi=Math.Max(deck.From,deck.To),mid=Main.maxTilesX/2;
+            foreach(var (span,reach) in new[]{(10,110),(5,110),(10,200),(3,110),(5,200),(3,300)})
+                foreach(int dir in new[]{prefer,-prefer})
+                {
+                    if(only && dir!=prefer && reach<200)continue;
+                    int bank=dir>0?lo:hi;
+                    for(int d=9;d<=reach;d++)
+                    {
+                        int a=bank+d*dir;
+                        if(a<=lo+3 || a>=hi-3 || (mid-a)*dir<6)break;
+                        int y=deck.DeckAt(a);
+                        if(!Grid.Solid(a,y) || Grid.Hurts(a,y) || !Grid.Solid(a+dir,deck.DeckAt(a+dir)) || Math.Abs(deck.DeckAt(a+dir)-y)>1)continue;
+                        if(!Good(a,y,dir,span,avoid))continue;
+                        lip=a;wide=span;return true;
+                    }
+                }
+            lip=wide=0;return false;
         }
         public Inputs Tick(Player p,in MoveStats stats,bool sync)
         {
@@ -161,27 +197,18 @@ namespace TerraBot.Core.Bosses
                 Doing="looking for lava";
                 if(p.velocity.Y==0)
                 {
-                    for(int d=-1;d<=22;d++)
+                    for(int d=Aim!=0?-20:-1;d<=22;d++)
                     {
                         int a=x+d*Direction;
                         if(!Grid.Solid(a,y))continue;
-                        // On a step the doll lands on the next one up: it has to be level from the feet to where the doll comes down.
-                        bool level=true;
-                        for(int k=0;k<=7;k++)for(int h=1;h<=3;h++)if(Grid.Blocks(a-k*Direction,y-h))level=false;
-                        if(!level)continue;
-                        if(Avoid.Exists(q=>Math.Abs(q-a)<8))continue;
-                        // A thrown doll comes down four to six columns behind the feet. That much is always needed.
-                        int i=Span>=10?1:Span>=5?3:4, span=Math.Max(6,Span);
-                        for(;i<=span;i++)
-                            if(!Shaft(a-i*Direction,y))break;
-                        if(i<=span)continue;
+                        if(Aim!=0 && a!=Aim || !Good(a,y,Direction,Span,Avoid))continue;
                         launch=a; floor=y; lipWait=0; near=false; Array.Clear(lipTicks,0,lipTicks.Length);
                         BotLog.Write($"Lava lip {launch},{floor}",true);
                         break;
                     }
                 }
                 // The rest of the bridge is the runway. Better from the other end than to spend it looking.
-                if(launch==0 && (x-Bank)*Direction>Reach){End("no lava near this end");return default;}
+                if(launch==0 && (Aim!=0?(x-Aim)*Direction>12 || elapsed>60*25:(x-Bank)*Direction>Reach)){End("no lava near this end");return default;}
                 if(launch==0)return new Inputs {Dir=Direction,Jump=p.velocity.X==0 && p.releaseJump || p.jump>0};
             }
             float mark=launch*16+8;

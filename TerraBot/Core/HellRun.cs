@@ -76,7 +76,7 @@ namespace TerraBot.Core
         public Bosses.WallFight Fight { get; private set; }
         int following, givenUp;
         Camp camp; bool camped;
-        int launchFails; bool launchEnd;
+        int launchFails; bool launchEnd; int lip, lipWide, lipAt = -9999, lipFor, lipWas; bool lipNone;
         int errands, roof, planned, paceTicks, paceX, paceWas;
         readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
         /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
@@ -300,7 +300,7 @@ namespace TerraBot.Core
                 if (!Fight.Finished) return io;
                 BotLog.Write($"Wall of Flesh {(Fight.Won ? "defeated" : "not beaten: " + Fight.Doing)} after {ticks / 3600} min, fight {fights}, dynamite left {Dynamite(p)}, life {p.statLife}", true);
                 if (Fight.Won) Finished = true;
-                else if (!Fight.Dropped && HasDoll(p) && launchFails < 6) { launchFails++; fights--; }   // never got going, so try from the other end
+                else if (!Fight.Dropped && HasDoll(p) && launchFails < (Tune.Lips > 0f ? 30 : 6)) { launchFails++; fights--; if (Tune.Lips > 0f && Fight.Aim != 0 && Fight.Doing != "off the bridge") lips.Add(Fight.Aim); }   // never got going, so try from the other end
                 Fight = null; legs.Forget();
                 return default;
             }
@@ -458,12 +458,17 @@ namespace TerraBot.Core
                 // Start from an end, so all of it is runway, and in good health.
                 Doing = "getting ready for the Wall";
                 int end = camp is { Slept: true } ? (camp.Side > 0 ? lo - 30 : hi + 30) : (launchFails == 0 ? here.X < Main.maxTilesX / 2 : launchEnd) ? lo - 30 : hi + 30;   // away from the camp, it would be in the way
+                if (Tune.Lips > 0f)
+                {
+                    if (ticks - lipAt > 60 * 20 || lipFor != lips.Count) { lipAt = ticks; lipFor = lips.Count; if (!Bosses.WallFight.Pick(done, end < (lo + hi) / 2 ? 1 : -1, camp is { Slept: true }, lips, out lip, out lipWide)) { if (!lipNone) { lipNone = true; BotLog.Write("no lava anywhere along this bridge that would do", true); } } else if (lip != lipWas) { lipWas = lip; BotLog.Write($"the doll goes in at {lip}, {lipWide} wide, bridge {done.From} to {done.To}"); } }
+                    if (lip != 0) end = lip;
+                }
                 if (Math.Abs(here.X - endX) > 3) { endX = here.X; endTicks = 0; } else endTicks++;
                 if (Math.Abs(here.X - end) < 60) endTotal++;
                 // Something in the way at the very end (lava, a house): from here is fine too.
-                bool closeEnough = p.velocity.Y == 0f && Math.Abs(here.X - end) < 60 && (endTicks > 60 * 5 || endTotal > 60 * 40);
+                bool closeEnough = p.velocity.Y == 0f && Math.Abs(here.X - end) < (Tune.Lips > 0f && lip != 0 ? 12 : 60) && (endTicks > 60 * 5 || endTotal > 60 * 40);
                 // A step too high to hop: let the planner find the way.
-                if (Math.Abs(here.X - end) >= 60 && endTicks > 60 * 4) endPlan = 60 * 20;
+                if (Math.Abs(here.X - end) >= (Tune.Lips > 0f && lip != 0 ? 12 : 60) && endTicks > 60 * 4) endPlan = 60 * 20;
                 if (endPlan > 0 && Math.Abs(here.X - end) > 4)
                 {
                     endPlan--; int goalX = Math.Clamp(end, Math.Min(done.From, done.To) + 4, Math.Max(done.From, done.To) - 4);
@@ -474,7 +479,7 @@ namespace TerraBot.Core
                 if (Math.Abs(here.X - end) > 4 && !closeEnough) { var go = new Inputs { Dir = Math.Sign(end - here.X) }; if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return go; }
                 if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && ++resting < 60 * 75) return default;   // full life, and a potion that can be drunk
                 resting = endTotal = closing = 0; fights++; launchEnd = here.X >= Main.maxTilesX / 2;
-                Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420;
+                Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420; if (Tune.Lips > 0f && lip != 0) { Fight.Aim = lip; Fight.Span = lipWide; }
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))

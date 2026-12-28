@@ -21,7 +21,9 @@ namespace TerraBot.Core
         {
             int slot = Slot(p); if (Tune.Grenades <= 0f || slot < 0 || p.itemAnimation > 0 || Main.GameUpdateCount < next || p.dead) return false;
             body.Clear(); ahead.Clear(); foreach (NPC n in Main.ActiveNPCs) if (Long(n) && Vector2.Distance(n.Center, p.Center) < 900f) body.Add(Fighter.Of(n));
-            if (body.Count < 4) return false; next = Main.GameUpdateCount + 3;
+            if (body.Count < 4 || p.statLife < 110) return false;   // its own grenade hurts it as well
+            foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && !Long(n) && Vector2.Distance(n.Center, p.Center) < 120f) return false;   // and goes off on whatever is in the way
+            next = Main.GameUpdateCount + 3;
             foreach (var e in body) ahead.Add(e.Way == Fighter.Way.Segment ? body.FindIndex(q => q.Who == e.Ahead) : -1);
             // Where every part will be, tick by tick.
             const int T = 52, A = 40; int N = body.Count; Span<Vector2> at = stackalloc Vector2[N]; var from = p.Center; Span<Vector2> g = stackalloc Vector2[A], v = stackalloc Vector2[A]; Span<int> caught = stackalloc int[A], when = stackalloc int[A]; Span<bool> gone = stackalloc bool[A];

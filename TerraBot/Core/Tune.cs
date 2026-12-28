@@ -38,6 +38,8 @@ namespace TerraBot.Core
         public static float Seek = 1700f;
         /// <summary>Seconds it will spend on a Voodoo Demon that turns up while the bridge is being built.</summary>
         public static float Early = 40f;
+        /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>
+        public static float Lips = 1f;
         /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
         public static float Clog = 2.5f;
         /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
