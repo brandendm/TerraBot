@@ -105,7 +105,7 @@ namespace TerraBot.Core
             if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             // What it knows by heart it plays out before it moves.
-            if (Tune.Peek > 0f && !boss && Foresight.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
+            if (Tune.Peek > 0f && !boss && !(LongShots && Tune.PeekPrey < 1f && Prey(p)) && Foresight.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
             // The network that taught itself: 1 lets it pick the way out once there is reason to dodge, 2 lets it steer whenever something is close.
             if (Tune.Pilot >= 2f && !boss && Pilot.Ready && Pilot.Knows(p, Tune.PilotNear)) return Fly(p, stats, ref io, heading);
             if (hold > 0)
@@ -168,6 +168,8 @@ namespace TerraBot.Core
             return true;
         }
 
+        /// <summary>The one it is hunting is in reach: then it is about shooting, not about getting away.</summary>
+        static bool Prey(Player p) { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon && Vector2.Distance(n.Center, p.Center) < 900f) return true; return false; }
         readonly Foresight fore = new(); int calmFor, foreFor, foreDir; bool foreJump; uint foreAt;
         /// <summary>Carries on when that costs nothing worth mentioning in the small copy of the game, and otherwise takes the way that costs least.</summary>
         bool Foresee(Player p, in MoveStats stats, ref Inputs io, int heading)
