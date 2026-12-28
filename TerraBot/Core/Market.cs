@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -93,7 +94,7 @@ namespace TerraBot.Core
     {
         /// <summary>Most lost fights ended with the Wall nearly dead and the dynamite gone.</summary>
         public const int Sticks = 40;
-        readonly int patience; int ticks, waited, near, late, walking; bool sticksDone;
+        readonly int patience; int ticks, waited, near, late, walking, idle; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "going shopping";
@@ -221,6 +222,9 @@ namespace TerraBot.Core
                     return End($"{Village.Count()} rooms, none that he would take, building more");
                 }
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
+                // People move in while it is away, and hell pays well: the bridge and the doll first, the dynamite on the way back.
+                bool elsewhere = Tune.Idle > 0f && patience > 0 && p.GetModPlayer<BotPlayer>().FullRun && WorldNotes.Bridge == null && p.GetModPlayer<BotPlayer>().Later.Any(j => j is HellRun { Fresh: true }) && Pack.Count(p, Stash.Explosive) > 0;
+                if (elsewhere && (++idle > 60 * Tune.Idle || !NPC.AnyNPCs(NPCID.Merchant) && Purse(p) < 5000)) return End("nobody to buy dynamite from yet: the bridge first, he can move in meanwhile");
                 // The Merchant only comes to someone with 50 silver on them, and without him nobody sells dynamite. Dying costs coins.
                 if (!NPC.AnyNPCs(NPCID.Merchant) && Purse(p) < 5000 && CoinTrips < 2)
                 {

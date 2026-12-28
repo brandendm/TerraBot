@@ -127,6 +127,8 @@ namespace TerraBot.Core
             legs.Begin(new BankGoal(column, bad));
         }
 
+        /// <summary>The bridge isn't there yet: enough to do without dynamite.</summary>
+        public bool Fresh => done == null && !finishedOnce; bool finishedOnce => errands > 0;
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 

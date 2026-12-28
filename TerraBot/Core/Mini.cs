@@ -20,7 +20,7 @@ namespace TerraBot.Core
         public struct Shot { public V2 p, v; public int type, w, h, damage; public bool on; public float age; }
         public struct Body { public V2 p, v; public int jump, jumpHeight, wet; public bool release, stair; public float maxRun, accRun, accel, slow, jumpSpeed; }
 
-        const int WATER = 16, LAVA = 32, HOT = 64, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, WALKER = 3, CHARGER = 4, BALL = 25, SICKLE = 44;
+        const int WATER = 16, LAVA = 32, HOT = 64, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, WALKER = 3, CHARGER = 4, EYE = 5, CRAWLER = 6, BALL = 25, SICKLE = 44;
         const int SLIME = 1, MOTHER = 16, IMP = 24, LAVASLIME = 59, HELLBAT = 60, DEMON = 62, BABY = 21;
 
         // The land around, shared by every try.
@@ -306,6 +306,33 @@ namespace TerraBot.Core
             }
             MobMove(ref n, true); return shoot;
         }
+        /// <summary>A Demon Eye: half of what a bat does, faster the smaller it is.</summary>
+        void Eye(ref Mob n, V2 pl)
+        {
+            Bounce(ref n); Face(ref n, pl); n.v.x = Ax(n.v.x, n.dir, 4 * n.top, 0.1f, 0.1f, 0.05f); n.v.y = Ax(n.v.y, n.dirY, 1.5f * n.top, 0.04f, 0.05f, 0.03f);
+            if (n.wet != 0) { if (n.v.y > 0) n.v.y *= 0.95f; n.v.y -= 0.5f; if (n.v.y < -4) n.v.y = -4; }
+            MobMove(ref n, true);
+        }
+        /// <summary>A spider on a wall.</summary>
+        void Crawl(ref Mob n, V2 pl)
+        {
+            float top = n.top, acc = top * 0.04f; int px = (int)((pl.x + PW / 2) / 8f) * 8, py = (int)((pl.y + PH / 2) / 8f) * 8, nx = (int)((n.p.x + n.w * 0.5f) / 8f) * 8, ny = (int)((n.p.y + n.h * 0.5f) / 8f) * 8;
+            float x = px - nx, y = py - ny, d = Hyp(x, y); if (d == 0) { x = n.v.x; y = n.v.y; } else { x *= top / d; y *= top / d; }
+            if (!CanHit(n.p, n.w, n.h, pl, PW, PH))
+            {
+                n.ai0++; n.v.y += n.ai0 > 0 ? 0.023f : -0.023f; n.v.x += n.ai0 < -100 || n.ai0 > 100 ? 0.023f : -0.023f; if (n.ai0 > 200) n.ai0 = -200;
+                n.v.x += x * 0.007f; n.v.y += y * 0.007f; if (n.v.x > 1.5) n.v.x *= 0.9f; if (n.v.x < -1.5) n.v.x *= 0.9f; if (n.v.y > 1.5) n.v.y *= 0.9f; if (n.v.y < -1.5) n.v.y *= 0.9f;
+                n.v.x = Math.Clamp(n.v.x, -3f, 3f); n.v.y = Math.Clamp(n.v.y, -3f, 3f);
+            }
+            else
+            {
+                if (n.v.x < x) { n.v.x += acc; if (n.v.x < 0 && x > 0) n.v.x += acc; } else if (n.v.x > x) { n.v.x -= acc; if (n.v.x > 0 && x < 0) n.v.x -= acc; }
+                if (n.v.y < y) { n.v.y += acc; if (n.v.y < 0 && y > 0) n.v.y += acc; } else if (n.v.y > y) { n.v.y -= acc; if (n.v.y > 0 && y < 0) n.v.y -= acc; }
+            }
+            if (n.cx) { n.v.x = n.old.x * -0.5f; if (n.dir == -1 && n.v.x > 0 && n.v.x < 2) n.v.x = 2; if (n.dir == 1 && n.v.x < 0 && n.v.x > -2) n.v.x = -2; }
+            if (n.cy) { n.v.y = n.old.y * -0.5f; if (n.v.y > 0 && n.v.y < 1.5) n.v.y = 2; if (n.v.y < 0 && n.v.y > -1.5) n.v.y = -2; }
+            MobMove(ref n, true);
+        }
         bool Solid(V2 p, int W, int H)
         {
             int a = (int)(p.x / 16f) - 1, bb = (int)((p.x + W) / 16f) + 2, c = (int)(p.y / 16f) - 1, d = (int)((p.y + H) / 16f) + 2;
@@ -411,7 +438,7 @@ namespace TerraBot.Core
         static void Strike(ref Mob n, int damage, float knock, int dir)
         {
             n.life -= damage; knock *= n.resist; if (knock <= 0) return;
-            if (knock > 8) knock = 8 + (knock - 8) * 0.9f; bool fly = n.type == HELLBAT || n.type == DEMON;
+            if (knock > 8) knock = 8 + (knock - 8) * 0.9f; bool fly = n.type == HELLBAT || n.type == DEMON || n.type == EYE || n.type == CRAWLER;
             if (damage * 10 > n.lifeMax)
             {
                 if (dir < 0 && n.v.x > -knock) { if (n.v.x > 0) n.v.x -= knock; n.v.x -= knock; if (n.v.x < -knock) n.v.x = -knock; }
@@ -476,6 +503,8 @@ namespace TerraBot.Core
                         if (Imp(ref n, b.p) == 1) { var o = new V2(n.p.x + n.w / 2 + n.dir * 8 - 8, n.p.y + 4); float x = c.x - o.x - 8, y = c.y - o.y - 8, d = 5 / Hyp(x, y); Loose(new Shot { p = o, v = new V2(x * d, y * d), type = BALL, on = true, w = 16, h = 16, damage = 30 }); }
                         break;
                     case WALKER: case CHARGER: Walker(ref n, b.p); break;
+                    case EYE: Eye(ref n, b.p); break;
+                    case CRAWLER: Crawl(ref n, b.p); break;
                     case DRIFT: n.p.x += n.v.x; n.p.y += n.v.y; break;
                     default: Slime(ref n, b.p); break;
                 }
@@ -526,7 +555,9 @@ namespace TerraBot.Core
         {
             NPCID.BlueSlime => 1, NPCID.MotherSlime => 16, NPCID.LavaSlime => 59, NPCID.Demon or NPCID.VoodooDemon => 62, NPCID.FireImp => 24,
             NPCID.Hellbat or NPCID.CaveBat or NPCID.JungleBat or NPCID.GiantBat or NPCID.IceBat or NPCID.SporeBat => 60,
-            NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion => Mini.CHARGER, _ => Walks(n, out _) ? Mini.WALKER : Mini.DRIFT
+            NPCID.DemonEye or NPCID.CataractEye or NPCID.SleepyEye or NPCID.DialatedEye or NPCID.GreenEye or NPCID.PurpleEye or NPCID.DemonEyeOwl or NPCID.DemonEyeSpaceship => Mini.EYE,
+            NPCID.WallCreeperWall or NPCID.JungleCreeperWall or NPCID.DesertScorpionWall => Mini.CRAWLER,
+            NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion => Mini.CHARGER, _ when n.aiStyle is 2 or 40 => Mini.DRIFT, _ => Walks(n, out _) ? Mini.WALKER : Mini.DRIFT
         };
         /// <summary>The one that kept it from looking ahead last time it was asked.</summary>
         public static string Stranger = "";
@@ -551,13 +582,16 @@ namespace TerraBot.Core
         /// <summary>Does it walk, and how fast at most.</summary>
         public static bool Walks(NPC n, out float top)
         {
-            top = 1f; if (n.aiStyle != 3) return false; float small = 1f + (1f - n.scale);
+            top = 1f; if (n.aiStyle == 2) { top = 2f - n.scale; return true; } if (n.aiStyle == 40) { top = n.type == NPCID.JungleCreeperWall ? 3f : n.type == NPCID.DesertScorpionWall ? 4f : 2f; return true; } if (n.aiStyle != 3) return false; float small = 1f + (1f - n.scale);
             switch (n.type)
             {
                 case NPCID.Zombie: case NPCID.ArmedZombie: break;
                 case NPCID.BaldZombie: top = 0.95f; break;
                 case NPCID.PincushionZombie: top = 1.1f; break; case NPCID.SlimedZombie: top = 0.9f; break; case NPCID.SwampZombie: top = 1.2f; break; case NPCID.TwiggyZombie: top = 0.8f; break; case NPCID.FemaleZombie: top = 0.87f; break;
                 case NPCID.Skeleton: top = 1.5f; break;
+                case NPCID.ZombieRaincoat: top = 1.05f; break;
+                case NPCID.BloodZombie: top = 0.8f * (2.5f - Math.Min(1.5f, Vector2.Distance(Main.LocalPlayer.Center, n.Center) * 0.0025f)); break;
+                case NPCID.UndeadViking: case NPCID.FaceMonster: top = 1.5f; return true;
                 case NPCID.HeadacheSkeleton: top = 1.1f; break; case NPCID.MisassembledSkeleton: top = 0.9f; break; case NPCID.PantlessSkeleton: top = 1.2f; break;
                 case NPCID.WallCreeper: top = 1.5f; return true;
                 case NPCID.UndeadMiner: case NPCID.WalkingAntlion: case NPCID.GiantWalkingAntlion: return true;

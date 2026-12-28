@@ -30,6 +30,8 @@ namespace TerraBot.Core
         public static float Cave = 40f;
         /// <summary>1 keeps out of the underground desert: Antlion Chargers and rolling cactus are what kills in the caves.</summary>
         public static float Dunes = 1f;
+        /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
+        public static float Idle = 100f;
         /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>
         public static float Brink = 1f;
         /// <summary>Extra cost of landing next to a pressure plate.</summary>
