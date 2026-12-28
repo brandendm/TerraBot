@@ -345,7 +345,7 @@ namespace TerraBot
                     Console.WriteLine($"ROUTE side {side} ok {ok} sec {total / 60:0} digs {digs} plans {plans} nodes {nodes} ms {ms:0} worst {worst:0} flows {Flow.Built} {Flow.Spent / Math.Max(1, Flow.Built):0} end {at}");
                 }
             }
-            else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
+            else if (a[0] == "from") { Restore(p, a[2]); if (a.Length > 3 && a[3] == "battle") LoopHands.Gift = Terraria.ID.BuffID.Battle; if (a.Length > 3 && a[3] == "hell") Trips.Hell(); if (a.Length > 3 && (a[3] is "night" or "blood")) { p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 42); p.fallStart = (int)(p.position.Y / 16); p.statLife = 100; Main.dayTime = false; Main.time = 0; Main.bloodMoon = a[3] == "blood"; bp.Job ??= new HellRun(); if (bp.Mode != BotMode.Running) Trips.Hell(); } }
             // Under a gap in the finished bridge, on three blocks, like the one that kept hopping there.
             if (a[0] == "from" && a.Length > 3 && a[3] == "hole" && bp.Job is HellRun or null)
             {

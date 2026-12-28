@@ -193,6 +193,9 @@ namespace TerraBot
             if (io.Aim is Vector2 a) { Main.mouseX = (int)(a.X - Main.screenPosition.X); Main.mouseY = (int)(a.Y - Main.screenPosition.Y); }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damage) { if (On) Console.WriteLine($"STRIKE {target.netID} {damage}"); }
+        /// <summary>Test rig only: what a potion of this kind would be worth, before the bot learns to get one.</summary>
+        public static int Gift;
+        public override void PreUpdateBuffs() { if (Gift > 0 && Player.position.Y / 16f > Main.UnderworldLayer) Player.AddBuff(Gift, 120); }
         public override void OnHurt(Player.HurtInfo info)
         {
             if (!On) return; var s = info.DamageSource; int k = 8;
