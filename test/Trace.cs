@@ -136,6 +136,27 @@ namespace TerraBot
             }
             Console.WriteLine($"RESULT loop {n} {clock.Elapsed.TotalSeconds:0}s, {clockP.Elapsed.TotalMilliseconds / Math.Max(1, thinks):0.00} ms a look");
         }
+        /// <summary>foresee folder netID count: how well the small copy knows where one kind of enemy goes. Player stands still, places from the library.</summary>
+        public static void Foresee(string[] a, Player p, BotPlayer bp, Action tick)
+        {
+            var ok = Directory.GetFiles(a[1], "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % 7 == 0).ToList(); int id = int.Parse(a[2]), count = int.Parse(a[3]); int[] at = { 15, 30, 60 }; var off = new List<float>[] { new(), new(), new() }; var rnd = new Random(5); var still = new List<float>();
+            for (int k = 0, tries = 0; k < count && tries < count * 6; tries++)
+            {
+                var m = Moment.Load(ok[rnd.Next(ok.Count)]); if (m.MaxX != Main.maxTilesX || m.MaxY != Main.maxTilesY) continue; m.Put(p, bp); bp.Stop(); foreach (var q in Main.npc) q.active = false; foreach (var q in Main.projectile) q.active = false; Hands = () => new Inputs();
+                for (int i = 0; i < 40; i++) { p.immune = true; p.immuneTime = 60; p.statLife = p.statLifeMax2; tick(); foreach (var q in Main.npc) q.active = false; }
+                if (p.velocity.Y != 0f || p.wet) continue; NPC n = null;
+                for (int z = 0; z < 60 && n == null; z++) { int x = (int)(p.Center.X / 16) + (rnd.Next(2) * 2 - 1) * rnd.Next(8, 26), y = (int)(p.Center.Y / 16) + rnd.Next(-12, 12); if (Collision.SolidCollision(new Vector2(x * 16 - 30, y * 16 - 60), 60, 58) || !Grid.Solid(x, y)) continue; int w = NPC.NewNPC(null, x * 16, y * 16 - 2, id); n = Main.npc[w]; n.target = 0; }
+                if (n == null) continue; k++; int who = n.whoAmI; for (int i = 0; i < 20 + rnd.Next(60); i++) { p.immune = true; p.immuneTime = 60; tick(); }
+                for (int rep = 0; rep < 4 && n.active && n.type == id; rep++)
+                {
+                    foreach (var q in Main.npc) if (q.whoAmI != who) q.active = false; fore.See(p, LoopHands.Stats, 0, 0); var g = at.Select(z => fore.Guess(z).FirstOrDefault(q => q.who == who)).ToArray(); var from = n.position;
+                    for (int t = 1; t <= 60 && n.active; t++) { p.immune = true; p.immuneTime = 60; p.statLife = p.statLifeMax2; n.life = n.lifeMax; tick(); foreach (var q in Main.npc) if (q.whoAmI != who) q.active = false; int j = Array.IndexOf(at, t); if (j >= 0) { off[j].Add(Vector2.Distance(n.position, new Vector2(g[j].x, g[j].y))); if (j == 2) still.Add(Vector2.Distance(n.position, from)); } }
+                }
+            }
+            float Mid(List<float> l, double q) { l.Sort(); return l.Count == 0 ? -1 : l[(int)((l.Count - 1) * q)]; }
+            Console.WriteLine($"RESULT foresee {id} {Lang.GetNPCNameValue(id)} n {off[0].Count} off after 15/30/60 ticks: middle {Mid(off[0], .5):0.0} {Mid(off[1], .5):0.0} {Mid(off[2], .5):0.0} | 9 in 10 under {Mid(off[0], .9):0} {Mid(off[1], .9):0} {Mid(off[2], .9):0} | it moved {Mid(still, .5):0}");
+            Hands = null;
+        }
         /// <summary>land file count: pieces of this world to practise in, half from hell, half from the caves. Gear is filled in later.</summary>
         public static void Land(string[] a)
         {

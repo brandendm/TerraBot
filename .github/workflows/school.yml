@@ -86,4 +86,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           GO=$(python3 mini/school.py report /tmp/state ~/tb/b | tail -1); cat /tmp/state/REPORT.md >> $GITHUB_STEP_SUMMARY; cd /tmp/state; rm -rf .git; git init -q -b nets; git config user.name "github-actions"; git config user.email "actions@github.com"; git add .; git commit -qm "round"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" nets
+          gh workflow run night.yml -R $GITHUB_REPOSITORY --ref main   # scheduled starts get skipped, this one doesn't
           if [ "$GO" = go ]; then gh workflow run school.yml -R $GITHUB_REPOSITORY --ref main; fi

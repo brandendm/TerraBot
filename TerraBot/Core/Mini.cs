@@ -576,9 +576,9 @@ namespace TerraBot.Core
             }
         }
 
-        float Try(int a, int ta, int c, int span, uint seed, int heading, float way, float cut)
+        float Try(Mini f, int a, int ta, int c, int span, uint seed, int heading, float way, float cut)
         {
-            Mini f = trial; f.Copy(now, seed); int life = f.life; float x = f.b.p.x, per = 1f / Math.Max(1, life), most = heading != 0 ? way * span * 5f / 320f : 0f;
+            f.Copy(now, seed); int life = f.life; float x = f.b.p.x, per = 1f / Math.Max(1, life), most = heading != 0 ? way * span * 5f / 320f : 0f;
             for (int t = 0; t < span; t++)
             {
                 int k = t < ta ? a : c; f.Tick(k % 3 - 1, k >= 3 && (t < ta || t % 40 < 20)); if (f.dead) return 3f + 2f * (span - t) / span;
@@ -591,13 +591,23 @@ namespace TerraBot.Core
         /// <summary>After See: the best way to move for the next few ticks. heading is where the trip goes, 0 for nowhere.</summary>
         public (int dir, bool jump) Think(int heading, int span, int dice, float way, int turn, int every)
         {
-            count++; float best = 1e9f; int ba = 1, bt = 0, bc = 1;
-            for (int c = -1; c < 36; c++)
+            count++; uint at = count; int f1 = first, l1 = Math.Max(0, left), s1 = second;
+            (float cost, int a, int t, int e) Look(Mini f, int c, float best)
             {
-                int a, t, e; if (c < 0) { a = first; t = Math.Max(0, left); e = second; } else { a = c / 6; e = c % 6; t = turn; }
-                float sum = 0f; for (int d = 0; d < dice && sum < best * dice; d++) sum += Try(a, t, e, span, 1234567u + count * 7919u + (uint)d * 104729u, heading, way, best * dice - sum);
-                sum /= dice; if (a != 1) sum += 0.001f; if (sum < best) { best = sum; ba = a; bt = t; bc = e; }
+                int a, t, e; if (c < 0) { a = f1; t = l1; e = s1; } else { a = c / 6; e = c % 6; t = turn; }
+                float sum = 0f; for (int d = 0; d < dice && sum < best * dice; d++) sum += Try(f, a, t, e, span, 1234567u + at * 7919u + (uint)d * 104729u, heading, way, best * dice - sum);
+                return (sum / dice + (a != 1 ? 0.001f : 0f), a, t, e);
             }
+            // What it was doing anyway first: that is usually good, and everything worse is dropped early. The rest is shared between the cores there are to spare.
+            var top = Look(trial, -1, 1e9f); int hands = Workers;
+            if (hands <= 1) { for (int c = 0; c < 36; c++) { var z = Look(trial, c, top.cost); if (z.cost < top.cost) top = z; } }
+            else
+            {
+                while (crew.Count < hands) crew.Add(new Mini(land)); var won = new (float cost, int a, int t, int e)[hands]; int next = -1; float bar = top.cost;
+                System.Threading.Tasks.Parallel.For(0, hands, h => { var mine = (cost: 1e9f, a: 1, t: 0, e: 1); int from = 99; for (int c; (c = System.Threading.Interlocked.Increment(ref next)) < 36;) { var z = Look(crew[h], c, bar); if (z.cost < mine.cost) { mine = z; from = c; } } won[h] = mine; });
+                foreach (var z in won) if (z.cost < top.cost || z.cost == top.cost && z.a * 6 + z.e < top.a * 6 + top.e) top = z;
+            }
+            float best = top.cost; int ba = top.a, bt = top.t, bc = top.e;
             Best = best; first = ba; second = bc; left = bt - every; int go = bt > 0 ? ba : bc; return (go % 3 - 1, go >= 3);
         }
         /// <summary>After See: the part of its life that carrying on like this would cost, the worst of a few tries.</summary>
@@ -612,6 +622,9 @@ namespace TerraBot.Core
             }
             return worst;
         }
+        /// <summary>How many cores may help. Leaves the game its own.</summary>
+        public static int Workers = Math.Clamp(Environment.ProcessorCount / 2 - 1, 1, 6);
+        readonly List<Mini> crew = new();
         public void Forget() { first = second = 1; left = 0; }
     }
 }
