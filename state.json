@@ -1,0 +1,816 @@
+{
+ "round": 5,
+ "seed": 7217,
+ "best": {},
+ "try": {
+  "Again": 3.887,
+  "HealAt": 126.0
+ },
+ "tally": [
+  [
+   73.1836111111111,
+   108.63388888888889,
+   true,
+   true,
+   0,
+   2
+  ],
+  [
+   99.55027777777778,
+   150.0,
+   true,
+   false,
+   1,
+   7
+  ],
+  [
+   80.71111111111111,
+   76.28,
+   true,
+   true,
+   6,
+   1
+  ],
+  [
+   150.0,
+   101.19083333333333,
+   false,
+   true,
+   5,
+   2
+  ],
+  [
+   58.10805555555555,
+   55.315,
+   true,
+   true,
+   3,
+   1
+  ],
+  [
+   68.79333333333334,
+   69.36166666666666,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   57.40888888888889,
+   45.29638888888889,
+   true,
+   true,
+   0,
+   0
+  ],
+  [
+   46.824444444444445,
+   80.6025,
+   true,
+   true,
+   0,
+   4
+  ],
+  [
+   51.48111111111111,
+   99.17138888888888,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   63.361111111111114,
+   80.88416666666667,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   56.29888888888889,
+   64.97194444444445,
+   true,
+   true,
+   2,
+   4
+  ],
+  [
+   60.84777777777778,
+   51.84111111111111,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   48.70916666666667,
+   60.980555555555554,
+   true,
+   true,
+   0,
+   0
+  ],
+  [
+   93.29805555555555,
+   49.82888888888889,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   60.82361111111111,
+   51.68638888888889,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   61.175555555555555,
+   38.42333333333333,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   40.18055555555556,
+   80.04083333333334,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   56.89,
+   72.11666666666666,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   62.382222222222225,
+   92.58361111111111,
+   true,
+   true,
+   2,
+   7
+  ],
+  [
+   68.35416666666667,
+   74.88027777777778,
+   true,
+   true,
+   0,
+   3
+  ],
+  [
+   63.153333333333336,
+   48.444722222222225,
+   true,
+   true,
+   0,
+   4
+  ],
+  [
+   83.15916666666666,
+   111.0825,
+   true,
+   true,
+   2,
+   2
+  ],
+  [
+   63.74527777777778,
+   62.72555555555556,
+   true,
+   true,
+   2,
+   3
+  ],
+  [
+   73.9575,
+   58.531666666666666,
+   true,
+   true,
+   5,
+   0
+  ],
+  [
+   150.0,
+   72.37,
+   false,
+   true,
+   16,
+   3
+  ],
+  [
+   108.97638888888889,
+   84.15305555555555,
+   true,
+   true,
+   1,
+   2
+  ],
+  [
+   76.63666666666667,
+   150.0,
+   true,
+   false,
+   1,
+   8
+  ],
+  [
+   78.10833333333333,
+   150.0,
+   true,
+   false,
+   1,
+   3
+  ],
+  [
+   66.23972222222223,
+   61.119166666666665,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   48.06944444444444,
+   61.53138888888889,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   58.23138888888889,
+   142.73111111111112,
+   true,
+   true,
+   1,
+   3
+  ],
+  [
+   150.0,
+   43.56055555555555,
+   false,
+   true,
+   2,
+   0
+  ],
+  [
+   80.79388888888889,
+   83.35722222222222,
+   true,
+   true,
+   2,
+   3
+  ],
+  [
+   113.47277777777778,
+   65.57694444444445,
+   true,
+   true,
+   2,
+   3
+  ],
+  [
+   43.49,
+   78.47,
+   true,
+   true,
+   1,
+   4
+  ],
+  [
+   84.47416666666666,
+   81.60083333333333,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   61.82611111111111,
+   150.0,
+   true,
+   false,
+   3,
+   4
+  ],
+  [
+   61.41361111111111,
+   64.20277777777778,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   98.55166666666666,
+   89.16305555555556,
+   true,
+   true,
+   0,
+   2
+  ],
+  [
+   82.60277777777777,
+   102.275,
+   true,
+   true,
+   4,
+   3
+  ],
+  [
+   58.92666666666667,
+   113.27833333333334,
+   true,
+   true,
+   2,
+   4
+  ],
+  [
+   72.36111111111111,
+   37.77305555555556,
+   true,
+   true,
+   0,
+   0
+  ],
+  [
+   80.45916666666666,
+   85.47194444444445,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   57.52361111111111,
+   70.435,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   59.365,
+   71.13,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   61.998333333333335,
+   74.56527777777778,
+   true,
+   true,
+   1,
+   5
+  ],
+  [
+   93.09666666666666,
+   60.144444444444446,
+   true,
+   true,
+   1,
+   0
+  ],
+  [
+   118.46555555555555,
+   124.84944444444444,
+   true,
+   true,
+   6,
+   3
+  ],
+  [
+   111.60555555555555,
+   111.78194444444445,
+   true,
+   true,
+   3,
+   6
+  ],
+  [
+   150.0,
+   75.43055555555556,
+   false,
+   true,
+   26,
+   1
+  ],
+  [
+   77.53666666666666,
+   55.81055555555555,
+   true,
+   true,
+   1,
+   2
+  ],
+  [
+   52.077222222222225,
+   47.477777777777774,
+   true,
+   true,
+   0,
+   0
+  ],
+  [
+   52.79,
+   73.70666666666666,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   131.44222222222223,
+   87.94194444444445,
+   true,
+   true,
+   7,
+   2
+  ],
+  [
+   41.608333333333334,
+   94.69277777777778,
+   true,
+   true,
+   0,
+   3
+  ],
+  [
+   44.25111111111111,
+   90.5338888888889,
+   true,
+   true,
+   0,
+   1
+  ],
+  [
+   123.59611111111111,
+   150.0,
+   true,
+   false,
+   1,
+   8
+  ],
+  [
+   86.53027777777778,
+   70.99472222222222,
+   true,
+   true,
+   2,
+   2
+  ],
+  [
+   90.74888888888889,
+   86.74833333333333,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   54.69027777777778,
+   75.83722222222222,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   150.0,
+   71.45611111111111,
+   false,
+   true,
+   9,
+   2
+  ],
+  [
+   91.835,
+   49.82833333333333,
+   true,
+   true,
+   4,
+   0
+  ],
+  [
+   150.0,
+   56.173611111111114,
+   false,
+   true,
+   8,
+   2
+  ],
+  [
+   78.80361111111111,
+   84.765,
+   true,
+   true,
+   0,
+   4
+  ],
+  [
+   83.66222222222223,
+   103.26694444444445,
+   true,
+   true,
+   1,
+   1
+  ],
+  [
+   112.38166666666666,
+   61.89694444444444,
+   true,
+   true,
+   2,
+   1
+  ],
+  [
+   53.894444444444446,
+   84.35583333333334,
+   true,
+   true,
+   1,
+   4
+  ],
+  [
+   89.71583333333334,
+   65.8013888888889,
+   true,
+   true,
+   5,
+   0
+  ]
+ ],
+ "why": "Again to 3.887 (1.1% more survive), HealAt to 126 (0.8% more survive), Sand to 1 (0.6% more survive)",
+ "history": [
+  "round 1: 136,370 fights. Worth trying: Sand to 1 (1.7% more survive), Open to 1 (1.2% more survive), JudgeCare to 0.15 (1.1% more survive), Cool to 0 (0.9% more survive), JudgeAt to 45 (0.6% more survive)",
+  "round 2: Not sure yet, more worlds next round. 72 worlds: beat the Wall 54 times against 67, 15.4 min slower on average (sureness -3.1), deaths 305 against 188",
+  "round 3: Dropped. 144 worlds: beat the Wall 113 times against 126, 10.9 min slower on average (sureness -2.8), deaths 532 against 407",
+  "round 4: 131,274 fights. Worth trying: Again to 3.887 (1.1% more survive), HealAt to 126 (0.8% more survive), Sand to 1 (0.6% more survive)",
+  "round 5: Not sure yet, more worlds next round. 68 worlds: beat the Wall 63 times against 62, 1.0 min slower on average (sureness -0.2), deaths 142 against 153"
+ ],
+ "trend": [
+  [
+   2,
+   72,
+   67,
+   79.3,
+   2.61
+  ],
+  [
+   3,
+   72,
+   59,
+   78.0,
+   3.04
+  ],
+  [
+   5,
+   68,
+   62,
+   72.8,
+   2.25
+  ]
+ ],
+ "deaths": {
+  "Hellbat, while dodging Hellbat": 0.2605,
+  "poison or burning, while off the hot floor": 0.133,
+  "lava, while getting out of lava": 0.0852,
+  "Bone Serpent, while dodging Bone Serpent": 0.0603,
+  "Wall Creeper, while dodging Wall Creeper": 0.0593,
+  "fall, while looking for solid ground in hell": 0.0588,
+  "Antlion Charger, while building a shelter": 0.0534,
+  "Antlion Charger, while dodging Antlion Charger": 0.0492,
+  "Skeleton, while dodging Skeleton": 0.0451,
+  "fall, while going back to the bridge": 0.0441,
+  "Black Slime, while dodging Black Slime": 0.0416,
+  "poison or burning, while looking for solid ground in hell": 0.0416,
+  "Hellbat, while hunting for a Voodoo Demon": 0.041,
+  "Demon, while dodging Demon": 0.0385,
+  "drowning, while going straight up for air": 0.0376,
+  "Wall Creeper, while going for a life crystal": 0.0368,
+  "Lava Slime, while dodging Lava Slime": 0.0359,
+  "The Hungry, while dodging The Hungry": 0.0343,
+  "Zombie, while building a shelter": 0.0326,
+  "Burning Sphere, while dodging Burning Sphere": 0.0309,
+  "Demon Sickle, while dodging Hellbat": 0.0309,
+  "touching RollingCactus, while dodging Antlion Charger": 0.0309,
+  "Explosives, while exploring the caves": 0.0309,
+  "poison or burning, while dodging Bone Serpent": 0.0294,
+  "poison or burning, while dodging Fire Imp": 0.0294,
+  "Demon Sickle, while dodging Fire Imp": 0.0294,
+  "other 7, while digging itself out": 0.0294,
+  "Demon Sickle, while dodging Bone Serpent": 0.0294,
+  "Wall Creeper, while going for a chest": 0.0292,
+  "Voodoo Demon, while dodging Voodoo Demon": 0.0284,
+  "Giant Antlion Charger, while dodging Giant Antlion Charger": 0.0275,
+  "Lava Slime, while hunting for a Voodoo Demon": 0.025,
+  "Servant of Cthulhu, while dodging Servant of Cthulhu": 0.025,
+  "Boulder, while dodging Blue Slime": 0.025,
+  "Wall Creeper, while exploring the caves": 0.025,
+  "The Hungry, while Wall": 0.0226,
+  "Zombie, while heading down to the caves": 0.0226,
+  "touching RollingCactus, while exploring the caves": 0.0217,
+  "Cave Bat, while dodging Cave Bat": 0.02,
+  "Eater of Souls, while dodging Eater of Souls": 0.02
+ },
+ "slow": {
+  "hunting for a Voodoo Demon": 12.6953,
+  "exploring the caves": 9.3211,
+  "going for ore": 7.4486,
+  "digging down to hell": 6.9169,
+  "heading down to the caves": 4.3181,
+  "dodging": 3.916,
+  "waiting for the Demolitionist to move in": 3.7137,
+  "going back to the bridge": 3.4057,
+  "going for a chest": 3.1032,
+  "quarrying blocks": 2.9364,
+  "going for a life crystal": 2.8843,
+  "gathering dirt": 2.4824,
+  "building": 2.1692,
+  "healing in shelter": 1.9181,
+  "building houses": 1.868,
+  "getting wood": 1.4268,
+  "bricking up the windows": 1.2851,
+  "looking for solid ground in hell": 1.2626,
+  "looking for a flat spot to smith on": 1.1976,
+  "defending": 0.9785,
+  "getting ready for the Wall": 0.9675,
+  "heading home": 0.9167,
+  "waiting for the Guide to move back in": 0.8583,
+  "hunting, putting in a window": 0.804,
+  "healing": 0.7109,
+  "resuming": 0.6719,
+  "going for a pot": 0.58,
+  "getting stone for arrows": 0.4396,
+  "catching its breath above hell": 0.4047,
+  "going straight up for air": 0.3701,
+  "descending to the bridge": 0.356,
+  "coming up for air": 0.3373,
+  "picking up wood": 0.2743,
+  "Wall": 0.2723,
+  "opening lip": 0.2606,
+  "going to the Demolitionist": 0.2391,
+  "hunting through a window in the bridge": 0.2182,
+  "grabbing a life crystal": 0.2145,
+  "going to the Merchant": 0.1569,
+  "packing up the smithy": 0.1569
+ },
+ "spots": [
+  [
+   1288,
+   7168,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1105,
+   7203,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   583,
+   7213,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   582,
+   7211,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   581,
+   7169,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   580,
+   7187,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   580,
+   7147,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   578,
+   7192,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   6035,
+   7100,
+   "spot (1987,1054)",
+   "keeps setting the same goal"
+  ],
+  [
+   2264,
+   7075,
+   "spot (2336,1044)",
+   "keeps setting the same goal"
+  ],
+  [
+   1160,
+   7137,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1158,
+   7075,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1158,
+   7074,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1150,
+   7120,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1063,
+   7121,
+   "spot (2265,1044)",
+   "keeps setting the same goal"
+  ],
+  [
+   967,
+   7121,
+   "spot (1946,1044)",
+   "keeps setting the same goal"
+  ],
+  [
+   2311,
+   7014,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1751,
+   7052,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1194,
+   7002,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1181,
+   7058,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1180,
+   7056,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1158,
+   7051,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1156,
+   7005,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ],
+  [
+   1134,
+   7029,
+   "DirtGoal",
+   "keeps setting the same goal"
+  ]
+ ]
+}
