@@ -28,6 +28,8 @@ namespace TerraBot.Core
         public static float Eye = 0f;
         /// <summary>Minutes at most in the caves before going to hell.</summary>
         public static float Cave = 40f;
+        /// <summary>1 keeps out of the underground desert: Antlion Chargers and rolling cactus are what kills in the caves.</summary>
+        public static float Dunes = 1f;
         /// <summary>Or sooner, with this much life and defense.</summary>
         public static float Hearty = 200f, Plated = 12f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>

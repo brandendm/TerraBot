@@ -171,6 +171,7 @@ namespace TerraBot.Core
             if (down)
             {
                 Doing = "exploring the caves";
+                if (Tune.Dunes > 0f && ticks % 30 == 0 && ticks > nextTurn && ground) Skirt(here);
                 if (here.X < 420) dir = 1; else if (here.X > Main.maxTilesX - 420) dir = -1;
                 if (legs.Want is not CaveGoal || legs.Finished) { leg++; legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380), Depth)); }
             }
@@ -207,12 +208,42 @@ namespace TerraBot.Core
             _ => "ore"
         };
 
+        // ---- the underground desert ----
+
+        int nextTurn, turns;
+        static bool Dune(int x, int y)
+        {
+            int w = Main.tile[x, y].WallType;
+            if (w > 0 && (WallID.Sets.Conversion.Sandstone[w] || WallID.Sets.Conversion.HardenedSand[w])) return true;
+            int t = Main.tile[x, y].HasTile ? Main.tile[x, y].TileType : -1;
+            return t >= 0 && (TileID.Sets.Conversion.Sandstone[t] || TileID.Sets.Conversion.HardenedSand[t]);
+        }
+
+        /// <summary>How much of what is on screen to that side is desert, 0 to 1.</summary>
+        static float Sand(Spot here, int side)
+        {
+            int n = 0, of = 0;
+            for (int k = 4; k <= SightX; k += 3) for (int h = -SightY + 2; h < SightY; h += 3)
+                { int x = here.X + side * k, y = here.Y + h; if (!Grid.InBounds(x, y)) continue; of++; if (Dune(x, y)) n++; }
+            return of == 0 ? 0f : n / (float)of;
+        }
+
+        /// <summary>Desert ahead: the other way, there is ore everywhere else too.</summary>
+        void Skirt(Spot here)
+        {
+            float ahead = Sand(here, dir), behind = Sand(here, -dir);
+            if (ahead < 0.3f || behind > ahead - 0.15f) return;
+            if (++turns > 6) return;
+            dir = -dir; nextTurn = ticks + 60 * 25; legs.Forget();
+            BotLog.Write($"desert ahead ({ahead:P0}, {behind:P0} behind), going {(dir > 0 ? "right" : "left")} instead", true);
+        }
+
         // ---- seeing ----
 
         void Look(Player p, Spot here)
         {
             float best = float.MaxValue; Point at = default;
-            bool oreWanted = OreWanted(p, out int oreRank);
+            bool oreWanted = OreWanted(p, out int oreRank), dunes = Tune.Dunes > 0f;
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
                 {
@@ -236,6 +267,7 @@ namespace TerraBot.Core
                     }
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;
+                    if (dunes && Dune(x, y)) worth = t.TileType == TileID.Heart ? worth * 0.5f : TileID.Sets.BasicChest[t.TileType] ? worth * 0.35f : 0f;
                     if (dist > worth || done.Contains(new Point(x, y)) || later.TryGetValue(new Point(x, y), out int wait) && ticks < wait) continue;
                     if (Ore.IsTile(t.TileType) && (Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y))) continue;   // no ore is worth drowning for
                     if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3)) continue;   // lava, or deep under water
