@@ -105,7 +105,7 @@ namespace TerraBot.Core
             if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             // What it knows by heart it plays out before it moves.
-            if (Tune.Peek > 0f && !boss && Pilot.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
+            if (Tune.Peek > 0f && !boss && Foresight.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
             // The network that taught itself: 1 lets it pick the way out once there is reason to dodge, 2 lets it steer whenever something is close.
             if (Tune.Pilot >= 2f && !boss && Pilot.Ready && Pilot.Knows(p, Tune.PilotNear)) return Fly(p, stats, ref io, heading);
             if (hold > 0)

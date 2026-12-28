@@ -15,12 +15,12 @@ namespace TerraBot.Core
         public struct V2 { public float x, y; public V2(float a, float b) { x = a; y = b; } }
         public struct Mob
         {
-            public V2 p, v, old; public bool cx, cy, stair; public int dir, dirY, w, h, life, lifeMax, type, damage, defense, wet, lavaCool; public float ai0, ai1, ai2, ai3, resist;
+            public V2 p, v, old; public bool cx, cy, stair; public int dir, dirY, w, h, life, lifeMax, type, damage, defense, wet, lavaCool; public float ai0, ai1, ai2, ai3, resist, wasX, top; public int who; public bool wide;
         }
         public struct Shot { public V2 p, v; public int type, w, h, damage; public bool on; public float age; }
         public struct Body { public V2 p, v; public int jump, jumpHeight, wet; public bool release, stair; public float maxRun, accRun, accel, slow, jumpSpeed; }
 
-        const int WATER = 16, LAVA = 32, HOT = 64, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, BALL = 25, SICKLE = 44;
+        const int WATER = 16, LAVA = 32, HOT = 64, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, WALKER = 3, CHARGER = 4, BALL = 25, SICKLE = 44;
         const int SLIME = 1, MOTHER = 16, IMP = 24, LAVASLIME = 59, HELLBAT = 60, DEMON = 62, BABY = 21;
 
         // The land around, shared by every try.
@@ -271,10 +271,10 @@ namespace TerraBot.Core
         }
         bool Flyer(ref Mob n, V2 pl)
         {
-            Bounce(ref n); Face(ref n, pl); bool demon = n.type != HELLBAT, shoot = false;
+            Bounce(ref n); Face(ref n, pl); bool demon = n.type != HELLBAT, shoot = false, turn = demon || n.wide;   // only the Hellbat turns slower
             n.v.x = Ax(n.v.x, n.dir, 4, 0.1f, 0.1f, 0.05f); n.v.y = Ax(n.v.y, n.dirY, 1.5f, 0.04f, 0.05f, 0.03f);
             if (n.wet != 0) { if (n.v.y > 0) n.v.y *= 0.95f; n.v.y -= 0.5f; if (n.v.y < -4) n.v.y = -4; Face(ref n, pl); }
-            n.v.x = Ax(n.v.x, n.dir, 4, 0.1f, demon ? 0.1f : 0.07f, demon ? 0.05f : 0.03f); n.v.y = Ax(n.v.y, n.dirY, 1.5f, 0.04f, demon ? 0.05f : 0.03f, demon ? 0.03f : 0.02f);
+            n.v.x = Ax(n.v.x, n.dir, 4, 0.1f, turn ? 0.1f : 0.07f, turn ? 0.05f : 0.03f); n.v.y = Ax(n.v.y, n.dirY, 1.5f, 0.04f, turn ? 0.05f : 0.03f, turn ? 0.03f : 0.02f);
             if (++n.ai1 > 200)
             {
                 if (b.wet == 0 && CanHit(n.p, n.w, n.h, pl, PW, PH)) n.ai1 = 0;
@@ -350,6 +350,49 @@ namespace TerraBot.Core
             Gravity(ref n); MobMove(ref n, false); return z;
         }
 
+        /// <summary>What walks: zombies, skeletons, spiders on the ground, and the antlion chargers. Towards the player, over what is in the way.</summary>
+        void Walker(ref Mob n, V2 pl)
+        {
+            bool below = pl.y + PH == n.p.y + n.h; if (below) n.dirY = -1;
+            if (n.v.y == 0 && (n.v.x > 0 && n.dir < 0 || n.v.x < 0 && n.dir > 0) || n.p.x == n.wasX || n.ai3 >= 60) n.ai3++; else if (Math.Abs(n.v.x) > 0.9 && n.ai3 > 0) n.ai3--;
+            if (n.ai3 > 600 || Touch(pl, PW, PH, n.p, n.w, n.h)) n.ai3 = 0;
+            n.wasX = n.p.x;
+            if (n.ai3 < 60) { Face(ref n, pl); if (n.dirY > 0 && pl.y + PH / 2 <= n.p.y + n.h) n.dirY = -1; }
+            else if (n.v.x == 0) { if (n.v.y == 0 && ++n.ai0 >= 2) { n.dir = -n.dir; n.ai0 = 0; } } else n.ai0 = 0;
+            float cx = n.p.x + n.w / 2;
+            if (n.type == CHARGER)
+            {
+                float top = 2.5f, slow = 10f, a = Math.Abs(n.v.x), g = n.wet != 0 ? 0.2f : 0.3f; if (a > 2.75f) { top = 3.5f; slow = 90f; } else if (a > 2.25) { top = 3f; slow = 70f; }
+                if (Math.Abs(n.v.y) < 0.5 && (n.v.x > 0 && n.dir < 0 || n.v.x < 0 && n.dir > 0)) { n.v.x *= 0.95f; n.v.y *= 0.95f; }
+                if (Math.Abs(n.v.y) > g) slow *= 3f;
+                if (n.v.x <= 0 && n.dir < 0) n.v.x = (n.v.x * slow - top) / (slow + 1f); else if (n.v.x >= 0 && n.dir > 0) n.v.x = (n.v.x * slow + top) / (slow + 1f);
+                else if (Math.Abs(cx - pl.x - PW / 2) > 20f && Math.Abs(n.v.y) <= g) n.v.x = n.v.x * 0.99f + n.dir * 0.025f;
+            }
+            else if (n.v.x < -n.top || n.v.x > n.top) { if (n.v.y == 0) { n.v.x *= 0.8f; n.v.y *= 0.8f; } }
+            else if (n.v.x < n.top && n.dir == 1) n.v.x = Math.Min(n.top, n.v.x + 0.07f);
+            else if (n.v.x > -n.top && n.dir == -1) n.v.x = Math.Max(-n.top, n.v.x - 0.07f);
+            bool floor = false;
+            if (n.v.y == 0)
+            {
+                int y2 = (int)(n.p.y + n.h + 7f) / 16, y3 = (int)(n.p.y - 9f) / 16;
+                for (int x = (int)(n.p.x + 8f) / 16; x <= (int)(n.p.x + n.w - 8f) / 16; x++) { if (T(x, y3) != 0) { floor = false; break; } if (T(x, y2) != 0) floor = true; }
+            }
+            if (n.v.y >= 0) StepUp(ref n.p, n.v, n.w, n.h);
+            if (floor)
+            {
+                int x = (int)((n.p.x + n.w / 2 + (n.wide ? n.w / 2 + 16 : 15) * n.dir) / 16f), y = (int)((n.p.y + n.h - 15f) / 16f);
+                if (n.v.x < 0 && n.dir == -1 || n.v.x > 0 && n.dir == 1)
+                {
+                    int t0 = T(x, y), sl = Slope(t0);
+                    if (n.h >= 32 && T(x, y - 2) != 0) n.v.y = T(x, y - 3) != 0 ? -8 : -7;
+                    else if (T(x, y - 1) != 0) n.v.y = -6;
+                    else if (n.p.y + n.h - y * 16 > 20f && t0 != 0 && sl != 1 && sl != 2) n.v.y = -5;
+                    else if (n.dirY < 0 && T(x, y + 1) == 0 && T(x + n.dir, y + 1) == 0) { n.v.y = -8; n.v.x *= 1.5f; }
+                }
+            }
+            Gravity(ref n); MobMove(ref n, false);
+        }
+
         static int Harm(float damage, int defense, float roll) { float d = MathF.Round(damage * roll, MidpointRounding.AwayFromZero) - defense * 0.5f; return d < 1 ? 1 : (int)d; }
         static void Strike(ref Mob n, int damage, float knock, int dir)
         {
@@ -417,6 +460,7 @@ namespace TerraBot.Core
                     case IMP:
                         if (Imp(ref n, b.p) == 1) { var o = new V2(n.p.x + n.w / 2 + n.dir * 8 - 8, n.p.y + 4); float x = c.x - o.x - 8, y = c.y - o.y - 8, d = 5 / Hyp(x, y); Loose(new Shot { p = o, v = new V2(x * d, y * d), type = BALL, on = true, w = 16, h = 16, damage = 30 }); }
                         break;
+                    case WALKER: case CHARGER: Walker(ref n, b.p); break;
                     case DRIFT: n.p.x += n.v.x; n.p.y += n.v.y; break;
                     default: Slime(ref n, b.p); break;
                 }
@@ -462,6 +506,51 @@ namespace TerraBot.Core
             return (ushort)c;
         }
 
+        /// <summary>Which of the kinds it can play out, DRIFT for one it only knows to keep going the way it goes.</summary>
+        public static int Kind(NPC n) => n.type switch
+        {
+            NPCID.BlueSlime => 1, NPCID.MotherSlime => 16, NPCID.LavaSlime => 59, NPCID.Demon or NPCID.VoodooDemon => 62, NPCID.FireImp => 24,
+            NPCID.Hellbat or NPCID.CaveBat or NPCID.JungleBat or NPCID.GiantBat or NPCID.IceBat or NPCID.SporeBat => 60,
+            NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion => Mini.CHARGER, _ => Walks(n, out _) ? Mini.WALKER : Mini.DRIFT
+        };
+        /// <summary>Is something close, and nothing close that it does not know?</summary>
+        public static bool Knows(Player p, float within)
+        {
+            bool close = false; Vector2 c = p.Center;
+            foreach (NPC n in Main.ActiveNPCs)
+            {
+                if (n.friendly || n.damage <= 0 || n.CountsAsACritter) continue; float d = Math.Abs(n.Center.X - c.X) + Math.Abs(n.Center.Y - c.Y); if (d >= 1100f) continue;
+                if (n.type != NPCID.BurningSphere && Kind(n) == Mini.DRIFT) { if (n.boss || d < within * 1.3f) return false; continue; }
+                close |= d < within;
+            }
+            foreach (Projectile z in Main.ActiveProjectiles)
+            {
+                if (!z.hostile || z.damage <= 0) continue; float d = Math.Abs(z.Center.X - c.X) + Math.Abs(z.Center.Y - c.Y); if (d >= within) continue;
+                if (z.type != ProjectileID.DemonSickle) return false; close = true;
+            }
+            return close;
+        }
+        /// <summary>Does it walk, and how fast at most.</summary>
+        public static bool Walks(NPC n, out float top)
+        {
+            top = 1f; if (n.aiStyle != 3) return false; float small = 1f + (1f - n.scale);
+            switch (n.type)
+            {
+                case NPCID.Zombie: case NPCID.ArmedZombie: break;
+                case NPCID.BaldZombie: top = 0.95f; break;
+                case NPCID.PincushionZombie: top = 1.1f; break; case NPCID.SlimedZombie: top = 0.9f; break; case NPCID.SwampZombie: top = 1.2f; break; case NPCID.TwiggyZombie: top = 0.8f; break; case NPCID.FemaleZombie: top = 0.87f; break;
+                case NPCID.Skeleton: top = 1.5f; break;
+                case NPCID.HeadacheSkeleton: top = 1.1f; break; case NPCID.MisassembledSkeleton: top = 0.9f; break; case NPCID.PantlessSkeleton: top = 1.2f; break;
+                case NPCID.WallCreeper: top = 1.5f; return true;
+                case NPCID.UndeadMiner: case NPCID.WalkingAntlion: case NPCID.GiantWalkingAntlion: return true;
+                default: return false;
+            }
+            top *= small; return true;
+        }
+
+        /// <summary>For the test that checks it: where everything will be after so many ticks if the player stands still.</summary>
+        public (int who, float x, float y)[] Guess(int ticks) { Mini f = trial; f.Copy(now, 77); f.arrow = 0; f.life = f.max = 99999; for (int t = 0; t < ticks; t++) { f.immune = 99; f.Tick(0, false); } var r = new (int, float, float)[f.mobs]; for (int i = 0; i < f.mobs; i++) r[i] = (f.q[i].who, f.q[i].p.x, f.q[i].p.y); return r; }
+
         public void See(Player p, in MoveStats st, int fire, int burn)
         {
             land.x0 = (int)(p.Center.X / 16f) - W / 2; land.y0 = (int)(p.Center.Y / 16f) - H / 2;
@@ -476,8 +565,8 @@ namespace TerraBot.Core
                 if (n.friendly || n.damage <= 0 || n.CountsAsACritter || Math.Abs(n.Center.X - c.X) > 1150f || Math.Abs(n.Center.Y - c.Y) > 800f) continue;
                 if (n.type == NPCID.BurningSphere) { if (f.shots < Mini.SHOTS) f.s[f.shots++] = new Mini.Shot { p = new(n.position.X, n.position.Y), v = new(n.velocity.X, n.velocity.Y), type = Mini.BALL, on = true, w = n.width, h = n.height, damage = n.damage }; continue; }
                 if (f.mobs >= Mini.MOBS) continue;
-                int kind = n.type switch { NPCID.BlueSlime => 1, NPCID.MotherSlime => 16, NPCID.LavaSlime => 59, NPCID.Hellbat => 60, NPCID.Demon or NPCID.VoodooDemon => 62, NPCID.FireImp => 24, _ => Mini.DRIFT };
-                f.q[f.mobs++] = new Mini.Mob { p = new(n.position.X, n.position.Y), v = new(n.velocity.X, n.velocity.Y), old = new(n.oldVelocity.X, n.oldVelocity.Y), cx = n.collideX, cy = n.collideY, stair = n.stairFall, dir = n.direction, dirY = n.directionY, w = n.width, h = n.height, life = n.life, lifeMax = n.lifeMax, type = kind, damage = n.damage, defense = n.defense, wet = n.wet ? n.lavaWet ? 32 : 16 : 0, ai0 = n.ai[0], ai1 = n.ai[1], ai2 = n.ai[2], ai3 = n.ai[3], resist = n.knockBackResist };
+                int kind = Kind(n); Walks(n, out float top);
+                f.q[f.mobs++] = new Mini.Mob { p = new(n.position.X, n.position.Y), v = new(n.velocity.X, n.velocity.Y), old = new(n.oldVelocity.X, n.oldVelocity.Y), cx = n.collideX, cy = n.collideY, stair = n.stairFall, dir = n.direction, dirY = n.directionY, w = n.width, h = n.height, life = n.life, lifeMax = n.lifeMax, type = kind, damage = n.damage, defense = n.defense, wet = n.wet ? n.lavaWet ? 32 : 16 : 0, ai0 = n.ai[0], ai1 = n.ai[1], ai2 = n.ai[2], ai3 = n.ai[3], resist = n.knockBackResist, who = n.whoAmI, wasX = n.oldPosition.X, top = top, wide = n.type is NPCID.CaveBat or NPCID.JungleBat or NPCID.GiantBat or NPCID.IceBat or NPCID.SporeBat or NPCID.WallCreeper or NPCID.JungleCreeper or NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion };
             }
             foreach (Projectile z in Main.ActiveProjectiles)
             {
