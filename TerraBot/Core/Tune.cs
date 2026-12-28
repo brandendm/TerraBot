@@ -33,11 +33,11 @@ namespace TerraBot.Core
         /// <summary>Throws a grenade at a Bone Serpent when it catches at least this many parts of it. 0 never does.</summary>
         public static float Grenades = 3f;
         /// <summary>Waits for the Voodoo Demon on the best stretch of the bridge, this many tiles long. 0 patrols all of it.</summary>
-        public static float Haunt = 60f;
+        public static float Haunt = 0f;
         /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
         public static float Clog = 2.5f;
         /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
-        public static float Idle = 100f;
+        public static float Idle = 0f;
         /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>
         public static float Brink = 1f;
         /// <summary>Extra cost of landing next to a pressure plate.</summary>

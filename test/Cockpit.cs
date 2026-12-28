@@ -46,6 +46,7 @@ namespace TerraBot
                 case "feel": Feel(p); break;
                 case "odds": Odds(p, bp, (int)F(1, 25)); break;
                 case "give": p.GetItem(0, new Item((int)F(1, 0), (int)F(2, 1)), GetItemSettings.InventoryUIToInventorySettings); Say("given"); break;
+                case "planks": { var b = (Core.Bosses.WallBridge)typeof(HellRun).GetField("done", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(bp.Job); int n = 0; for (int x = Math.Min(b.From, b.To) + 12; x < Math.Max(b.From, b.To) - 12; x++) { int g = (int)F(1, 1); if ((x % 10) < g) { int y = b.DeckAt(x); Main.tile[x, y].ClearTile(); WorldGen.PlaceTile(x, y, TileID.Platforms, true, true); n++; } } Say($"{n} planks"); break; }
                 case "quit": File.WriteAllText(dir + "/out.ready", "end"); return false;
                 case "look": Look(p, bp, (int)F(1, 40), (int)F(2, 18)); break;
                 case "foes": Foes(p, F(1, 2500)); break;
@@ -146,10 +147,10 @@ namespace TerraBot
         static void Odds(Player p, BotPlayer bp, int step)
         {
             var b = bp.Job is HellRun h ? typeof(HellRun).GetField("done", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(h) as Core.Bosses.WallBridge : null; Spot me = Runner.Where(p);
-            int lo = b == null ? me.X : Math.Min(b.From, b.To) + 10, hi = b == null ? me.X : Math.Max(b.From, b.To) - 10; var rnd = new Random(5); Say("   column deck | placed at all | hell kind | can reach me | on top of that not from below | open air above");
+            bool all = step >= 100; int lo = all ? 420 : b == null ? me.X : Math.Min(b.From, b.To) + 10, hi = all ? Main.maxTilesX - 420 : b == null ? me.X : Math.Max(b.From, b.To) - 10; if (all) b = null; var rnd = new Random(5); Say("   column deck | placed at all | hell kind | can reach me | on top of that not from below | open air above");
             for (int x = lo; x <= hi; x += step)
             {
-                int y = b == null ? me.Y : b.DeckAt(x) - 1; var air = Flood(x, y - 1, 100, 70, out int x0, out int y0, out int w, out int hh); int tries = 0, placed = 0, hell = 0, reach = 0, above = 0;
+                int y = all ? Main.maxTilesY - 166 : b == null ? me.Y : b.DeckAt(x) - 1; if (all) { int z = 0; while (z < 20 && !(Grid.Solid(x, y - z) == false && Grid.Solid(x, y - z - 2) == false)) z++; y -= z; } var air = Flood(x, y - 1, 100, 70, out int x0, out int y0, out int w, out int hh); int tries = 0, placed = 0, hell = 0, reach = 0, above = 0;
                 for (int r = 0; r < 3000; r++)
                 {
                     int gx = -1, gy = -1;

@@ -1,289 +1,289 @@
-# hunts: how to walk the bridge, and grenades for the serpent
-s0-303-0|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-0|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-0|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-1|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-1|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-1|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-2|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-2|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-2|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-3|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-3|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-3|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-4|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-4|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-4|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-5|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-5|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-5|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-6|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-6|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-6|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-7|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-7|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-7|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-8|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-8|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-8|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-9|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-9|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-9|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-10|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-10|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-10|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-11|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-11|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-11|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-12|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-12|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-12|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-13|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-13|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-13|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-14|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-14|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-14|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-303-15|303-bridge|from 60 303-bridge hunt|900|Haunt=0;Grenades=0|
-s1-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=0|
-s2-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60|
-s3-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-612-15|612-bridge|from 60 612-bridge hunt|900|Haunt=0;Grenades=0|
-s1-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=0|
-s2-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60|
-s3-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Haunt=60;Clog=1.5|
-s0-613-15|613-bridge|from 60 613-bridge hunt|900|Haunt=0;Grenades=0|
-s1-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=0|
-s2-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60|
-s3-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=160;Clog=99|
-s4-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=250;Clog=99|
-s5-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Haunt=60;Clog=1.5|
+# hunts: a deck of platforms
+t0-303-0|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-0|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-0|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-0|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-0|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-0|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-0|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-0|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-0|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-0|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-0|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-0|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-1|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-1|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-1|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-1|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-1|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-1|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-1|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-1|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-1|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-1|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-1|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-1|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-2|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-2|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-2|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-2|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-2|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-2|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-2|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-2|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-2|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-2|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-2|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-2|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-3|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-3|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-3|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-3|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-3|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-3|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-3|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-3|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-3|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-3|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-3|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-3|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-4|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-4|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-4|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-4|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-4|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-4|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-4|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-4|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-4|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-4|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-4|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-4|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-5|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-5|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-5|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-5|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-5|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-5|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-5|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-5|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-5|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-5|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-5|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-5|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-6|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-6|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-6|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-6|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-6|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-6|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-6|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-6|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-6|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-6|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-6|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-6|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-7|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-7|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-7|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-7|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-7|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-7|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-7|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-7|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-7|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-7|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-7|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-7|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-8|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-8|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-8|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-8|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-8|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-8|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-8|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-8|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-8|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-8|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-8|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-8|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-9|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-9|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-9|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-9|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-9|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-9|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-9|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-9|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-9|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-9|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-9|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-9|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-10|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-10|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-10|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-10|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-10|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-10|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-10|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-10|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-10|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-10|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-10|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-10|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-11|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-11|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-11|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-11|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-11|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-11|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-11|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-11|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-11|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-11|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-11|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-11|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-12|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-12|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-12|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-12|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-12|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-12|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-12|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-12|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-12|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-12|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-12|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-12|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-13|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-13|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-13|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-13|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-13|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-13|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-13|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-13|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-13|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-13|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-13|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-13|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-14|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-14|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-14|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-14|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-14|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-14|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-14|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-14|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-14|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-14|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-14|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-14|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-15|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-15|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-15|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-15|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-15|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-15|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-15|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-15|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-15|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-15|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-15|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-15|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-16|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-16|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-16|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-16|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-16|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-16|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-16|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-16|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-16|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-16|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-16|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-16|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-17|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-17|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-17|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-17|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-17|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-17|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-17|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-17|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-17|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-17|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-17|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-17|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-18|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-18|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-18|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-18|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-18|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-18|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-18|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-18|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-18|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-18|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-18|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-18|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-19|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-19|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-19|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-19|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-19|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-19|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-19|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-19|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-19|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-19|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-19|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-19|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-20|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-20|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-20|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-20|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-20|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-20|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-20|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-20|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-20|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-20|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-20|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-20|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-21|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-21|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-21|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-21|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-21|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-21|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-21|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-21|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-21|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-21|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-21|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-21|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-22|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-22|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-22|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-22|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-22|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-22|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-22|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-22|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-22|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-22|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-22|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-22|613-bridge|from 60 613-bridge hunt grenades planks200|900||
+t0-303-23|303-bridge|from 60 303-bridge hunt grenades|900||
+t1-303-23|303-bridge|from 60 303-bridge hunt grenades planks10|900||
+t2-303-23|303-bridge|from 60 303-bridge hunt grenades planks5|900||
+t3-303-23|303-bridge|from 60 303-bridge hunt grenades planks200|900||
+t0-612-23|612-bridge|from 60 612-bridge hunt grenades|900||
+t1-612-23|612-bridge|from 60 612-bridge hunt grenades planks10|900||
+t2-612-23|612-bridge|from 60 612-bridge hunt grenades planks5|900||
+t3-612-23|612-bridge|from 60 612-bridge hunt grenades planks200|900||
+t0-613-23|613-bridge|from 60 613-bridge hunt grenades|900||
+t1-613-23|613-bridge|from 60 613-bridge hunt grenades planks10|900||
+t2-613-23|613-bridge|from 60 613-bridge hunt grenades planks5|900||
+t3-613-23|613-bridge|from 60 613-bridge hunt grenades planks200|900||
