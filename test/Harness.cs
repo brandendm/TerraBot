@@ -23,6 +23,7 @@ namespace TerraBot
         {
             if (Slow) System.Threading.Thread.Sleep(1);
             Player p = Main.player[0];
+            Liquid.curMaxLiquid = 25000; Liquid.cycles = 10;   // the client sets these from its quality settings; without them no water ever moves
             Main.hasFocus = true; Main.ignoreErrors = false; p.active = true; Main.gameMenu = false; Main.blockInput = false; Main.drawingPlayerChat = false;
             Main.screenPosition = p.Center - new Vector2(960, 540);
             Main.LocalPlayer.mouseInterface = false;
@@ -314,6 +315,25 @@ namespace TerraBot
                         Console.WriteLine($"RESULT {bi.Name}+{ai.Name}: hit {hit}, arrows {Math.Ceiling(e.lifeMax / (double)hit)}, seconds {e.lifeMax / (double)hit * bi.useTime / 60:0}");
                     }
                 return;
+            }
+            if (a[0] == "pool")
+            {
+                // From given places, down through whatever is there: how often up for air, how far it got.
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; int all = 0;
+                {
+                    int wx = 0, wy = 0; for (int y = 900; y < 980 && wx == 0; y++) for (int x = 3290; x < 3330 && wx == 0; x++) if (Main.tile[x, y].LiquidAmount > 200 && Main.tile[x, y - 3].LiquidAmount > 200 && Grid.Solid(x, y + 1) && Grid.Solid(x, y + 2) && Grid.Solid(x, y + 3) && Grid.Solid(x, y + 4)) { wx = x; wy = y; }
+                    for (int k = 1; k <= 3; k++) WorldGen.KillTile(wx, wy + k); string flow = ""; for (int i = 0; i < 600; i++) { Tick(); if (i % 60 == 0) flow += $" {Main.tile[wx, wy].LiquidAmount}/{Main.tile[wx, wy + 1].LiquidAmount}/{Main.tile[wx, wy + 3].LiquidAmount}"; }
+                    Console.WriteLine($"RESULT flow at {wx},{wy}:{flow} num {Liquid.numLiquid} buffer {LiquidBuffer.numLiquidBuffer} max {Liquid.maxLiquid} cur {Liquid.curMaxLiquid} panic {Liquid.panicMode} errs {errs}");
+                }
+                foreach (string at in a[1].Split(';'))
+                {
+                    var q = at.Split(','); int x = int.Parse(q[0]), y = int.Parse(q[1]); while (Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x, y - 2) || !Grid.Support(x, y + 1) && !Grid.Support(x + 1, y + 1)) { if (++y > int.Parse(q[1]) + 25) { y = int.Parse(q[1]); x++; } }
+                    foreach (var i in p.inventory) if (i.type is ItemID.DirtBlock or ItemID.StoneBlock) i.TurnToAir(); p.inventory[20] = new Item(ItemID.StoneBlock, 200); p.inventory[1] = new Item(ItemID.CopperPickaxe); p.inventory[21] = new Item(ItemID.WoodenArrow, 400); p.inventory[22] = new Item(ItemID.IronBow);
+                    p.position = new Vector2(x * 16 + 6, (y + 1) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLifeMax = 160; p.statLife = 160; p.breath = p.breathMax; bp.Job = null; bp.Later.Clear(); bp.Runner.Forget(); bp.Start(new BankGoal(3500, new List<Point>()));
+                    int ups = 0, d0 = bp.Runner.Deaths, wet = 0, tk = 0; string was = ""; for (; tk < 60 * 75 && Runner.Where(p).Y < y + 110 && bp.Mode == BotMode.Running && bp.Runner.Deaths == d0; tk++) { bp.Gear = null; Tick(); if (Grid.HeadUnder(p)) wet++; string now = bp.Doing.Contains("for air") ? "a" : bp.Runner.Goal is AirGoal ? "b" : ""; if (now != "" && was == "") ups++; was = now; }
+                    all += tk; Console.WriteLine($"RESULT pool {x},{y}: {tk / 60}s, up for air {ups}, under water {wet / 60}s, down {Runner.Where(p).Y - y} of 110, {(bp.Runner.Deaths > d0 ? "died" : bp.Mode == BotMode.Running ? "not there" : "arrived")}");
+                }
+                Console.WriteLine($"RESULT pool all {all / 60}s"); return;
             }
             if (a[0] == "ghost") { GhostTest(p); return; }
             int limit = 60 * 60 * int.Parse(a[1]);

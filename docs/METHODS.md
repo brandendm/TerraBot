@@ -120,4 +120,22 @@ Open: 6 deaths in those last 3 games. The ones looked at were not during a swing
 
 **Shaft.** Record runs stay in the air above their dynamite (Flying Carpet) and drop behind the blasts. The bot hangs on a rope instead and makes it longer as it goes. Tried alone, with 150 bombs and rope given: about 480 to 610 rows in 153 to 181 s when it got to the end of its bombs, about 3 to 4 rows a bomb. Went wrong on the way: aiming while moving (bombs on ledges), climbing away from bombs with a long fuse, a ledge the bombs drop past, being knocked off next to its own bombs (3 deaths in the trials; it now hangs higher and shoots what comes close). Not yet seen in a whole game: the first ones had no money left for rope, which is fixed but untested.
 
-**Water.** Reported by Branden: dig down, up for air, dig down again. The planner makes water three times as dear to avoid it, and the breath clock read that price as time. Now paths carry the real time as well, dives up to 1050 ticks are planned, and half a path may not end under water. The test worlds have too little water to show a difference (0 or 1 calls for air per game before and after).
+**Water.** Reported by Branden: dig down, up for air, dig down again. The planner makes water three times as dear to avoid it, and the breath clock read that price as time. Now paths carry the real time as well, dives up to 1050 ticks are planned, and half a path may not end under water. See below: the tests could not have shown it.
+
+### Water never moved in the tests (found 28 Dec, fixed)
+
+On a dedicated server `Liquid.curMaxLiquid` stays 0, so in every test up to 0.21.0 no water ever flowed. Tunnels dug out of a lake stayed dry, in the planner's head as well. **All earlier test times are from worlds with frozen water, so a little too good.** The harness sets it now.
+
+With water moving, in Branden's own world from eight places in and around the pools where he saw it loop (75 s each, copper pickaxe; first column is the old settings, which already carried part of the other fixes):
+
+| | old | 0.21.1 |
+|---|---|---|
+| Up for air | 13 | 5 |
+| Under water | 140 s | 72 s |
+| Drowned | 0 | 0 |
+
+It loops less, but it did not get down faster (448 s and 468 s in all): instead of diving it digs its way round, and that is slow with a copper pickaxe. What changed: water follows the planner into its tunnels, breath is counted in real ticks, half a path may not end under water, and once past the middle it goes through instead of back, on a bit of life if need be.
+
+### Climbing with the hook (0.21.1, `Climb`)
+
+Hook the wall high up, one block underfoot, stand, again. Seen in games: 93 ticks for a climb the planner put at 469. Rare so far, a few times a game.

@@ -52,7 +52,7 @@ namespace TerraBot.Core
                 {
                     int dry = legs.DryIn(), left = Runner.AirLeft(p); bool hurry = left < cost * 60 + 300;
                     // Between two paths for a moment: no reason to panic with air to spare.
-                    blind = dry > 9999 ? blind + 1 : 0;
+                    blind = dry > 9999 ? blind + 1 : 0; if (Tune.Dive > 0f && legs.Through(p, dry)) return false;
                     if (dry * 1.3f + 100f < left && (Tune.Dive > 0f || dry < cost * 60 + 240) || !hurry && blind < 90) return false;
                 }
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }

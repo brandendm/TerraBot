@@ -28,6 +28,8 @@ namespace TerraBot.Core
         public float Cost;
         /// <summary>What it really takes. Cost also holds what the planner would rather avoid, and the clock on the last breath must not count that.</summary>
         public float Time;
+        /// <summary>Head under water there, counting the water that follows it into the tunnel.</summary>
+        public bool Deep;
         public int JumpHold;
     }
 
@@ -174,7 +176,7 @@ namespace TerraBot.Core
         class Node
         {
             public Spot Spot; public Node Parent; public float G, H; public bool Closed;
-            public PathStep Step; public int Blocks, Run, Under; public int PlacedCol = -1;
+            public PathStep Step; public int Blocks, Run, Under; public int PlacedCol = -1; public int Level = 99999;
         }
 
         const float WalkCost = 5.4f;
@@ -297,7 +299,7 @@ namespace TerraBot.Core
             // Rough is rough: once that led nowhere, the plain estimate gets its turn.
             if (Tune.Flow > 0f && rq.Rough && rq.Goal is SpotGoal or BankGoal or TrailGoal or CaveGoal or ReachGoal && rq.Goal.Estimate(rq.Start) > 350f) { flow = new Flow(rq, map); greed = Tune.FlowGreed * Math.Max(1f, rq.Greed / rq.Goal.Greed); }
             else greed = rq.Greed;
-            var start = new Node { Spot = rq.Start, H = Guess(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed };
+            var start = new Node { Spot = rq.Start, H = Guess(rq.Start), Blocks = rq.Blocks, Run = rq.StartRun, Under = rq.AirUsed, Level = Tune.Dive > 0f ? WaterLevel(rq.Start) : 99999 };
             nodes[start.Spot] = start;
             open.Enqueue(start, start.H);
             Node best = start, goal = null;
@@ -311,7 +313,7 @@ namespace TerraBot.Core
                 if (rq.Goal.Done(n.Spot)) { goal = n; break; }
                 // Best partial result: closest to the goal, with a little weight on what it took to get there.
                 float score = n.H + n.G * 0.3f / greed;
-                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot) && (Tune.Dive <= 0f || !rq.StayDry || !HeadUnder(n.Spot))) { best = n; bestScore = score; }
+                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot) && (Tune.Dive <= 0f || !rq.StayDry || n.Under == 0)) { best = n; bestScore = score; }
                 expanded++;
                 // The goal is far off and this already leads well towards it: walk that and look further on the way.
                 if (expanded >= 3000 && expanded % 200 == 0 && start.H - best.H > 600f && Math.Abs(best.Spot.X - rq.Start.X) + Math.Abs(best.Spot.Y - rq.Start.Y) > 45) break;
@@ -524,6 +526,14 @@ namespace TerraBot.Core
         }
 
         bool InWater(Spot s) => map.Wet(s.X, s.Y - 1) || map.Wet(s.X + 1, s.Y - 1);
+        /// <summary>The row the water stands at where it is in it, or 99999. A puddle does not count, it is gone after a block or two.</summary>
+        int WaterLevel(Spot s)
+        {
+            int x = map.Damp(s.X, s.Y) || map.Damp(s.X, s.Y - 1) ? s.X : map.Damp(s.X + 1, s.Y) || map.Damp(s.X + 1, s.Y - 1) ? s.X + 1 : -1; if (x < 0) return 99999;
+            int y = map.Damp(x, s.Y) ? s.Y : s.Y - 1, top = y; while (y - top < 30 && map.Damp(x, top - 1)) top--;
+            int low = y; while (low - top < 4 && map.Damp(x, low + 1)) low++;
+            return low - top >= 2 ? top : 99999;
+        }
         bool HeadUnder(Spot s) => map.Damp(s.X, s.Y - 2) || map.Damp(s.X + 1, s.Y - 2);
 
         /// <summary>Where a body starting in column x with feet at row y comes down.</summary>
@@ -563,7 +573,10 @@ namespace TerraBot.Core
 
         void Add(Node from, Spot to, Move kind, float cost, Point? place = null, int hold = 0)
         {
-            bool deep = HeadUnder(to); float real = deep ? cost * 1.6f + 4f : cost;   // half of it is digging, and that goes as fast down there
+            // Water runs after whoever digs down or sideways out of it. Up to the height it stands at, and only what is open and dry already stays dry.
+            int level = Tune.Dive > 0f ? WaterLevel(to) : 99999;
+            if (Tune.Dive > 0f && level == 99999 && from.Level < 99999 && digs.Count > 0) level = from.Level;
+            bool deep = HeadUnder(to) || level <= to.Y - 2; float real = deep ? cost * 1.6f + 4f : cost;   // half of it is digging, and that goes as fast down there
             if (deep) cost = cost * 3f + 14f;   // slow, and air runs out: bridge over instead
             else if (InWater(to)) cost *= WaterFactor;
             // Don't hop into a pit without the blocks to climb out again.
@@ -590,13 +603,13 @@ namespace TerraBot.Core
             }
             else nodes[to] = n = new Node { Spot = to, H = Guess(to) };
             int dir = Math.Sign(to.X - from.Spot.X);
-            n.Parent = from; n.G = g; n.Under = under;
+            n.Parent = from; n.G = g; n.Under = under; n.Level = level;
             n.Blocks = from.Blocks - (place.HasValue ? 1 : 0) + (kind == Move.Jump ? 0 : digs.Count);
             n.PlacedCol = place.HasValue ? place.Value.X : -1;
             n.Run = kind == Move.Walk && digs.Count == 0 ? (Math.Sign(from.Run) == dir ? from.Run + dir : dir) : 0;
             n.Step = new PathStep
             {
-                Kind = kind, From = from.Spot, To = to, Cost = cost, Time = Tune.Dive > 0f ? real : cost, Place = place, JumpHold = hold,
+                Kind = kind, From = from.Spot, To = to, Cost = cost, Time = Tune.Dive > 0f ? real : cost, Deep = deep, Place = place, JumpHold = hold,
                 Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
             };
             open.Enqueue(n, g + n.H * greed);

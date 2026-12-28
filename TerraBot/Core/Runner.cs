@@ -238,7 +238,7 @@ namespace TerraBot.Core
         public int DryIn()
         {
             float t = 0f;
-            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Time; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
+            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Time; if (!(Tune.Dive > 0f ? Steps[k].Deep : Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y))) return (int)t; if (t > 1400f) break; }
             return 99999;
         }
         /// <summary>The next stretch of hot ground on the way: how many ticks until it, how many on it. False when there is none soon, or the path ends in the middle of it.</summary>
@@ -258,13 +258,23 @@ namespace TerraBot.Core
         /// <summary>Air left, in ticks: one breath every seven.</summary>
         public static int AirLeft(Player p) => p.breath * 7;
         /// <summary>Time to look for air? Not while the way ahead comes out in time.</summary>
+        /// <summary>
+        /// Out the other side rather than back: when what is left is no more than what lies behind, and the breath holds, or life makes up for the last bit.
+        /// Without air it is two life every seven ticks, and that heals. Turning back means doing all of it again.
+        /// </summary>
+        public bool Through(Player p, int dry)
+        {
+            if (dry > 9999) return false; int spent = Math.Max(0, 1400 - AirLeft(p)), life = Math.Max(0, p.statLife - 90) / 2 * 7;
+            return dry * 1.15f + 40f < AirLeft(p) + (dry < spent * 1.6f ? Math.Min(life, 260) : 0);
+        }
         public bool NeedsAir(Player p)
         {
             if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
             if (p.breath >= p.breathMax * 0.75f) return false;
             int dry = DryIn();
-            if (dry > 9999) return ++blind > 45;   // no path for a moment, or one that stays under
+            if (dry > 9999) return ++blind > 45 && (Tune.Dive <= 0f || p.breath < p.breathMax * 0.6f);   // no path for a moment, or one that stays under
             blind = 0;
+            if (Tune.Dive > 0f && Through(p, dry)) return false;
             return dry * 1.3f + 150f > AirLeft(p);
         }
 
@@ -281,7 +291,7 @@ namespace TerraBot.Core
                 Blocks = Pack.FillerCount(p),
                 Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? Tune.Dive > 0f ? (append ? 560 : Math.Max(0, 1400 - AirLeft(p))) : (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
-                StayDry = Goal is not AirGoal && emptyPlans < 2 && !Grid.HeadUnder(from.X, from.Y),
+                StayDry = Goal is not AirGoal && emptyPlans < 3 && !Grid.HeadUnder(from.X, from.Y),
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),

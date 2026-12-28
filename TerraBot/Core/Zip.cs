@@ -12,7 +12,7 @@ namespace TerraBot.Core
     /// </summary>
     public class Zip
     {
-        enum At { Ready, Thrown, Pulled, Free }
+        enum At { Ready, Thrown, Pulled, Perch, Free }
         At state; int rest, ticks, dir, turn, still; float hoped; uint seen;
         List<PathStep> table; int count; float[] left; readonly Dictionary<Spot, int> on = new();
         public static int Throws, Landed, Missed; public static float Saved; float before; uint thrownAt; int from;
@@ -69,7 +69,7 @@ namespace TerraBot.Core
         {
             land = -1; Item hook = p.miscEquips[4]; if (Tune.Hook <= 0f || Score(hook) <= 0f || index >= steps.Count) { state = At.Ready; return false; }
             if (Main.GameUpdateCount - seen > 2) state = At.Ready; seen = Main.GameUpdateCount; Learn(steps); if (rest > 0) rest--;
-            Projectile q = state is At.Thrown or At.Pulled ? Mine(p) : null; float pull = Pull(hook.shoot);
+            Projectile q = state is At.Thrown or At.Pulled or At.Perch ? Mine(p) : null; float pull = Pull(hook.shoot);
             if (state == At.Thrown)
             {
                 if (q == null || q.ai[0] == 1f || ++ticks > 60) { state = At.Ready; rest = 20; Missed++; return false; }
@@ -82,19 +82,29 @@ namespace TerraBot.Core
                 ticks++; Ghost g = Ghost.From(p, stats); Vector2 to = q.Center;
                 float now = Release(g, to, pull, index, out int d0), later = float.MaxValue; int d1 = d0;
                 for (int k = 1; k <= 40; k++) { if (!Tow(ref g, to, pull)) break; if (k is not (1 or 2 or 4 or 8 or 14 or 22 or 32)) continue; float v = k + Release(g, to, pull, index, out int dk); if (v < later) { later = v; d1 = dk; } }
+                float high = Perch(p, g, index, out _, out _) + 30f; bool stay = high < Math.Min(now, later) && high < 9000f;
                 still = p.velocity.LengthSquared() < 1f ? still + 1 : 0;
-                bool go = now < 9000f && now <= later + 1f || still > 3 || ticks > 90 || now > 9000f && later > 9000f;
+                if (stay && still > 1 && Perch(p, Ghost.From(p, stats), index, out cell, out _) < 9000f) { state = At.Perch; ticks = 0; Climbs++; io = new Inputs(); return true; }
+                bool go = stay ? still > 12 || ticks > 90 : now < 9000f && now <= later + 1f || still > 3 || ticks > 90 || now > 9000f && later > 9000f;
                 if (go && p.releaseJump) { say = $"let go after {ticks} at {p.position.X / 16f:0.0},{p.position.Y / 16f:0.0} v {p.velocity.X:0.0},{p.velocity.Y:0.0}, now {now:0} later {later:0} dir {d0} still {still}, line {(q.Center.X - p.Center.X) / 16f:0.0},{(q.Center.Y - p.Center.Y) / 16f:0.0}, aims for {wants}"; io = new Inputs { Jump = true, Dir = d0 }; dir = d0; state = At.Free; ticks = 0; return true; }
                 io = new Inputs(); return true;
+            }
+            if (state == At.Perch)
+            {
+                ticks++; io = new Inputs(); bool stands = Grid.Support(cell.X, cell.Y);
+                if ((stands || ticks > 75 || q == null) && p.releaseJump && p.itemAnimation == 0) { io.Jump = io.Down = true; dir = 0; say = $"stood up at {Runner.Where(p)}, {stands}"; state = At.Free; ticks = 0; perched = stands; return true; }
+                int block = Pack.FillerSlot(p); if (!stands && block >= 0 && Pack.Hold(p, block)) { io.Aim = new Vector2(cell.X * 16 + 8, cell.Y * 16 + 8); io.Use = true; }
+                return true;
             }
             if (state == At.Free)
             {
                 ticks++; bool down = p.velocity.Y == 0f && ticks > 1, good = down && on.TryGetValue(Runner.Where(p), out int spot) && spot >= from;
                 if (good || down && ticks > 2 && Math.Abs(p.velocity.X) < 2f || ticks > 150 || p.wet)
                 {
-                    state = At.Ready; rest = 6; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= from; land = there ? at >= index ? at : -1 : -2; Landed++; int got = there ? at : -1;
+                    state = At.Ready; rest = 6; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= from; land = there ? at >= index ? at : -1 : -2; Landed++; bool up = perched && !there; perched = false; int got = there ? at : -1;
                     float took = Main.GameUpdateCount - thrownAt, won = there ? before - left[at + 1] - took : -took; Saved += won;
-                    BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
+                    if (!up) BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
+                    if (up) { rest = 2; float worth = Near(Runner.Where(p), from, out int nk); BotLog.Write($"hook: climbed to {Runner.Where(p)}, {took} ticks for {before - worth:0} of the way, {Climbs} climbs"); return false; }
                     if (!there || won < -20f) { rest = 60; if (bad.Count > 60) bad.Clear(); bad[tied] = Main.GameUpdateCount + 60 * 90; }
                     return false;
                 }
@@ -107,7 +117,13 @@ namespace TerraBot.Core
             if (rest > 0 || p.wet || p.itemAnimation > 0 && p.HeldItem.pick > 0 && p.velocity.Y != 0f || left[index] < 70f || p.grappling[0] >= 0 || Mine(p) != null) return false;
             // One throw a tick. Every other one at the floor further along the path: being dragged over it beats running by far. The rest all round, but for straight down.
             Vector2 mid = p.position + new Vector2(10f, 21f), ray = default; turn = (turn + 1) % 60; float reach = Range(hook.shoot) - 16f;
-            if (turn % 2 == 0)
+            PathStep soon = steps[Math.Min(count - 1, index + 6)];
+            if (turn % 2 == 1 && soon.To.Y < steps[index].From.Y - 3)
+            {
+                // The way goes up: look at the walls overhead closely.
+                double a = -Math.PI / 2 + (turn / 2 - 14.5) * 0.035; ray = new Vector2((float)Math.Cos(a), (float)Math.Sin(a));
+            }
+            else if (turn % 2 == 0)
             {
                 int far = 0, skip = turn / 2 % 5;
                 for (int k = Math.Min(count - 1, index + 60); k > index + 4; k--)
@@ -125,7 +141,7 @@ namespace TerraBot.Core
             for (int k = 0; k < fly; k++) b.Step(run, false);
             float best = float.MaxValue;
             for (int k = 1; k <= 45; k++) { if (!Tow(ref b, anchor, pull)) break; if (k % 5 != 0) continue; best = Math.Min(best, k + Release(b, anchor, pull, index, out _)); }
-            best += fly + 4f; float gain = left[index] - best;
+            best = Math.Min(best, 45f + 30f + Perch(p, b, index, out _, out _)); best += fly + 4f; float gain = left[index] - best;
             if (gain < Tune.Hook || best > left[index] * 0.8f) return false;
             hoped = gain; before = left[index]; from = index; thrownAt = Main.GameUpdateCount; Throws++;
             io = new Inputs { Aim = mid + ray * 200f, Hook = true, Dir = run }; dir = run; tied = tile; state = At.Thrown; ticks = 0;
@@ -152,6 +168,31 @@ namespace TerraBot.Core
             float here = left[index]; int ax = (int)(at.X / 16f), ay = (int)(at.Y / 16f);
             for (int k = Math.Min(count - 1, index + 120); k > index + 4 && here - left[k] > 50f; k--) { Spot s = table[k].To; if (Math.Abs(s.X - ax) < 14 && s.Y - ay > -4 && s.Y - ay < 16) return true; }
             return false;
+        }
+
+        Point cell; bool perched; public static int Climbs;
+        /// <summary>The step of the path that a place next to it, at the same height, is as good as.</summary>
+        float Near(Spot s, int index, out int node)
+        {
+            node = -1; float best = 9999f;
+            for (int k = index + 1; k < count && k < index + 150; k++) { Spot t = table[k].To; if (Math.Abs(t.X - s.X) <= 4 && Math.Abs(t.Y - s.Y) <= 1 && left[k + 1] < best) { best = left[k + 1]; node = k; } }
+            return best;
+        }
+        /// <summary>
+        /// Hanging there, one block goes under its feet, against the wall it hangs on, and it stands: a whole pillar for the price of one block.
+        /// </summary>
+        float Perch(Player p, Ghost g, int index, out Point at, out int node)
+        {
+            at = default; node = -1; if (Tune.Climb <= 0f || Pack.FillerCount(p) < 3) return 9999f;
+            int l = (int)((g.Pos.X + 1f) / 16f), r = (int)((g.Pos.X + Ghost.W - 1f) / 16f), y = (int)Math.Ceiling((g.Bottom - 0.5f) / 16f);
+            int col = (int)Math.Round((g.Pos.X - 6f) / 16f); if (!Grid.InBounds(l, y) || Grid.Wet(l, y - 2) || Grid.BadLiquid(l, y) || Grid.BadLiquid(r, y)) return 9999f;
+            for (int x = l; x <= r; x++)
+            {
+                if (Grid.Support(x, y)) return 9999f;   // stands already, that is not a climb
+                if (at == default && !Main.tile[x, y].HasTile && (Grid.Solid(x - 1, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y + 1))) at = new Point(x, y);
+            }
+            if (at == default) return 9999f;
+            return Near(new Spot(col, y - 1), index, out node);
         }
 
         /// <summary>One tick on the line. False once it gets no further.</summary>
