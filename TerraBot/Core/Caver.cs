@@ -190,7 +190,7 @@ namespace TerraBot.Core
         /// <summary>Fit to fight: a real bow with ammo, some armor, some life. Loot counts are not the point.</summary>
         bool Enough(Player p)
         {
-            if (Strong) return p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);
+            if (Strong) return (p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense || Tune.Sturdy > 0f && p.statLifeMax >= 140 && p.statDefense >= 4 && p.statLifeMax + 15f * p.statDefense >= Tune.Sturdy) && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);
             int bow = Pack.BowSlot(p);
             if (bow < 0) return false;
             int damage = p.inventory[bow].damage, ammo = Pack.Count(p, i => i.ammo == p.inventory[bow].useAmmo);

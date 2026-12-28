@@ -52,6 +52,8 @@ namespace TerraBot.Core
         public static float Plates = 90f;
         /// <summary>Or sooner, with this much life and defense.</summary>
         public static float Hearty = 160f, Plated = 7f;
+        /// <summary>Life plus fifteen times defense that will do as well: plenty of the one makes up for the other.</summary>
+        public static float Sturdy = 0f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
         public static float Bed = 0f;
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>
