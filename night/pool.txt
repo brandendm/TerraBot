@@ -47,3 +47,8 @@ HotFight 0 1
 Open 0 1
 Web 0 1
 Sand 0 1
+PeekWay 0 0.3
+PeekCare 0 0.15
+PeekHunt 0.02 0.8
+PeekFar 40 130
+PeekNear 300 900
