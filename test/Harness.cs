@@ -245,6 +245,7 @@ namespace TerraBot
             if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
             if (a[0] == "land") { Trace.Land(a); return; }
             if (a[0] == "foresee") { Mobs = true; foreach (var id in a[2].Split(',')) Trace.Foresee(new[] { a[0], a[1], id, a[3] }, p, bp, Tick); return; }
+            if (a[0] == "cockpit") { if (a.Length > 1 && a[1] != "fresh") { Restore(p, a[1]); if (bp.Mode != BotMode.Running) Trips.Hell(); } else Trips.Everything(); Mobs = true; Cockpit.Fly(a, p, bp, Tick); return; }
             if (a[0] == "loop") { Mobs = true; Trace.Loop(a, p, bp, Tick); return; }
             if (a[0] == "starts") { Mobs = false; Drive = true; Trace.Starts(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }
             if (a[0] == "trace") { Mobs = true; Drive = true; Trace.Run(a, p, bp, Tick, (d, j) => { gd = d; gj = j; }); Drive = false; return; }

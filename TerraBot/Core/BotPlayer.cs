@@ -18,6 +18,8 @@ namespace TerraBot.Core
 
         /// <summary>Doing the whole thing in order, not one trip from the menu.</summary>
         public bool FullRun;
+        /// <summary>Somebody else's hands on the keys: the cockpit of the test rig.</summary>
+        public Inputs? Hand;
         /// <summary>How the last run ended, for the panel.</summary>
         public string Outcome;
 
@@ -418,7 +420,7 @@ namespace TerraBot.Core
             if (Mode != BotMode.Running || Player.whoAmI != Main.myPlayer) return;
             RunTicks++;
             Runner.Stats = seen;
-            Inputs io = LavaGuard.Check(Player, seen, Think());
+            Inputs io = Hand ?? LavaGuard.Check(Player, seen, Think());
 
             Player.controlLeft = io.Dir < 0;
             Player.controlRight = io.Dir > 0;

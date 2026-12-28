@@ -132,6 +132,7 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
+        Haunt haunt;
         int footing;
         /// <summary>Nothing to land on in this column for a good while.</summary>
         static bool Drops(int x, int y)
@@ -492,6 +493,11 @@ namespace TerraBot.Core
                 Pack.Count(p,i=>i.type==ItemID.WoodenArrow)>=10)
                 Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
+            if (Tune.Haunt > 0f)
+            {
+                haunt ??= new Haunt(done, lo, hi); haunt.Think();
+                if (haunt.Done) { lo = Math.Max(lo, haunt.From); hi = Math.Min(hi, haunt.To); }
+            }
             if (walk == 0) walk = 1;
             // Out of its own box again: the planner digs the way, running into the wall doesn't.
             if (Grid.Blocks(here.X - 1, here.Y) && Grid.Blocks(here.X + 2, here.Y) && Grid.Blocks(here.X, here.Y - 3)) planned = Math.Max(planned, 60 * 6);
