@@ -56,7 +56,7 @@ jobs:
         with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
   write:
     needs: run
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +64,7 @@ jobs:
         with: { pattern: out-*, path: runs }
       - run: |
           mkdir out; python3 night/scout.py runs out 'g-[0-9]+'
+          ! grep -q 'over 0 whole games' out/PROBLEMS.md
           sed -i "1a\\\n$(date -u +%F), commit ${GITHUB_SHA:0:7}" out/PROBLEMS.md; head -20 out/PROBLEMS.md
           git config user.name scout; git config user.email scout@users.noreply.github.com
           git fetch -q origin scout && git worktree add ../s origin/scout -B scout || { git worktree add --detach ../s; cd ../s; git checkout -q --orphan scout; git rm -rqf .; cd -; }
