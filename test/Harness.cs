@@ -481,7 +481,7 @@ namespace TerraBot
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 1900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
-                if (a[0] is "from" or "all" or "hell") Census(p, t);
+                if (a[0] is "from" or "all" or "hell") Census(p, t); if (a[0] == "all" && t % 60 == 0) Town(p, t);
                 if (a.Contains("bdrill")) Drill.Build(p, bp, t);
                 if (a.FirstOrDefault(q => q.StartsWith("drill")) is string dr) { Drill.Rep = dr.Length > 5 ? int.Parse(dr[5..]) : 0; Drill.Tick(p, bp, t); }
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
@@ -538,6 +538,13 @@ namespace TerraBot
             if (!r.Finished) { var h = Runner.Where(p); Map(h.X, h.Y, 45, 16); if (r.Current != null) Console.WriteLine($"step {r.Current.Kind} {r.Current.From}->{r.Current.To}"); }
         }
 
+        static readonly HashSet<string> seenFirst = new();
+        static void Town(Player p, int t)
+        {
+            void First(string k, bool yes) { if (yes && seenFirst.Add(k)) BotLog.Write($"FIRST {k} at {t / 3600.0:0.0} {(Main.dayTime ? "day" : "night")}"); }
+            First("village", Village.Count() >= 3); First("50 silver", Market.Purse(p) >= 5000); First("explosive", Pack.Slot(p, Stash.Explosive) >= 0); First("life", p.statLifeMax > 100);
+            foreach (var (n, k) in new[] { (NPCID.Merchant, "Merchant"), (NPCID.Nurse, "Nurse"), (NPCID.Demolitionist, "Demolitionist") }) First(k, NPC.AnyNPCs(n));
+        }
         static readonly int[] was = new int[201]; static int births; static float load; static int loadN; static readonly Dictionary<string,float> stay = new();
         static readonly Dictionary<string,int> born = new();
         static int hotAt = -9999;
