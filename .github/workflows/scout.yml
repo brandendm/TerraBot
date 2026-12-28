@@ -63,7 +63,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: runs }
       - run: |
-          mkdir out; python3 night/scout.py runs out 'g-*' || python3 night/scout.py runs out
+          mkdir out; python3 night/scout.py runs out 'g-[0-9]+'
           sed -i "1a\\\n$(date -u +%F), commit ${GITHUB_SHA:0:7}" out/PROBLEMS.md; head -20 out/PROBLEMS.md
           git config user.name scout; git config user.email scout@users.noreply.github.com
           git fetch -q origin scout && git worktree add ../s origin/scout -B scout || { git worktree add --detach ../s; cd ../s; git checkout -q --orphan scout; git rm -rqf .; cd -; }
