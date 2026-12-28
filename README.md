@@ -6,20 +6,21 @@ A bot that plays Terraria by itself, on random worlds, with only the inputs a pl
 
 ## How well it plays
 
-Whole games on 144 random small worlds it had never seen, Classic difficulty, December 27, 2026:
+Version 0.16.0, whole games on 100 random small worlds it had never seen, Classic difficulty, December 27, 2026:
 
 | | |
 |---|---|
-| Beat the Wall of Flesh | 129 of 144 (90%) |
-| Typical time to beat it | about 78 minutes of game time |
-| Fastest | 41 minutes |
-| Deaths per game | 2.2 |
+| Beat the Wall of Flesh within 150 minutes | 91 of 100 |
+| Beat it within 4 hours | 94 of 100 |
+| Typical time to beat it | about 75 minutes of game time |
+| Fastest | 42 minutes |
+| Deaths in the first 150 minutes | 2.3 on average, one or none in half the games |
 
-A game counts as lost if the Wall still stands after 150 minutes. These games were played in the test setup, not timed as official speedruns.
+These games were played in the test setup, not timed as official speedruns.
 
 It plays as a ranger, with a bow, and dynamite for the Wall.
 
-**Not done yet:** everything after the Wall. It stops when Hardmode starts, so the mechanical bosses, Plantera, Golem, the Lunatic Cultist and Moon Lord are still to come. It also still loses the odd game, mostly while waiting for the doll or because it can't get dynamite.
+**Not done yet:** everything after the Wall. It stops when Hardmode starts, so the mechanical bosses, Plantera, Golem, the Lunatic Cultist and Moon Lord are still to come. It also still loses the odd game, mostly from bad luck waiting for the doll, or in a world where it keeps dying in hell.
 
 ## It keeps improving on its own
 

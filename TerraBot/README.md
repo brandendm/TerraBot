@@ -32,10 +32,10 @@ Sitting out nights in a shelter (`Shelter.SitOutNights`): fewer coast runs finis
 - Waiting for a Voodoo Demon is luck: typically 14 minutes, now and then over an hour
 - The Demolitionist sometimes moves in late, and without him there is no dynamite
 - Lava, hot floors and Hellbats are most of the deaths in hell, Wall Creepers and the underground desert most of those in the caves
-- Gearing up in the caves is the longest part, close to 40 minutes
+- Gearing up in the caves still takes about 25 minutes
 
 ## Where it is
-It beats the Wall of Flesh in 129 of 144 whole games on random small worlds, typically after about 78 minutes. See the main README.
+It beats the Wall of Flesh in 91 of 100 whole games on random small worlds within 150 minutes, typically after about 75. See the main README.
 
 ## Next
 Fewer deaths and less time up to the Wall, then Hardmode. Class for the first full clear: ranger.
