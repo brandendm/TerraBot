@@ -27,12 +27,26 @@ namespace TerraBot.Core
         public sealed class Land { public ushort[] t = new ushort[0]; public int x0, y0, w, h; }
         Land m; public Body b; public int life, max, def, immune, lavaCool, fire, burn, use, useTime, tickNo, arrow, fallY; public bool dead; public float arrowSpeed, arrowKnock; uint r;
         public readonly Mob[] q = new Mob[MOBS]; public readonly Shot[] s = new Shot[SHOTS]; public int mobs, shots;
+        /// <summary>The ones it does not know by heart: they go by the rougher rules of the old way of dodging. lead is where the part ahead of a worm's part is in the list.</summary>
+        internal readonly Fighter.Threat[] wild = new Fighter.Threat[WILD]; readonly int[] lead = new int[WILD]; internal int wilds; public const int WILD = 44;
+        internal void Wild(in Fighter.Threat e) { if (wilds < WILD) wild[wilds++] = e; }
+        internal void Chain() { for (int i = 0; i < wilds; i++) { lead[i] = -1; if (wild[i].Way == Fighter.Way.Segment) for (int k = 0; k < wilds; k++) if (wild[k].Who == wild[i].Ahead) { lead[i] = k; break; } } }
+        void Roam()
+        {
+            var c = new Microsoft.Xna.Framework.Vector2(b.p.x + PW / 2, b.p.y + PH / 2);
+            for (int i = 0; i < wilds; i++)
+            {
+                Microsoft.Xna.Framework.Vector2? ahead = lead[i] < 0 ? null : wild[lead[i]].Pos + new Microsoft.Xna.Framework.Vector2(wild[lead[i]].W, wild[lead[i]].H) * 0.5f;
+                Fighter.Advance(ref wild[i], c, b.p.y + PH, ahead); ref var e = ref wild[i];
+                if (immune <= 0 && e.Damage > 0 && Touch(b.p, PW, PH, new V2(e.Pos.X - 1, e.Pos.Y - 1), e.W + 2, e.H + 2)) { Hurt(e.Damage); int k = e.Pos.X + e.W / 2 < b.p.x + PW / 2 ? 1 : -1; b.v.x = 4.5f * k; b.v.y = -3.5f; }
+            }
+        }
 
         public Mini(Land land) { m = land; }
         public void Copy(Mini o, uint seed)
         {
             m = o.m; b = o.b; life = o.life; max = o.max; def = o.def; immune = o.immune; lavaCool = o.lavaCool; fire = o.fire; burn = o.burn; use = o.use; useTime = o.useTime; tickNo = 0; arrow = o.arrow; fallY = o.fallY; dead = false; arrowSpeed = o.arrowSpeed; arrowKnock = o.arrowKnock; r = seed;
-            mobs = o.mobs; shots = o.shots; Array.Copy(o.q, q, mobs); Array.Copy(o.s, s, shots);
+            wilds = o.wilds; Array.Copy(o.wild, wild, wilds); Array.Copy(o.lead, lead, wilds); mobs = o.mobs; shots = o.shots; Array.Copy(o.q, q, mobs); Array.Copy(o.s, s, shots);
         }
 
         int Rnd(int n) { r = r * 1664525u + 1013904223u; return (int)(r >> 8) % n; }
@@ -448,6 +462,7 @@ namespace TerraBot.Core
             if (HotTouch(b.p, PW, PH)) burn = 20;
             if (fire > 0 && fire-- % 15 == 0) Lose(1);
             if (burn > 0 && burn-- % 2 == 0) Lose(1);
+            if (wilds > 0) Roam();
             if (use <= 0 && arrow > 0) Shoot();
             for (int i = 0; i < mobs; i++)
             {
@@ -513,20 +528,23 @@ namespace TerraBot.Core
             NPCID.Hellbat or NPCID.CaveBat or NPCID.JungleBat or NPCID.GiantBat or NPCID.IceBat or NPCID.SporeBat => 60,
             NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion => Mini.CHARGER, _ => Walks(n, out _) ? Mini.WALKER : Mini.DRIFT
         };
+        /// <summary>The one that kept it from looking ahead last time it was asked.</summary>
+        public static string Stranger = "";
         /// <summary>Is something close, and nothing close that it does not know?</summary>
         public static bool Knows(Player p, float within)
         {
+            Stranger = "";
             bool close = false; Vector2 c = p.Center;
             foreach (NPC n in Main.ActiveNPCs)
             {
                 if (n.friendly || n.damage <= 0 || n.CountsAsACritter) continue; float d = Math.Abs(n.Center.X - c.X) + Math.Abs(n.Center.Y - c.Y); if (d >= 1100f) continue;
-                if (n.type != NPCID.BurningSphere && Kind(n) == Mini.DRIFT) { if (n.boss || d < within * 1.3f) return false; continue; }
+                if (n.type != NPCID.BurningSphere && Kind(n) == Mini.DRIFT) { if (n.boss || Tune.PeekWild <= 0f && d < within * 1.3f) { Stranger = n.TypeName; return false; } close |= Tune.PeekWild > 0f && d < within; continue; }
                 close |= d < within;
             }
             foreach (Projectile z in Main.ActiveProjectiles)
             {
                 if (!z.hostile || z.damage <= 0) continue; float d = Math.Abs(z.Center.X - c.X) + Math.Abs(z.Center.Y - c.Y); if (d >= within) continue;
-                if (z.type != ProjectileID.DemonSickle) return false; close = true;
+                if (z.type != ProjectileID.DemonSickle && Tune.PeekWild <= 0f) { Stranger = z.Name; return false; } close = true;
             }
             return close;
         }
@@ -559,15 +577,16 @@ namespace TerraBot.Core
             f.life = p.statLife; f.max = p.statLifeMax2; f.def = (int)p.statDefense; f.immune = p.immune ? p.immuneTime : 0; f.lavaCool = p.hurtCooldowns[4]; f.fire = fire; f.burn = burn; f.fallY = p.fallStart * 16; f.dead = false; f.use = p.itemAnimation;
             int bow = Pack.BowSlot(p); f.arrow = 0;
             if (bow >= 0) { Item i = p.inventory[bow], a = p.ChooseAmmo(i); if (a != null) { f.arrow = p.GetWeaponDamage(i) + a.damage; f.useTime = i.useAnimation + 1; f.arrowSpeed = i.shootSpeed + a.shootSpeed; f.arrowKnock = i.knockBack + a.knockBack; } }
-            f.mobs = f.shots = 0; Vector2 c = p.Center;
+            f.mobs = f.shots = f.wilds = 0; Vector2 c = p.Center;
             foreach (NPC n in Main.ActiveNPCs)
             {
                 if (n.friendly || n.damage <= 0 || n.CountsAsACritter || Math.Abs(n.Center.X - c.X) > 1150f || Math.Abs(n.Center.Y - c.Y) > 800f) continue;
                 if (n.type == NPCID.BurningSphere) { if (f.shots < Mini.SHOTS) f.s[f.shots++] = new Mini.Shot { p = new(n.position.X, n.position.Y), v = new(n.velocity.X, n.velocity.Y), type = Mini.BALL, on = true, w = n.width, h = n.height, damage = n.damage }; continue; }
-                if (f.mobs >= Mini.MOBS) continue;
-                int kind = Kind(n); Walks(n, out float top);
+                int kind = Kind(n); if (kind == Mini.DRIFT && Tune.PeekWild > 0f) { if (Math.Abs(n.Center.X - c.X) + Math.Abs(n.Center.Y - c.Y) < 900f) f.Wild(Fighter.Of(n)); continue; }
+                if (f.mobs >= Mini.MOBS) continue; Walks(n, out float top);
                 f.q[f.mobs++] = new Mini.Mob { p = new(n.position.X, n.position.Y), v = new(n.velocity.X, n.velocity.Y), old = new(n.oldVelocity.X, n.oldVelocity.Y), cx = n.collideX, cy = n.collideY, stair = n.stairFall, dir = n.direction, dirY = n.directionY, w = n.width, h = n.height, life = n.life, lifeMax = n.lifeMax, type = kind, damage = n.damage, defense = n.defense, wet = n.wet ? n.lavaWet ? 32 : 16 : 0, ai0 = n.ai[0], ai1 = n.ai[1], ai2 = n.ai[2], ai3 = n.ai[3], resist = n.knockBackResist, who = n.whoAmI, wasX = n.oldPosition.X, top = top, wide = n.type is NPCID.CaveBat or NPCID.JungleBat or NPCID.GiantBat or NPCID.IceBat or NPCID.SporeBat or NPCID.WallCreeper or NPCID.JungleCreeper or NPCID.WalkingAntlion or NPCID.GiantWalkingAntlion };
             }
+            f.Chain();
             foreach (Projectile z in Main.ActiveProjectiles)
             {
                 if (f.shots >= Mini.SHOTS) break; if (Math.Abs(z.Center.X - c.X) > 1100f || Math.Abs(z.Center.Y - c.Y) > 800f) continue;

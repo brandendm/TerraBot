@@ -231,6 +231,14 @@ namespace TerraBot
             foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 420f) open.Add((false, n.whoAmI, n.type, n.TypeName, t, Fighter.Of(n), n.position));
             foreach (Projectile q in Main.ActiveProjectiles) if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f) open.Add((true, q.whoAmI, q.type, q.Name, t, Fighter.Of(q), q.position));
         }
+        static readonly Dictionary<string, (int n, int hurt, int dead)> tally = new(); static string lastWhy = "";
+        /// <summary>What was going on when it lost life: looking ahead, or kept from it, and by whom.</summary>
+        static void Tally(Player p, int had, bool knew, string odd, BotPlayer bp)
+        {
+            int lost = had - Math.Max(0, p.statLife); if (lost <= 0) return; string by = lost < 4 ? "burning/poison" : p.lavaWet ? "lava" : p.breath <= 0 ? "drowning" : "hit";
+            string k = $"{(knew ? "KNOWN" : odd != "" ? "STRANGER " + odd : "nothing close")} | {by}"; var z = tally.GetValueOrDefault(k); tally[k] = (z.n + 1, z.hurt + lost, z.dead + (p.dead ? 1 : 0));
+        }
+        static void Tallied() { foreach (var kv in tally.OrderByDescending(q => q.Value.hurt).Take(45)) Console.WriteLine($"RESULT TALLY {kv.Value.hurt,6} life {kv.Value.n,5} times {kv.Value.dead,4} deaths  {kv.Key}"); }
         static void Guessed()
         {
             float Mid(IEnumerable<float> v) { var a = v.OrderBy(x => x).ToArray(); return a.Length == 0 ? 0 : a[a.Length / 2]; }
@@ -263,13 +271,14 @@ namespace TerraBot
                 {
                     Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, low = p.statLife, boss = 0; bool won = false; Vector2 from = p.position; float far = 0;
                     int show = int.TryParse(Environment.GetEnvironmentVariable("TB_SHOW"), out int sh) ? sh : 0;
-                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") { Boss(ref boss, ref won); if (Environment.GetEnvironmentVariable("TB_ARROWS") != null) Arrows(); } if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); if (guess) Guess(p, t); if (lessons != null) Watch(p, bp, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
+                    for (; t < secs * 60 && !p.dead && !won; t++) { if (a[0] == "walls") { Boss(ref boss, ref won); if (Environment.GetEnvironmentVariable("TB_ARROWS") != null) Arrows(); } if (show > 0 && r == 0 && t % show == 0) Show(p, bp, t); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); int had = p.statLife; bool knew = Foresight.Knows(p, Tune.PeekNear); string odd = Foresight.Stranger; tick(); Tally(p, had, knew, odd, bp); if (guess) Guess(p, t); if (lessons != null) Watch(p, bp, t); ticks++; if (!p.dead) low = Math.Min(low, p.statLife); far = Math.Max(far, Vector2.Distance(from, p.position)); }
                     if (lessons != null) Learn(p, f, r);
                     all++; if (a[0] == "walls" ? won : !p.dead) lived++;
                     Console.WriteLine($"MOMENT {Path.GetFileName(Path.GetDirectoryName(f))}/{Path.GetFileNameWithoutExtension(f)} {r} {(a[0] == "walls" ? won ? "lived" : "died" : p.dead ? "died" : "lived")} {t}{(a[0] == "walls" ? $" boss {boss} lost {bp.Wall?.Doing}" : "")} life {(p.dead ? 0 : p.statLife)} low {low} far {far / 16:0} | {m.Cause} | now {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : "")}");
                 }
             }
             lessons?.Dispose();
+            Tallied();
             if (guess) Guessed();
             Console.WriteLine($"RESULT moments lived {lived} of {all}, {ticks / 216000.0:0.00} game hours in {clock.Elapsed.TotalSeconds:0}s, {clock.Elapsed.TotalMilliseconds * 1000 / Math.Max(1, ticks):0} us a tick");
         }
