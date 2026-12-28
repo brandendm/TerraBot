@@ -168,7 +168,7 @@ namespace TerraBot.Core
                 return true;
             }
             if (here.Y > bogY + 6 || Math.Abs(here.X - bogX) > 70) { bogY = here.Y; bogX = here.X; bogTicks = 0; return false; }
-            if (here.Y < Main.worldSurface || tunnel != 0 || ++bogTicks < 60 * 60 * 4) return false;
+            if (Tune.Lips <= 0f && here.Y < Main.worldSurface || tunnel != 0 || ++bogTicks < 60 * 60 * 4) return false;
             BotLog.Map("no deeper for four minutes", here.X, here.Y, 24, 16);
             int side = bogs++ % 2 == 0 == here.X < Main.maxTilesX / 2 ? 1 : -1;
             asideX = column = Math.Clamp(here.X + side * (160 + 60 * bogs), 420, Main.maxTilesX - 420); asideTicks = 60 * 60 * 5; bogTicks = 0;

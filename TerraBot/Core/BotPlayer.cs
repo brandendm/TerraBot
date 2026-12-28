@@ -158,6 +158,12 @@ namespace TerraBot.Core
         {
             Spot now = Runner.Where(Player);
             bool busy = Shelter.Active || Gear != null || Job is Bosses.EyeFight || Bridge != null && !Doing.StartsWith("going back") || Wall != null || Player.dead || Doing.StartsWith("waiting");
+            // To and fro on the same few steps for eight minutes, when it should be going somewhere.
+            if (Tune.Lips > 0f)
+            {
+                if (busy || Doing.StartsWith("hunting") || Doing.StartsWith("getting ready") || Doing.StartsWith("healing") || Doing.StartsWith("building") || Doing.StartsWith("quarrying") || Math.Abs(now.X - pen.X) > 45 || Math.Abs(now.Y - pen.Y) > 45) { if (penned < 60 * 60 * 8 || Math.Abs(now.X - pen.X) > 45 || Math.Abs(now.Y - pen.Y) > 45) { pen = now; penned = 0; } }
+                else if (++penned == 60 * 60 * 8) { BotLog.Map($"eight minutes around here while {Doing}, breaking out", now.X, now.Y, 24, 16); breakout = 60 * 40; Legs.Forget(); }
+            }
             // Dithering in front of something that isn't coming: after a while, just go.
             if (stillTicks == 60 * 25 && Doing.StartsWith("dodging")) Fighter.Brave = (int)Main.GameUpdateCount + 300;
             if (busy || Math.Abs(now.X - still.X) + Math.Abs(now.Y - still.Y) > 10) { still = now; stillTicks = 0; return; }
@@ -173,7 +179,18 @@ namespace TerraBot.Core
             if (Math.Abs(now.X - stuckAt.X) + Math.Abs(now.Y - stuckAt.Y) < 6) shake = 60 * 6;
             stuckAt = now;
         }
-        Spot stuckAt; int shake;
+        Spot stuckAt, pen; int shake, penned, breakout;
+        /// <summary>Home with the mirror. Without one, dynamite: that opens a way, or has it wake up at home.</summary>
+        bool Breakout(ref Inputs io)
+        {
+            if (breakout <= 0 || Player.dead) { if (Player.dead) breakout = 0; return false; }
+            breakout--; Doing = "breaking out"; int mirror = Pack.Slot(Player, i => i.type is Terraria.ID.ItemID.MagicMirror or Terraria.ID.ItemID.IceMirror or Terraria.ID.ItemID.RecallPotion), it = mirror;
+            if (it < 0) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Dynamite); if (it < 0) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Bomb);
+            if (it < 0 || breakout == 0 || Math.Abs(Runner.Where(Player).X - pen.X) > 60 || Math.Abs(Runner.Where(Player).Y - pen.Y) > 60) { breakout = 0; penned = 0; if (it < 0) shake = 60 * 6; (Job as Caver)?.GiveUp(); (Job as HellRun)?.GiveUp(); Legs.Forget(); return false; }
+            io = default;
+            if ((mirror >= 0 ? breakout > 60 * 30 : breakout % 420 > 380) && Pack.Hold(Player, it)) { io.Aim = Player.Bottom + new Vector2(0, 8); io.Use = Player.itemAnimation == 0 && Player.releaseUseItem; }
+            return true;
+        }
         /// <summary>Wedged on some corner: wriggle, and dig away whatever touches it.</summary>
         bool Shake(ref Inputs io)
         {
@@ -370,6 +387,7 @@ namespace TerraBot.Core
 
             if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
             Watchdog();
+            if (Breakout(ref io)) { wasInterrupted = true; return io; }
             if (Shake(ref io)) { wasInterrupted = true; return io; }
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
