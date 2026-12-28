@@ -14,6 +14,8 @@ namespace TerraBot.Core
         public readonly Runner Runner = new();
         public readonly System.Collections.Generic.Queue<Goal> Plan = new();
         public int RunTicks;
+        /// <summary>Ticks spent on each goal of the full run so far, for the countdown on the panel.</summary>
+        public readonly int[] GoalTicks = new int[Goals.Route.Length + 1];
         MoveStats seen = MoveStats.Default;
 
         /// <summary>Doing the whole thing in order, not one trip from the menu.</summary>
@@ -29,7 +31,7 @@ namespace TerraBot.Core
             Plan.Clear();
             Later.Clear();
             foreach (Goal g in goals) Plan.Enqueue(g);
-            RunTicks = 0;
+            RunTicks = 0; Array.Clear(GoalTicks, 0, GoalTicks.Length);
             Runner.Deaths = Runner.Replans = Runner.Stuck = 0;
             Shelter.Reset();
             Gear.ArmorFirst = false; Fighter.LongShots = false;
@@ -438,6 +440,7 @@ namespace TerraBot.Core
         {
             if (Mode != BotMode.Running || Player.whoAmI != Main.myPlayer) return;
             RunTicks++;
+            if (FullRun && RunTicks % 15 == 0) GoalTicks[Goals.Now(this).Step] += 15;
             Runner.Stats = seen;
             Inputs io = Hand ?? LavaGuard.Check(Player, seen, Think());
 

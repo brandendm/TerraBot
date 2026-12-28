@@ -125,7 +125,7 @@ namespace TerraBot.UI
                 return;
             }
 
-            int goalH = off ? 0 : 66, menuH = menuOpen ? 198 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
+            int timed = !off && bot.FullRun ? 20 : 0, goalH = off ? 0 : 66 + timed, menuH = menuOpen ? 198 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
             var panel = new Rectangle(x, y, w, h);
             overPanel = panel.Contains(Main.mouseX, Main.mouseY);
             if (overPanel) Main.LocalPlayer.mouseInterface = true;
@@ -146,13 +146,20 @@ namespace TerraBot.UI
                 // What all of it is for, big enough to read from the couch.
                 Goals.Goal goal = Goals.Now(bot);
                 string next = Goals.Next(goal);
-                Box(new Rectangle(x + 10, y + 50, w - 20, 60), new Color(70, 58, 20) * 0.75f);
+                Box(new Rectangle(x + 10, y + 50, w - 20, 60 + timed), new Color(70, 58, 20) * 0.75f);
                 Text(goal.Step > 0 ? $"CURRENT GOAL   {goal.Step} of {Goals.Route.Length}" : "CURRENT GOAL", x + 16, y + 53, Color.Silver, 0.62f);
                 if (goal.Step > 0)
                     for (int i = 0; i < Goals.Route.Length; i++)
                         Box(new Rectangle(x + w - 16 - (Goals.Route.Length - i) * 20, y + 57, 17, 5), i + 1 < goal.Step ? Color.LimeGreen : i + 1 == goal.Step ? Color.Gold : new Color(80, 80, 100));
                 Fit(goal.Title, x + 16, y + 66, w - 32, Color.Gold, 1f);
                 Fit(goal.Progress + (next == null ? "" : (goal.Progress == "" ? "" : "   ") + $"(next: {next})"), x + 16, y + 91, w - 32, Color.White, 0.68f);
+                if (timed > 0 && goal.Step > 0)
+                {
+                    // Averages from the test games only. What is played here never changes them.
+                    int left = Goals.Left(bot, goal.Step);
+                    Fit(left >= 0 ? $"This goal: {Goals.Clock(left)} left" : $"This goal: {Goals.Clock(-left)} over average", x + 16, y + 111, 180, left >= 0 ? Color.LightGreen : Color.Orange, 0.72f);
+                    Fit($"Whole run: {Goals.Clock(Goals.LeftInAll(bot, goal.Step))} left", x + 204, y + 111, 150, Color.LightSkyBlue, 0.72f);
+                }
                 y += goalH;
             }
 

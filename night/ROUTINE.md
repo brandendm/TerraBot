@@ -15,3 +15,5 @@ For the Claude session that does it. One problem a night, proven or dropped. Nob
 8. **Deliver** only when the kept changes since the last delivered version clearly add up: bump `TerraBot/build.txt`, and send Branden the built `TerraBot.tmod`. Never install it on his computer; he says when.
 
 At most two proving runs a night. Leave `main` building. Don't touch the `chatgpt` branch.
+
+Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from test games: `python3 night/averages.py GLOB`, on sets of 100 or more, when a new version is delivered. Branden does not want his own play to change them, so the mod never writes them.

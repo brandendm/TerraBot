@@ -17,6 +17,25 @@ namespace TerraBot.Core
             "Build a bridge in hell", "Get the Guide Voodoo Doll", "Beat the Wall of Flesh"
         };
 
+        /// <summary>
+        /// Seconds each of them takes on average, in 192 test games of 0.17.0 that beat the Wall. Fixed numbers from night/averages.py:
+        /// nothing that is played with the mod changes them, or somebody trying things out would spoil them.
+        /// </summary>
+        public static readonly int[] Average = { 79, 334, 1443, 357, 1008, 741, 165 };
+
+        /// <summary>Seconds left for this goal by the average. Below zero when it is taking longer.</summary>
+        public static int Left(BotPlayer bot, int step) => Average[step - 1] - bot.GoalTicks[step] / 60;
+
+        /// <summary>Seconds left for the whole run: this goal, and the average for all that come after it.</summary>
+        public static int LeftInAll(BotPlayer bot, int step)
+        {
+            int s = Math.Max(0, Left(bot, step));
+            for (int k = step; k < Average.Length; k++) s += Average[k];
+            return s;
+        }
+
+        public static string Clock(int s) => s >= 3600 ? $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}" : $"{s / 60}:{s % 60:00}";
+
         public static Goal Now(BotPlayer bot)
         {
             Player p = bot.Player;
