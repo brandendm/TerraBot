@@ -1,0 +1,17 @@
+# The nightly fixing run
+
+For the Claude session that does it. One problem a night, proven or dropped. Nobody is watching, so decide yourself and write down what you decided.
+
+1. **Read** `PROBLEMS.md` and `past/` on the `scout` branch, `docs/METHODS.md` (what was tried already: don't repeat it), and `night/LOG.md` (earlier nights). If the scout's list is older than a day, use it anyway and say so.
+2. **Pick one** problem: the most minutes a game that looks like a bug or a bad decision, not bad luck. Lost games count first. Something tried twice without gain is off the list.
+3. **Understand it.** Download the runs (`gh run list -w scout`, `gh run download ID -D DIR`) and read the logs of the worst worlds around the moment. Artifacts are kept 7 days.
+4. **Fix it** in `TerraBot/`, behind a setting in `TerraBot/Core/Tune.cs` so that old and new can be compared. Rules: `TerraBot/AGENTS.md`. Player inputs only, no cheats.
+5. **Build**: a tModLoader release in `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. If the container can't, the workflow's build job will tell.
+6. **Prove it**: whole games, old against new, on the same 100 worlds nobody used yet. Write `a0-WORLD|WORLD|all 150|1900|Setting=0|` and `a1-WORLD|WORLD|all 150|1900||` lines into `test/jobs2.txt`, push to `main`, wait for the `tests2` run (about 30 minutes), download, and compare:
+   `python3 night/arms.py DIR a0 a1`, `python3 night/phases.py DIR a0 a1`, `python3 night/wallfights.py 'DIR/**/a1-*.log'`.
+   Two sets of the same version differ by 4 wins and 4 minutes. Keep a change if it clearly wins, or if the log shows the bug is gone and nothing got worse. Otherwise set it off by default.
+   `drill` jobs (`from 60 613-bridge hunt grenades drill`) test the demon hunt quickly.
+7. **Write down** the outcome, good or bad: a line in `night/LOG.md` with date, problem, change, numbers and verdict, and the table in `docs/METHODS.md`. README numbers only from sets of 100 or more, never the best set alone.
+8. **Deliver** only when the kept changes since the last delivered version clearly add up: bump `TerraBot/build.txt`, and send Branden the built `TerraBot.tmod`. Never install it on his computer; he says when.
+
+At most two proving runs a night. Leave `main` building. Don't touch the `chatgpt` branch.
