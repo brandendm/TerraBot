@@ -30,8 +30,12 @@ namespace TerraBot.Core
         public static float Cave = 40f;
         /// <summary>1 keeps out of the underground desert: Antlion Chargers and rolling cactus are what kills in the caves.</summary>
         public static float Dunes = 1f;
+        /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>
+        public static float Brink = 1f;
+        /// <summary>Extra cost of landing next to a pressure plate.</summary>
+        public static float Plates = 90f;
         /// <summary>Or sooner, with this much life and defense.</summary>
-        public static float Hearty = 200f, Plated = 12f;
+        public static float Hearty = 160f, Plated = 7f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
         public static float Bed = 0f;
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>

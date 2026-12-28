@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 
 namespace TerraBot.Core
 {
@@ -505,9 +506,11 @@ namespace TerraBot.Core
 
         bool BodyOpen(int x, int y)
         {
-            for (int k = 0; k < 3; k++) if (map.Blocks(x, y - k) || map.Blocks(x + 1, y - k)) return false;
+            for (int k = 0; k < 3; k++) if (map.Blocks(x, y - k) || map.Blocks(x + 1, y - k) || map.Hurts(x, y - k) || map.Hurts(x + 1, y - k)) return false;
             return true;
         }
+
+        bool Snare(int x, int y) => map.Inside(x, y) && map.Hurts(x, y) && Main.tile[x, y].TileType is TileID.PressurePlates or TileID.Detonator or TileID.WeightedPressurePlate;
 
         bool Safe(int x, int y)
         {
@@ -566,6 +569,9 @@ namespace TerraBot.Core
             if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
             // A spider nest: webs to get stuck in and what lives there. Only when there is no way around.
             if (Tune.Nest > 0f && Main.tile[to.X, to.Y - 1].WallType == Terraria.ID.WallID.SpiderUnsafe) cost += Tune.Nest * Math.Max(1, Math.Max(Math.Abs(to.X - from.Spot.X), Math.Abs(to.Y - from.Spot.Y)));
+            // A pressure plate right next to where it comes down: one step too far and the ceiling explodes.
+            if (kind is Move.Jump or Move.Fall or Move.DigDown && Tune.Plates > 0f)
+                for (int k = -2; k <= 3; k++) if ((k < 0 || k > 1) && Snare(to.X + k, to.Y)) { cost += Tune.Plates; break; }
             // Hellstone Brick, the floor of every house down there, burns 30 life a second: around it, or over it on a few blocks.
             if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Main.LocalPlayer.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Main.LocalPlayer);
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }

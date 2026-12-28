@@ -530,8 +530,26 @@ namespace TerraBot.Core
             else
             {
                 io.Dir = d;
+                // The run may not end over the edge of something deep.
+                if (Tune.Brink > 0f && Brink(p, d)) { io.Dir = -d; Fail(p, "no jump works from here, and it is a long way down"); return; }
                 if ((x - fromX) * d > 14f || stepTicks > 200) Fail(p, "no jump works from here");
             }
+        }
+
+        /// <summary>Running this way, it could only just stop before a drop that hurts.</summary>
+        bool Brink(Player p, int d)
+        {
+            float v = p.velocity.X * d; if (v <= 0f) return false;
+            float back = d > 0 ? p.position.X : p.position.X + p.width, stop = v * v / (2f * Math.Max(0.08f, Stats.Slow)) + v + 2f;
+            int row = Where(p).Y + 1;
+            // The hind foot is what counts: once that has no floor either, it falls.
+            for (float s = 0f; s <= stop; s += 8f)
+            {
+                int l = (int)((d > 0 ? back + s : back - s - p.width) / 16f), r = (int)((d > 0 ? back + s + p.width : back - s) / 16f); bool floor = false;
+                for (int c = l; c <= r && !floor; c++) for (int k = 0; k <= 14 && !floor; k++) floor = Grid.Support(c, row + k) || Grid.Wet(c, row + k) && !Grid.BadLiquid(c, row + k);
+                if (!floor) return true;
+            }
+            return false;
         }
 
         /// <summary>Plays the jump out on a ghost using the game's own collision. Returns ticks to land, or -1.</summary>

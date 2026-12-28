@@ -148,6 +148,28 @@ namespace TerraBot.Core
             legs.Forget();
         }
 
+        int bogY, bogX, bogTicks, asideX, asideTicks, bogs;
+        /// <summary>Rock it can't dig, water, a pocket without a way on: after a few minutes without getting any deeper, somewhere else entirely.</summary>
+        bool Bogged(Player p, Spot here)
+        {
+            if (asideTicks > 0)
+            {
+                asideTicks--;
+                if (Math.Abs(here.X - asideX) < 25 || asideTicks == 0) { asideTicks = 0; bogY = 0; bogTicks = 0; legs.Forget(); return false; }
+                Doing = "looking for another way down";
+                int level = (int)Math.Min(here.Y, Main.rockLayer);
+                if (legs.Want is not SpotGoal g || g.Target.X != asideX || legs.Finished) legs.Begin(new SpotGoal(asideX, level, 20));
+                return true;
+            }
+            if (here.Y > bogY + 6 || Math.Abs(here.X - bogX) > 70) { bogY = here.Y; bogX = here.X; bogTicks = 0; return false; }
+            if (here.Y < Main.worldSurface || tunnel != 0 || ++bogTicks < 60 * 60 * 4) return false;
+            BotLog.Map("no deeper for four minutes", here.X, here.Y, 24, 16);
+            int side = bogs++ % 2 == 0 == here.X < Main.maxTilesX / 2 ? 1 : -1;
+            asideX = column = Math.Clamp(here.X + side * (160 + 60 * bogs), 420, Main.maxTilesX - 420); asideTicks = 60 * 60 * 5; bogTicks = 0;
+            trail.Forget("no way on from there"); BotLog.Write($"not getting any deeper around {here}, trying around column {column}", true); legs.Forget();
+            return true;
+        }
+
         /// <summary>Where to try next.</summary>
         void Elsewhere(Point from)
         {
@@ -299,6 +321,7 @@ namespace TerraBot.Core
             { resting++; Doing = "catching its breath above hell"; return default; }
             if (InHell(p)) resting = 0;
 
+            if (!InHell(p) && Bogged(p, here)) return legs.Tick(p);
             if (!InHell(p) || legs.Want is BankGoal && !legs.Finished || p.velocity.Y == 0f && !new BankGoal(here.X, bad).Done(here))
             {
                 Doing = InHell(p) ? "looking for solid ground in hell" : "digging down to hell";

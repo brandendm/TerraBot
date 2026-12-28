@@ -84,6 +84,7 @@ namespace TerraBot.Core
                 case TileID.Hellstone: case TileID.CorruptThorns: case TileID.JungleThorns:
                 case TileID.CrimsonThorns: case TileID.Cactus: case TileID.RollingCactus:
                 case TileID.PressurePlates: case TileID.LandMine:   // traps
+                case TileID.WeightedPressurePlate: case TileID.ProjectilePressurePad: case TileID.Detonator: case TileID.GeyserTrap:
                     return true;
             }
             return false;

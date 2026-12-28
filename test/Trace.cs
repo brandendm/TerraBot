@@ -194,6 +194,22 @@ namespace TerraBot
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damage) { if (On) Console.WriteLine($"STRIKE {target.netID} {damage}"); }
         /// <summary>Test rig only: what a potion of this kind would be worth, before the bot learns to get one.</summary>
+        readonly Queue<string> road = new();
+        public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason why) { if (why.SourceOtherIndex == 0) BotLog.Write("FELL\n    " + string.Join("\n    ", road)); if (why.SourceOtherIndex == 0) { BotLog.Map("fall top", (int)(Player.position.X / 16), Player.fallStart + 14, 16, 20); BotLog.Map("fall end", (int)(Player.position.X / 16), (int)(Player.position.Y / 16) - 8, 16, 14); } }
+        int lastPlate;
+        /// <summary>Test rig only: what it was doing when it set off a trap.</summary>
+        public override void PostUpdate()
+        {
+            if (Main.GameUpdateCount % 8 == 0 && !Player.dead) { var q = Player.GetModPlayer<BotPlayer>(); var c = q.Legs.Current; road.Enqueue($"{(int)(Player.position.X / 16)},{(int)((Player.position.Y + 42) / 16)} v{Player.velocity.X:0.0},{Player.velocity.Y:0.0} x{Player.position.X/16f:0.00} fs{Player.fallStart} {Player.HeldItem.Name}/{Player.itemAnimation} mouse {Main.MouseWorld.X/16f:0.0},{Main.MouseWorld.Y/16f:0.0} {c?.Kind} {c?.From}->{c?.To} {q.Doing}"); if (road.Count > 22) road.Dequeue(); }
+            var p = Player; if (Main.GameUpdateCount - lastPlate < 60 || p.whoAmI != Main.myPlayer && !Main.dedServ) return;
+            int l = (int)(p.position.X / 16f), r = (int)((p.position.X + p.width - 0.1f) / 16f), t = (int)(p.position.Y / 16f), b = (int)((p.position.Y + p.height - 0.1f) / 16f);
+            for (int x = l; x <= r; x++) for (int y = t; y <= b; y++)
+                if (WorldGen.InWorld(x, y) && Main.tile[x, y].HasTile && Terraria.ID.TileID.Sets.IsATrigger[Main.tile[x, y].TileType] && (Main.tile[x, y].RedWire || Main.tile[x, y].BlueWire || Main.tile[x, y].GreenWire || Main.tile[x, y].YellowWire))
+                {
+                    lastPlate = (int)Main.GameUpdateCount; var bp = p.GetModPlayer<BotPlayer>(); var s = bp.Legs.Current;
+                    BotLog.Write($"PLATE {Main.tile[x, y].TileType}/{Main.tile[x, y].TileFrameY / 18} at {x},{y} touched, body {l}-{r},{t}-{b} v {p.velocity.X:0.0},{p.velocity.Y:0.0} step {s?.Kind} {s?.From}->{s?.To} doing {bp.Doing}"); return;
+                }
+        }
         public static int Gift;
         public override void PreUpdateBuffs() { if (Gift > 0 && Player.position.Y / 16f > Main.UnderworldLayer) Player.AddBuff(Gift, 120); }
         public override void OnHurt(Player.HurtInfo info)
