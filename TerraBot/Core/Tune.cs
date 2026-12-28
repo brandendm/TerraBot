@@ -74,7 +74,7 @@ namespace TerraBot.Core
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
         /// <summary>Playing it out first: on, how close something has to be, how many ticks ahead, what is not worth dodging, and what getting on is worth.</summary>
-        public static float Peek = 1f, PeekNear = 600f, PeekFar = 90f, PeekCare = 0.02f, PeekHunt = 0.3f, PeekPrey = 0f, PeekWay = 0.1f;
+        public static float Peek = 1f, PeekNear = 600f, PeekFar = 90f, PeekCare = 0.02f, PeekHunt = 0.3f, PeekPrey = 1f, PeekWay = 0.1f;
         /// <summary>1 looks ahead with strangers around as well, by the rougher rules it has for them.</summary>
         public static float PeekWild = 1f;
         /// <summary>This close, an enemy counts even without a clear line of sight.</summary>
