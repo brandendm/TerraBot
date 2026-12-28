@@ -82,7 +82,7 @@ namespace TerraBot.Core
                 if (hasTarget)
                 {
                     // Nothing in this pool is worth coming up for again and again.
-                    if (Tune.Hold > 0f && (Ore.IsTile(targetTile) || targetTile == TileID.Pots))
+                    if (Tune.Hold > 0f && (Vein(targetTile) || targetTile == TileID.Pots))
                         for (int x = target.X - 22; x <= target.X + 22; x++) for (int y = Math.Max(here.Y - 2, target.Y - 16); y <= target.Y + 16; y++)
                             if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && (Ore.IsTile(Main.tile[x, y].TileType) || Main.tile[x, y].TileType == TileID.Pots)) done.Add(new Point(x, y));
                     Drop();
@@ -146,7 +146,7 @@ namespace TerraBot.Core
                 // The plan says what it takes to get there. Decide now, not after half the digging is done.
                 if (Tune.Weigh > 0f && !weighed && legs.Current != null)
                 {
-                    weighed = true; bool small = Ore.IsTile(targetTile) || targetTile == TileID.Pots; float need = legs.Left();
+                    weighed = true; bool small = Vein(targetTile) || targetTile == TileID.Pots; float need = legs.Left();
                     if (small && (need > 60f * Tune.Weigh || !legs.Reaches)) { skipped++; Skip(need); return io; }
                     allowed = (int)Math.Max(60 * (small ? 12 : 60), need * 2.2f + 600f);
                 }
@@ -261,7 +261,7 @@ namespace TerraBot.Core
         void Look(Player p, Spot here)
         {
             float best = float.MaxValue; Point at = default;
-            bool oreWanted = OreWanted(p, out int oreRank), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
+            bool oreWanted = OreWanted(p, out int oreRank), gems = Zip.Wanted(p), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
             // The Merchant comes for 50 silver, the Demolitionist only after him: the first coins are what everything waits for.
             float pot = Tune.Silver > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant) ? Tune.Silver : 11f;
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
@@ -285,6 +285,7 @@ namespace TerraBot.Core
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
                         worth = Math.Max(pot, bombs ? Bombs ? 70f : 26f : 11f);
                     }
+                    else if (gems && Zip.Gem(t.TileType) is int gem and > 0) worth = Tune.Gems + 1.5f * Pack.Count(p, i => i.type == gem);
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;
                     if (dunes && Dune(x, y)) worth = t.TileType == TileID.Heart ? worth * 0.5f : TileID.Sets.BasicChest[t.TileType] ? worth * 0.35f : 0f;
@@ -296,8 +297,8 @@ namespace TerraBot.Core
                     if (score < best) { best = score; at = new Point(x, y); }
                 }
             if (best == float.MaxValue) return;
-            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false; weighed = false; allowed = 60 * (Ore.IsTile(targetTile) || targetTile == TileID.Pots ? 25 : 110);
-            if (targetTile != TileID.Pots && !Ore.IsTile(targetTile)) BotLog.Write($"spotted {Name(targetTile)} at {at}", true);
+            target = at; targetTile = Main.tile[at.X, at.Y].TileType; hasTarget = true; targetTicks = 0; arrived = false; weighed = false; allowed = 60 * (Vein(targetTile) || targetTile == TileID.Pots ? 25 : 110);
+            if (targetTile != TileID.Pots && !Vein(targetTile)) BotLog.Write($"spotted {Name(targetTile)} at {at}", true);
         }
 
         /// <summary>With time to spare, any vein on screen that could still turn into better armor is worth the walk.</summary>
@@ -340,7 +341,7 @@ namespace TerraBot.Core
         void Drop()
         {
             // The rest of a vein is no easier to get at than the bit that just failed.
-            if (Ore.IsTile(targetTile))
+            if (Vein(targetTile))
                 for (int x = target.X - 5; x <= target.X + 5; x++) for (int y = target.Y - 5; y <= target.Y + 5; y++)
                     if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == targetTile) done.Add(new Point(x, y));
             // Crystals and chests are worth another go: out of breath or cut off once doesn't mean it can't be had.
@@ -362,13 +363,14 @@ namespace TerraBot.Core
             return null;
         }
 
+        static bool Vein(int tile) => Ore.IsTile(tile) || Zip.Gem(tile) > 0;
         void Got()
         {
             if (targetTile == TileID.Heart) { Crystals++; BotLog.Write("broke a life crystal loose", true); }
             else if (targetTile == TileID.Pots) Pots++;
-            else OreMined++;
+            else if (Zip.Gem(targetTile) == 0) OreMined++;
             // Ore comes in veins: look again straight away.
-            hasTarget = false; looked = Ore.IsTile(targetTile) ? -999 : ticks - 20;
+            hasTarget = false; looked = Vein(targetTile) ? -999 : ticks - 20;
             legs.Forget();
         }
 
@@ -385,7 +387,7 @@ namespace TerraBot.Core
                 if (++chestWait > 240) { chestWait = 0; BotLog.Write("chest won't open"); Drop(); }
                 return;
             }
-            if (Ore.IsTile(targetTile) && Grid.DigTicks(target.X, target.Y, 35, 15) < 0) { Drop(); return; }
+            if (Vein(targetTile) && Grid.DigTicks(target.X, target.Y, 35, 15) < 0) { Drop(); return; }
             if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = centre; io.Use = true; }
         }
 

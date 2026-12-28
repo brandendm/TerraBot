@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+
+namespace TerraBot.Core
+{
+    /// <summary>
+    /// The hook. While it follows a path, every throw that might skip a piece of it is played out first: out goes the hook, it pulls, it lets go,
+    /// and where it lands has to be on the path, further on, and sooner than on foot. Anything that shoots a hook counts, whatever it is called.
+    /// </summary>
+    public class Zip
+    {
+        enum At { Ready, Thrown, Pulled, Free }
+        At state; int rest, ticks, dir, turn, still; float hoped; uint seen;
+        List<PathStep> table; int count; float[] left; readonly Dictionary<Spot, int> on = new();
+        public static int Throws, Landed, Missed; public static float Saved; float before; uint thrownAt; int from;
+
+        public static bool IsHook(Item i) => !i.IsAir && i.shoot > 0 && Main.projHook[i.shoot];
+        static float Range(int t) => t switch
+        {
+            13 or 396 or 865 => 300f, 32 or 331 or 372 => 400f, 73 or 74 => 440f, 165 => 375f, 256 => 350f, 315 or 935 or 446 => 500f, 322 or 332 => 550f,
+            >= 646 and <= 649 => 550f, 652 => 600f, >= 486 and <= 489 => 480f, >= 230 and <= 235 => 300f + (t - 230) * 30f, 753 => 420f, _ => 300f
+        };
+        static float Pull(int t) => t switch { 315 => 14f, 487 => 12f, >= 646 and <= 649 => 16f, _ => 11f };
+        static float Score(Item i) => IsHook(i) && i.shoot is not 935 and not 403 and not 865 and not 652 and not 446 ? Range(i.shoot) * Math.Min(i.shootSpeed, 20f) : 0f;   // those that work in a way of their own stay in the bag
+
+        /// <summary>The best one goes where hooks go. With the makings at hand and an anvil near, makes one.</summary>
+        public static void Wear(Player p)
+        {
+            if (Tune.Hook <= 0f || p.grappling[0] >= 0) return;
+            Item on = p.miscEquips[4]; int best = -1; float top = Score(on);
+            for (int k = 0; k < 50; k++) if (Score(p.inventory[k]) > top) { top = Score(p.inventory[k]); best = k; }
+            if (best >= 0) { BotLog.Write($"got a hook: {p.inventory[best].Name}", true); Utils.Swap(ref p.inventory[best], ref p.miscEquips[4]); return; }
+            if (top <= 0f && Gems(p) >= 15) { p.AdjTiles(); if (p.adjTile[TileID.Anvils]) Gear.Make(p, r => Score(r.createItem) > 0f); }
+        }
+
+        /// <summary>Fifteen of one kind make a hook.</summary>
+        public static int Gem(int tile) => tile switch { TileID.Sapphire => ItemID.Sapphire, TileID.Ruby => ItemID.Ruby, TileID.Emerald => ItemID.Emerald, TileID.Topaz => ItemID.Topaz, TileID.Amethyst => ItemID.Amethyst, TileID.Diamond => ItemID.Diamond, _ => 0 };
+        public static bool IsGem(int item) => item is >= ItemID.Sapphire and <= ItemID.Diamond;
+        public static int Gems(Player p) { int most = 0; for (int g = ItemID.Sapphire; g <= ItemID.Diamond; g++) most = Math.Max(most, Pack.Count(p, i => i.type == g)); return most; }
+        public static bool Wanted(Player p) => Tune.Hook > 0f && Tune.Gems > 0f && !IsHook(p.miscEquips[4]) && Gems(p) < 15;
+        static Projectile Mine(Player p) { foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.aiStyle == 7) return q; return null; }
+
+        /// <summary>Something else took over in the middle of it: let go.</summary>
+        public bool Loose(Player p) => p.grappling[0] >= 0 && Main.GameUpdateCount != seen;
+        /// <summary>From the throw until it lands nobody else steers.</summary>
+        public bool Busy => state != At.Ready && Main.GameUpdateCount - seen <= 2;
+        readonly Dictionary<Point, uint> bad = new(); Point tied;
+        public void Drop() { state = At.Ready; rest = 30; }
+
+        void Learn(List<PathStep> steps)
+        {
+            if (steps == table && steps.Count == count) return;
+            table = steps; count = steps.Count; left = new float[count + 1]; on.Clear();
+            for (int k = count - 1; k >= 0; k--) { left[k] = left[k + 1] + steps[k].Cost; on.TryAdd(steps[k].To, k); }
+        }
+
+        /// <summary>True while it does the steering. land is the step it came down on, or -2 when it came down beside the path.</summary>
+        public bool Tick(Player p, List<PathStep> steps, int index, in MoveStats stats, ref Inputs io, out int land)
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool r = Work(p, steps, index, stats, ref io, out land);
+            double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; Calls++; Ms += ms; Worst = Math.Max(Worst, ms); if (ms > 2) Slow++;
+            return r;
+        }
+        public static long Calls, Slow; public static double Ms, Worst;
+        bool Work(Player p, List<PathStep> steps, int index, in MoveStats stats, ref Inputs io, out int land)
+        {
+            land = -1; Item hook = p.miscEquips[4]; if (Tune.Hook <= 0f || Score(hook) <= 0f || index >= steps.Count) { state = At.Ready; return false; }
+            if (Main.GameUpdateCount - seen > 2) state = At.Ready; seen = Main.GameUpdateCount; Learn(steps); if (rest > 0) rest--;
+            Projectile q = state is At.Thrown or At.Pulled ? Mine(p) : null; float pull = Pull(hook.shoot);
+            if (state == At.Thrown)
+            {
+                if (q == null || q.ai[0] == 1f || ++ticks > 60) { state = At.Ready; rest = 20; Missed++; return false; }
+                if (q.ai[0] != 2f) { io = new Inputs { Dir = dir }; return true; }   // on its way: do just what the plan counted on
+                state = At.Pulled; ticks = still = 0;
+            }
+            if (state == At.Pulled)
+            {
+                if (q == null || q.ai[0] != 2f || p.grappling[0] < 0 && ticks > 3) { say = $"line gone, {q == null}"; state = At.Free; ticks = 0; return true; }
+                ticks++; Ghost g = Ghost.From(p, stats); Vector2 to = q.Center;
+                float now = Release(g, to, pull, index, out int d0), later = float.MaxValue; int d1 = d0;
+                for (int k = 1; k <= 40; k++) { if (!Tow(ref g, to, pull)) break; if (k is not (1 or 2 or 4 or 8 or 14 or 22 or 32)) continue; float v = k + Release(g, to, pull, index, out int dk); if (v < later) { later = v; d1 = dk; } }
+                still = p.velocity.LengthSquared() < 1f ? still + 1 : 0;
+                bool go = now < 9000f && now <= later + 1f || still > 3 || ticks > 90 || now > 9000f && later > 9000f;
+                if (go && p.releaseJump) { say = $"let go after {ticks} at {p.position.X / 16f:0.0},{p.position.Y / 16f:0.0} v {p.velocity.X:0.0},{p.velocity.Y:0.0}, now {now:0} later {later:0} dir {d0} still {still}, line {(q.Center.X - p.Center.X) / 16f:0.0},{(q.Center.Y - p.Center.Y) / 16f:0.0}, aims for {wants}"; io = new Inputs { Jump = true, Dir = d0 }; dir = d0; state = At.Free; ticks = 0; return true; }
+                io = new Inputs(); return true;
+            }
+            if (state == At.Free)
+            {
+                ticks++; bool down = p.velocity.Y == 0f && ticks > 1, good = down && on.TryGetValue(Runner.Where(p), out int spot) && spot >= from;
+                if (good || down && ticks > 2 && Math.Abs(p.velocity.X) < 2f || ticks > 150 || p.wet)
+                {
+                    state = At.Ready; rest = 6; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= from; land = there ? at >= index ? at : -1 : -2; Landed++; int got = there ? at : -1;
+                    float took = Main.GameUpdateCount - thrownAt, won = there ? before - left[at + 1] - took : -took; Saved += won;
+                    BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
+                    if (!there || won < -20f) { rest = 60; if (bad.Count > 60) bad.Clear(); bad[tied] = Main.GameUpdateCount + 60 * 90; }
+                    return false;
+                }
+                io = new Inputs { Dir = dir }; return true;
+            }
+            // Still tied to something and no swing going on: let go.
+            if (p.grappling[0] >= 0) { io = new Inputs { Jump = p.releaseJump }; if (io.Jump) BotLog.Write("hook: still hanging, letting go"); rest = 60; return true; }
+            // Hell is one lake of lava: a swing that ends a bit off costs a life there.
+            if (p.position.Y / 16f > Main.UnderworldLayer - 30) return false;
+            if (rest > 0 || p.wet || p.itemAnimation > 0 && p.HeldItem.pick > 0 && p.velocity.Y != 0f || left[index] < 70f || p.grappling[0] >= 0 || Mine(p) != null) return false;
+            // One throw a tick. Every other one at the floor further along the path: being dragged over it beats running by far. The rest all round, but for straight down.
+            Vector2 mid = p.position + new Vector2(10f, 21f), ray = default; turn = (turn + 1) % 60; float reach = Range(hook.shoot) - 16f;
+            if (turn % 2 == 0)
+            {
+                int far = 0, skip = turn / 2 % 5;
+                for (int k = Math.Min(count - 1, index + 60); k > index + 4; k--)
+                {
+                    Spot s = steps[k].To; Vector2 v = new Vector2(s.X * 16 + 16, s.Y * 16 + 22) - mid; float l = v.Length(); if (l > reach || l < 100f || --skip >= 0) continue;
+                    far = k; ray = v / l; break;
+                }
+                if (far == 0) return false;
+            }
+            else { double a = -Math.PI / 2 + (turn / 2 * 7 % 30 - 14.5) * (Math.PI * 1.25 / 30); ray = new Vector2((float)Math.Cos(a), (float)Math.Sin(a)); }
+            if (!Hit(mid, ray, reach, out Vector2 anchor)) return false;
+            Point tile = anchor.ToTileCoordinates(); if (bad.TryGetValue(tile, out uint until) && Main.GameUpdateCount < until) return false;
+            float dist = Vector2.Distance(mid, anchor); if (dist < 90f || !Worthwhile(anchor, index)) return false;
+            Ghost b = Ghost.From(p, stats); int fly = (int)(dist / hook.shootSpeed) + 1; int run = Math.Sign(io.Dir);
+            for (int k = 0; k < fly; k++) b.Step(run, false);
+            float best = float.MaxValue;
+            for (int k = 1; k <= 45; k++) { if (!Tow(ref b, anchor, pull)) break; if (k % 5 != 0) continue; best = Math.Min(best, k + Release(b, anchor, pull, index, out _)); }
+            best += fly + 4f; float gain = left[index] - best;
+            if (gain < Tune.Hook || best > left[index] * 0.8f) return false;
+            hoped = gain; before = left[index]; from = index; thrownAt = Main.GameUpdateCount; Throws++;
+            io = new Inputs { Aim = mid + ray * 200f, Hook = true, Dir = run }; dir = run; tied = tile; state = At.Thrown; ticks = 0;
+            return true;
+        }
+
+        string say = "", wants = "";
+        /// <summary>Where a hook thrown that way takes hold.</summary>
+        static bool Hit(Vector2 from, Vector2 ray, float range, out Vector2 at)
+        {
+            at = default;
+            for (float d = 12f; d < range; d += 6f)
+            {
+                Vector2 c = from + ray * d; int x0 = (int)((c.X - 5f) / 16f), x1 = (int)((c.X + 5f) / 16f), y0 = (int)((c.Y - 5f) / 16f), y1 = (int)((c.Y + 5f) / 16f);
+                for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++)
+                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasUnactuatedTile && Main.tileSolid[Main.tile[x, y].TileType]) { at = new Vector2(x * 16 + 8, y * 16 + 8); return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Is there path near that place that is a good way further on?</summary>
+        bool Worthwhile(Vector2 at, int index)
+        {
+            float here = left[index]; int ax = (int)(at.X / 16f), ay = (int)(at.Y / 16f);
+            for (int k = Math.Min(count - 1, index + 120); k > index + 4 && here - left[k] > 50f; k--) { Spot s = table[k].To; if (Math.Abs(s.X - ax) < 14 && s.Y - ay > -4 && s.Y - ay < 16) return true; }
+            return false;
+        }
+
+        /// <summary>One tick on the line. False once it gets no further.</summary>
+        static bool Tow(ref Ghost g, Vector2 to, float speed)
+        {
+            Vector2 d = to - (g.Pos + new Vector2(10f, 21f)); float l = d.Length(); Vector2 v = l > speed ? d * (speed / l) : d;
+            Vector2 m = Collision.TileCollision(g.Pos, v, Ghost.W, Ghost.H, v.Y > 0f, false, 1); g.Pos += m; int lx = (int)((g.Pos.X + 10f) / 16f), ly = (int)((g.Pos.Y + 40f) / 16f); if (Grid.BadLiquid(lx, ly) || Grid.BadLiquid(lx, ly - 2)) { g.Vel = m; return false; } g.Vel = m; g.Jump = 0; g.ReleaseJump = false;
+            return m.LengthSquared() > 1f;
+        }
+
+        /// <summary>Letting go right now: ticks from here to the end of the path, by the best way to steer.</summary>
+        float Release(Ghost g, Vector2 to, float pull, int index, out int dir)
+        {
+            // Letting go keeps the speed of the line. Only when there is no pull up or down left does it turn into a hop.
+            Vector2 line = to - (g.Pos + new Vector2(10f, 21f)); float l = line.Length(); g.Vel = l > pull ? line * (pull / l) : line; g.Jump = 0; g.ReleaseJump = false;
+            float best = 9999f; dir = 0;
+            for (int d = -1; d <= 1; d++)
+            {
+                Ghost b = g; if (b.Vel.Y == 0f) b.Vel.Y = -b.JumpSpeed;
+                float high = b.Pos.Y;
+                for (int t = 1; t < 65; t++)
+                {
+                    b.Step(d, false); high = Math.Min(high, b.Pos.Y); if (b.Pos.Y - high > 20 * 16f) break;
+                    int col = (int)Math.Round((b.Pos.X - 6f) / 16f), row = (int)Math.Floor((b.Pos.Y + Ghost.H + 2f) / 16f) - 1;
+                    if (!Grid.InBounds(col, row) || !Grid.InBounds(col + 1, row + 1) || Grid.Wet(col, row) || Grid.Wet(col + 1, row) || Grid.BadLiquid(col, row + 1) || Grid.BadLiquid(col + 1, row + 1)) break;
+                    if (b.Vel.Y != 0f) continue;
+                    if (Grid.Hurts(col, row + 1) || Grid.Hurts(col + 1, row + 1)) break;
+                    if (on.TryGetValue(new Spot(col, row), out int k) && k > index && Math.Abs(b.Pos.X - Steer.ColumnX(col)) < 7.5f) { float v = t + left[k + 1]; if (v < best) { best = v; dir = d; wants = $"{col},{row}"; } break; }
+                    if (t > 1 && Math.Abs(b.Vel.X) < 2f) break;
+                }
+            }
+            return best;
+        }
+    }
+}

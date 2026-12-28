@@ -456,14 +456,16 @@ namespace TerraBot.Core
             Player.controlRight = io.Dir > 0;
             Player.controlUp = io.Up;
             Player.controlDown = io.Down;
+            // Whatever took over from the hook, a dodge say, does not want to be tied to the ceiling.
+            if (Player.grappling[0] >= 0 && Legs.zip.Loose(Player)) { Legs.zip.Drop(); io.Jump = Player.releaseJump; }
             // A bottled jump is kept for landing: everything else that plans a jump counts on one press being one jump.
-            if (io.Jump && !springing && Tune.Hurry > 0f && Player.velocity.Y != 0f && Player.jump == 0 && Player.releaseJump && !Player.wet && Stash.Spring(Player)) io.Jump = false;
+            if (io.Jump && !springing && Tune.Hurry > 0f && Player.velocity.Y != 0f && Player.jump == 0 && Player.releaseJump && !Player.wet && Player.grappling[0] < 0 && Stash.Spring(Player)) io.Jump = false;
             if (springing && Player.releaseJump && io.Jump) BotLog.Write($"soft landing after {(int)(Player.position.Y / 16f) - Player.fallStart} tiles");
             springing = false;
             Player.controlJump = io.Jump;
             Player.controlUseItem = io.Use;
             Player.controlUseTile = io.Interact;
-            Player.controlHook = Player.controlMount = Player.controlThrow = false;
+            Player.controlHook = io.Hook; Player.controlMount = Player.controlThrow = false;
             Player.controlSmart = Player.controlTorch = false;
             Main.SmartCursorWanted_Mouse = false;
             Main.SmartCursorWanted_GamePad = false;

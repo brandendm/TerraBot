@@ -95,8 +95,23 @@ These are small checks, not a 100-game proof. The nightly run should compare `Lo
 
 Branden's point: the runner uses every potion and movement item the moment it helps. The bot now drinks Swiftness when running, Mining when digging and Builder when building. It wears a Cloud, Blizzard or Sandstorm in a Bottle (it used to sell them) and saves the extra jump for landings, so it can drop up to 80 tiles instead of 22. Tried with gifted items on two worlds: drops of up to 74 tiles, no fall deaths. Not measured over many games.
 
-Not done: double jumps to cross gaps, grappling hooks, Flying Carpet, Featherfall and Gravitation potions.
+Not done: double jumps to cross gaps, Flying Carpet, Featherfall and Gravitation potions.
 
 ### Where chests are (20 fresh small worlds)
 
 Per area the underground jungle has about twice the chests of the caves near spawn, worth 2 to 3 times the gold. Only telling the bot to head for the jungle side (`Jungle=1`) did not get it more chests: it needs a trip that goes from chest to chest.
+
+### Grappling hooks (0.20.1, `Hook`, `Gems`)
+
+Branden's idea. Anything that shoots a hook counts (Grappling Hook, gem hooks, Web Slinger and so on). While it follows a path the bot plays out one throw a tick with the game's own collision: throw, pull, let go, land. It only throws when it comes down on its own path further on, and sooner. Without a hook it mines gems and crafts one from 15 of a kind.
+
+| Check | Result |
+|---|---|
+| Hook given at the start, same 3 worlds with and without | With: won at 40 and 41 min, third still going at 38. Without: 57 and 44, third still going at 57 (early version) |
+| Getting its own | 5 of 6 worlds, minute 9 to 29 |
+| Swings that land on the path | About a quarter at first, about 80% now |
+| Saved by the swings themselves | 81 to 177 s a game with a hook from the start (3 games) |
+
+Did not work at first: walking on while the hook flies (the forecast is off), letting the walking code run during a swing (it dropped the swing and left the bot hanging), counting a landing as missed because the path had already moved on. Not used in hell, where a swing that ends a bit off means lava.
+
+Open: 6 deaths in those last 3 games. The ones looked at were not during a swing, but that is too few games to rule it out.

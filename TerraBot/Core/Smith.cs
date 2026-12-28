@@ -63,6 +63,7 @@ namespace TerraBot.Core
             bool anvil = Core.Pack.Slot(p, i => Station(i, TileID.Anvils)) >= 0;
             int soft = Math.Max(Ore.Bars(p, Ore.All[0]), Ore.Bars(p, Ore.All[1]));
             if (!anvil && soft < 5) return false;
+            if (Tune.Hook > 0f && !Zip.IsHook(p.miscEquips[4]) && Zip.Gems(p) >= 15) return true;
             float shot = Gear.Shot(p);
             if (Ore.EvilBow(p) > shot) return true;
             bool armored = Gear.Armored(p);

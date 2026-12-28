@@ -127,6 +127,7 @@ namespace TerraBot.Core
         {
             if (i.IsAir || i.favorited || i.value <= 0 || i.IsACoin || Pack.IsFiller(i) || i.ammo > 0 || i.potion || i.healLife > 0 || i.buffType > 0) return false;
             if (Gear.IsWood(i) || Carpenter.Wants(i) || Stash.Explosive(i) || i.type is ItemID.Torch or ItemID.LifeCrystal or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion or ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.Gel or ItemID.FallenStar) return false;
+            if ((i.type == ItemID.Hook || Zip.IsGem(i.type)) && !Zip.IsHook(p.miscEquips[4])) return false;
             if (slot == Pack.BowSlot(p) || slot == Pack.BestPick(p) || i.axe > 0 && slot == Pack.Slot(p, k => k.axe > 0) || slot == Pack.MeleeSlot(p)) return false;
             if (p.GetModPlayer<BotPlayer>().Job is Village && (i.createWall > 0 || i.createTile is TileID.Platforms or TileID.Chairs)) return false;
             if (i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils) return false;

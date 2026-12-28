@@ -11,7 +11,7 @@ namespace TerraBot.Core
     public struct Inputs
     {
         public int Dir;
-        public bool Jump, Down, Up, Use, Heal, Interact;
+        public bool Jump, Down, Up, Use, Heal, Interact, Hook;
         public Vector2? Aim;
     }
 
@@ -144,6 +144,7 @@ namespace TerraBot.Core
             return new Spot(col, row);
         }
 
+        public readonly Zip zip = new();
         static bool Grounded(Player p) => p.velocity.Y == 0f;
 
         public void OnDeath(Player p, string cause, string doing)
@@ -154,6 +155,15 @@ namespace TerraBot.Core
             Forget();
         }
 
+        /// <summary>The hook's turn. True when it did the steering, or just came down somewhere.</summary>
+        bool Swing(Player p, ref Inputs io)
+        {
+            if (zip.Tick(p, Steps, Index, Stats, ref io, out int land)) { Doing = "swinging on the hook"; idleTicks = stepTicks = offTicks = 0; return true; }
+            if (land >= 0) { Index = land + 1; stepTicks = idleTicks = offTicks = fails = runUp = 0; jumping = landed = false; return true; }
+            if (land == -2) { Rejoin(); return true; }
+            return false;
+        }
+
         public Inputs Tick(Player p)
         {
             var io = new Inputs();
@@ -161,6 +171,7 @@ namespace TerraBot.Core
 
             Spot here = Where(p);
             CollectPlan(p, here);
+            if (zip.Busy && Swing(p, ref io)) return io;
             bool noAir = Grid.HeadUnder(p);
             if (Goal is not AirGoal && noAir && NeedsAir(p))
             {
@@ -214,6 +225,7 @@ namespace TerraBot.Core
 
             if (!noAir && Harvest(p, here, ref io)) { Doing = "gathering blocks"; return io; }
             Follow(p, here, ref io);
+            if (Swing(p, ref io)) return io;
             Watch(p, here);
             if (p.statLife < p.statLifeMax2 * 0.4f && p.potionDelay == 0) io.Heal = true;
             return io;

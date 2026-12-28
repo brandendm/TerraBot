@@ -63,6 +63,7 @@ namespace TerraBot.Core
         public static void Hurry(Player p, BotPlayer bot)
         {
             if (Tune.Hurry <= 0f || p.dead || Main.GameUpdateCount % 30 != 0) return;
+            Zip.Wear(p);
             bool digs = p.itemAnimation > 0 && p.HeldItem.pick > 0, builds = bot.Job is Village || bot.Bridge is { Finished: false };
             if (Math.Abs(p.velocity.X) > 2f) Sip(p, BuffID.Swiftness);
             if (digs) Sip(p, BuffID.Mining);
