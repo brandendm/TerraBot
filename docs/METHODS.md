@@ -164,3 +164,9 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 - Why: life and defense explain 7% of what the rest of a run takes. The same world played twice differs by about 18 minutes, nearly as much as two different worlds (20).
 - What the table showed (569 wins of late versions): fastest quarter 49 minutes, slowest 97. The Guide Voodoo Doll takes 3 minutes in the first and 27 in the last, waiting for dynamite 2 and 10. The caves take 20 and 24.
 - An experiment of 100 worlds a side has noise of about 2.6 minutes, 400 a side 1.3.
+
+### Whole games of 0.22.1 and 0.22.2 (28 Dec)
+- 300 games of 0.22.1 found what nobody had seen: with the bomb shaft on, a third of the shafts ran out of rope and the bot hung there until the end. Won 33 of 50 with it, 49 of 50 without. Also in 0.21.0.
+- 0.22.2 lets go or climbs down, buys rope for the bombs it has, and gets back on after a fall. 300 games on 100 new worlds: won 97 (all new moves), 93 (no shaft), 95 (no shaft, hook or pyramids). Mean of the wins 60.0, 60.6 and 61.6 minutes, medians 54.5, 57.7 and 60.0. The differences are inside the noise (about 2.7).
+- The shaft does make the way to the bridge shorter: 13.7 minutes against 19.9 and 18.1. Part of that is lost again in the next stage, 8.3 against 4.7 and 6.2.
+- Correction: the table above about the doll taking 27 minutes in slow games is from versions before 0.18, before the Guide went into the lava.
