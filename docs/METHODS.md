@@ -157,3 +157,10 @@ Tried in the real game: Grappling Hook, 34 positions each. Tunnels 1 and 2 high:
 - `Pass`: walkers being left behind, or on another level, don't get an arrow. Three worlds each way, about 16 minutes: roughly 12% fewer arrow batches per minute, 1 death with it and 0 without. Too few games to call.
 - Shooting takes 0.2 to 0.4% of the ticks in which the hands had work to do, so this is about survival and arrows, not time.
 - One-block gap with a hook: a person reports doing it. The fixed-throw test and the random-key test (hook rarely attached) both failed to copy it. `Watch.cs` records it when a player does it by hand.
+
+### The fast version, first try (28 Dec, `night/fast`)
+Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs a second on one core.
+- **Failed its first test.** Asked what leaving the caves earlier or later does to the finish time, on seven hidden experiments: 2.7 minutes off on average for the change against its control. Guessing "nothing changes" is 2.4 off. Its plans are not to be trusted yet, and no plan was taken from it.
+- Why: life and defense explain 7% of what the rest of a run takes. The same world played twice differs by about 18 minutes, nearly as much as two different worlds (20).
+- What the table showed (569 wins of late versions): fastest quarter 49 minutes, slowest 97. The Guide Voodoo Doll takes 3 minutes in the first and 27 in the last, waiting for dynamite 2 and 10. The caves take 20 and 24.
+- An experiment of 100 worlds a side has noise of about 2.6 minutes, 400 a side 1.3.
