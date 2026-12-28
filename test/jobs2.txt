@@ -1,3 +1,4 @@
+# hunts: one stretch of the bridge against all of it
 q0-303-0|303-bridge|from 60 303-bridge hunt|900|Haunt=0|
 q1-303-0|303-bridge|from 60 303-bridge hunt|900|Haunt=60|
 q2-303-0|303-bridge|from 60 303-bridge hunt|900|Haunt=30|
