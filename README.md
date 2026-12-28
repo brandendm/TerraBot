@@ -6,14 +6,14 @@ A bot that plays Terraria by itself, on random worlds, with only the inputs a pl
 
 ## How well it plays
 
-Whole games on 72 random small worlds it had never seen, Classic difficulty, December 27, 2026:
+Whole games on 144 random small worlds it had never seen, Classic difficulty, December 27, 2026:
 
 | | |
 |---|---|
-| Beat the Wall of Flesh | 68 of 72 (94%) |
-| Typical time to beat it | about 75 minutes of game time |
-| Fastest | 46 minutes |
-| Deaths per game | 2.1 |
+| Beat the Wall of Flesh | 129 of 144 (90%) |
+| Typical time to beat it | about 78 minutes of game time |
+| Fastest | 41 minutes |
+| Deaths per game | 2.2 |
 
 A game counts as lost if the Wall still stands after 150 minutes. These games were played in the test setup, not timed as official speedruns.
 

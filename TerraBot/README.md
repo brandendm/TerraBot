@@ -35,7 +35,7 @@ Sitting out nights in a shelter (`Shelter.SitOutNights`): fewer coast runs finis
 - Gearing up in the caves is the longest part, close to 40 minutes
 
 ## Where it is
-It beats the Wall of Flesh in 68 of 72 whole games on random small worlds, typically after about 75 minutes. See the main README.
+It beats the Wall of Flesh in 129 of 144 whole games on random small worlds, typically after about 78 minutes. See the main README.
 
 ## Next
 Fewer deaths and less time up to the Wall, then Hardmode. Class for the first full clear: ranger.
