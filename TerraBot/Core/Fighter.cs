@@ -81,7 +81,8 @@ namespace TerraBot.Core
                 if (n.noTileCollide || n.aiStyle == NPCAIStyleID.Worm) Diggers++;
                 if (!n.dontTakeDamage && d < NearestDistance) { NearestDistance = d; Nearest = n; }
                 // Something on the far side of a wall isn't coming through it, unless it is the kind that does.
-                bool open = n.noTileCollide || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
+                // Right next to it a corner of rock hides nothing: that one is about to come round it.
+                bool open = n.noTileCollide || d < Tune.Close || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
                 if (d < (n.boss ? 620f : LongShots ? Math.Min(Tune.See, Tune.HuntSee) : Tune.See) && open)
                     threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
             }
@@ -102,6 +103,7 @@ namespace TerraBot.Core
         /// <summary>Overrides the movement in io if following it would get the player hit. Returns true if it did.</summary>
         public bool Dodge(Player p, in MoveStats stats, ref Inputs io, int heading)
         {
+            AskedAt = Main.GameUpdateCount; Shy = Tune.Web > 0f && InWeb(p) ? "in a web" : threats.Count == 0 ? "sees nobody" : Main.GameUpdateCount < Brave ? "being brave" : LongShots && Prey(p) ? "prey" : "";
             if (Tune.Web > 0f && InWeb(p)) { hold = 0; return false; }   // no jumping about with both feet in it: shoot, and cut a way out
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             // What it knows by heart it plays out before it moves.
@@ -170,6 +172,8 @@ namespace TerraBot.Core
 
         /// <summary>The one it is hunting is in reach: then it is about shooting, not about getting away.</summary>
         static bool Prey(Player p) { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon && Vector2.Distance(n.Center, p.Center) < 900f) return true; return false; }
+        /// <summary>What it last thought carrying on would cost, and when it thought so.</summary>
+        public float Belief; public uint BeliefAt, AskedAt; public string Shy = "";
         readonly Foresight fore = new(); int calmFor, foreFor, foreDir; bool foreJump; uint foreAt;
         /// <summary>Carries on when that costs nothing worth mentioning in the small copy of the game, and otherwise takes the way that costs least.</summary>
         bool Foresee(Player p, in MoveStats stats, ref Inputs io, int heading)
@@ -180,7 +184,8 @@ namespace TerraBot.Core
             if (calmFor > 0) { calmFor--; return false; }
             int Buff(int id) { int z = p.FindBuffIndex(id); return z < 0 ? 0 : p.buffTime[z]; }
             fore.See(p, stats, Buff(BuffID.OnFire), Buff(BuffID.Burning));
-            if (fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2) <= (LongShots ? Tune.PeekHunt : Tune.PeekCare)) { calmFor = 3; fore.Forget(); return false; }
+            float carry = fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2); Belief = carry; BeliefAt = Main.GameUpdateCount;
+            if (carry <= (LongShots ? Tune.PeekHunt : Tune.PeekCare)) { calmFor = 3; fore.Forget(); return false; }
             if (heading == 0) { var legs = p.GetModPlayer<BotPlayer>().Legs; if (legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); } }
             (foreDir, foreJump) = fore.Think(heading, (int)Tune.PeekFar, 1, Tune.PeekWay, 12, 6); foreFor = 5; Dodges++;
             io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true;

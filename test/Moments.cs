@@ -231,14 +231,32 @@ namespace TerraBot
             foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 420f) open.Add((false, n.whoAmI, n.type, n.TypeName, t, Fighter.Of(n), n.position));
             foreach (Projectile q in Main.ActiveProjectiles) if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f) open.Add((true, q.whoAmI, q.type, q.Name, t, Fighter.Of(q), q.position));
         }
+        static readonly Queue<(float b, bool d)> past = new();
         static readonly Dictionary<string, (int n, int hurt, int dead)> tally = new(); static string lastWhy = "";
         /// <summary>What was going on when it lost life: looking ahead, or kept from it, and by whom.</summary>
         static void Tally(Player p, int had, bool knew, string odd, BotPlayer bp)
         {
-            int lost = had - Math.Max(0, p.statLife); if (lost <= 0) return; string by = lost < 4 ? "burning/poison" : p.lavaWet ? "lava" : p.breath <= 0 ? "drowning" : "hit";
+            int lost = had - Math.Max(0, p.statLife); var fi = bp.Fighter; past.Enqueue((Main.GameUpdateCount - fi.BeliefAt > 8 ? -1f : fi.Belief, (bp.Doing ?? "").StartsWith("dodging"))); if (past.Count > 60) past.Dequeue();
+            if (lost >= 4 && knew) { var h = past.ToArray(); int L = h.Length; string At(int k) => L <= k ? "?" : h[L - 1 - k].b < 0 ? "-" : h[L - 1 - k].b.ToString("0.00"); NPC near = Main.npc.Where(n => n.active && !n.friendly && n.damage > 0).OrderBy(n => Vector2.Distance(n.Center, p.Center)).FirstOrDefault(); Console.WriteLine($"RESULT BLOW {lost} {(L > 6 && h[L - 6].d ? "dodging" : "not")} b3 {At(3)} b10 {At(10)} b20 {At(20)} b40 {At(40)} dodged {h.Count(q => q.d)} hunt {fi.LongShots} by {near?.TypeName} at {(near == null ? 0 : Vector2.Distance(near.Center, p.Center)):0} v {near?.velocity.Length():0.0} why {(Main.GameUpdateCount - fi.AskedAt > 3 ? "not-called" : fi.Shy == "" ? "looked" : fi.Shy.Replace(" ", "-"))} sight {near != null && Collision.CanHitLine(p.position, p.width, p.height, near.position, near.width, near.height)} doing {bp.Doing}"); }
+            if (lost <= 0) return; string by = lost < 4 ? "burning/poison" : p.lavaWet ? "lava" : p.breath <= 0 ? "drowning" : "hit";
             string k = $"{(knew ? "KNOWN" : odd != "" ? "STRANGER " + odd : "nothing close")} | {by}"; var z = tally.GetValueOrDefault(k); tally[k] = (z.n + 1, z.hurt + lost, z.dead + (p.dead ? 1 : 0));
         }
         static void Tallied() { foreach (var kv in tally.OrderByDescending(q => q.Value.hurt).Take(45)) Console.WriteLine($"RESULT TALLY {kv.Value.hurt,6} life {kv.Value.n,5} times {kv.Value.dead,4} deaths  {kv.Key}"); }
+        static readonly Dictionary<string, (int n, int hurt, int dead)> ledger = new(); static readonly List<(int t, string k, int lost)> recent = new();
+        /// <summary>The same for a whole game: what cost the life, and what the last ten seconds before a death were made of.</summary>
+        public static void Ledger(Player p, int had, bool was, bool knew, string odd, BotPlayer bp, int t)
+        {
+            if (was) return; int lost = had - Math.Max(0, p.statLife);
+            if (lost > 0)
+            {
+                string by = lost < 4 ? "burning/poison" : p.lavaWet ? "lava" : p.breath <= 0 ? "drowning" : BotLog.Recent.Count >= 0 && !Main.npc.Any(n => n.active && !n.friendly && n.damage > 0 && Vector2.Distance(n.Center, p.Center) < 130f + n.width) && !Main.projectile.Any(q => q.active && q.hostile && Vector2.Distance(q.Center, p.Center) < 120f) ? "fall/trap/other" : "hit";
+                string d = bp.Doing ?? ""; d = d.StartsWith("dodging") ? "dodging" : System.Text.RegularExpressions.Regex.Replace(d, @"[\d(].*", ""); if (d.Length > 26) d = d[..26];
+                string k = $"{(p.position.Y / 16f > Main.UnderworldLayer ? "hell" : p.position.Y / 16f > Main.worldSurface ? "caves" : "top")} | {(knew ? "KNOWN" : odd != "" ? "STRANGER" : "nothing")} | {by} | {d}";
+                recent.Add((t, k, lost)); var z = ledger.GetValueOrDefault(k); ledger[k] = (z.n + 1, z.hurt + lost, z.dead);
+            }
+            if (p.dead) { var last = recent.Where(q => q.t > t - 600).GroupBy(q => q.k).OrderByDescending(g => g.Sum(q => q.lost)).FirstOrDefault(); if (last != null) { var z = ledger[last.Key]; ledger[last.Key] = (z.n, z.hurt, z.dead + 1); } recent.Clear(); }
+        }
+        public static void Closed() { foreach (var kv in ledger.OrderByDescending(q => q.Value.hurt)) Console.WriteLine($"RESULT LEDGER {kv.Value.hurt} {kv.Value.n} {kv.Value.dead} {kv.Key}"); }
         static void Guessed()
         {
             float Mid(IEnumerable<float> v) { var a = v.OrderBy(x => x).ToArray(); return a.Length == 0 ? 0 : a[a.Length / 2]; }
