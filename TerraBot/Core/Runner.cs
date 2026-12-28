@@ -238,7 +238,7 @@ namespace TerraBot.Core
         public int DryIn()
         {
             float t = 0f;
-            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Cost; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
+            for (int k = Index; k < Steps.Count; k++) { t += Steps[k].Time; if (!Grid.HeadUnder(Steps[k].To.X, Steps[k].To.Y)) return (int)t; if (t > 1400f) break; }
             return 99999;
         }
         /// <summary>The next stretch of hot ground on the way: how many ticks until it, how many on it. False when there is none soon, or the path ends in the middle of it.</summary>
@@ -280,7 +280,8 @@ namespace TerraBot.Core
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),
                 Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
-                AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
+                AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? Tune.Dive > 0f ? (append ? 560 : Math.Max(0, 1400 - AirLeft(p))) : (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
+                StayDry = Goal is not AirGoal && emptyPlans < 2 && !Grid.HeadUnder(from.X, from.Y),
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),

@@ -113,7 +113,7 @@ namespace TerraBot
             for (int i = 0; i < p.inventory.Length; i++) p.inventory[i] ??= new Item();
             p.inventory[0].SetDefaults(ItemID.CopperShortsword); p.inventory[1].SetDefaults(ItemID.CopperPickaxe); p.inventory[2].SetDefaults(ItemID.CopperAxe);
             // For trying one thing on purpose instead of waiting for a chest to have it.
-            int gift = 10; foreach (string g in (Environment.GetEnvironmentVariable("TB_GIVE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { var q = g.Split(':'); p.inventory[gift++] = new Item(int.Parse(q[0]), q.Length > 1 ? int.Parse(q[1]) : 1); }
+            int gift = 30; foreach (string g in (Environment.GetEnvironmentVariable("TB_GIVE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { var q = g.Split(':'); p.inventory[gift++] = new Item(int.Parse(q[0]), q.Length > 1 ? int.Parse(q[1]) : 1); }
             p.Spawn(PlayerSpawnContext.SpawningIntoWorld);
             BotLog.Open();
             Main.BestiaryUI ??= (Terraria.GameContent.UI.States.UIBestiaryTest)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Terraria.GameContent.UI.States.UIBestiaryTest));
@@ -131,6 +131,8 @@ namespace TerraBot
                 foreach (var i in c.item) { if (i == null || i.IsAir) continue; names.Add(i.Name.Replace(' ', '_') + "x" + i.stack); if (i.IsACoin) coins += i.value / 5 * i.stack; else sale += i.value / 5 * i.stack; boom |= i.type is ItemID.Bomb or ItemID.Dynamite or ItemID.Grenade; }
                 w.WriteLine($"C {t.TileType} {t.TileFrameX / 36} {t.WallType} {c.x} {c.y} {Grid.SurfaceY(c.x)} {(Chest.IsLocked(c.x, c.y) ? 1 : 0)} {sale} {coins} {(boom ? 1 : 0)} {string.Join(",", names)}");
             }
+            foreach (int t in new[] { 166, 167, 168, 965 }) { var it = new Item(t); Console.WriteLine($"PRICE {it.Name} {it.value} use {it.useTime} anim {it.useAnimation} auto {it.autoReuse} speed {it.shootSpeed} boost {it.tileBoost}"); }
+            foreach (int who in new[] { NPCID.Merchant, NPCID.Demolitionist }) if (Terraria.ModLoader.NPCShopDatabase.TryGetNPCShop(Terraria.ModLoader.NPCShopDatabase.GetShopName(who), out var sh)) foreach (var e in sh.ActiveEntries) Console.WriteLine($"SHOP {who} {e.Item.Name} {e.Item.value} if {string.Join("/", e.Conditions.Select(c => c.Description.Value))}");
             Console.WriteLine("RESULT chests done");
         }
 

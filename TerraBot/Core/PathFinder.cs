@@ -26,6 +26,8 @@ namespace TerraBot.Core
         public Point[] Digs = Array.Empty<Point>();
         public Point? Place;
         public float Cost;
+        /// <summary>What it really takes. Cost also holds what the planner would rather avoid, and the clock on the last breath must not count that.</summary>
+        public float Time;
         public int JumpHold;
     }
 
@@ -140,6 +142,8 @@ namespace TerraBot.Core
         public List<Spot> Stale;
         /// <summary>Ticks already spent without air.</summary>
         public int AirUsed;
+        /// <summary>A path that only gets part of the way must not end under water: that is a dive to nowhere, and then back up for air.</summary>
+        public bool StayDry;
         /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
         public float Greed = 1.25f;
         public MoveStats Stats = MoveStats.Default;
@@ -307,7 +311,7 @@ namespace TerraBot.Core
                 if (rq.Goal.Done(n.Spot)) { goal = n; break; }
                 // Best partial result: closest to the goal, with a little weight on what it took to get there.
                 float score = n.H + n.G * 0.3f / greed;
-                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot)) { best = n; bestScore = score; }
+                if (score < bestScore && Far(n.Spot) && !Stale(n.Spot) && (Tune.Dive <= 0f || !rq.StayDry || !HeadUnder(n.Spot))) { best = n; bestScore = score; }
                 expanded++;
                 // The goal is far off and this already leads well towards it: walk that and look further on the way.
                 if (expanded >= 3000 && expanded % 200 == 0 && start.H - best.H > 600f && Math.Abs(best.Spot.X - rq.Start.X) + Math.Abs(best.Spot.Y - rq.Start.Y) > 45) break;
@@ -559,13 +563,14 @@ namespace TerraBot.Core
 
         void Add(Node from, Spot to, Move kind, float cost, Point? place = null, int hold = 0)
         {
-            if (HeadUnder(to)) cost = cost * 3f + 14f;   // slow, and air runs out: bridge over instead
+            bool deep = HeadUnder(to); float real = deep ? cost * 1.6f + 4f : cost;   // half of it is digging, and that goes as fast down there
+            if (deep) cost = cost * 3f + 14f;   // slow, and air runs out: bridge over instead
             else if (InWater(to)) cost *= WaterFactor;
             // Don't hop into a pit without the blocks to climb out again.
             int depth = to.Y - from.Spot.Y;
             if (depth > 6 && kind is Move.Fall or Move.Drop or Move.Jump && depth > 6 && from.Blocks < depth) cost += 250f;
-            int under = HeadUnder(to) ? from.Under + (int)cost : 0;
-            if (under > MaxUnderwater && under > rq.AirUsed + 200) return;
+            int under = deep ? from.Under + (int)(Tune.Dive > 0f ? real : cost) : 0;
+            if (under > (Tune.Dive > 0f ? (int)Tune.Dive : MaxUnderwater) && under > rq.AirUsed + 200) return;
             if (rq.Penalties.TryGetValue((from.Spot, to), out float extra)) cost += extra;
             if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
             // A spider nest: webs to get stuck in and what lives there. Only when there is no way around.
@@ -591,7 +596,7 @@ namespace TerraBot.Core
             n.Run = kind == Move.Walk && digs.Count == 0 ? (Math.Sign(from.Run) == dir ? from.Run + dir : dir) : 0;
             n.Step = new PathStep
             {
-                Kind = kind, From = from.Spot, To = to, Cost = cost, Place = place, JumpHold = hold,
+                Kind = kind, From = from.Spot, To = to, Cost = cost, Time = Tune.Dive > 0f ? real : cost, Place = place, JumpHold = hold,
                 Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
             };
             open.Enqueue(n, g + n.H * greed);

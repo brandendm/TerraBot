@@ -46,6 +46,10 @@ namespace TerraBot.Core
         public static float Hurry = 1f;
         /// <summary>The hook: a throw has to save this many ticks. 0 leaves it in the bag.</summary>
         public static float Hook = 25f;
+        /// <summary>Longest dive it plans, in ticks of real time. A full breath lasts 1400.</summary>
+        public static float Dive = 1050f;
+        /// <summary>Bombs and a rope straight down to hell.</summary>
+        public static float Shaft = 1f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
         public static float Gems = 24f;
         /// <summary>Which way to go down in the caves: 1 keeps to the side the jungle is on (test only, it is told which), 0 the old way.</summary>

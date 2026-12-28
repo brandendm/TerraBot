@@ -115,3 +115,9 @@ Branden's idea. Anything that shoots a hook counts (Grappling Hook, gem hooks, W
 Did not work at first: walking on while the hook flies (the forecast is off), letting the walking code run during a swing (it dropped the swing and left the bot hanging), counting a landing as missed because the path had already moved on. Not used in hell, where a swing that ends a bit off means lava.
 
 Open: 6 deaths in those last 3 games. The ones looked at were not during a swing, but that is too few games to rule it out.
+
+### Bomb shaft and water (0.21.0, `Shaft`, `Dive`)
+
+**Shaft.** Record runs stay in the air above their dynamite (Flying Carpet) and drop behind the blasts. The bot hangs on a rope instead and makes it longer as it goes. Tried alone, with 150 bombs and rope given: about 480 to 610 rows in 153 to 181 s when it got to the end of its bombs, about 3 to 4 rows a bomb. Went wrong on the way: aiming while moving (bombs on ledges), climbing away from bombs with a long fuse, a ledge the bombs drop past, being knocked off next to its own bombs (3 deaths in the trials; it now hangs higher and shoots what comes close). Not yet seen in a whole game: the first ones had no money left for rope, which is fixed but untested.
+
+**Water.** Reported by Branden: dig down, up for air, dig down again. The planner makes water three times as dear to avoid it, and the breath clock read that price as time. Now paths carry the real time as well, dives up to 1050 ticks are planned, and half a path may not end under water. The test worlds have too little water to show a difference (0 or 1 calls for air per game before and after).

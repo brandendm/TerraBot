@@ -157,12 +157,13 @@ namespace TerraBot.Core
                 p.SetTalkNPC(seller.whoAmI);
                 long arrow = Price(p, seller, ItemID.WoodenArrow), drink = Price(p, seller, ItemID.LesserHealingPotion);
                 int arrows = 0, drinks = 0;
-                for (int i = 0; i < 50 && Purse(p) < Drinks + 3500; i++)
+                for (int i = 0; i < 50 && Purse(p) < Drinks + 3500 + (Tune.Shaft > 0f ? 9000 : 0); i++)
                     if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
                 void Buy(int type, long price, int upTo, Func<int> have, ref int count, int lot)
                 {
                     while (price > 0 && have() < upTo && p.BuyItem(price * lot)) { p.GetItem(p.whoAmI, new Item(type, lot), GetItemSettings.NPCEntityToPlayerInventorySettings); count += lot; }
                 }
+                int ropes = 0; if (Tune.Shaft > 0f && Shaft.Bombs(p) >= 20 && WorldNotes.Bridge == null) { Buy(ItemID.Rope, Price(p, seller, ItemID.Rope), Math.Min(Main.UnderworldLayer - Main.spawnTileY, Shaft.Bombs(p) * 6 + 60), () => Shaft.Ropes(p), ref ropes, 10); BotLog.Write($"bought {ropes} rope", true); }
                 Buy(ItemID.LesserHealingPotion, drink, 8, () => Pack.Count(p, i => i.healLife > 0 && i.potion), ref drinks, 1);
                 Buy(ItemID.WoodenArrow, arrow, 700, () => Pack.Count(p, i => i.ammo == AmmoID.Arrow), ref arrows, 50);
                 Buy(ItemID.LesserHealingPotion, drink, 20, () => Pack.Count(p, i => i.healLife > 0 && i.potion), ref drinks, 1);
@@ -186,11 +187,20 @@ namespace TerraBot.Core
             p.GetItemExpectedPrice(stick, out _, out long price);
             if (!sells || price <= 0) { p.SetTalkNPC(-1); End("no dynamite for sale"); return; }
             int sold = 0, bought = 0; long before = Purse(p);
-            for (int i = 0; i < 50 && Purse(p) < price * (Sticks - Have(p)); i++)
+            for (int i = 0; i < 50 && Purse(p) < price * (Sticks - Have(p)) + (Tune.Shaft > 0f ? 55000 : 0); i++)
                 if (Spare(p, p.inventory[i], i)) { string n = p.inventory[i].Name; if (p.SellItem(p.inventory[i])) { sold++; BotLog.Write($"sold {n}"); p.inventory[i].TurnToAir(); } }
-            while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+            // The way down first: with 20 sticks the Wall can be fought, and every bomb is three rows not dug by hand. Rope comes from the Merchant.
+            if (Tune.Shaft > 0f && !Main.hardMode && WorldNotes.Bridge == null)
+            {
+                while (Have(p) < 24 && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+                p.GetItemExpectedPrice(new Item(ItemID.Bomb), out _, out long cheap); int more = 0;
+                while (cheap > 0 && Shaft.Bombs(p) < 170 && Purse(p) > 1500 && p.BuyItem(cheap)) { p.GetItem(p.whoAmI, new Item(ItemID.Bomb), GetItemSettings.NPCEntityToPlayerInventorySettings); more++; }
+                BotLog.Write($"bought {more} bombs at {cheap / 100f:0.0} silver for the shaft, {Shaft.Bombs(p)} in the bag", true);
+            }
+            long spare = Tune.Shaft > 0f && Shaft.Bombs(p) >= 20 && Shaft.Ropes(p) < 700 && WorldNotes.Bridge == null ? 1500 : 0;   // for the rope
+            while (Have(p) < Sticks && Purse(p) >= price + spare && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             // A handful of grenades against Bone Serpents, for the price of one stick.
-            if (Tune.Grenades > 0f) { p.GetItemExpectedPrice(new Item(ItemID.Grenade), out _, out long small); while (small > 0 && Pack.Count(p, i => i.type == ItemID.Grenade) < 25 && p.BuyItem(small)) p.GetItem(p.whoAmI, new Item(ItemID.Grenade), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+            if (Tune.Grenades > 0f) { p.GetItemExpectedPrice(new Item(ItemID.Grenade), out _, out long small); while (small > 0 && Pack.Count(p, i => i.type == ItemID.Grenade) < 25 && Purse(p) >= small + spare && p.BuyItem(small)) p.GetItem(p.whoAmI, new Item(ItemID.Grenade), GetItemSettings.NPCEntityToPlayerInventorySettings); }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
             if (Have(p) < HellRun.Sticks && CoinTrips < 3)

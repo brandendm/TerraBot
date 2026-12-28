@@ -134,7 +134,8 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
-        Lodge lodge;
+        Lodge lodge; Shaft shaft;
+        public bool Riding => shaft is { Riding: true };
         Haunt haunt;
         int footing;
         /// <summary>Nothing to land on in this column for a good while.</summary>
@@ -286,7 +287,7 @@ namespace TerraBot.Core
             if (deathsNow > died)
             {
                 died = deathsNow; shopped = false; if (!below) { trail.Close(false); trail.Died(lastAt); if (trail.Deadly(lastAt)) Around(p, lastAt); } else if (ticks - arrivedAt < 60 * 60 && ++shortStays >= 2) { shortStays = 0; trail.Forget("it leads somewhere deadly"); } else if (ticks - arrivedAt >= 60 * 60) shortStays = 0; below = false;
-                if (lastX > 0) graves.Add(lastX);
+                if (lastX > 0) graves.Add(lastX); if (shaft is { Finished: false }) shaft = null;
                 // Long enough already: no walking back for the last bit.
                 if (Building != null && Building.Length >= Enough) { done = Building; Building = null; legs.Forget(); BotLog.Write($"died, but {done.Length} tiles of bridge will do", true); BotLog.Write($"bridge done after {ticks / 3600} min", true); }
             }
@@ -349,6 +350,9 @@ namespace TerraBot.Core
                 return default;
             }
             if (done != null) return Hunt(p, here, stats);
+
+            if (shaft == null && !InHell(p) && here.Y < Main.worldSurface && Building == null && Shaft.Ready(p)) { shaft = new Shaft(); legs.Forget(); }
+            if (shaft is { Finished: false }) { var dive = shaft.Tick(p, stats, legs, column); Doing = shaft.Doing; if (shaft.Finished) { legs.Forget(); if (shaft.Column > 0) column = shaft.Column; } return dive; }
 
             int have = Pack.FillerCount(p);
             // Blocks come from the caves above; there is plenty of lava and little else further down.

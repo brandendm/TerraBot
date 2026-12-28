@@ -395,6 +395,12 @@ namespace TerraBot.Core
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
 
+            // On its rope it hangs still or slides, and the only thing to do about monsters is to shoot them.
+            if (Job is HellRun { Riding: true } diver)
+            {
+                io = diver.Tick(Player, seen, Runner.Synchronous); Doing = diver.Doing; wasInterrupted = false;
+                return io;
+            }
             if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
             Watchdog();
             if (Breakout(ref io)) { wasInterrupted = true; return io; }

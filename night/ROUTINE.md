@@ -20,4 +20,4 @@ Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from t
 
 ## First thing next (added 28 Dec)
 
-Prove on the same worlds, small and medium: `Lodge=0` against `1`, `Planks=0` against `1`, `Cross=0` against `1`, `Hurry=0` against `1`, `Hook=0` against `25` (first of all: compare deaths as well as time). Watch for: houses that fail for want of torches (`Village.Second` is untested), rooms with fewer townspeople alive, the Guide not moving in.
+Prove on the same worlds, small and medium: `Lodge=0` against `1`, `Planks=0` against `1`, `Cross=0` against `1`, `Hurry=0` against `1`, `Shaft=0` against `1`, `Dive=0` against `1050` (count "low on air" in the logs), `Hook=0` against `25` (first of all: compare deaths as well as time). Watch for: houses that fail for want of torches (`Village.Second` is untested), rooms with fewer townspeople alive, the Guide not moving in.
