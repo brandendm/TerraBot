@@ -36,6 +36,8 @@ Times are the median time to beat the Wall.
 - About a third of deaths in hell were with no arrows left. It now keeps stone and wood for more.
 - It paced on one spot for two hours. It now breaks out after eight minutes, with a Magic Mirror or dynamite.
 
+- With no lava under the bridge it built the next one over a spot without lava too. It now looks first.
+
 These went in together, so there is no separate number for each.
 
 ## Other things that worked
@@ -56,9 +58,20 @@ These went in together, so there is no separate number for each.
 | A bridge floor of platforms | Worse: 26.5 minutes to the doll instead of 21.5, and nearly twice the deaths |
 | Building the bridge instead of waiting for the Demolitionist | No gain, 90 won against 90 |
 | Battle Potions for more monsters | About 22 minutes to the doll against 25, not worth fetching the ingredients |
+| Leaving the caves even sooner (120 life, 4 defense) | 9 minutes less in the caves, but then a longer wait for the Demolitionist. No clear gain |
+| Going further for pots, for the first 50 silver | No gain, the silver doesn't come any sooner |
 | Other rhythms of walking up and down while hunting | All the same |
 
-## Being tested now
+## 0.17.0 in the end
 
-- 0.17.0, all of the above together, on 200 worlds it has never seen.
-- Leaving the caves even sooner. That saves about 9 minutes there, but the bot then has to wait longer for the Demolitionist to move in. He is the next bottleneck.
+| Set | Won | Typical time | Deaths a game |
+|---|---|---|---|
+| 200 new worlds | 187 (93.5%) | 69 min | 1.5 |
+| The old behavior on the first 100 of those, for comparison | 96 of 100 (0.17.0: 96) | 72 min (0.17.0: 69) | 1.5 (0.17.0: 1.4) |
+| After fixing three bugs from the lost games, 100 other new worlds | 97 of 100 | 61 min | 1.1 |
+
+So it is clearly better at the doll and somewhat faster overall. It is not a leap yet.
+
+## What holds it back now
+
+Townspeople only move in by day. The Merchant wants to see 50 silver first, and the Demolitionist, who sells the dynamite, only comes after him. The first night falls about 11 minutes in, before there is usually that much money, so nobody comes until the second morning: the Merchant around minute 23, the Demolitionist around minute 28. Rushing the caves can't change that. Being tested now: building the bridge in the meantime.
