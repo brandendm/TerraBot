@@ -112,10 +112,26 @@ namespace TerraBot
             p.statLifeMax = 100; p.statLife = 100;
             for (int i = 0; i < p.inventory.Length; i++) p.inventory[i] ??= new Item();
             p.inventory[0].SetDefaults(ItemID.CopperShortsword); p.inventory[1].SetDefaults(ItemID.CopperPickaxe); p.inventory[2].SetDefaults(ItemID.CopperAxe);
+            // For trying one thing on purpose instead of waiting for a chest to have it.
+            int gift = 10; foreach (string g in (Environment.GetEnvironmentVariable("TB_GIVE") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) { var q = g.Split(':'); p.inventory[gift++] = new Item(int.Parse(q[0]), q.Length > 1 ? int.Parse(q[1]) : 1); }
             p.Spawn(PlayerSpawnContext.SpawningIntoWorld);
             BotLog.Open();
             Main.BestiaryUI ??= (Terraria.GameContent.UI.States.UIBestiaryTest)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Terraria.GameContent.UI.States.UIBestiaryTest));
             return p;
+        }
+
+        /// <summary>Where the chests of a fresh world are and what they would fetch, for statistics.</summary>
+        static void Chests()
+        {
+            using var w = new System.IO.StreamWriter(System.IO.Path.Combine(Main.SavePath, "chests.txt"));
+            w.WriteLine($"W {Main.maxTilesX} {Main.maxTilesY} {Main.spawnTileX} {Main.spawnTileY} {(int)Main.worldSurface} {(int)Main.rockLayer} {Main.dungeonX}");
+            foreach (var c in Main.chest)
+            {
+                if (c == null || c.item == null) continue; Tile t = Main.tile[c.x, c.y]; long sale = 0, coins = 0; bool boom = false; var names = new List<string>();
+                foreach (var i in c.item) { if (i == null || i.IsAir) continue; names.Add(i.Name.Replace(' ', '_') + "x" + i.stack); if (i.IsACoin) coins += i.value / 5 * i.stack; else sale += i.value / 5 * i.stack; boom |= i.type is ItemID.Bomb or ItemID.Dynamite or ItemID.Grenade; }
+                w.WriteLine($"C {t.TileType} {t.TileFrameX / 36} {t.WallType} {c.x} {c.y} {Grid.SurfaceY(c.x)} {(Chest.IsLocked(c.x, c.y) ? 1 : 0)} {sale} {coins} {(boom ? 1 : 0)} {string.Join(",", names)}");
+            }
+            Console.WriteLine("RESULT chests done");
         }
 
         /// <summary>
@@ -228,6 +244,7 @@ namespace TerraBot
 
         static void Run(string[] a)
         {
+            if (a[0] == "chests") { Chests(); return; }
             Runner.Clock = new();
             if (a[0] == "arena") { Settings(); Arena(a); return; }
             if (a[0] == "multi") { Multi(a); return; }

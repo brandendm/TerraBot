@@ -263,7 +263,7 @@ namespace TerraBot.Core
             int pick = Pack.BestPick(p);
             var rq = new PathRequest
             {
-                Start = from, Goal = Goal, Stats = Stats,
+                Start = from, Goal = Goal, Stats = Stats, SafeFall = Stash.SafeFall(p),
                 Pick = pick < 0 ? 0 : p.inventory[pick].pick,
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p),

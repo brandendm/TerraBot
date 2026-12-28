@@ -106,11 +106,19 @@ namespace TerraBot.Core
         /// <summary>
         /// Falling too far: stick a block to the wall just below and land on that before the drop gets deadly.
         /// </summary>
+        bool springing;
         bool Parachute(ref Inputs io)
         {
             Player p = Player;
             if (p.velocity.Y < Tune.FallV || p.wet || p.noFallDmg) return false;
             int fallen = (int)(p.position.Y / 16f) - p.fallStart, safe = 24 + p.extraFall;
+            if (Tune.Hurry > 0f && Stash.Spring(p))
+            {
+                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = 99;
+                for (int k = 1; k <= 6 && near == 99; k++) for (int x = a; x <= z; x++) if (Grid.Support(x, foot + k) || Grid.BadLiquid(x, foot + k)) near = k; else if (Grid.Wet(x, foot + k)) return false;
+                if (near == 99 || fallen + near < safe) return false;
+                io.Jump = p.releaseJump; springing = true; return true;
+            }
             if (fallen < Tune.FallD) return false;
             int feet = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f);
             for (int k = 1; k <= Math.Max(4, safe - fallen); k++)
@@ -375,7 +383,7 @@ namespace TerraBot.Core
             var io = new Inputs();
             if (Main.GameUpdateCount % 20 == 0) { Gear.PutOnArmor(Player); Stash.DropStones(Player); }
             if (Main.GameUpdateCount % 180 == 0 && Wall == null && Bridge == null && Fighter.NearestDistance > 200f) Stash.NeedRoom(Player);
-            Stash.Drink(Player, Fighter);
+            Stash.Drink(Player, Fighter); Stash.Hurry(Player, this);
             if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > (Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow) == 0 ? 200f : 400f) && Wall == null) Gear = Gear.ForArrows(Player);
             Fighter.Look4Threats(Player);
 
@@ -448,6 +456,10 @@ namespace TerraBot.Core
             Player.controlRight = io.Dir > 0;
             Player.controlUp = io.Up;
             Player.controlDown = io.Down;
+            // A bottled jump is kept for landing: everything else that plans a jump counts on one press being one jump.
+            if (io.Jump && !springing && Tune.Hurry > 0f && Player.velocity.Y != 0f && Player.jump == 0 && Player.releaseJump && !Player.wet && Stash.Spring(Player)) io.Jump = false;
+            if (springing && Player.releaseJump && io.Jump) BotLog.Write($"soft landing after {(int)(Player.position.Y / 16f) - Player.fallStart} tiles");
+            springing = false;
             Player.controlJump = io.Jump;
             Player.controlUseItem = io.Use;
             Player.controlUseTile = io.Interact;

@@ -1,6 +1,7 @@
 using System;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace TerraBot.Core
 {
@@ -12,6 +13,10 @@ namespace TerraBot.Core
         {
             ItemID.HermesBoots or ItemID.FlurryBoots or ItemID.SailfishBoots or ItemID.SandBoots => 100,
             ItemID.BandofRegeneration => 90,
+            // A second jump. The planner never counts on it for getting up, only for landing softly.
+            ItemID.SandstorminaBottle when Tune.Hurry > 0f => 72,
+            ItemID.BlizzardinaBottle when Tune.Hurry > 0f => 71,
+            ItemID.CloudinaBottle when Tune.Hurry > 0f => 70,
             ItemID.LuckyHorseshoe => 80,
             ItemID.CobaltShield => 85,
             ItemID.Shackle => 40,
@@ -47,6 +52,22 @@ namespace TerraBot.Core
         }
 
         static uint nextBuff;
+
+        /// <summary>Another jump left in the air, from a bottle.</summary>
+        public static bool Spring(Player p) => p.GetJumpState(ExtraJump.CloudInABottle).Available || p.GetJumpState(ExtraJump.BlizzardInABottle).Available || p.GetJumpState(ExtraJump.SandstormInABottle).Available;
+        /// <summary>How deep it may drop: with something to land on softly there is no need to go down in steps.</summary>
+        public static int SafeFall(Player p) => Tune.Hurry <= 0f ? 22 : p.noFallDmg ? 100 : Bottled(p) ? 80 : 22;
+        static bool Bottled(Player p) => p.GetJumpState(ExtraJump.CloudInABottle).Enabled || p.GetJumpState(ExtraJump.BlizzardInABottle).Enabled || p.GetJumpState(ExtraJump.SandstormInABottle).Enabled;
+
+        /// <summary>Whatever makes it faster at what it is doing, the moment it does it.</summary>
+        public static void Hurry(Player p, BotPlayer bot)
+        {
+            if (Tune.Hurry <= 0f || p.dead || Main.GameUpdateCount % 30 != 0) return;
+            bool digs = p.itemAnimation > 0 && p.HeldItem.pick > 0, builds = bot.Job is Village || bot.Bridge is { Finished: false };
+            if (Math.Abs(p.velocity.X) > 2f) Sip(p, BuffID.Swiftness);
+            if (digs) Sip(p, BuffID.Mining);
+            if (builds) Sip(p, BuffID.Builder);
+        }
 
         public static void Drink(Player p, Fighter f)
         {

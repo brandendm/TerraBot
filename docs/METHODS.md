@@ -90,3 +90,13 @@ Branden pointed out two things from record runs: dynamite straight down to hell,
 | Dynamite shaft, surface to hell in about 2.5 min | Not yet | Needs the money first |
 
 These are small checks, not a 100-game proof. The nightly run should compare `Lodge` 0/1 and `Planks` 0/1 on the same worlds.
+
+### Using what it finds for speed (0.19.0, `Hurry`)
+
+Branden's point: the runner uses every potion and movement item the moment it helps. The bot now drinks Swiftness when running, Mining when digging and Builder when building. It wears a Cloud, Blizzard or Sandstorm in a Bottle (it used to sell them) and saves the extra jump for landings, so it can drop up to 80 tiles instead of 22. Tried with gifted items on two worlds: drops of up to 74 tiles, no fall deaths. Not measured over many games.
+
+Not done: double jumps to cross gaps, grappling hooks, Flying Carpet, Featherfall and Gravitation potions.
+
+### Where chests are (20 fresh small worlds)
+
+Per area the underground jungle has about twice the chests of the caves near spawn, worth 2 to 3 times the gold. Only telling the bot to head for the jungle side (`Jungle=1`) did not get it more chests: it needs a trip that goes from chest to chest.

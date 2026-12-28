@@ -61,7 +61,7 @@ namespace TerraBot.Core
         int ticks, targetTicks, leg, looked = -999, chestWait;
         int dir;
         bool down;
-        int crossX, deaths, paceTicks, paceLo, paceHi;
+        int jungleTrips, crossX, deaths, paceTicks, paceLo, paceHi;
 
         static int Depth => (int)Math.Min(Main.rockLayer + 60, Main.UnderworldLayer - 200);
 
@@ -166,7 +166,7 @@ namespace TerraBot.Core
             if (!down)
             {
                 Doing = "heading down to the caves";
-                if (here.Y > Main.rockLayer + 20) { down = true; dir = here.X < Main.maxTilesX / 2 ? 1 : -1; }
+                if (here.Y > Main.rockLayer + 20) { down = true; dir = here.X < Main.maxTilesX / 2 ? 1 : -1; if (Tune.Jungle > 0f && jungleTrips++ < 2) dir = Main.dungeonX > Main.maxTilesX / 2 ? -1 : 1; }
                 else if (legs.Want is not SpotGoal sg || legs.Finished) legs.Begin(new SpotGoal(here.X, (int)Main.rockLayer + 30, 6));
                 else if (Deathbed.Times(new Point(sg.Target.X, here.Y + 10)) >= 2 || Deathbed.Times(new Point(sg.Target.X, here.Y + 40)) >= 2)
                 {

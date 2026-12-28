@@ -547,6 +547,7 @@ namespace TerraBot.Core
             int dry = (waterRow < 0 ? land : waterRow) - y;
             ticks = (float)Math.Sqrt(Math.Max(0, dry) * 16f * 2f / 0.4f);
             if (dry > 8) ticks = 25f + (dry - 8) * 1.6f;
+            if (dry > 22) ticks += 40f;   // the hop at the end
             if (waterRow >= 0) ticks += (land - waterRow) * 6.4f + (land - waterRow > 4 ? 150f : 0f);
             if (waterRow >= 0 && land - waterRow > 9) return false;   // too deep to get back out in one breath
             return true;

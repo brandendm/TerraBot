@@ -42,6 +42,10 @@ namespace TerraBot.Core
         public static float Lodge = 1f;
         /// <summary>Houses with roof and inner walls of platforms: half a wood each, and hardly any dirt to dig. The ends stay solid, zombies walk through platforms.</summary>
         public static float Planks = 1f;
+        /// <summary>Speed potions the moment they help, bottled jumps worn, and long drops ended with one.</summary>
+        public static float Hurry = 1f;
+        /// <summary>Which way to go down in the caves: 1 keeps to the side the jungle is on (test only, it is told which), 0 the old way.</summary>
+        public static float Jungle = 0f;
         /// <summary>Finishes a crossing in the caves, even where the way leads up.</summary>
         public static float Cross = 1f;
         /// <summary>How far out of its way it goes for a pot until it has the 50 silver the Merchant wants to see.</summary>
