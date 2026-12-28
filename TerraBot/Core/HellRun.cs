@@ -99,18 +99,20 @@ namespace TerraBot.Core
 
         readonly Trail trail = new(); bool below; int arrivedAt, shortStays;
         readonly System.Collections.Generic.List<int> graves = new();
-        int search, areas, died, lastX;
+        int search, areas, died, lastX, trek;
         /// <summary>While there is no bridge yet: dying again and again in one place, or finding no place at all, means somewhere else.</summary>
         void Restless(Player p, Spot here)
         {
             if (done != null || Building != null) { search = 0; return; }
-            if (InHell(p) && !p.dead) search++;
+            // On the way there doesn't count, or it turns around every time before it gets anywhere.
+            if (InHell(p) && !p.dead && (Math.Abs(here.X - column) < 130 || ++trek % 5 == 0)) search++;
             bool cursed = false;
             foreach (int g in graves) { int n = 0; foreach (int o in graves) if (Math.Abs(o - g) < 90) n++; if (n >= 3) { cursed = true; bad.Add(new Point(g - 60, g + 60)); graves.RemoveAll(o => Math.Abs(o - g) < 90); break; } }
             if (!cursed && search < 60 * 75) return;
             search = 0;
             int mid = Main.maxTilesX / 2, half = Main.maxTilesX / 2 - 480;
             // Far side, near side, and further out each time.
+            if (areas >= 6) { areas = 0; bad.Clear(); }
             int far = Math.Min(half, 350 + 220 * (areas / 2));
             trail.Forget("off to another place");
             column = mid + (areas++ % 2 == 0 == here.X < mid ? far : -far);
@@ -222,6 +224,7 @@ namespace TerraBot.Core
             Stash.BlocksKept = BlocksWanted;
             legs.Stats = stats; legs.Synchronous = sync; legs.AvoidNights = true;
             Spot here = Runner.Where(p);
+            if (ticks % 18000 == 1) BotLog.Write($"supplies: {Pack.Count(p, i => i.ammo == AmmoID.Arrow)} arrows, {Gear.Wood(p)} wood, {Pack.Count(p, i => i.type == ItemID.StoneBlock)} stone, {Pack.Count(p, i => i.healLife > 0 && i.potion)} potions, {Pack.FillerCount(p)} blocks");
             if (ticks % 120 == 0) { Stash.WearAccessories(p); Stash.MakeRoom(p); }
             BankGoal.Lowest = areas < 2 ? 42 : 15;   // no such place around: then higher up will have to do
             if (column < 0 && done == null && Building == null && WorldNotes.OldBridge() is { Length: > 30 } old)
@@ -392,8 +395,8 @@ namespace TerraBot.Core
         {
             Doing = "going back to the bridge";
             // Woke up at home without arrows, or anything to make them from: a few trees first. Unarmed, the way down is hopeless.
-            if (wood == null && !InHell(p) && here.Y < Main.worldSurface && Main.dayTime && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && Gear.Wood(p) < 16 && woodTrips < 5)
-            { woodTrips++; woodTicks = 0; wood = Gear.ForWood(45); BotLog.Write("out of arrows, chopping some wood first", true); }
+            if (wood == null && !InHell(p) && here.Y < Main.worldSurface && Main.dayTime && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && (Gear.Wood(p) < 16 || Tune.Quiver > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) < 3) && woodTrips < 5)
+            { woodTrips++; woodTicks = 0; wood = Tune.Quiver > 0f ? Gear.ForQuiver(45) : Gear.ForWood(45); BotLog.Write("out of arrows, chopping some wood first", true); }
             if (wood != null)
             {
                 if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }

@@ -75,6 +75,8 @@ namespace TerraBot.Core
         /// <summary>Only the arrows are missing, and the pack has what they take.</summary>
         /// <summary>Just chop until there is this much wood.</summary>
         public static Gear ForWood(int amount) => new() { wanted = amount, woodOnly = true };
+        /// <summary>Wood, stone, and then arrows from it.</summary>
+        public static Gear ForQuiver(int amount) => new() { wanted = amount };
         int wanted = WoodWanted; bool woodOnly;
 
         public static Gear ForArrows(Player p)

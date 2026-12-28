@@ -131,7 +131,8 @@ namespace TerraBot.Core
         static bool Livable(int room)
         {
             int x = Site.X + room * Step + 4, y = Site.Y - 2;
-            return WorldGen.StartRoomCheck(x, y) && WorldGen.RoomNeeds(NPCID.Guide);
+            // A hole in the wall between two of them makes one big room, and only one moves into that.
+            return WorldGen.StartRoomCheck(x, y) && WorldGen.RoomNeeds(NPCID.Guide) && WorldGen.roomX2 - WorldGen.roomX1 < Step + 4;
         }
         /// <summary>Townspeople with a room of their own.</summary>
         public static int Settled() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.townNPC && !q.homeless && q.type != NPCID.OldMan && q.type != NPCID.TravellingMerchant) n++; return n; }

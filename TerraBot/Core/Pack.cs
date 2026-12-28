@@ -23,8 +23,15 @@ namespace TerraBot.Core
         {
             int n = 0;
             for (int i = 0; i < 50; i++) if (IsFiller(p.inventory[i])) n += p.inventory[i].stack;
-            return n;
+            return n - Kept(p);
         }
+
+        /// <summary>
+        /// On the way through hell a bit of stone is not for building. One piece and one wood make 25 arrows, down there is no other stone,
+        /// and every third death in hell was with an empty quiver.
+        /// </summary>
+        static int Kept(Player p) => Tune.Quiver > 0f && p.whoAmI == Main.myPlayer && p.GetModPlayer<BotPlayer>().Job is HellRun ? System.Math.Min((int)Tune.Quiver, Count(p, ArrowStone)) : 0;
+        static bool ArrowStone(Item i) => i.type is ItemID.StoneBlock or ItemID.EbonstoneBlock or ItemID.CrimstoneBlock;
 
         public static int BestPick(Player p)
         {
@@ -40,9 +47,9 @@ namespace TerraBot.Core
 
         public static int FillerSlot(Player p)
         {
-            int best = -1;
+            int best = -1, kept = Kept(p); bool spare = kept == 0 || Count(p, ArrowStone) > kept;
             for (int i = 0; i < 50; i++)
-                if (IsFiller(p.inventory[i]) && (best < 0 || (i < 10 && best >= 10))) best = i;
+                if (IsFiller(p.inventory[i]) && (spare || !ArrowStone(p.inventory[i])) && (best < 0 || (i < 10 && best >= 10))) best = i;
             return best;
         }
 
