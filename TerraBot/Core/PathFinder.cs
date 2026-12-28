@@ -570,7 +570,7 @@ namespace TerraBot.Core
             if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Main.LocalPlayer.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Main.LocalPlayer);
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
             if (rq.Danger.Count > 0)
-                foreach (var d in rq.Danger) { int n = Math.Min(d.Times, 8) - 1; if (Math.Abs(d.At.X - to.X) < 7 + 4 * (n - 1) && Math.Abs(d.At.Y - to.Y) < 9 + 2 * (n - 1)) { cost += 45f * n; break; } }
+                foreach (var d in rq.Danger) { int often = Math.Min(d.Times, 8) - 1; if (Math.Abs(d.At.X - to.X) < 7 + 4 * (often - 1) && Math.Abs(d.At.Y - to.Y) < 9 + 2 * (often - 1)) { cost += 45f * often; break; } }
             float g = from.G + cost;
             if (nodes.TryGetValue(to, out Node n))
             {
