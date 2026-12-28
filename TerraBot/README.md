@@ -29,9 +29,13 @@ Goal: speedrun Terraria (Moon Lord, Normal, random worlds) using only the inputs
 Sitting out nights in a shelter (`Shelter.SitOutNights`): fewer coast runs finished than pushing on.
 
 ## Known problems
-- Still drowns now and then in flooded caves
-- Slow: 13 to 20 minutes of looting before it is ready to fight
-- Life crystals are luck: some runs finish at 100 life
+- Waiting for a Voodoo Demon is luck: typically 14 minutes, now and then over an hour
+- The Demolitionist sometimes moves in late, and without him there is no dynamite
+- Lava, hot floors and Hellbats are most of the deaths in hell, Wall Creepers and the underground desert most of those in the caves
+- Gearing up in the caves is the longest part, close to 40 minutes
+
+## Where it is
+It beats the Wall of Flesh in 68 of 72 whole games on random small worlds, typically after about 75 minutes. See the main README.
 
 ## Next
-The Wall of Flesh, then fewer deaths and less time. Class for the first full clear: ranger.
+Fewer deaths and less time up to the Wall, then Hardmode. Class for the first full clear: ranger.
