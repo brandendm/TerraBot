@@ -259,6 +259,7 @@ namespace TerraBot.Core
                 Building.Resume(); legs.Forget();
                 BotLog.Write($"back on the bridge at {Building.Length} tiles, carrying on", true);
             }
+            if (Building != null && Early(p, here, stats, sync, out Inputs early)) return early;
             if (Building != null)
             {
                 var io = Building.Tick(p, stats, sync);
@@ -344,7 +345,44 @@ namespace TerraBot.Core
             return default;
         }
 
-        static bool OnDeck(Bosses.WallBridge b, Spot here) =>
+/// <summary>
+        /// One in two games a Voodoo Demon turns up while the bridge is still being built. With its doll in the bag there is nothing left to
+        /// hunt for later: back onto the finished deck, shoot it there, pick up the doll, and carry on building.
+        /// </summary>
+        bool Early(Player p, Spot here, in MoveStats stats, bool sync, out Inputs io)
+        {
+            io = default;
+            bool busy = earlyBusy; earlyBusy = false;
+            if (Tune.Early <= 0f || p.dead || Building.Length < 40 || Building.Finished || Main.wofNPCIndex >= 0 || HasDoll(p) || !OnDeck(Building, here) && !busy) { if (busy) { fetch = null; Building.Resume(); legs.Forget(); if (HasDoll(p)) BotLog.Write("got the Guide Voodoo Doll", true); } return false; }
+            int item = Doll(p), lo = Math.Min(Building.From, Building.To), hi = Math.Max(Building.From, Building.To);
+            if (item >= 0 && earlyFetch < 60 * 40)
+            {
+                int ix = (int)(Main.item[item].Center.X / 16f), iy = (int)(Main.item[item].Center.Y / 16f);
+                if (ix > lo && ix < hi && iy <= Building.DeckAt(ix) + 1 && !Main.item[item].lavaWet)
+                {
+                    earlyFetch++; earlyBusy = true; Doing = "fetching the doll";
+                    if (fetch == null) { fetch = new PickUp(); BotLog.Write("a doll dropped while building, going for it", true); }
+                    io = fetch.Tick(p, stats, sync); if (fetch.Finished) fetch = null; return true;
+                }
+            }
+            NPC it = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon && Math.Abs(n.Center.X - p.Center.X) < 1700f && Math.Abs(n.Center.Y - p.Center.Y) < 900f) { it = n; break; }
+            if (it == null) { earlyWho = -1; if (busy) { fetch = null; Building.Resume(); legs.Forget(); } return false; }
+            if (it.whoAmI != earlyWho) { earlyWho = it.whoAmI; earlyTicks = 0; BotLog.Write("a Voodoo Demon while building: back onto the deck for it", true); }
+            // Below the deck, or behind something: not worth more than this.
+            bool seen = Collision.CanHitLine(p.position, p.width, p.height, it.position, it.width, it.height);
+            earlyTicks += seen ? 1 : 2;
+            if (earlyTicks > 60 * Tune.Early) { if (busy) { Building.Resume(); legs.Forget(); } return false; }
+            earlyBusy = true; Doing = "hunting, one came by while building";
+            p.GetModPlayer<BotPlayer>().Fighter.LongShots = true; p.GetModPlayer<Bosses.DollAim>().Patrol(this);
+            int way = Building.To > Building.From ? 1 : -1, post = Math.Clamp(Building.To - way * 24, lo + 8, hi - 8);
+            // Comes in low over the lava: further back, so that it is over the deck by the time it is in range.
+            float off = it.Center.X - p.Center.X; if (seen && Math.Abs(off) < 150f) post = Math.Clamp(here.X - Math.Sign(off) * 8, lo + 8, hi - 14);
+            io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(post), stats.Slow); io.Jump = Hop(p, here, io.Dir);
+            return true;
+        }
+        bool earlyBusy; int earlyFetch, earlyWho = -1, earlyTicks;
+
+                static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
         Market shop; bool shopped; int shopTicks;

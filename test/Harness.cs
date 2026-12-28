@@ -482,6 +482,7 @@ namespace TerraBot
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 1900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
                 if (a[0] is "from" or "all" or "hell") Census(p, t);
+                if (a.Contains("bdrill")) Drill.Build(p, bp, t);
                 if (a.FirstOrDefault(q => q.StartsWith("drill")) is string dr) { Drill.Rep = dr.Length > 5 ? int.Parse(dr[5..]) : 0; Drill.Tick(p, bp, t); }
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
                 if (Environment.GetEnvironmentVariable("TB_HOT") != null && t % 1800 == 300 && p.velocity.Y == 0f && !p.dead) { var hs = Runner.Where(p); for (int hx = hs.X - 9; hx < hs.X + 10; hx++) if (Grid.Solid(hx, hs.Y + 1)) Main.tile[hx, hs.Y + 1].ResetToType(TileID.Hellstone); BotLog.Write($"test: hot floor at {hs}, life {p.statLife}"); hotAt = t; }

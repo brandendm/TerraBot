@@ -507,7 +507,7 @@ namespace TerraBot.Core.Bosses
             if(p.whoAmI!=Main.myPlayer || p.dead || p.itemAnimation>0 || p.reuseDelay>0)return true;
             var bot=p.GetModPlayer<BotPlayer>();
             if(bot.Mode!=BotMode.Running || bot.Bridge==null || bot.Gear!=null ||
-                bot.Doing=="catching a fall" || p.controlUseItem && (p.HeldItem.createTile>=TileID.Dirt || p.HeldItem.pick>0))return true;
+                bot.Doing=="catching a fall" || bot.Doing.StartsWith("hunting") || p.controlUseItem && (p.HeldItem.createTile>=TileID.Dirt || p.HeldItem.pick>0))return true;
             NPC target=null;
             float best=float.MaxValue;
             foreach(var n in Main.ActiveNPCs)

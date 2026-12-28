@@ -1,145 +1,101 @@
-# hunts: goes to the demon
-v0-303-0|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-0|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-0|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-0|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-0|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-0|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-1|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-1|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-1|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-1|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-1|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-1|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-2|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-2|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-2|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-2|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-2|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-2|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-3|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-3|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-3|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-3|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-3|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-3|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-4|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-4|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-4|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-4|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-4|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-4|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-5|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-5|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-5|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-5|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-5|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-5|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-6|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-6|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-6|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-6|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-6|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-6|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-7|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-7|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-7|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-7|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-7|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-7|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-8|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-8|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-8|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-8|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-8|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-8|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-9|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-9|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-9|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-9|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-9|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-9|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-10|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-10|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-10|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-10|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-10|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-10|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-11|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-11|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-11|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-11|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-11|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-11|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-12|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-12|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-12|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-12|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-12|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-12|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-13|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-13|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-13|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-13|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-13|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-13|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-14|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-14|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-14|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-14|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-14|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-14|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-15|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-15|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-15|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-15|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-15|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-15|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-16|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-16|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-16|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-16|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-16|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-16|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-17|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-17|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-17|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-17|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-17|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-17|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-18|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-18|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-18|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-18|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-18|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-18|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-19|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-19|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-19|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-19|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-19|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-19|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-20|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-20|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-20|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-20|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-20|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-20|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-21|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-21|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-21|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-21|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-21|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-21|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-22|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-22|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-22|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-22|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-22|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-22|613-bridge|from 60 613-bridge hunt grenades|900||
-v0-303-23|303-bridge|from 60 303-bridge hunt grenades|900|Seek=0|
-v1-303-23|303-bridge|from 60 303-bridge hunt grenades|900||
-v0-612-23|612-bridge|from 60 612-bridge hunt grenades|900|Seek=0|
-v1-612-23|612-bridge|from 60 612-bridge hunt grenades|900||
-v0-613-23|613-bridge|from 60 613-bridge hunt grenades|900|Seek=0|
-v1-613-23|613-bridge|from 60 613-bridge hunt grenades|900||
+# whole games: also takes the demon that turns up while building
+d2-21001|21001|all 150|1900||
+d2-21002|21002|all 150|1900||
+d2-21003|21003|all 150|1900||
+d2-21004|21004|all 150|1900||
+d2-21005|21005|all 150|1900||
+d2-21006|21006|all 150|1900||
+d2-21007|21007|all 150|1900||
+d2-21008|21008|all 150|1900||
+d2-21009|21009|all 150|1900||
+d2-21010|21010|all 150|1900||
+d2-21011|21011|all 150|1900||
+d2-21012|21012|all 150|1900||
+d2-21013|21013|all 150|1900||
+d2-21014|21014|all 150|1900||
+d2-21015|21015|all 150|1900||
+d2-21016|21016|all 150|1900||
+d2-21017|21017|all 150|1900||
+d2-21018|21018|all 150|1900||
+d2-21019|21019|all 150|1900||
+d2-21020|21020|all 150|1900||
+d2-21021|21021|all 150|1900||
+d2-21022|21022|all 150|1900||
+d2-21023|21023|all 150|1900||
+d2-21024|21024|all 150|1900||
+d2-21025|21025|all 150|1900||
+d2-21026|21026|all 150|1900||
+d2-21027|21027|all 150|1900||
+d2-21028|21028|all 150|1900||
+d2-21029|21029|all 150|1900||
+d2-21030|21030|all 150|1900||
+d2-21031|21031|all 150|1900||
+d2-21032|21032|all 150|1900||
+d2-21033|21033|all 150|1900||
+d2-21034|21034|all 150|1900||
+d2-21035|21035|all 150|1900||
+d2-21036|21036|all 150|1900||
+d2-21037|21037|all 150|1900||
+d2-21038|21038|all 150|1900||
+d2-21039|21039|all 150|1900||
+d2-21040|21040|all 150|1900||
+d2-21041|21041|all 150|1900||
+d2-21042|21042|all 150|1900||
+d2-21043|21043|all 150|1900||
+d2-21044|21044|all 150|1900||
+d2-21045|21045|all 150|1900||
+d2-21046|21046|all 150|1900||
+d2-21047|21047|all 150|1900||
+d2-21048|21048|all 150|1900||
+d2-21049|21049|all 150|1900||
+d2-21050|21050|all 150|1900||
+d2-21051|21051|all 150|1900||
+d2-21052|21052|all 150|1900||
+d2-21053|21053|all 150|1900||
+d2-21054|21054|all 150|1900||
+d2-21055|21055|all 150|1900||
+d2-21056|21056|all 150|1900||
+d2-21057|21057|all 150|1900||
+d2-21058|21058|all 150|1900||
+d2-21059|21059|all 150|1900||
+d2-21060|21060|all 150|1900||
+d2-21061|21061|all 150|1900||
+d2-21062|21062|all 150|1900||
+d2-21063|21063|all 150|1900||
+d2-21064|21064|all 150|1900||
+d2-21065|21065|all 150|1900||
+d2-21066|21066|all 150|1900||
+d2-21067|21067|all 150|1900||
+d2-21068|21068|all 150|1900||
+d2-21069|21069|all 150|1900||
+d2-21070|21070|all 150|1900||
+d2-21071|21071|all 150|1900||
+d2-21072|21072|all 150|1900||
+d2-21073|21073|all 150|1900||
+d2-21074|21074|all 150|1900||
+d2-21075|21075|all 150|1900||
+d2-21076|21076|all 150|1900||
+d2-21077|21077|all 150|1900||
+d2-21078|21078|all 150|1900||
+d2-21079|21079|all 150|1900||
+d2-21080|21080|all 150|1900||
+d2-21081|21081|all 150|1900||
+d2-21082|21082|all 150|1900||
+d2-21083|21083|all 150|1900||
+d2-21084|21084|all 150|1900||
+d2-21085|21085|all 150|1900||
+d2-21086|21086|all 150|1900||
+d2-21087|21087|all 150|1900||
+d2-21088|21088|all 150|1900||
+d2-21089|21089|all 150|1900||
+d2-21090|21090|all 150|1900||
+d2-21091|21091|all 150|1900||
+d2-21092|21092|all 150|1900||
+d2-21093|21093|all 150|1900||
+d2-21094|21094|all 150|1900||
+d2-21095|21095|all 150|1900||
+d2-21096|21096|all 150|1900||
+d2-21097|21097|all 150|1900||
+d2-21098|21098|all 150|1900||
+d2-21099|21099|all 150|1900||
+d2-21100|21100|all 150|1900||

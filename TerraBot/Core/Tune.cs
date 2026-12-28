@@ -36,6 +36,8 @@ namespace TerraBot.Core
         public static float Haunt = 0f;
         /// <summary>How far off, in pixels, it walks toward a Voodoo Demon. They are born 1000 to 1300 out, and are let go of when nobody comes near.</summary>
         public static float Seek = 1700f;
+        /// <summary>Seconds it will spend on a Voodoo Demon that turns up while the bridge is being built.</summary>
+        public static float Early = 40f;
         /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
         public static float Clog = 2.5f;
         /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
