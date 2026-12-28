@@ -148,7 +148,7 @@ namespace TerraBot.Core
         /// <summary>Extra cost per step out in the open, for nights on the surface.</summary>
         public float Outside;
         /// <summary>Places it has died at more than once lately. Not forbidden, just expensive.</summary>
-        public List<Point> Danger = new();
+        public List<(Point At, int Times)> Danger = new();
     }
 
     public class PathResult
@@ -570,7 +570,7 @@ namespace TerraBot.Core
             if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Main.LocalPlayer.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Main.LocalPlayer);
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
             if (rq.Danger.Count > 0)
-                foreach (Point d in rq.Danger) if (Math.Abs(d.X - to.X) < 7 && Math.Abs(d.Y - to.Y) < 9) { cost += 45f; break; }
+                foreach (var d in rq.Danger) { int n = Math.Min(d.Times, 8) - 1; if (Math.Abs(d.At.X - to.X) < 7 + 4 * (n - 1) && Math.Abs(d.At.Y - to.Y) < 9 + 2 * (n - 1)) { cost += 45f * n; break; } }
             float g = from.G + cost;
             if (nodes.TryGetValue(to, out Node n))
             {

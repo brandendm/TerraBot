@@ -31,11 +31,16 @@ namespace TerraBot.Core
             return n;
         }
 
-        public static List<Point> Bad()
+        /// <summary>Where it keeps dying, and how often. Twice is a place to be careful; the more often, the wider the berth and the longer it is remembered.</summary>
+        public static List<(Point At, int Times)> Bad()
         {
-            var bad = new List<Point>();
+            var bad = new List<(Point At, int Times)>();
             foreach (var d in all)
-                if (Main.GameUpdateCount - d.When < Memory && Times(d.At) >= 2 && !bad.Exists(b => Near(b, d.At))) bad.Add(d.At);
+            {
+                if (bad.Exists(b => Near(b.At, d.At))) continue;
+                int now = 0, ever = 0; foreach (var o in all) if (Near(o.At, d.At)) { ever++; if (Main.GameUpdateCount - o.When < Memory) now++; }
+                int n = ever >= 3 ? ever : now; if (n >= 2) bad.Add((d.At, n));
+            }
             return bad;
         }
     }
