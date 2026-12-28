@@ -125,7 +125,7 @@ namespace TerraBot.UI
                 return;
             }
 
-            int timed = !off && bot.FullRun ? 20 : 0, goalH = off ? 0 : 66 + timed, menuH = menuOpen ? 198 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
+            int timed = !off && bot.FullRun ? 20 : 0, goalH = off ? 0 : 66 + timed, menuH = menuOpen ? 214 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
             var panel = new Rectangle(x, y, w, h);
             overPanel = panel.Contains(Main.mouseX, Main.mouseY);
             if (overPanel) Main.LocalPlayer.mouseInterface = true;
@@ -186,6 +186,7 @@ namespace TerraBot.UI
                 Button(l, my + 144, 172, "Hell: bridge and guide doll", false, () => Go(Trips.Hell));
                 Button(rr, my + 144, 172, "Everything so far", false, () => Go(Trips.Everything));
                 if (!off) Button(l, my + 168, 350, "Stop the bot (F7)", false, bot.Stop);
+                Text($"TerraBot version {Mod.Version}", l + 2, my + 192, Color.Silver, 0.7f);
             }
             for (int i = 0; i < lines; i++)
             {
