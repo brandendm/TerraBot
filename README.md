@@ -6,15 +6,14 @@ A bot that plays Terraria by itself, on random worlds, with only the inputs a pl
 
 ## How well it plays
 
-Version 0.16.0, whole games on 100 random small worlds it had never seen, Classic difficulty, December 27, 2026:
+Whole games on random small worlds, Classic difficulty, December 28, 2026:
 
-| | |
-|---|---|
-| Beat the Wall of Flesh within 150 minutes | 91 of 100 |
-| Beat it within 4 hours | 94 of 100 |
-| Typical time to beat it | about 75 minutes of game time |
-| Fastest | 42 minutes |
-| Deaths in the first 150 minutes | 2.3 on average, one or none in half the games |
+| | 0.16.0 | Newest builds |
+|---|---|---|
+| Beat the Wall of Flesh within 150 minutes | 91 of 100 | 95 of 100 (572 of 600 games) |
+| Typical time to beat it | about 75 minutes of game time | 65 to 72 minutes |
+
+"Newest builds" are six sets of 100 games on the way to 0.17.0. The exam of 0.17.0 itself, on 200 new worlds, is running now.
 
 These games were played in the test setup, not timed as official speedruns.
 
@@ -22,10 +21,11 @@ It plays as a ranger, with a bow, and dynamite for the Wall.
 
 **Not done yet:** everything after the Wall. It stops when Hardmode starts, so the mechanical bosses, Plantera, Golem, the Lunatic Cultist and Moon Lord are still to come. It also still loses the odd game, mostly from bad luck waiting for the doll, or in a world where it keeps dying in hell.
 
-## It keeps improving on its own
+## How it gets better
 
-- **Night shift** (`night/`): tries other settings in recorded fights, then plays whole games on new worlds with and without them. A change is only kept if it clearly wins. [Latest report](https://github.com/brandendm/TerraBot/blob/night/REPORT.md)
-- **School** (`mini/`): a small, fast copy of Terraria's fights, where a network practices dodging. More than 22 million fights so far. It is not better than the bot's own dodging yet, so the bot doesn't use it. [Latest report](https://github.com/brandendm/TerraBot/blob/nets/REPORT.md)
+Claude gets in the game itself, with built-in senses instead of screenshots, finds out what goes wrong, builds a drill for it, and then proves the fix on whole games. That works far better than what came before: training a neural network got stuck at 86% of practice fights over 30 million of them, and is stopped. The automatic night shift is paused while this method is built into it.
+
+**[What worked and what didn't, with numbers](docs/METHODS.md)**
 
 ## Try it
 You need Terraria and tModLoader, single player, Classic difficulty.

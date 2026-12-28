@@ -1,0 +1,64 @@
+# What worked and what didn't
+
+An honest list of how this bot has been improved, with the numbers. "Games" are whole games from nothing on random small worlds, 150 minutes of game time at most. Two sets of 100 games of the *same* version easily differ by 4 wins and 4 minutes, so small differences below mean little.
+
+Last updated December 28, 2026.
+
+## The method that works: get in, look, drill, prove
+
+1. **Get in the game.** `test/Cockpit.cs` puts Claude in the game itself. Time stands still between orders, so there is no rush and no screenshots. It has senses instead: what is in sight, where every monster is and where it is heading, what was born where, what the bot is thinking and why. It can take the controls, or let the bot play and watch.
+2. **Look for waste in whole games.** `night/scout.py` ranks what costs the most minutes and games.
+3. **Build a drill.** A rare moment, over and over. A Voodoo Demon turns up about every ten minutes in a real game. `test/Drill.cs` sends in about 230 in five minutes, born where they were born in real games.
+4. **Prove it on whole games**, old against new, on the same worlds. A better drill score alone doesn't count.
+
+The idea of having Claude play and understand the game from the inside, so the bot can learn from that, is Branden's.
+
+### What it found
+
+The hunt for the Guide Voodoo Doll cost more time than anything else. The effort had gone into making more demons appear. Watching from inside showed that the bot was wasting nearly half of those that did.
+
+| Change | Measured on | Before | After | Verdict |
+|---|---|---|---|---|
+| Walk toward a demon as soon as there is one, over steps and out of ruins | drill | 51-56% caught | 78% caught | Works |
+| The same | 144 real hunts | 44% caught, doll in 54 of 72 | 68% caught, doll in 71 of 72 | Works. The old version got 66 of 72 in another set, so part of the gap is luck |
+| The same, by itself | 100 games each | 94 won, 69.9 min | 92 won, 70.0 min | No gain by itself |
+| Also take a demon that turns up while the bridge is being built | drill | 47% caught | 71% caught | Works |
+| Both together | 100 games each | 94 won, 69.9 min | 98 won, 66.2 min | Works. Other sets since then: 92 to 96 won |
+| No platform "windows" in the bridge beforehand | 100 games each | 96 won, 67.3 min | 96 won, 65.5 min | Kept. Wall fights won: 96 of 100, against 96 of 112 |
+
+Times are the median time to beat the Wall.
+
+### Bugs found by reading the lost games
+
+- With the doll in the bag, it dropped it into a film of lava too thin to burn it, or gave up after five tries. It now looks over the whole bridge first.
+- It waited up to an hour for the Guide, because a hole in a wall had turned five rooms into one.
+- It went to and fro between the two ends of hell and never arrived.
+- About a third of deaths in hell were with no arrows left. It now keeps stone and wood for more.
+- It paced on one spot for two hours. It now breaks out after eight minutes, with a Magic Mirror or dynamite.
+
+These went in together, so there is no separate number for each.
+
+## Other things that worked
+
+| Method | Result |
+|---|---|
+| **Looking ahead**: play 36 plans 1.5 seconds into the future on an exact copy of Terraria's fight rules, and take the best | Wins 92 to 96% of practice fights. The neural network wins 86%, standing still 76% |
+| **Leaving the caves sooner** (160 life and 7 defense) | About 5 minutes faster, fewer deaths |
+| **Grenades at Bone Serpents** | Dead in about 3 seconds, once 8 minutes. The doll doesn't come any sooner for it |
+
+## What didn't work
+
+| Method | Result |
+|---|---|
+| **Training a neural network to dodge** (AlphaZero style, then copying the look-ahead) | Flat at about 86% over 30 million practice fights, never as good as looking ahead. Stopped |
+| Looking ahead in more situations | Better in saved fights (66.5 to 69.6%, and 82.5 to 85.3%), no change in whole games: 91 won against 91 |
+| Hunting only on the best stretch of the bridge | Worse. Slimes pile up underneath and nothing new appears |
+| A bridge floor of platforms | Worse: 26.5 minutes to the doll instead of 21.5, and nearly twice the deaths |
+| Building the bridge instead of waiting for the Demolitionist | No gain, 90 won against 90 |
+| Battle Potions for more monsters | About 22 minutes to the doll against 25, not worth fetching the ingredients |
+| Other rhythms of walking up and down while hunting | All the same |
+
+## Being tested now
+
+- 0.17.0, all of the above together, on 200 worlds it has never seen.
+- Leaving the caves even sooner. That saves about 9 minutes there, but the bot then has to wait longer for the Demolitionist to move in. He is the next bottleneck.
