@@ -46,6 +46,8 @@ namespace TerraBot.Core
         public static float Hurry = 1f;
         /// <summary>The hook: a throw has to save this many ticks. 0 leaves it in the bag.</summary>
         public static float Hook = 25f;
+        /// <summary>Close narrow holes overhead while digging down.</summary>
+        public static float Cap = 1f;
         /// <summary>Climbing with the hook: up the wall, a block underfoot, and again.</summary>
         public static float Climb = 1f;
         /// <summary>Longest dive it plans, in ticks of real time. A full breath lasts 1400.</summary>

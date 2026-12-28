@@ -139,3 +139,5 @@ It loops less, but it did not get down faster (448 s and 468 s in all): instead 
 ### Climbing with the hook (0.21.1, `Climb`)
 
 Hook the wall high up, one block underfoot, stand, again. Seen in games: 93 ticks for a climb the planner put at 469. Rare so far, a few times a game.
+
+**Lid (0.21.2, `Cap`).** Branden: monsters fall into the narrow holes it digs. With more digging down ahead it puts two blocks overhead, once a hole. No time lost on three descents (212 and 213 s).

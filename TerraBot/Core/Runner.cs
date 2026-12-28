@@ -155,6 +155,29 @@ namespace TerraBot.Core
             Forget();
         }
 
+        /// <summary>
+        /// Digging down a hole just wide enough for itself: two blocks over its head, and nothing drops in after it.
+        /// Only with more digging down ahead, and only once a hole, unless the lid is gone.
+        /// </summary>
+        bool Lid(Player p, Spot here, ref Inputs io)
+        {
+            if (Tune.Cap <= 0f || !Grounded(p) || p.wet || lidTicks > 60 * 2 && Main.GameUpdateCount - lidAt < 60 * 8 || Current is not { Kind: Move.DigDown } || Pack.FillerCount(p) < 12) return false;
+            for (int k = 1; k <= 3; k++) if (Index + k >= Steps.Count || Steps[Index + k].Kind != Move.DigDown) return false;
+            int x = here.X, y = here.Y - 4; if (!Grid.InBounds(x, y - 3)) return false;
+            // Its own narrow hole, from the feet to above the lid.
+            for (int h = 0; h <= 5; h++) if (!Grid.Solid(x - 1, here.Y - h) || !Grid.Solid(x + 2, here.Y - h)) return false;
+            for (int h = 0; h <= 3; h++) if (Grid.Blocks(x, here.Y - h) || Grid.Blocks(x + 1, here.Y - h)) return false;
+            int open = Free(x, y) ? x : Free(x + 1, y) ? x + 1 : -1; if (open < 0) return false;
+            // Closed further up already?
+            if (Free(x, y) && Free(x + 1, y)) for (int h = 1; h <= 60; h++) { if (!Grid.InBounds(x, y - h)) break; if (Grid.Blocks(x, y - h) && Grid.Blocks(x + 1, y - h)) return false; if (!Grid.Solid(x - 1, y - h) || !Grid.Solid(x + 2, y - h)) break; }
+            if (Main.GameUpdateCount - lidAt > 60 * 8) lidTicks = 0; lidAt = Main.GameUpdateCount; lidTicks++;
+            io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(x), Stats.Slow);
+            if (Pack.Hold(p, Pack.FillerSlot(p))) { io.Aim = new Vector2(open * 16 + 8, y * 16 + 8); io.Use = true; }
+            return true;
+        }
+        static bool Free(int x, int y) => !Main.tile[x, y].HasTile && Main.tile[x, y].LiquidAmount == 0;
+        uint lidAt; int lidTicks;
+
         /// <summary>The hook's turn. True when it did the steering, or just came down somewhere.</summary>
         bool Swing(Player p, ref Inputs io)
         {
@@ -224,6 +247,7 @@ namespace TerraBot.Core
             if (!pathReachesGoal && planning == null && emptyPlans == 0 && Steps.Count - Index < 30) StartPlan(p, Steps[^1].To, true);
 
             if (!noAir && Harvest(p, here, ref io)) { Doing = "gathering blocks"; return io; }
+            if (Lid(p, here, ref io)) { if (lidTicks == 1) BotLog.Write($"a lid on the hole at {here}"); Doing = "closing the hole overhead"; return io; }
             Follow(p, here, ref io);
             if (Swing(p, ref io)) return io;
             Watch(p, here);
