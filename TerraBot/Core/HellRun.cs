@@ -453,6 +453,24 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(new HellRun { done = done, column = column, errands = errands + 1 });
                 return default;
             }
+            // Shut in upstairs in a ruin on the bridge: walking off it and hunting took turns running into the same wall for half an hour.
+            if (Tune.Seek > 0f && InHell(p) && Main.wofNPCIndex < 0 && here.X >= lo && here.X <= hi)
+            {
+                int above = done.DeckAt(here.X) - 1 - here.Y;
+                if (Math.Abs(here.X - shutX) > 5 || above <= 1 && p.velocity.Y == 0f) { shutX = here.X; shut = 0; } else if (above < 16 && !p.wet) shut++;
+                if (shut > 60 * 4 && outTicks == 0)
+                {
+                    outX = 0; for (int k = 3; k < 60 && outX == 0; k++) foreach (int x in new[] { here.X + k, here.X - k }) { int y = done.DeckAt(x) - 1; if (x > lo && x < hi && Grid.Support(x, y + 1) && !Grid.Hurts(x, y + 1) && !Grid.Blocks(x, y) && !Grid.Blocks(x + 1, y) && !Grid.Blocks(x, y - 1) && !Grid.Blocks(x, y - 2)) { outX = x; break; } }
+                    shut = -60 * 15; if (outX != 0) { outTicks = 60 * 12; legs.Forget(); BotLog.Write($"shut in above the bridge at {here}, planning a way down to {outX}"); }
+                }
+                if (outTicks > 0)
+                {
+                    outTicks--; Doing = "getting back down to the bridge";
+                    if (above <= 1 && p.velocity.Y == 0f || outTicks == 0) { outTicks = 0; legs.Forget(); }
+                    else { if (legs.Want is not SpotGoal og || legs.Finished || og.Target.X != outX) legs.Begin(new SpotGoal(outX, done.DeckAt(outX) - 1, 2)); return legs.Tick(p); }
+                }
+            }
+            else outTicks = 0;
             // When a dodge puts us on top of a house, walk off it toward the
             // route instead of repeatedly trying to path through its roof.
             if(!on && InHell(p) && here.X>=lo && here.X<=hi && here.Y+1<done.DeckAt(here.X) &&
@@ -517,15 +535,18 @@ namespace TerraBot.Core
             if (Mend(p, here, ref patch)) return patch;
             if (Glaze(p, here, stats, out Inputs glaze)) return glaze;
             if (Window(p, here, stats, out Inputs window)) return window;
+            // Given up on one is not given up on the next.
+            if (Tune.Seek > 0f) { int one = -1; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon) { one = n.whoAmI; break; } if (one >= 0 && one != chased) { chased = one; following = 0; givenUp = 0; windowRest = Math.Min(windowRest, 60); } else if (one < 0) chased = -1; }
             // Keep sweeping to turn over spawns. Follow visible carriers until
             // they reach the deck. Never chase one past the end of the bridge.
             int move=walk;
             float best=float.MaxValue;
             foreach(var n in Main.ActiveNPCs)
             {
-                if(n.type!=NPCID.VoodooDemon || !Shoot(n) || following>60*25)continue;
-                var d=n.Center-p.Center;
-                if(Math.Abs(d.X)>Math.Min(940,Main.screenWidth/2) || Math.Abs(d.Y)>Math.Min(520,Main.screenHeight/2) ||
+                if(n.type!=NPCID.VoodooDemon || following>60*25)continue;
+                var d=n.Center-p.Center; bool far=Tune.Seek>0f && Math.Abs(d.X)>400f && Math.Abs(d.X)<Tune.Seek && Math.Abs(d.Y)<900f;
+                if(!far && !Shoot(n))continue;
+                if(!far && (Math.Abs(d.X)>Math.Min(940,Main.screenWidth/2) || Math.Abs(d.Y)>Math.Min(520,Main.screenHeight/2)) ||
                    d.LengthSquared()>=best)continue;
                 best=d.LengthSquared();
                 bool clear=Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height);
@@ -550,6 +571,19 @@ namespace TerraBot.Core
             }
             // Steps and holes in the deck can keep it going back and forth on the same few tiles, and then nothing new ever spawns.
             if (paceTicks == 0) paceLo = paceHi = here.X; paceLo = Math.Min(paceLo, here.X); paceHi = Math.Max(paceHi, here.X);
+            // A step in the deck between it and the demon: running into that for a minute is how most of them got away. Over it with the planner.
+            if (Tune.Seek > 0f && best < float.MaxValue)
+            {
+                if (Math.Abs(here.X - chaseX) > 5) { chaseX = here.X; chaseStill = 0; } else chaseStill++;
+                if (chaseStill > 75 && chasePlan == 0 && move != 0) { chasePlan = 60 * 8; chaseTo = 0; foreach (int far in new[] { 24, 34, 46, 14 }) { int x = Math.Clamp(here.X + move * far, lo, hi), y = done.DeckAt(x) - 1; if (Math.Abs(x - here.X) > 8 && !Grid.Blocks(x, y) && !Grid.Blocks(x, y - 1) && !Grid.Hurts(x, y + 1)) { chaseTo = x; break; } } if (chaseTo == 0) { chasePlan = 0; chaseStill = -120; } }
+                if (chasePlan > 0)
+                {
+                    chasePlan--; if (legs.Want is not SpotGoal cg || legs.Finished || cg.Target.X != chaseTo) legs.Begin(new SpotGoal(chaseTo, done.DeckAt(chaseTo) - 1, 2));
+                    if (Math.Abs(here.X - chaseTo) < 4 || chasePlan == 0) { chasePlan = 0; chaseStill = 0; legs.Forget(); }
+                    else return legs.Tick(p);
+                }
+            }
+            else if (chasePlan > 0) { chasePlan = 0; legs.Forget(); }
             if (best < float.MaxValue) { paceTicks = 0; paceX = here.X; }
             else if (planned > 0)
             {
@@ -729,6 +763,8 @@ namespace TerraBot.Core
         public bool Glazing => glazing > 0 || Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
         readonly System.Collections.Generic.List<int> blind = new(); int noShot;
         int lastNoPane; int stretch, stretchX, paceLo, paceHi;
+        int shut, shutX, outX, outTicks;
+        int chased = -1, chaseX, chaseStill, chasePlan, chaseTo;
         int windowAt, windowTicks, windowRest; bool windowDone;
         /// <summary>
         /// A Voodoo Demon that got under the bridge can't come up and can't be hit. So eight blocks of the deck become platforms:

@@ -482,6 +482,7 @@ namespace TerraBot
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 1900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
                 if (a[0] is "from" or "all" or "hell") Census(p, t);
+                if (a.FirstOrDefault(q => q.StartsWith("drill")) is string dr) { Drill.Rep = dr.Length > 5 ? int.Parse(dr[5..]) : 0; Drill.Tick(p, bp, t); }
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
                 if (Environment.GetEnvironmentVariable("TB_HOT") != null && t % 1800 == 300 && p.velocity.Y == 0f && !p.dead) { var hs = Runner.Where(p); for (int hx = hs.X - 9; hx < hs.X + 10; hx++) if (Grid.Solid(hx, hs.Y + 1)) Main.tile[hx, hs.Y + 1].ResetToType(TileID.Hellstone); BotLog.Write($"test: hot floor at {hs}, life {p.statLife}"); hotAt = t; }
                 if (t == hotAt + 420) BotLog.Write($"test: life {p.statLife} seven seconds later");
@@ -529,6 +530,7 @@ namespace TerraBot
                 string n = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')); Snap(p, n + "-after");
                 System.IO.Directory.CreateDirectory(Home + "/b/" + n); foreach (var f in System.IO.Directory.GetFiles(Home + "/checkpoints/" + n + "-after")) System.IO.File.Copy(f, Home + "/b/" + n + "/after-" + System.IO.Path.GetFileName(f), true);
             }
+            if (a.Any(q => q.StartsWith("drill"))) Drill.Sum();
             if (a[0] == "all") Moments.Closed();
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");
