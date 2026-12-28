@@ -246,6 +246,8 @@ namespace TerraBot.Core
         {
             float best = float.MaxValue; Point at = default;
             bool oreWanted = OreWanted(p, out int oreRank), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
+            // The Merchant comes for 50 silver, the Demolitionist only after him: the first coins are what everything waits for.
+            float pot = Tune.Silver > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant) ? Tune.Silver : 11f;
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
                 {
@@ -265,7 +267,7 @@ namespace TerraBot.Core
                     else if (t.TileType == TileID.Pots)
                     {
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
-                        worth = bombs ? Bombs ? 70f : 26f : 11f;
+                        worth = Math.Max(pot, bombs ? Bombs ? 70f : 26f : 11f);
                     }
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;

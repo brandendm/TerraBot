@@ -38,6 +38,8 @@ namespace TerraBot.Core
         public static float Seek = 1700f;
         /// <summary>Seconds it will spend on a Voodoo Demon that turns up while the bridge is being built.</summary>
         public static float Early = 40f;
+        /// <summary>How far out of its way it goes for a pot until it has the 50 silver the Merchant wants to see.</summary>
+        public static float Silver = 0f;
         /// <summary>How much stone is kept for arrows on the way through hell.</summary>
         public static float Quiver = 24f;
         /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>
