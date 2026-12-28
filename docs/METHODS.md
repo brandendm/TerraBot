@@ -37,6 +37,7 @@ Times are the median time to beat the Wall.
 - It paced on one spot for two hours. It now breaks out after eight minutes, with a Magic Mirror or dynamite.
 
 - With no lava under the bridge it built the next one over a spot without lava too. It now looks first.
+- It went up and down the same shaft in the caves, in nearly half of all games, for over an hour in the worst. Branden spotted it while watching. Fixed in 0.17.2.
 
 These went in together, so there is no separate number for each.
 

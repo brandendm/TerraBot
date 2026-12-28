@@ -26,6 +26,7 @@ namespace TerraBot.Core
     public class CaveGoal : Goal
     {
         readonly int x, depth;
+        public int X => x;
         public CaveGoal(int x, int depth) { this.x = x; this.depth = depth; }
         public override bool Done(Spot s) => Math.Abs(s.X - x) <= 2;
         public override float Estimate(Spot s) => Math.Abs(s.X - x) * 5.4f + Math.Max(0, Math.Abs(s.Y - depth) - 25) * 6f;
@@ -60,6 +61,7 @@ namespace TerraBot.Core
         int ticks, targetTicks, leg, looked = -999, chestWait;
         int dir;
         bool down;
+        int crossX, deaths, paceTicks, paceLo, paceHi;
 
         static int Depth => (int)Math.Min(Main.rockLayer + 60, Main.UnderworldLayer - 200);
 
@@ -156,7 +158,11 @@ namespace TerraBot.Core
             }
 
             // Nothing in sight: keep moving. Back at the top after a death means going down again.
-            if (down && here.Y < Main.rockLayer - 60) { down = false; legs.Forget(); }
+            // But a way across may well lead up over some rock first. Taking that for the top sent it down and up the same shaft for an hour.
+            int fell = p.GetModPlayer<BotPlayer>().Runner.Deaths;
+            bool top = Tune.Cross > 0f ? fell != deaths && here.Y < Main.rockLayer - 60 || here.Y < Main.worldSurface - 10 : here.Y < Main.rockLayer - 60;
+            if (down && top) { down = false; crossX = 0; legs.Forget(); }
+            if (!down || !top) deaths = fell;
             if (!down)
             {
                 Doing = "heading down to the caves";
@@ -175,6 +181,16 @@ namespace TerraBot.Core
                 Doing = "exploring the caves";
                 if (Tune.Dunes > 0f && ticks % 30 == 0 && ticks > nextTurn && ground) Skirt(here);
                 if (here.X < 420) dir = 1; else if (here.X > Main.maxTilesX - 420) dir = -1;
+                if (Tune.Cross > 0f)
+                {
+                    // Keeps to where it was going, whatever it looked at on the way. Two minutes on the same bit of cave: the other way.
+                    if (paceTicks++ == 0) paceLo = paceHi = here.X; paceLo = Math.Min(paceLo, here.X); paceHi = Math.Max(paceHi, here.X);
+                    if (paceHi - paceLo > 60) paceTicks = 0;
+                    else if (paceTicks > 60 * 120) { dir = -dir; crossX = 0; paceTicks = 0; nextTurn = ticks + 60 * 60; legs.Forget(); BotLog.Write($"no way on from around {here}, trying {(dir > 0 ? "right" : "left")} instead", true); }
+                    if (crossX == 0 || Math.Abs(here.X - crossX) <= 3 || Math.Sign(crossX - here.X) != dir) { crossX = Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380); leg++; }
+                    if (legs.Want is not CaveGoal cave || legs.Finished || cave.X != crossX) legs.Begin(new CaveGoal(crossX, Depth));
+                }
+                else
                 if (legs.Want is not CaveGoal || legs.Finished) { leg++; legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380), Depth)); }
             }
             return legs.Tick(p);
