@@ -1,0 +1,71 @@
+name: scout
+# Once a night: the bot as it is now plays a hundred worlds it has never seen, and night/scout.py writes down what cost the most.
+# The outcome is PROBLEMS.md on the scout branch. It changes nothing about the bot.
+on:
+  schedule:
+    - cron: '43 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: scout
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          first=$(( 100000 + ( $(date +%s) / 86400 - 20000 ) * 100 )); for w in $(seq $first $((first+99))); do echo "g-$w|$w|all 150|1900||"; done > /tmp/jobs.txt; cp /tmp/jobs.txt test/scout.txt
+          n=$(grep -v '^#' test/scout.txt | grep -c .); c=$(( (n + 3) / 4 )); [ $c -gt 18 ] && c=18
+          echo "count=$c" >> $GITHUB_OUTPUT; echo "shards=[$(seq -s, 0 $((c-1)))]" >> $GITHUB_OUTPUT; echo "$n tests on $c machines"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: jobs, path: test/scout.txt, retention-days: 7 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - uses: actions/download-artifact@v4
+        with: { name: jobs, path: test }
+      - run: bash test/run.sh test/scout.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  write:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: runs }
+      - run: |
+          mkdir out; python3 night/scout.py runs out 'g-*' || python3 night/scout.py runs out
+          sed -i "1a\\\n$(date -u +%F), commit ${GITHUB_SHA:0:7}" out/PROBLEMS.md; head -20 out/PROBLEMS.md
+          git config user.name scout; git config user.email scout@users.noreply.github.com
+          git fetch -q origin scout && git worktree add ../s origin/scout -B scout || { git worktree add --detach ../s; cd ../s; git checkout -q --orphan scout; git rm -rqf .; cd -; }
+          cp out/PROBLEMS.md out/problems.json ../s/; mkdir -p ../s/past; cp out/PROBLEMS.md ../s/past/$(date -u +%F).md
+          cd ../s; git add -A; git commit -qm "$(date -u +%F)"; git push -q origin HEAD:scout

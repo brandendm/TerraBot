@@ -56,7 +56,7 @@ These went in together, so there is no separate number for each.
 | Looking ahead in more situations | Better in saved fights (66.5 to 69.6%, and 82.5 to 85.3%), no change in whole games: 91 won against 91 |
 | Hunting only on the best stretch of the bridge | Worse. Slimes pile up underneath and nothing new appears |
 | A bridge floor of platforms | Worse: 26.5 minutes to the doll instead of 21.5, and nearly twice the deaths |
-| Building the bridge instead of waiting for the Demolitionist | No gain, 90 won against 90 |
+| Building the bridge instead of waiting for the Demolitionist | No gain, tried twice: 90 won against 90, later 95 against 97 |
 | Battle Potions for more monsters | About 22 minutes to the doll against 25, not worth fetching the ingredients |
 | Leaving the caves even sooner (120 life, 4 defense) | 9 minutes less in the caves, but then a longer wait for the Demolitionist. No clear gain |
 | Going further for pots, for the first 50 silver | No gain, the silver doesn't come any sooner |
@@ -74,4 +74,4 @@ So it is clearly better at the doll and somewhat faster overall. It is not a lea
 
 ## What holds it back now
 
-Townspeople only move in by day. The Merchant wants to see 50 silver first, and the Demolitionist, who sells the dynamite, only comes after him. The first night falls about 11 minutes in, before there is usually that much money, so nobody comes until the second morning: the Merchant around minute 23, the Demolitionist around minute 28. Rushing the caves can't change that. Being tested now: building the bridge in the meantime.
+Townspeople only move in by day. The Merchant wants to see 50 silver first, and the Demolitionist, who sells the dynamite, only comes after him. The first night falls about 11 minutes in, before there is usually that much money, so nobody comes until the second morning: the Merchant around minute 23, the Demolitionist around minute 28. Rushing the caves can't change that. Building the bridge in the meantime doesn't help either: 63.5 and 64.8 minutes in two sets of 100 games, against 61.1 without.
