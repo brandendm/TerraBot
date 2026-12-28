@@ -28,6 +28,8 @@ namespace TerraBot.Core
         public static float Eye = 0f;
         /// <summary>Minutes at most in the caves before going to hell.</summary>
         public static float Cave = 40f;
+        /// <summary>Or sooner, with this much life and defense.</summary>
+        public static float Hearty = 200f, Plated = 12f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
         public static float Bed = 0f;
         /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>

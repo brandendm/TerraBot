@@ -182,7 +182,7 @@ namespace TerraBot.Core
 
         /// <summary>Stay down until it is strong enough for the underworld.</summary>
         public bool Strong;
-        public const int StrongLife = 200, StrongDefense = 12;
+        public static int StrongLife => (int)Tune.Hearty; public static int StrongDefense => (int)Tune.Plated;
 
         /// <summary>Fit to fight: a real bow with ammo, some armor, some life. Loot counts are not the point.</summary>
         bool Enough(Player p)
