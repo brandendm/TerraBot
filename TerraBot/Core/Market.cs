@@ -92,7 +92,15 @@ namespace TerraBot.Core
         const long Drinks = 7000;
         /// <summary>Just potions and arrows, from the Merchant.</summary>
         public bool OnlyGroceries;
-        public int CoinTrips; public bool Rebuilt;
+        public int CoinTrips, BombTrips; public bool Rebuilt, Repaired;
+        /// <summary>Something else first, then home and here again, and then whatever was still to come.</summary>
+        void Before(Market again, params IJob[] first)
+        {
+            var bot = Main.LocalPlayer.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
+            foreach (var j in first) bot.Later.Enqueue(j);
+            bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(again); foreach (var j in rest) bot.Later.Enqueue(j);
+        }
+        Market Again(int coins = 0, int bombs = 0) => new(patience / 3600) { CoinTrips = CoinTrips + coins, BombTrips = BombTrips + bombs, Rebuilt = Rebuilt, Repaired = Repaired };
         /// <param name="minutes">How long to wait for him to move in. 0 is only when he is already here.</param>
         public Market(int minutes) => patience = minutes * 3600;
 
@@ -170,6 +178,12 @@ namespace TerraBot.Core
             while (Have(p) < Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
             p.SetTalkNPC(-1); Main.playerInventory = false;
             BotLog.Write($"sold {sold} things for {(Purse(p) + bought * price - before) / 10000f:0.0} gold, bought {bought} dynamite at {price / 100f:0} silver", true);
+            if (Have(p) < HellRun.Sticks && CoinTrips < 3)
+            {
+                long need = price * (HellRun.Sticks + 8 - Have(p)) + 1500;
+                Before(Again(1), new Caver { Strong = true, Coins = need, MaxTicks = 60 * 60 * 14 });
+                End($"{Have(p)} sticks is all the money there was. Back down for {need / 100} silver"); return;
+            }
             sticksDone = true; Legs.Forget();   // then on to the Merchant
         }
 
@@ -185,29 +199,31 @@ namespace TerraBot.Core
                 // No houses, or all of them taken before he could have one: build some more. Without him there is no dynamite.
                 if (patience > 0 && !Rebuilt && !Village.Vacancy())
                 {
-                    var bot = p.GetModPlayer<BotPlayer>();
-                    var rest = bot.Later.ToArray(); bot.Later.Clear();
-                    int rooms = Village.Count() == 0 ? 4 : 3;
-                    bot.Later.Enqueue(new DirtRun(260)); bot.Later.Enqueue(new Chop(rooms * 45)); bot.Later.Enqueue(new Village { Limit = rooms });
-                    bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips, Rebuilt = true });
-                    foreach (var j in rest) bot.Later.Enqueue(j);
+                    int n = Village.Count();
+                    if (n > 0 && n < Village.Rooms && !Repaired)
+                    {
+                        var mended = Again(); mended.Repaired = true; Before(mended, new DirtRun(120), new Chop(60), new Village { Repair = true });
+                        return End($"{n} of {Village.Rooms} rooms livable and all taken, mending the rest");
+                    }
+                    int rooms = n == 0 ? 4 : 2; var next = Again(); next.Rebuilt = true;
+                    Before(next, new DirtRun(260), new Chop(rooms * 45), new Village { Limit = rooms });
                     return End($"{Village.Count()} rooms, none that he would take, building more");
                 }
                 if (patience == 0 || Village.Count() == 0) return End("no Demolitionist in town");
                 // The Merchant only comes to someone with 50 silver on them, and without him nobody sells dynamite. Dying costs coins.
                 if (!NPC.AnyNPCs(NPCID.Merchant) && Purse(p) < 5000 && CoinTrips < 2)
                 {
-                    var bot = p.GetModPlayer<BotPlayer>();
-                    var rest = bot.Later.ToArray(); bot.Later.Clear();
-                    bot.Later.Enqueue(new Caver { Strong = true, Coins = 9000, MaxTicks = 60 * 60 * 14 });
-                    bot.Later.Enqueue(Trips.WalkHome());
-                    bot.Later.Enqueue(new Market(patience / 3600) { CoinTrips = CoinTrips + 1, Rebuilt = Rebuilt });
-                    foreach (var j in rest) bot.Later.Enqueue(j);
+                    Before(Again(1), new Caver { Strong = true, Coins = 9000, MaxTicks = 60 * 60 * 14 });
                     return End($"only {Purse(p) / 100} silver, the Merchant wants to see 50. Back down for coins");
                 }
                 Doing = "waiting for the Demolitionist to move in";
                 // Nobody moves in at night, so that doesn't count. Without anything explosive in the bag he never will.
                 bool pointless = Pack.Count(p, Stash.Explosive) == 0;
+                if (pointless && BombTrips < 3)
+                {
+                    Before(Again(0, 1), new Caver { Strong = true, Bombs = true, MaxTicks = 60 * 60 * 14 });
+                    return End("nothing explosive in the bag, and he only comes to someone who has. Back down for bombs");
+                }
                 if (Main.dayTime || pointless) waited++;
                 if (waited > patience + (NPC.AnyNPCs(NPCID.Merchant) && !pointless ? 60 * 60 * 9 : 0) || pointless && waited > 60 * 60 * 2 || ticks > patience + 60 * 60 * 12) return End($"he never came, bombs {Pack.Count(p, Stash.Explosive)}, Merchant {(NPC.AnyNPCs(NPCID.Merchant) ? "here" : "missing")}");
                 return default;

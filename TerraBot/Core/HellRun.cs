@@ -261,7 +261,7 @@ namespace TerraBot.Core
                 return io;
             }
 
-            Ready = done != null && Fight == null && fights < 5 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.55f && NPC.AnyNPCs(NPCID.Guide);
+            Ready = done != null && Fight == null && fights < 12 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.55f && NPC.AnyNPCs(NPCID.Guide);
             if (done != null && Fight == null && Main.wofNPCIndex >= 0 && InHell(p) && !p.dead)
             {
                 fights++; BotLog.Write($"the Wall of Flesh woke up, {Dynamite(p)} dynamite, life {p.statLife}", true);
@@ -417,7 +417,7 @@ namespace TerraBot.Core
             {
                 Finished = true;
                 string missing = Dynamite(p) < Needed(p) ? $"only {Dynamite(p)} dynamite" : "the Guide is dead";
-                if (errands >= 4) { BotLog.Write($"doll and bridge are ready but {missing}, and the shop was no help", true); return default; }
+                if (errands >= 12) { BotLog.Write($"doll and bridge are ready but {missing}, and the shop was no help", true); return default; }
                 // Not a reason to stop: home, shop, wait for the Guide to move back in, and down again to the same bridge.
                 BotLog.Write($"doll and bridge are ready but {missing}: going home for it", true);
                 var bot0 = p.GetModPlayer<BotPlayer>();

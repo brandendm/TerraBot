@@ -43,6 +43,8 @@ namespace TerraBot.Core
         public int MaxTicks = 60 * 60 * 20;
         /// <summary>Set to stay down for money instead: until this much copper is in the bag.</summary>
         public long Coins;
+        /// <summary>Or for something explosive, which is what brings the Demolitionist to town. One pot in seven has it.</summary>
+        public bool Bombs;
 
         readonly Runner legs = new();
         public Runner Legs => smith?.Legs ?? legs;
@@ -122,7 +124,7 @@ namespace TerraBot.Core
             }
             if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p)) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
 
-            if ((Coins > 0 ? Market.Purse(p) >= Coins : Enough(p)) || ticks > MaxTicks)
+            if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p)) || ticks > MaxTicks)
             {
                 Finished = true; Gear.ArmorFirst = false;
                 BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}", true);
@@ -243,7 +245,7 @@ namespace TerraBot.Core
         void Look(Player p, Spot here)
         {
             float best = float.MaxValue; Point at = default;
-            bool oreWanted = OreWanted(p, out int oreRank), dunes = Tune.Dunes > 0f;
+            bool oreWanted = OreWanted(p, out int oreRank), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
                 {
@@ -263,7 +265,7 @@ namespace TerraBot.Core
                     else if (t.TileType == TileID.Pots)
                     {
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
-                        worth = 11f;
+                        worth = bombs ? Bombs ? 70f : 26f : 11f;
                     }
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;

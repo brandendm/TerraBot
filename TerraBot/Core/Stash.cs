@@ -144,6 +144,8 @@ namespace TerraBot.Core
                 p.trashItem = p.inventory[worst].Clone(); p.inventory[worst].TurnToAir();
             }
             if (FreeSlots(p) > 0) return true;
+            // On a run it has to go on: the cheapest thing without a job goes, whatever it is worth.
+            if (p.GetModPlayer<BotPlayer>().FullRun) { TossOne(p); if (FreeSlots(p) > 0) return true; }
             if (Main.GameUpdateCount > nextFull) { nextFull = Main.GameUpdateCount + 60 * 120; BotLog.Write("bag full of things worth keeping: put some in a chest", true); }
             return false;
         }

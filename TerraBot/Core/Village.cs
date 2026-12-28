@@ -16,6 +16,9 @@ namespace TerraBot.Core
         public const int Step = 9, High = 4, Want = 5;
         /// <summary>Five where the ground allows: the Guide, the Merchant, and the Nurse and the Dryad, who both move in ahead of the Demolitionist.</summary>
         int failed; public int Limit = Want;
+        /// <summary>Put right what is wrong with the houses there are, instead of building others.</summary>
+        public bool Repair;
+        Point oldSite; int oldRooms; bool oldStanding;
         public static int Rooms = Want; static int Wide => Rooms * Step + 1;
         /// <summary>Part of the finished houses, or the ground they stand on. Not to be dug up.</summary>
         /// <summary>Shut in by its own shelter blocks in one of the rooms: digging is allowed for a little while.</summary>
@@ -181,7 +184,11 @@ namespace TerraBot.Core
             };
         }
 
-        Inputs End(string why, bool ok) { Finished = true; Done = Standing = ok; BotLog.Write($"village: {why}, {Count()} of {Rooms} rooms livable, scores {Scores()}, {ticks / 60}s", true); return default; }
+        Inputs End(string why, bool ok)
+        {
+            Finished = true; int now = Count();
+            if (now == 0 && oldStanding && oldSite != default) { BotLog.Write($"village: {why}, nothing came of the new houses, back to the old ones", true); Site = oldSite; Rooms = oldRooms; Done = Standing = true; return default; }
+            Done = Standing = ok; BotLog.Write($"village: {why}, {Count()} of {Rooms} rooms livable, scores {Scores()}, {ticks / 60}s", true); return default; }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
@@ -189,9 +196,11 @@ namespace TerraBot.Core
             ticks++;
             Legs.Stats = stats; Legs.Synchronous = sync;
             Spot here = Runner.Where(p);
-            if (plan == null)
+            if (plan == null && Repair && Site != default) { oldSite = Site; oldRooms = Rooms; oldStanding = Standing; Standing = false; BotLog.Write($"putting the houses at {Site} right, {Count()} of {Rooms} are livable", true); Draw(); open = true; }
+            else if (plan == null)
             {
-                bool found = false; for (Rooms = Limit; Rooms >= 3 && !found; Rooms--) { found = Choose(out Site); if (found) break; }
+                oldSite = Site; oldRooms = Rooms; oldStanding = Standing && Count() > 0;
+                bool found = false; for (Rooms = Limit; Rooms >= Math.Min(3, Limit) && !found; Rooms--) { found = Choose(out Site); if (found) break; }
                 if (!found) return End("no level ground near spawn", false);
                 BotLog.Write($"building {Rooms} rooms at {Site}", true);
                 Draw();
