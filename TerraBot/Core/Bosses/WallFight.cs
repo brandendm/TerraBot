@@ -115,6 +115,7 @@ namespace TerraBot.Core.Bosses
         public int Lip=>launch;
         public int Span=10, Reach=110;
         int launch, floor, lipWait; readonly int[] lipTicks=new int[7];
+        bool near;
         bool Shaft(int x,int y)
         {
             for(int i=1;i<=90 && y+i<Main.maxTilesY-10;i++)
@@ -174,7 +175,7 @@ namespace TerraBot.Core.Bosses
                         for(;i<=span;i++)
                             if(!Shaft(a-i*Direction,y))break;
                         if(i<=span)continue;
-                        launch=a; floor=y; lipWait=0; Array.Clear(lipTicks,0,lipTicks.Length);
+                        launch=a; floor=y; lipWait=0; near=false; Array.Clear(lipTicks,0,lipTicks.Length);
                         BotLog.Write($"Lava lip {launch},{floor}",true);
                         break;
                     }
@@ -184,6 +185,13 @@ namespace TerraBot.Core.Bosses
                 if(launch==0)return new Inputs {Dir=Direction,Jump=p.velocity.X==0 && p.releaseJump || p.jump>0};
             }
             float mark=launch*16+8;
+            // The two furthest tiles are out of reach of a short pickaxe from the lip, and they are just where the doll comes down. Those first, from closer by.
+            if(!near)
+            {
+                bool left=false;
+                for(int i=6;i>=5;i--)if(Grid.Blocks(launch-Direction*i,floor) && lipTicks[i]<=200 && Shaft(launch-Direction*i,floor))left=true;
+                if(left)mark-=Direction*32; else near=true;
+            }
             if(Math.Abs(mark-p.Center.X)>5 || Math.Abs(p.velocity.X)>0.4f || p.velocity.Y!=0)
             {
                 if(++lipWait>900){BotLog.Write($"can't get to the lip at {launch}, looking for another");Avoid.Add(launch);launch=lipWait=0;return default;}

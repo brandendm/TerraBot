@@ -466,6 +466,7 @@ namespace TerraBot
                 bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14)); bp.Later.Enqueue(new HellRun());
             }
             if (a[0] == "all") Trips.Everything();
+            if (a[0] == "mend") { Trips.Everything(); bp.Later.Clear(); foreach (var j in new Core.IJob[] { new Core.Chop(150), new Core.DirtRun(260), new Core.Village(), new Smash(), new Core.AwaitGuide() }) bp.Later.Enqueue(j); }
             if (a[0] == "strong") Trips.Strong();
             if (a[0] == "act2") Trips.EyeAndOn();
             if (a[0] == "lootshore") { bp.Start(new ColumnGoal(Grid.Shore(1))); bp.Job = new Caver(); }
@@ -774,6 +775,20 @@ namespace TerraBot
         {
             if(Active(q) && (n.type==NPCID.WallofFlesh || n.type==NPCID.WallofFleshEye))
                 BotLog.Write($"stick hit {q.identity} {n.TypeName} {damageDone}");
+        }
+    }
+
+    /// <summary>Test rig only: holes in two rooms, one chair gone, and the Guide dead.</summary>
+    class Smash : Core.IJob
+    {
+        public Core.Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "smashing";
+        public Core.Inputs Tick(Terraria.Player p, in Core.MoveStats s, bool sync)
+        {
+            var v = Core.Village.Site; int st = Core.Village.Step;
+            for (int k = 0; k < Core.Village.Rooms; k++) { Terraria.WorldGen.KillTile(v.X + k * st + 2, v.Y - 5, noItem: true); if (k % 2 == 0) Terraria.WorldGen.KillTile(v.X + k * st + 6, v.Y - 1, noItem: true); }
+            for (int h = 1; h <= 3; h++) Terraria.WorldGen.KillTile(v.X + st, v.Y - h, noItem: true);
+            foreach (Terraria.NPC n in Terraria.Main.ActiveNPCs) if (n.type == Terraria.ID.NPCID.Guide) n.StrikeInstantKill();
+            Core.BotLog.Write("SMASHED, " + Core.Village.Count() + " livable", true); Finished = true; return default;
         }
     }
 }

@@ -241,7 +241,7 @@ namespace TerraBot.Core
                 if (Building.Finished)
                 {
                     if (Building.Complete || Building.Length >= Enough) { if (!Building.Complete) BotLog.Write($"{Building.Length} tiles will do", true); done = Building; BotLog.Write($"bridge done after {ticks / 3600} min", true); }
-                    else if (tries >= 6) { Finished = true; BotLog.Write("six bridges failed, giving up", true); }
+                    else if (tries >= 20) { Finished = true; BotLog.Write("twenty bridges failed, giving up", true); }
                     else { quarry = 0; Elsewhere(bank); }
                     Building = null; legs.Forget();
                 }

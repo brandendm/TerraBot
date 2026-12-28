@@ -59,11 +59,22 @@ namespace TerraBot.Core
     public class AwaitGuide : IJob
     {
         int waited, ticks;
+        /// <summary>The houses have been seen to already.</summary>
+        public bool Repaired;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing => "waiting for the Guide to move back in";
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
+            // A hole in the wall, a torch gone: nobody lives there any more, and then he can be waited for until the end of days.
+            if (ticks == 0 && !Repaired && !NPC.AnyNPCs(NPCID.Guide) && Village.Site != default && Village.Count() < Village.Rooms && !Village.Vacancy())
+            {
+                var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
+                foreach (var j in new IJob[] { new DirtRun(120), new Chop(60), new Village { Repair = true }, Trips.WalkHome(), new AwaitGuide { Repaired = true } }) bot.Later.Enqueue(j);
+                foreach (var j in rest) bot.Later.Enqueue(j);
+                BotLog.Write($"no room for the Guide to come back to, {Village.Count()} of {Village.Rooms} livable: mending the houses", true);
+                Finished = true; return default;
+            }
             if (Main.dayTime) waited++;
             if (NPC.AnyNPCs(NPCID.Guide) || waited > 60 * 60 * 9 || ++ticks > 60 * 60 * 18)
             {
@@ -200,7 +211,7 @@ namespace TerraBot.Core
                 if (patience > 0 && !Rebuilt && !Village.Vacancy())
                 {
                     int n = Village.Count();
-                    if (n > 0 && n < Village.Rooms && !Repaired)
+                    if (Village.Site != default && n < Village.Rooms && !Repaired)
                     {
                         var mended = Again(); mended.Repaired = true; Before(mended, new DirtRun(120), new Chop(60), new Village { Repair = true });
                         return End($"{n} of {Village.Rooms} rooms livable and all taken, mending the rest");
