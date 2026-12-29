@@ -254,3 +254,14 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - To look for where two runs part: `TB_PRINT=file`. For where time goes: `TBPROF=1`, or `2` for every method of the bot.
 - Measured: 360 whole games 17.8 minutes instead of 24. That came from less waiting; simulating a game itself only went from 129 to 123 seconds. The same games won 116, 117 and 114 against 119, 117 and 115 on the old rig, all minutes within luck.
 - The gym, 300 plays on 100 worlds: 6.5 minutes. One standard error 1.5 to 1.9 minutes, against 2.5 to 2.7 for whole games. Blocks 650: -2.0 +-1.5 minutes, deaths 0.45 against 0.27 a play; 550: -0.8 +-1.9, 89 of 100 bridges done against 93. Neither proven.
+
+## Routes with the hook, and six things Branden saw in play (29 Dec, day)
+
+- **Hanging on the hook.** When the block underfoot could not be placed it kept clicking, and it only let go with nothing in use: 90 seconds, until the watchdog. With placing made impossible: 3 standstills in four worlds before, none after. Fixed for good, no setting.
+- **`Route`: hook moves in the planner.** Throws land where planned (58 ticks planned, 53 taken; half blocks hold the hook 4 px lower, minecart tracks catch it early). Yet nothing gained: gym -0.8 +-1.4 minutes, deaths 0.37 against 0.27. Off.
+- **`Pool`** (around water that ran it out of breath twice): gym -1.6 +-1.3, but in whole games as many trips for air with `Route` as without any of it. **`Low`** (blast down from low ground): +0.1 +-1.5. **`Errand`** (dynamite when it wakes up at home): comes up in 2 or 3 of 120 games. Off.
+- Whole games (run 52554862366, 120 worlds): today 118 won, 1.16 deaths; `Pool Low Lode Errand` 115 won, +0.1 +-2.5 minutes, 1.41 deaths; the same with `Route` 117, -0.2 +-2.7, 1.43. No proof of anything, so off.
+- **`Lode`** (finish the vein, then smith): gym -1.5 +-1.2, deaths equal. Tested alone next.
+- **The Guide at home and not used.** With coins for more it waited for 28 sticks, and nothing sent it shopping. `Settled=1` (24, and home for more): 85 of 98 hunts won against 86, +2.5 +-2.6 minutes, the trip eats the gain. `Settled=2` (get well next to his room): 78 won, +5.9 +-2.6, worse. With `Widow`: 83, +4.4 +-2.8. `Settled=0.5` (20 will do, no trip) is tested next.
+- **A Crawdad in a narrow flooded shaft** (drill `arena ... p_Crawdad:1`): 7 to 10 of 10 lost at 98 life, whatever fight setting is on. Open.
+- The gym's arms do not repeat exactly within one process: the same code in two arms gave 1 minute and 25. Only averages over many worlds count.

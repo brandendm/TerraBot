@@ -83,7 +83,7 @@ namespace TerraBot.Core
         /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
         int Needed(Player p) => errands < 2 && Dynamite(p) >= Sticks && Dynamite(p) < (Tune.Lean > 0f ? 24 : 28) && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
         /// <summary>The same for dropping the Guide himself. Waiting for more only makes sense if it also goes and gets it.</summary>
-        int Plenty(Player p) => Tune.Settled > 0f ? Math.Min(24, Needed(p)) : Needed(p);
+        int Plenty(Player p) => Tune.Settled >= 1f ? Math.Min(24, Needed(p)) : Tune.Settled > 0f ? Sticks : Needed(p);
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
@@ -570,7 +570,7 @@ namespace TerraBot.Core
                 return default;
             }
             // Everything but the dynamite, and that can be had: go and get it. Hunting for a doll it doesn't need took one game twenty minutes.
-            if (Tune.Settled > 0f && !Scout && errands < 3 && on && !HasDoll(p) && Main.wofNPCIndex < 0 && lodge is { Lives: true, Evicting: false } && Dynamite(p) < Plenty(p) && Market.Purse(p) >= (Plenty(p) - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
+            if (Tune.Settled >= 1f && !Scout && errands < 3 && on && !HasDoll(p) && Main.wofNPCIndex < 0 && lodge is { Lives: true, Evicting: false } && Dynamite(p) < Plenty(p) && Market.Purse(p) >= (Plenty(p) - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
             {
                 Finished = true; BotLog.Write($"the Guide is in his room and only {Dynamite(p)} dynamite: home for more", true);
                 var bot3 = p.GetModPlayer<BotPlayer>();
