@@ -112,7 +112,7 @@ namespace TerraBot
                 foreach (var q in Main.npc) q.active = false; foreach (var q in Main.projectile) q.active = false; for (int i = 0; i < p.buffType.Length; i++) { p.buffType[i] = 0; p.buffTime[i] = 0; }
                 // Let its gear count again before it starts, as the setup did.
                 Hands = () => new Inputs(); for (int i = 0; i < 3; i++) { p.immune = true; p.immuneTime = 60; tick(); foreach (var q in Main.npc) q.active = false; }
-                p.position = pos; p.velocity = vel; p.fallStart = (int)(pos.Y / 16); p.immune = false; p.immuneTime = 0; p.statLife = life; p.jump = 0; var mine = new HashSet<int>(); order.Clear();
+                p.position = pos; p.velocity = vel; p.fallStart = (int)(pos.Y / 16); p.immune = false; p.immuneTime = 0; p.statLife = life; p.lifeRegenTime = 0f; p.lifeRegenCount = 0; p.jump = 0; var mine = new HashSet<int>(); order.Clear();
                 foreach (var b in mobs) { int i = NPC.NewNPC(null, 1000, 1000, b.id < 0 ? 1 : b.id); if (b.id < 0) Main.npc[i].SetDefaults(b.id); Main.npc[i].position = new Vector2(b.x, b.y); Main.npc[i].velocity = new Vector2(b.vx, b.vy); Main.npc[i].active = true; Main.npc[i].target = 0; Main.npc[i].value = 0; mine.Add(i); order.Add(i); }
                 Array.Clear(LoopHands.Hurts); LoopHands.On = true; Console.WriteLine($"HIT fight {f}"); int kills = 0, t = 0; int kd = 0, kc = 0; bool kj = false; float x0 = p.position.X;
                 Hands = () =>

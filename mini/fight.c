@@ -28,7 +28,7 @@ static uint16_t *mirror(const uint16_t *t, int w, int h)
     static const uint8_t sw[16] = {0, 1, 2, 4, 3, 6, 5, 7, 9, 8, 11, 10, 12, 13, 14, 15}; uint16_t *m = malloc(roomFor(w, h));
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint16_t v = t[y * w + w - 1 - x]; m[y * w + x] = (v & ~15) | sw[v & 15]; } tables(m, w, h); return m;
 }
-typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell, n[8], shots, strikes, dealt, lavaHits; float fuzz[3]; } Fight;
+typedef struct { Start *s; Map m; Body b; int life, max, def, immune, lavaCool, fire, burn, heading, use, cool, tick, limit, dead, kills, potion, fallY, dmg; float x0, best; Mob q[MOBS]; Shot h[SHOTS]; unsigned r; float back; int taken, hits[8], spawn, flip, hell, n[8], shots, strikes, dealt, lavaHits; float fuzz[3]; int rested, regen; } Fight;
 
 static const struct { int id, type, w, h, dmg, def, life; float kb; } KIND[] = { {60, HELLBAT, 24, 19, 35, 8, 46, .8f}, {62, DEMON, 28, 48, 32, 8, 120, .8f}, {24, IMP, 18, 40, 30, 16, 70, .5f}, {59, LAVASLIME, 26, 19, 15, 10, 50, 1},
     {16, MOTHER, 45, 30, 20, 7, 90, .6f}, {1, SLIME, 24, 18, 7, 2, 25, 1}, {-5, SLIME, 21, 16, 13, 4, 30, .95f}, {-3, SLIME, 21, 16, 6, 0, 14, 1.2f}, {-7, SLIME, 28, 21, 12, 6, 40, .9f}, {-8, SLIME, 24, 18, 12, 4, 35, 1}, {-9, SLIME, 28, 21, 15, 7, 45, 1} };
@@ -100,23 +100,33 @@ static void shoot(Fight *f)
 }
 static void loose(Fight *f, Shot s) { if (f->fuzz[0] > 0) s.damage = s.damage * f->fuzz[0] + 0.5f; for (int i = 0; i < SHOTS; i++) if (!f->h[i].on) { f->h[i] = s; return; } }
 static void lose(Fight *f, int d) { f->life -= d; f->taken += d; if (f->life <= 0) f->dead = 1; }
-static int hurt(Fight *f, int damage, int by) { int d = harm(damage, f->def, 0.85f + 0.3f * unit(&f->r)); lose(f, d); f->hits[by] += d; f->n[by]++; f->immune = d == 1 ? 20 : 40; return d; }
+/// Player.UpdateLifeRegen: life comes back slowly, sooner after a long time without a hit and when standing still. On fire it goes 1 at a time, on hot tiles 5 at a time.
+/// Returns whether hot tiles slow it down this tick.
+static int mend(Fight *f)
+{
+    int rate = 0, hot = f->burn > 0; if (f->fire > 0) { f->fire--; rate -= 8; f->rested = 0; } if (hot) { f->burn--; rate -= 60; f->rested = 0; }
+    if (f->rested < 3600) f->rested++; int t = f->rested, k = t < 1800 ? t / 300 : t < 2400 ? 6 : t < 3000 ? 7 : t < 3600 ? 8 : 9;
+    rate += (int)(k * (f->b.v.x != 0 ? 0.5f : 1.25f) * (f->max / 400.f * 0.85f + 0.15f) + 0.5f); f->regen += rate;
+    while (f->regen >= 120) { f->regen -= 120; if (f->life < f->max) f->life++; }
+    if (hot) while (f->regen <= -600) { f->regen += 600; lose(f, 5); }
+    else while (f->regen <= -120) { f->regen += 120; lose(f, 1); }
+    return hot;
+}
+static int hurt(Fight *f, int damage, int by) { int d = harm(damage, f->def, 0.85f + 0.3f * unit(&f->r)); lose(f, d); f->hits[by] += d; f->n[by]++; f->rested = 0; f->immune = d == 1 ? 20 : 40; return d; }
 static int slot(int t) { return t == SLIME ? 0 : t == MOTHER ? 1 : t == LAVASLIME ? 2 : t == HELLBAT ? 3 : t == DEMON ? 4 : t == IMP ? 5 : t == BALL ? 6 : 7; }
 
 static void tick(Fight *f, int dir, int jump)
 {
     Body *b = &f->b; if (f->immune > 0) f->immune--; if (f->use > 0) f->use--; if (f->cool > 0) f->cool--;
-    int knock = 0;
+    int knock = 0, hot = mend(f); if (f->dead) { f->tick++; return; }
     if (f->immune <= 0) for (int i = 0; i < MOBS; i++) { Mob *q = &f->q[i]; if (q->life > 0 && touch(b->p, PW, PH, q->p, q->w, q->h)) { knock = q->p.x + q->w / 2 < b->p.x + PW / 2 ? 1 : -1; hurt(f, q->damage, slot(q->type)); break; } }
     if (f->immune <= 0) for (int i = 0; i < SHOTS; i++) { Shot *s = &f->h[i]; if (s->on && s->type == BALL && touch(b->p, PW, PH, s->p, s->w, s->h)) { knock = s->p.x + s->w / 2 < b->p.x + PW / 2 ? 1 : -1; hurt(f, s->damage, 6); if (RND(&f->r, 3) == 0) f->fire = 420; break; } }
-    float keep = b->maxRun, keep2 = b->accRun; if (f->burn > 0) { b->maxRun *= 0.5f; b->accRun *= 0.5f; }
-    int air = b->v.y != 0; bodyStep(&f->m, b, dir, jump, knock); b->maxRun = keep; b->accRun = keep2;
-    if (b->v.y <= 0 || b->wet) { if (air && b->v.y == 0 && !b->wet) { int fell = (int)(b->p.y / 16) - (int)(f->fallY / 16); if (fell > 25) lose(f, (fell - 25) * 10); } f->fallY = b->p.y; }
+    float keep = b->maxRun, keep2 = b->accel; if (hot) { b->maxRun *= 0.5f; b->accel *= 0.5f; }
+    int air = b->v.y != 0; bodyStep(&f->m, b, dir, jump, knock); b->maxRun = keep; b->accel = keep2;
+    if (b->v.y <= 0 || b->wet) { if (air && b->v.y == 0 && !b->wet) { int fell = (int)(b->p.y / 16) - (int)(f->fallY / 16); if (fell > 25) { lose(f, (fell - 25) * 10); f->rested = 0; } } f->fallY = b->p.y; }
     if (f->lavaCool > 0) f->lavaCool--;
-    if (lavaIn(&f->m, b->p, PW, PH)) { if (f->lavaCool <= 0) { int d = harm(80, f->def, 1); lose(f, d); f->hits[7] += d; f->lavaHits++; f->lavaCool = 40; } f->fire = 420; } else if (b->wet == WATER) f->fire = 0;
+    if (lavaIn(&f->m, b->p, PW, PH)) { if (f->lavaCool <= 0) { int d = harm(80, f->def, 1); lose(f, d); f->hits[7] += d; f->lavaHits++; f->lavaCool = 40; f->rested = 0; } f->fire = 420; } else if (b->wet == WATER) f->fire = 0;
     if (hotTouch(&f->m, b->p, PW, PH)) f->burn = 20;
-    if (f->fire > 0 && f->fire-- % 15 == 0) lose(f, 1);
-    if (f->burn > 0 && f->burn-- % 2 == 0) lose(f, 1);
     if (f->potion && !calm && f->life < f->max * 0.42f && f->life > 0) { f->life += 100; if (f->life > f->max) f->life = f->max; f->potion = 0; }
     if (f->use <= 0) shoot(f);
     for (int i = 0; i < MOBS; i++)

@@ -235,3 +235,12 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - 0.25.1 is the long bridge with `Timber`, `Hearts` and the landing fix `Footing`. All +- here are one standard error.
 - **5 gold in the bag before it leaves the caves** (`Cash`), on the short bridge, run 52514591396: median 41.3 minutes against 46.5, -5.2 +-3.7, 90 won against 88. To be repeated on the long bridge.
 - **0.25.2** (`Knot`), after three things Branden saw in 0.25.1: cobweb stops a fall, so no lifeline there; a planned jump is played out before the lifeline calls it deadly (it had hooked itself back 84 times in one game); a drop waited 44 s because patience went by penalties; a lost girl is a Nymph. `Evade` (the hook may end a dodge) is off until tested.
+
+## 0.25.3, and hot tiles in the look-ahead (29 Dec, day)
+
+- **0.25.3** (run 52529538923, 120 worlds): 118 won, median 50.2 minutes, 0.90 deaths a game, the best set so far. Going from 5 to 8 gold (`Cash` 80000): +2.9 +-2.6 minutes, 119 won. The hook ending a dodge (`Evade`): -0.4 +-2.4 minutes, 115 won, deaths +0.21 +-0.17. Neither helped, both stay off.
+- **Hot tiles cost twice too much in Mini Terraria and in the mod's look-ahead.** The timer was set back to 20 every tick, so "every other tick" was every tick: 60 life a second, the game takes 30 (5 every 10 ticks). Burning also slowed the wrong things: the game halves acceleration and leaves the higher top speed alone. And life never grew back. All three are now `Player.UpdateLifeRegen`, read from the game's code.
+- Found through two fights Branden recorded. Same keys, many rolls of the dice: place 314 died in 100% of 2,000 before, now 0% (game 0 of 40). Place 158 100% before, now 3% (game 0 to 5 of 40).
+- Over all 1,542 comparison fights hardly anything changes (204 end differently before, 202 now): few of them touch hot tiles. The rest is not explained yet. Damage rolls are not the same in both, so part of it is luck; how much was not measured.
+- In the mod behind `Ember`, off. 771 saved fights with the bot's own dodging: 168 died with it, 178 without (24 against 14 where only one died), which may be luck. Being tested on whole games.
+- **Too many blocks?** It quarries up to 850, a bridge takes about 550, and the typical game still has about 340 at the first count afterwards. `Blocks` 650 is being tested.

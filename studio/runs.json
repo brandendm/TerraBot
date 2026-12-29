@@ -1,4 +1,5 @@
 {
+"52529538923":{"t":"0.25.3, and two changes to it","a":{"b":"0.25.3","e":"The hook may end a dodge","c":"8 gold instead of 5 before leaving the caves"},"v":"Neither helped. 0.25.3 stays as it is: 118 of 120 won, the best so far."},
 "52523773298":{"t":"Money for dynamite, on the long bridge","a":{"b":"0.25.2 as it is","k":"Keeps looting until it has 5 gold","e":"The hook may end a dodge"},"v":"Kept: 119 of 120 won, about 5 minutes faster. The hook change stays off, it died more."},
 "52519047229":{"t":"What to do while no demon shows up","a":{"b":"0.25.1 as it was","g":"Runs errands meanwhile","h":"Errands, and content with 24 dynamite"},"v":"No clear gain. Both stay off."},
 "52514591396":{"t":"Money for dynamite before leaving the caves","a":{"n":"0.25.0 as it was","k":"Keeps looting until it has 5 gold","r":"Keeps looting until it has 7 gold"},"v":"Promising, about 5 minutes faster. Being tested again on the long bridge."},

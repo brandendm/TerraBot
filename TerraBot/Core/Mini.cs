@@ -25,7 +25,7 @@ namespace TerraBot.Core
 
         // The land around, shared by every try.
         public sealed class Land { public ushort[] t = new ushort[0]; public int x0, y0, w, h; }
-        Land m; public Body b; public int life, max, def, immune, lavaCool, fire, burn, use, useTime, tickNo, arrow, fallY; public bool dead, sprung; public float arrowSpeed, arrowKnock; uint r;
+        Land m; public Body b; public int life, max, def, immune, lavaCool, fire, burn, use, useTime, tickNo, arrow, fallY, rested, regen; public bool dead, sprung; public float arrowSpeed, arrowKnock; uint r;
         public readonly Mob[] q = new Mob[MOBS]; public readonly Shot[] s = new Shot[SHOTS]; public int mobs, shots;
         /// <summary>The ones it does not know by heart: they go by the rougher rules of the old way of dodging. lead is where the part ahead of a worm's part is in the list.</summary>
         internal readonly Fighter.Threat[] wild = new Fighter.Threat[WILD]; readonly int[] lead = new int[WILD]; internal int wilds; public const int WILD = 44;
@@ -45,7 +45,7 @@ namespace TerraBot.Core
         public Mini(Land land) { m = land; }
         public void Copy(Mini o, uint seed)
         {
-            m = o.m; b = o.b; life = o.life; max = o.max; def = o.def; immune = o.immune; lavaCool = o.lavaCool; fire = o.fire; burn = o.burn; use = o.use; useTime = o.useTime; tickNo = 0; sprung = o.sprung; arrow = o.arrow; fallY = o.fallY; dead = false; arrowSpeed = o.arrowSpeed; arrowKnock = o.arrowKnock; r = seed;
+            m = o.m; b = o.b; life = o.life; max = o.max; def = o.def; immune = o.immune; lavaCool = o.lavaCool; fire = o.fire; burn = o.burn; rested = o.rested; regen = o.regen; use = o.use; useTime = o.useTime; tickNo = 0; sprung = o.sprung; arrow = o.arrow; fallY = o.fallY; dead = false; arrowSpeed = o.arrowSpeed; arrowKnock = o.arrowKnock; r = seed;
             wilds = o.wilds; Array.Copy(o.wild, wild, wilds); Array.Copy(o.lead, lead, wilds); mobs = o.mobs; shots = o.shots; Array.Copy(o.q, q, mobs); Array.Copy(o.s, s, shots);
         }
 
@@ -497,23 +497,37 @@ namespace TerraBot.Core
             Loose(new Shot { p = new V2(c.x - 5, c.y - 5), v = new V2((a.x - c.x) / dd * sp, (a.y - c.y) / dd * sp), type = ARROW, on = true, w = 10, h = 10, damage = arrow }); use = useTime;
         }
         void Lose(int d) { life -= d; if (life <= 0) dead = true; }
-        void Hurt(int damage) { int d = Harm(damage, def, 0.85f + 0.3f * Unit()); Lose(d); immune = d == 1 ? 20 : 40; }
+        void Hurt(int damage) { int d = Harm(damage, def, 0.85f + 0.3f * Unit()); Lose(d); immune = d == 1 ? 20 : 40; rested = 0; }
+        /// <summary>
+        /// Player.UpdateLifeRegen: life comes back slowly, sooner after a long time without a hit and when standing still. On fire it goes 1 at a time, on hot tiles 5 at a time.
+        /// True when hot tiles slow it down this tick.
+        /// </summary>
+        bool Mend()
+        {
+            int rate = 0; bool hot = burn > 0; if (fire > 0) { fire--; rate -= 8; rested = 0; } if (hot) { burn--; rate -= 60; rested = 0; }
+            if (rested < 3600) rested++; int k = rested < 1800 ? rested / 300 : rested < 2400 ? 6 : rested < 3000 ? 7 : rested < 3600 ? 8 : 9;
+            rate += (int)(k * (b.v.x != 0 ? 0.5f : 1.25f) * (max / 400f * 0.85f + 0.15f) + 0.5f); regen += rate;
+            while (regen >= 120) { regen -= 120; if (life < max) life++; }
+            if (hot) while (regen <= -600) { regen += 600; Lose(5); }
+            else while (regen <= -120) { regen += 120; Lose(1); }
+            return hot;
+        }
 
         public void Tick(int dir, bool jump)
         {
-            if (immune > 0) immune--; if (use > 0) use--; int knock = 0;
+            if (immune > 0) immune--; if (use > 0) use--; int knock = 0; bool exact = Tune.Ember > 0f, hot = exact && Mend(); if (dead) return;
             if (immune <= 0) for (int i = 0; i < mobs; i++) { ref Mob n = ref q[i]; if (n.life > 0 && Touch(b.p, PW, PH, n.p, n.w, n.h)) { knock = n.p.x + n.w / 2 < b.p.x + PW / 2 ? 1 : -1; Hurt(n.damage); break; } }
             if (immune <= 0) for (int i = 0; i < shots; i++) { ref Shot z = ref s[i]; if (z.on && (z.type == BALL || z.type == DRIFT || z.type == BOULDER) && Touch(b.p, PW, PH, z.p, z.w, z.h)) { knock = z.p.x + z.w / 2 < b.p.x + PW / 2 ? 1 : -1; Hurt(z.damage); if (z.type == BALL && Rnd(3) == 0) fire = 420; break; } }
-            float keep = b.maxRun, keep2 = b.accRun; if (burn > 0) { b.maxRun *= 0.5f; b.accRun *= 0.5f; }
-            bool air = b.v.y != 0; BodyStep(dir, jump, knock); b.maxRun = keep; b.accRun = keep2;
-            if (b.v.y <= 0 || b.wet != 0) { if (air && b.v.y == 0 && b.wet == 0) { int fell = (int)(b.p.y / 16) - (int)(fallY / 16); if (fell > 25) Lose((fell - 25) * 10); } fallY = (int)b.p.y; }
+            float keep = b.maxRun, keep2 = b.accRun, keep3 = b.accel; if (hot) { b.maxRun *= 0.5f; b.accel *= 0.5f; } else if (!exact && burn > 0) { b.maxRun *= 0.5f; b.accRun *= 0.5f; }
+            bool air = b.v.y != 0; BodyStep(dir, jump, knock); b.maxRun = keep; b.accRun = keep2; b.accel = keep3;
+            if (b.v.y <= 0 || b.wet != 0) { if (air && b.v.y == 0 && b.wet == 0) { int fell = (int)(b.p.y / 16) - (int)(fallY / 16); if (fell > 25) { Lose((fell - 25) * 10); rested = 0; } } fallY = (int)b.p.y; }
             // Setting off a trap: not a hit yet, but it is worth going around.
             if (!sprung && Trap(b.p)) { sprung = true; if (!dead) life = Math.Max(1, life - (int)Tune.Trap); }
             if (lavaCool > 0) lavaCool--;
-            if (LavaIn(b.p, PW, PH)) { if (lavaCool <= 0) { Lose(Harm(80, def, 1)); lavaCool = 40; } fire = 420; } else if (b.wet == WATER) fire = 0;
+            if (LavaIn(b.p, PW, PH)) { if (lavaCool <= 0) { Lose(Harm(80, def, 1)); lavaCool = 40; rested = 0; } fire = 420; } else if (b.wet == WATER) fire = 0;
             if (HotTouch(b.p, PW, PH)) burn = 20;
-            if (fire > 0 && fire-- % 15 == 0) Lose(1);
-            if (burn > 0 && burn-- % 2 == 0) Lose(1);
+            if (!exact && fire > 0 && fire-- % 15 == 0) Lose(1);
+            if (!exact && burn > 0 && burn-- % 2 == 0) Lose(1);
             if (wilds > 0) Roam();
             if (use <= 0 && arrow > 0) Shoot();
             for (int i = 0; i < mobs; i++)
@@ -633,7 +647,7 @@ namespace TerraBot.Core
             land.x0 = (int)(p.Center.X / 16f) - W / 2; land.y0 = (int)(p.Center.Y / 16f) - H / 2;
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) land.t[y * W + x] = Code(land.x0 + x, land.y0 + y);
             Mini f = now; f.b = new Mini.Body { p = new(p.position.X, p.position.Y), v = new(p.velocity.X, p.velocity.Y), jump = p.jump, release = p.releaseJump, stair = p.stairFall, wet = p.wet ? p.lavaWet ? 32 : 16 : 0, maxRun = st.MaxRun, accRun = st.AccRun, accel = st.Accel, slow = st.Slow, jumpSpeed = Player.jumpSpeed, jumpHeight = Player.jumpHeight };
-            f.life = p.statLife; f.max = p.statLifeMax2; f.def = (int)p.statDefense; f.immune = p.immune ? p.immuneTime : 0; f.lavaCool = p.hurtCooldowns[4]; f.fire = fire; f.burn = burn; f.fallY = p.fallStart * 16; f.dead = false; f.use = p.itemAnimation;
+            f.life = p.statLife; f.max = p.statLifeMax2; f.def = (int)p.statDefense; f.immune = p.immune ? p.immuneTime : 0; f.lavaCool = p.hurtCooldowns[4]; f.fire = fire; f.burn = burn; f.rested = (int)p.lifeRegenTime; f.regen = p.lifeRegenCount; if (Tune.Ember > 0f && p.burned) { f.b.maxRun *= 2f; f.b.accel *= 2f; } f.fallY = p.fallStart * 16; f.dead = false; f.use = p.itemAnimation;
             int bow = Pack.BowSlot(p); f.arrow = 0;
             if (bow >= 0) { Item i = p.inventory[bow], a = p.ChooseAmmo(i); if (a != null) { f.arrow = p.GetWeaponDamage(i) + a.damage; f.useTime = i.useAnimation + 1; f.arrowSpeed = i.shootSpeed + a.shootSpeed; f.arrowKnock = i.knockBack + a.knockBack; } }
             f.mobs = f.shots = f.wilds = 0; Vector2 c = p.Center;

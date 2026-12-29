@@ -32,18 +32,19 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 1. Setup, on Linux (or WSL): .NET 8, tModLoader unzipped to `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. Defaults: `TML=~/tml OUT=~/tb FR=~/fr AB=~/ab`.
 2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
 3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take 25 to 40 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`.
-4. `bash tools/fetch.sh RUN`. In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
+4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 25620. Take new ones above that.
+Used seeds: up to 25740. Take new ones above that.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
 - 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
 - `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
-- **Test running: GitHub run 52529538923** (`tests`), seeds 25501 to 25620: `b` 0.25.3, `e` Evade=1, `c` Cash=80000. Read it first.
+- **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.
+- **Test running** (`tests`), seeds 25621 to 25740: `b` 0.25.3, `m` Ember=1 (hot tiles exact in the look-ahead), `q` Blocks=650.
 - Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
 
 Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.
@@ -54,7 +55,8 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 1. Read the running test, update the studio, tell him in a few lines.
 2. The studio's "Every round": open flags, ideas, his recorded fights.
-3. Mini Terraria: life doesn't grow back in it, the real game gives about 5 life in 5 seconds. 182 of 1,542 fights end differently; find out why.
+3. Mini Terraria: life grows back and hot tiles are exact now. 202 of 1,542 fights still end differently; measure how much of that is only luck.
 4. The slowest pieces: dynamite, quarrying, digging down, ore. In 0.25.1, 35 of 120 games had an unusually long demon hunt.
 5. To speed up tests: a "save-state gym", which replays saved pieces of games instead of whole ones and stops early on what clearly loses.
-6. Carpet and shaft to hell more often, getting stuck, then everything after the Wall.
+6. Navigation (asked by Branden, from record runs): plan routes around the hook and the carpet, not only shortcuts on a walking route.
+7. Carpet and shaft to hell more often, getting stuck, then everything after the Wall.

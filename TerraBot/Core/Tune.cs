@@ -214,6 +214,8 @@ namespace TerraBot.Core
         public static float Back = 70f;
         /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
         public static float Glass = 0f;   // 12 before it went to the demons by itself. Now they only cost: a minute to put in, one to brick up, and a holed deck in the fight
+        /// <summary>1: looking ahead, hot tiles hurt as in the game: 5 life every 10 ticks, and life grows back. Before, they cost twice that.</summary>
+        public static float Ember = 0f;
         /// <summary>How far it shoots, in pixels.</summary>
         public static float Range = 520f;
     }
