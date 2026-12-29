@@ -82,6 +82,8 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
         /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
         int Needed(Player p) => errands < 2 && Dynamite(p) >= Sticks && Dynamite(p) < (Tune.Lean > 0f ? 24 : 28) && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
+        /// <summary>The same for dropping the Guide himself. Waiting for more only makes sense if it also goes and gets it.</summary>
+        int Plenty(Player p) => Tune.Settled > 0f ? Math.Min(24, Needed(p)) : Needed(p);
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
@@ -504,7 +506,7 @@ namespace TerraBot.Core
             int lo = Math.Min(done.From, done.To) + (int)Tune.Rim, hi = Math.Max(done.From, done.To) - (int)Tune.Rim;
             if (lodge is { Stands: true }) { if (lodge.Way > 0) lo = Math.Max(lo, lodge.Edge + 6); else hi = Math.Min(hi, lodge.Edge - 6); }
             if (lodge is { Shy: true }) { if (lodge.Way > 0) lo = Math.Min(hi - 40, Math.Max(lo, lodge.Edge + 75)); else hi = Math.Max(lo + 40, Math.Min(hi, lodge.Edge - 75)); }
-            if (lodge != null && ticks % 1800 == 0) BotLog.Write("the Guide: " + lodge.State(p));
+            if (lodge != null && ticks % 1800 == 0) BotLog.Write($"the Guide: {lodge.State(p)}, {Dynamite(p)} dynamite of {Plenty(p)}, {Market.Purse(p) / 100} silver");
             bool on = OnDeck(done, here);
             // Hopping about under the bridge brings its feet near the deck for a moment. That's not on it: two minds about where to go is how it stays there for good.
             if (p.velocity.Y == 0f) under = !on && here.Y > done.DeckAt(here.X); else if (under) on = false;
@@ -527,7 +529,7 @@ namespace TerraBot.Core
             }
             // The Guide has moved in over the lava: nothing to hunt for.
             if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, on, true, out Inputs late)) { Doing = lodge.Doing; return late; }
-            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && Dynamite(p) >= Needed(p) && (Tune.Fresh <= 0f || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
+            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && (Dynamite(p) >= Plenty(p) || Tune.Settled > 0f && lodge.Evicting) && (Tune.Fresh <= 0f || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Dynamite falls straight through the windows, so they are bricked up first.
@@ -565,6 +567,14 @@ namespace TerraBot.Core
                 Finished = true; BotLog.Write($"early: the bridge is there and so is the Demolitionist, home for dynamite", true);
                 var bot1 = p.GetModPlayer<BotPlayer>();
                 foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
+                return default;
+            }
+            // Everything but the dynamite, and that can be had: go and get it. Hunting for a doll it doesn't need took one game twenty minutes.
+            if (Tune.Settled > 0f && !Scout && errands < 3 && on && !HasDoll(p) && Main.wofNPCIndex < 0 && lodge is { Lives: true, Evicting: false } && Dynamite(p) < Plenty(p) && Market.Purse(p) >= (Plenty(p) - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
+            {
+                Finished = true; BotLog.Write($"the Guide is in his room and only {Dynamite(p)} dynamite: home for more", true);
+                var bot3 = p.GetModPlayer<BotPlayer>();
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 } }) bot3.Later.Enqueue(j);
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))

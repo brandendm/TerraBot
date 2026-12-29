@@ -122,6 +122,8 @@ namespace TerraBot.Core
 
         /// <summary>He is due to move in tonight, and he only does while nobody is within a screen of the room. So the hunt keeps away from it.</summary>
         public bool Shy { get { if (!Stands || off || Main.dayTime || digging > 0) return false; NPC g = Guide(); return g != null && Mine(g) && !In(g); } }
+        /// <summary>He lives here and is at home.</summary>
+        public bool Lives { get { if (!Stands || off) return false; NPC g = Guide(); return g != null && Mine(g) && In(g); } }
         public string State(Player p) { NPC g = Guide(); return !Stands ? "no room" : g == null ? "no Guide" : $"room {site.X}, his {Mine(g)}, in {In(g)}, he is at {(int)(g.Center.X / 16)},{(int)(g.Center.Y / 16)} home {g.homeTileX},{g.homeTileY}, me {(int)(p.Center.X / 16)}, {(Main.dayTime ? "day" : "night")}, off {off}"; }
 
         bool Leave(Player p, Spot here, Bosses.WallBridge b, Runner legs, out Inputs io)

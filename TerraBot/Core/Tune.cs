@@ -74,6 +74,8 @@ namespace TerraBot.Core
         public static float Pool = 0f;
         /// <summary>1: went for hell without dynamite, woke up at home, and he who sells it has moved in: buy it now, not after the bridge. 0: straight down again.</summary>
         public static float Errand = 0f;
+        /// <summary>1: the Guide lives over the lava, so no doll is needed: 24 sticks will do, and with fewer it goes and buys them. 0: with money for more than it has it waited for a doll, for good.</summary>
+        public static float Settled = 0f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
