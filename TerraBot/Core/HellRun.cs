@@ -92,7 +92,7 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.HashSet<Point> no = new();
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
-        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 0 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Main.LocalPlayer)));
+        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 1f && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 300 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 0 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Main.LocalPlayer)));
 
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
         const int Enough = 420;
@@ -354,6 +354,7 @@ namespace TerraBot.Core
             }
             if (done != null) return Hunt(p, here, stats);
 
+            if (Tune.Rearm > 0f && (shaft == null || shaft.Finished) && Rearm(p, here, out Inputs shopping)) { if (!p.dead) return shopping; }
             if (shaft == null && !InHell(p) && here.Y < Main.worldSurface && Building == null && Shaft.Ready(p)) { shaft = new Shaft(); legs.Forget(); }
             if (shaft is { Finished: true } && relays < 6 && ticks % 20 == 0 && !InHell(p) && Building == null && Shaft.Again(p, here) is Shaft next) { shaft = next; relays++; legs.Forget(); }
             if (shaft is { Finished: false }) { var dive = shaft.Tick(p, stats, legs, column); Doing = shaft.Doing; if (shaft.Finished) { legs.Forget(); if (shaft.Column > 0) column = shaft.Column; } return dive; }
@@ -440,16 +441,17 @@ namespace TerraBot.Core
         Market shop; bool shopped; int shopTicks;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         bool under;
-        Inputs Return(Bosses.WallBridge b, Player p, Spot here, int margin)
+        /// <summary>At home, on whatever trip down: no arrows, nor anything to make them from, means trees first, and the Merchant if he is right here.</summary>
+        bool Rearm(Player p, Spot here, out Inputs io)
         {
-            Doing = "going back to the bridge";
+            io = default;
             // Woke up at home without arrows, or anything to make them from: a few trees first. Unarmed, the way down is hopeless.
-            if (wood == null && !InHell(p) && here.Y < Main.worldSurface && Main.dayTime && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && (Gear.Wood(p) < 16 || Tune.Quiver > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) < 3) && woodTrips < 5)
+            if (wood == null && !InHell(p) && here.Y < Main.worldSurface && (Main.dayTime || Tune.Rearm > 0f && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 15) && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && (Gear.Wood(p) < 16 || Tune.Quiver > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) < 3) && woodTrips < 5)
             { woodTrips++; woodTicks = 0; wood = Tune.Quiver > 0f ? Gear.ForQuiver(45) : Gear.ForWood(45); BotLog.Write("out of arrows, chopping some wood first", true); }
             if (wood != null)
             {
                 if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }
-                else { Doing = wood.Doing; return wood.Tick(p, legs.Stats, legs.Synchronous); }
+                else { Doing = wood.Doing; io = wood.Tick(p, legs.Stats, legs.Synchronous); return true; }
             }
             // At home anyway, with coins from hell: the Merchant is right here. Not at the price of a long walk.
             if (shop == null && !shopped && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60)
@@ -462,8 +464,14 @@ namespace TerraBot.Core
             if (shop != null)
             {
                 if (shop.Finished || ++shopTicks > 60 * 60 || InHell(p)) { shop = null; legs.Forget(); }
-                else { var io = shop.Tick(p, legs.Stats, legs.Synchronous); Doing = shop.Doing; return io; }
+                else { io = shop.Tick(p, legs.Stats, legs.Synchronous); Doing = shop.Doing; return true; }
             }
+            return false;
+        }
+        Inputs Return(Bosses.WallBridge b, Player p, Spot here, int margin)
+        {
+            Doing = "going back to the bridge";
+            if (Rearm(p, here, out Inputs shopping)) return shopping;
             // Arrived, and still not quite on the deck (a step, a block on top of it): walk on towards the middle.
             if (nudge > 0)
             {

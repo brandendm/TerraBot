@@ -43,6 +43,26 @@ namespace TerraBot.Core
             return !Bad(end) && !Bad(end + new Vector2(0f, 12f));
         }
 
+        /// <summary>Under water and short of breath: up to where the head comes out, or at least a good way up and then again.</summary>
+        public bool Air(Player p, ref Inputs io)
+        {
+            if (Tune.Line <= 0f || state != At.Off || Main.GameUpdateCount < rest || p.dead || p.grappling[0] >= 0) return false;
+            Item hook = p.miscEquips[4]; float range = Zip.Reach(hook), pull = Zip.Speed(hook), shot = Math.Max(6f, hook.shootSpeed), best = 1e9f; if (range <= 0f) return false; Vector2 pick = default, c = p.Center; bool out1 = false;
+            for (int k = 0; k < 64; k++)
+            {
+                double a = -Math.PI / 2 + Math.PI * 1.1 * (k / 63.0 - 0.5); Vector2 ray = new((float)Math.Cos(a), (float)Math.Sin(a));
+                if (!Cast(c, ray, range - 30f, out Vector2 at, out float far) || !Hangs(p.position, at, pull, false, out Vector2 end, out int bad) || bad > 0) continue;
+                if (wet.TryGetValue(at.ToTileCoordinates(), out uint till) && Main.GameUpdateCount < till) continue;
+                bool dry = !Collision.DrownCollision(end, 20, 42, 1f) && !Collision.DrownCollision(end + new Vector2(0f, 10f), 20, 42, 1f); float up = p.position.Y - end.Y; if (!dry && up < 90f) continue;
+                float cost = far / shot + Vector2.Distance(p.position, end) / pull + (dry ? 0f : 400f - up); if (cost < best) { best = cost; pick = at; out1 = dry; }
+            }
+            if (best >= 1e9f) { rest = Main.GameUpdateCount + 15; return false; }
+            aim = pick; state = At.Thrown; ticks = still = 0; air = true; airFrom = p.position.Y; if (wet.Count > 60) wet.Clear(); Thrown++;
+            BotLog.Write($"lifeline: hook to {(int)(aim.X / 16)},{(int)(aim.Y / 16)} from {Runner.Where(p)}, {(out1 ? "to the air" : "up through the water")}, breath {p.breath}", true);
+            return Tick(p, MoveStats.Default, ref io);
+        }
+        bool air; float airFrom; readonly Dictionary<Point, uint> wet = new();
+
         public bool Start(Player p, ref Inputs io, bool fall = false)
         {
             if (Tune.Line <= 0f || state != At.Off || Main.GameUpdateCount < rest || p.dead || p.grappling[0] >= 0) return false;
@@ -60,7 +80,7 @@ namespace TerraBot.Core
                 float cost = fly + Vector2.Distance(pos, end) / pull + (dip + bad) * 6f; if (cost < best) { best = cost; pick = at; }
             }
             if (best >= 1e9f) { rest = Main.GameUpdateCount + 4; return false; }
-            aim = pick; state = At.Thrown; ticks = still = 0; casts++; Thrown++;
+            aim = pick; state = At.Thrown; ticks = still = 0; casts++; air = false; Thrown++;
             BotLog.Write($"lifeline: hook to {(int)(aim.X / 16)},{(int)(aim.Y / 16)} from {Runner.Where(p)}, {(fall ? "a deadly drop" : wet ? "in the lava" : "over lava")}, life {p.statLife}", true);
             return Tick(p, MoveStats.Default, ref io);
         }
@@ -79,13 +99,18 @@ namespace TerraBot.Core
                     io.Aim = aim; if (ticks <= 2) io.Hook = p.releaseHook;
                     if (tied) { state = At.Hang; ticks = still = 0; steps = null; Held++; return true; }
                     if (ticks > 45) { End(false); return false; }
-                    if (p.velocity.Y == 0f && ticks > 4 && !p.lavaWet) { End(true); return false; }
+                    if (p.velocity.Y == 0f && ticks > 4 && !p.lavaWet && !air) { End(true); return false; }
                     return true;
                 case At.Hang:
                     if (!tied) { End(p.velocity.Y == 0f); return false; }
                     if (Vector2.DistanceSquared(was, p.position) < 0.3f) still++; else still = 0; was = p.position;
                     if (still < 4) { if (ticks > 240) { io.Jump = p.releaseJump; End(false); } return true; }
                     if (p.lavaWet) { io.Jump = p.releaseJump; End(false); return true; }
+                    if (air)
+                    {
+                        if (Collision.DrownCollision(p.position, p.width, p.height, p.gravDir)) { wet[aim.ToTileCoordinates()] = Main.GameUpdateCount + 900; io.Jump = p.releaseJump; state = At.Off; rest = Main.GameUpdateCount + (airFrom - p.position.Y > 60f ? 2u : 90u); return true; }   // from here on up again, or, if that didn't get it anywhere, by hand
+                        if (p.breath < p.breathMax * 0.97f) { ticks = 0; return true; }
+                    }
                     if (steps == null || step >= steps.Count)
                     {
                         if (ticks % 10 == 0 && Jump(p, stats, out leapDir, out leapHold)) { state = At.Leap; ticks = 0; io.Jump = p.releaseJump; io.Dir = leapDir; return true; }
@@ -97,7 +122,8 @@ namespace TerraBot.Core
                         int slot = Pack.FillerSlot(p);
                         if (step < steps.Count) { if (slot < 0 || ticks > 60 * 15) { steps = null; } else if (Pack.Hold(p, slot)) { io.Aim = new Vector2(steps[step].X * 16 + 8, steps[step].Y * 16 + 8); io.Use = true; } }
                         // Something under its feet: let go, the jump comes down on it again.
-                        else { state = At.Leap; ticks = 0; leapDir = 0; leapHold = 1; io.Jump = p.releaseJump; }
+                        else if (Jump(p, stats, out leapDir, out leapHold)) { state = At.Leap; ticks = 0; io.Jump = p.releaseJump; io.Dir = leapDir; }
+                        else if (ticks > 60 * 6) { state = At.Leap; ticks = 0; leapDir = 0; leapHold = 1; io.Jump = p.releaseJump; }
                     }
                     if (ticks > 60 * 20) { io.Jump = p.releaseJump; End(false); }
                     return true;
@@ -105,10 +131,21 @@ namespace TerraBot.Core
                     if (tied) { io.Jump = p.releaseJump; io.Dir = leapDir; if (ticks > 30) End(false); return true; }
                     io.Dir = leapDir; io.Jump = ticks < leapHold && p.jump > 0;
                     if (p.velocity.Y == 0f && ticks > 3) { io.Dir = p.velocity.X > 0.3f ? -1 : p.velocity.X < -0.3f ? 1 : 0; BotLog.Write($"lifeline: safe at {Runner.Where(p)}, life {p.statLife}", true); End(true); return true; }
-                    if (ticks > 120) { End(false); return false; }
+                    // Missed it: the next hook, while there is still something in reach.
+                    if (ticks > 8 && p.GetModPlayer<BotPlayer>().Deadly() || ticks > 120) { state = At.Off; rest = 0; Lost++; return false; }
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// What letting go really does: the pull towards the hook stays on as speed, and only a hook dead level with the body gives a jump, half a one.
+        /// </summary>
+        static void Release(Player p, ref Ghost g)
+        {
+            Projectile h = Main.projectile[p.grappling[0]]; Vector2 to = h.Center - p.Center; float d = to.Length(), pull = Zip.Speed(p.miscEquips[4]);
+            g.Vel = d > pull ? to * (pull / d) : to; g.Jump = 0; g.ReleaseJump = false;
+            if (g.Vel.Y == 0f) { g.Vel.Y = -g.JumpSpeed; g.Jump = g.JumpHeight / 2; } else g.Vel.Y += 0.01f;
         }
 
         /// <summary>Letting go with a jump, that way, held so long: does it come down on ground that is neither hot nor under lava, and not too far down?</summary>
@@ -117,7 +154,7 @@ namespace TerraBot.Core
             dir = 0; hold = 0; float best = 1e9f;
             for (int d = -1; d <= 1; d++) foreach (int h in new[] { 2, 8, 15 })
             {
-                Ghost g = Ghost.From(p, stats); g.Vel = new Vector2(0f, -g.JumpSpeed); g.Jump = g.JumpHeight; g.ReleaseJump = false; float top = g.Pos.Y; bool ok = false; int t = 0;
+                Ghost g = Ghost.From(p, stats); Release(p, ref g); float top = g.Pos.Y; bool ok = false; int t = 0;
                 for (; t < 110; t++) { g.Step(d, t < h); top = Math.Min(top, g.Pos.Y); if (Collision.LavaCollision(g.Pos, Ghost.W, Ghost.H)) break; if (g.Vel.Y == 0f && t > 3) { ok = true; break; } }
                 if (!ok || g.Pos.Y - top > 16 * 22) continue;
                 for (int b = 0; b < 25 && ok; b++) { g.Step(Math.Abs(g.Vel.X) < 0.25f ? 0 : -Math.Sign(g.Vel.X), false); if (Collision.LavaCollision(g.Pos, Ghost.W, Ghost.H)) ok = false; }

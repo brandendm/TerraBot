@@ -109,11 +109,18 @@ namespace TerraBot.Core
         /// Falling too far: stick a block to the wall just below and land on that before the drop gets deadly.
         /// </summary>
         /// <summary>This drop is going to cost half its life or more, and it has no bottle or carpet to land on softly.</summary>
-        bool Deadly()
+        public bool Deadly()
         {
             Player p = Player; if (Tune.Line <= 0f || Mode != BotMode.Running || p.velocity.Y < 5f || p.wet || p.noFallDmg || p.grappling[0] >= 0 || Tune.Hurry > 0f && (Stash.Spring(p) || p.carpet)) return false;
             int foot = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f), k = 1;
             for (; k < 120; k++) { bool hit = false; for (int x = l; x <= r; x++) { if (!Grid.InBounds(x, foot + k)) return false; if (Grid.Wet(x, foot + k) && !Grid.BadLiquid(x, foot + k)) return false; hit |= Grid.Support(x, foot + k); } if (hit) break; }
+            // On its way to a rope, as planned: that catches it.
+            if (!Line.Busy && Legs.Current is PathStep on)
+            {
+                Spot at = Runner.Where(p); bool rope = false;
+                for (int x = on.To.X; x <= on.To.X + 1; x++) for (int y = on.To.Y - 2; y <= on.To.Y + 1; y++) rope |= Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tileRope[Main.tile[x, y].TileType];
+                if (rope && on.To.Y >= at.Y && on.To.Y - at.Y <= 24 && Math.Abs(on.To.X - at.X) <= 8) return false;
+            }
             int drop = (int)(p.position.Y / 16f) - p.fallStart + k; return (drop - 25 - p.extraFall) * 10 >= Math.Max(30f, p.statLife * 0.5f);
         }
         bool springing;

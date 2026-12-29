@@ -11,9 +11,24 @@ namespace TerraBot.Core
     {
         const int Highest = 24;
         int blind;
-        bool active; int column, ticks, quiet, lowest; uint again;
+        bool active; int column, ticks, quiet, lowest, off; uint again;
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
+        static bool Shut(int x, int y) => Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1);
+
+        /// <summary>
+        /// Will there be air once the head is in that row? Not with water right next to it or right on top: that comes in as soon as the hole is there,
+        /// and then it climbs on with the lake at its heels.
+        /// </summary>
+        static bool Holds(int x, int y)
+        {
+            static bool Runs(int a, int b) => !Grid.Blocks(a, b) && Main.tile[a, b].LiquidAmount > 0;
+            for (int up = 0; up <= 1; up++) if (Runs(x - 1, y - up) || Runs(x + 2, y - up)) return false;
+            if (Runs(x, y - 1) || Runs(x + 1, y - 1) || Runs(x, y - 2) || Runs(x + 1, y - 2)) return false;
+            // A shaft of open air further up is as good a way in for whatever is above that.
+            for (int up = 3; up <= 14; up++) { bool shut = Grid.Blocks(x, y - up) && Grid.Blocks(x + 1, y - up); if (shut) break; if (Runs(x, y - up) || Runs(x + 1, y - up)) return false; }
+            return true;
+        }
 
         /// <summary>Rows between the head and the first air or dry rock right above. -1 when it's too far, or something bad is up there.</summary>
         static int Rise(int x, int feet, int pick)
@@ -27,7 +42,7 @@ namespace TerraBot.Core
                     if (Grid.Blocks(c, y) && Grid.DigTicks(c, y, pick, 15) < 0) return -1;
                     wet |= Grid.Damp(c, y);
                 }
-                if (!wet) return k;
+                if (!wet && (Tune.Pocket <= 0f || Holds(x, y))) return k;
             }
             return -1;
         }
@@ -37,15 +52,19 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p);
             int pick = Pack.BestPick(p);
             bool under = Grid.HeadUnder(p);
+            // The hook pulls four times as fast as anything else under water.
+            if (under && p.breath < p.breathMax * 0.45f && !p.lavaWet && p.GetModPlayer<BotPlayer>().Line.Air(p, ref io)) { active = false; return true; }
             if (!active)
             {
                 if (!under || p.breath > p.breathMax * 0.55f || pick < 0 || p.lavaWet || Main.GameUpdateCount < again || Pack.FillerSlot(p) < 0) return false;
                 int best = -1, cost = 999;
-                for (int k = -2; k <= 2; k++)
+                int far = Tune.Pocket > 0f ? 9 : 2; int[] ends = { -far, far };
+                foreach (int s in new[] { -1, 1 }) for (int q = 0; q <= far; q++) if (q > 0 && Shut(here.X + s * q, here.Y)) { ends[s < 0 ? 0 : 1] = s * (q - 1); break; }
+                for (int k = ends[0]; k <= ends[1]; k++)
                 {
-                    if (k != 0 && (Grid.Blocks(here.X + k, here.Y) || Grid.Blocks(here.X + k + 1, here.Y) || Grid.Blocks(here.X + k, here.Y - 1) || Grid.Blocks(here.X + k + 1, here.Y - 1))) continue;
+                    if (k != 0 && Shut(here.X + k, here.Y)) continue;
                     int r = Rise(here.X + k, here.Y, p.inventory[pick].pick);
-                    if (r >= 0 && r + System.Math.Abs(k) < cost) { cost = r + System.Math.Abs(k); best = here.X + k; }
+                    if (r >= 0 && r + System.Math.Abs(k) / (Tune.Pocket > 0f ? 3 : 1) < cost) { cost = r + System.Math.Abs(k) / (Tune.Pocket > 0f ? 3 : 1); best = here.X + k; }
                 }
                 // Swimming on is quicker as long as the path comes out before the air is gone. Building up takes about forty ticks a row.
                 if (best >= 0 && Tune.Breath > 0f && legs != null)
@@ -67,6 +86,9 @@ namespace TerraBot.Core
 
             io = new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(column), stats.Slow) };
             if (breathing) return true;
+            // Not under the place yet: swim there before anything gets dug.
+            if (Tune.Pocket > 0f && System.Math.Abs(p.position.X - Steer.ColumnX(column)) > 7f) { io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; if (++off > 150) { column = here.X; off = 0; } return true; }
+            off = 0;
             // Overhead first.
             if (p.velocity.Y == 0f)   // in the air it would let go of the block it is about to place
             for (int y = here.Y - 2; y >= here.Y - 4; y--)
