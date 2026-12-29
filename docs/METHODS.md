@@ -180,3 +180,6 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 
 ### 0.23.1 and 0.23.2
 - **A new rope from where a shaft ended, and a roof against water on the rope** (`Relay`, `Roof`): in the rig, starting with all the bombs, four of six shafts went 550 rows or more. In full games (99 pairs of the 240 games in when this was read) the way to the bridge took 15.6 minutes with them and 15.4 without, with 18 drownings against 13. Finish: 2.6 +-3.5 faster, from the stage after, which they don't touch. Off in 0.23.2.
+
+### Lost Wall fights (28 Dec, night)
+400 first fights: won 77%. By sticks in the bag at the start: 20-23 won 55%, 23-24 67%, 24-39 92%, 39-40 96%. Three in four losses were out of sticks, the Wall at 1,200 of 8,000. Health and armor made hardly any difference. Since the bomb shaft (0.20) it bought only 24 before spending the rest on bombs. Now 36 first (`Sticks`), being compared; prediction written before in `night/fast/predictions-sticks.txt`.
