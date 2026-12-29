@@ -170,3 +170,10 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 - 0.22.2 lets go or climbs down, buys rope for the bombs it has, and gets back on after a fall. 300 games on 100 new worlds: won 97 (all new moves), 93 (no shaft), 95 (no shaft, hook or pyramids). Mean of the wins 60.0, 60.6 and 61.6 minutes, medians 54.5, 57.7 and 60.0. The differences are inside the noise (about 2.7).
 - The shaft does make the way to the bridge shorter: 13.7 minutes against 19.9 and 18.1. Part of that is lost again in the next stage, 8.3 against 4.7 and 6.2.
 - Correction: the table above about the doll taking 27 minutes in slow games is from versions before 0.18, before the Guide went into the lava.
+
+### 0.23.0 (28 Dec, evening)
+- Why the Guide stage took over 10 minutes in a quarter of the games, minute by minute: he was already in his room but by day stood where the pickaxe couldn't reach the floor; digging anyway made him homeless; the way down cut through his roof; no room at all.
+- **A stick of dynamite through a window in the wall** (`Blast`, `Eager`): works by day as well and wherever he stands. 100 worlds: 62.4 minutes with it against 66.1, paired -4.3 +-3.3. Likely, not certain.
+- **Coins before ore** (`Rush`): the 50 silver came at minute 11 instead of 14, the Merchant on day one in 39% instead of 33%. The run got longer, +4.5 +-2.9, with 2.3 deaths instead of 1.6: the armor was missing. Off.
+- Fast version 2 (`night/fast/clock.py`: the game's day, night and moving-in rules as events, 1.8 million runs a second on one core). Blind predictions in `predictions-0.23.txt`, written before the games: the stick no change (measured -4.3 +-3.3), coins sooner a gain of 1 to 2 minutes (measured a loss of 4.5 +-2.9). It doesn't know that skipping ore costs armor and lives. Not good enough to choose plans.
+- Next: 79 of 283 games had no room for part of the hunt, 17 minutes each. The deck there isn't level or has rock below.
