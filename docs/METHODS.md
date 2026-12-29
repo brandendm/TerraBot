@@ -183,3 +183,7 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 
 ### Lost Wall fights (28 Dec, night)
 400 first fights: won 77%. By sticks in the bag at the start: 20-23 won 55%, 23-24 67%, 24-39 92%, 39-40 96%. Three in four losses were out of sticks, the Wall at 1,200 of 8,000. Health and armor made hardly any difference. Since the bomb shaft (0.20) it bought only 24 before spending the rest on bombs. Now 36 first (`Sticks`), being compared; prediction written before in `night/fast/predictions-sticks.txt`.
+
+### 0.23.3 and the sticks (28 Dec, night)
+- **36 sticks before the first bomb instead of 24** (`Sticks`): 7.4 +-2.7 minutes faster over 91 worlds both won, first fight won without dying 87% against 65%. 30 sticks: about the same as 36. The blind prediction said 5.6. On.
+- **Trying harder for a room for the Guide** (`Rooms`): 136 of 150 won with it, 144 without; time 1.3 +-2.5 worse. Off. Not looked into why.
