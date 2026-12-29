@@ -17,7 +17,7 @@ namespace TerraBot.Core
         public Func<bool> Unless;
         int warp;
         /// <summary>A mirror or a recall potion does in a second what takes minutes on foot.</summary>
-        static int Mirror(Player p) { int m = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror); return m >= 0 ? m : Pack.Slot(p, i => i.type == ItemID.RecallPotion); }
+        public static int Mirror(Player p) { int m = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror); return m >= 0 ? m : Pack.Slot(p, i => i.type == ItemID.RecallPotion); }
         public Walk(Func<Goal> where, string why, int minutes = 12) { this.where = where; this.why = why; limit = minutes * 3600; }
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {

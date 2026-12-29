@@ -62,7 +62,7 @@ namespace TerraBot.Core
                 next.Enqueue(new Bosses.EyeFight());
                 next.Enqueue(new PickUp());
             }
-            next.Enqueue(Toughen);
+            next.Enqueue(Toughen); next.Enqueue(new Ahead());
             next.Enqueue(new Walk(() => Spawn, "heading home") { Unless = Market.Stocked });
             next.Enqueue(new Chop(Carpenter.Timber) { Unless = () => !Carpenter.Possible(Main.LocalPlayer) });
             next.Enqueue(new Carpenter());
@@ -79,5 +79,24 @@ namespace TerraBot.Core
 
         public static void To(int x, int y)
             => Bot.Start(new SpotGoal(Math.Clamp(x, 60, Main.maxTilesX - 60), Math.Clamp(y, 60, Main.maxTilesY - 60), 3));
+    }
+
+    /// <summary>
+    /// Strong enough, and nobody sells dynamite yet: he only moves in by day, after the Merchant and the Nurse. From the caves it's half the way to hell already,
+    /// and the bridge and the Guide's room don't need dynamite. So those first, then home by mirror or potion.
+    /// </summary>
+    public class Ahead : IJob
+    {
+        public bool Finished { get; private set; }
+        public Runner Legs { get; } = new();
+        public string Doing => "deciding what's next";
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            Finished = true; var bot = p.GetModPlayer<BotPlayer>(); int arrows = Pack.Count(p, i => i.ammo == Terraria.ID.AmmoID.Arrow);
+            bool go = Tune.Ahead > 0f && !Main.hardMode && !NPC.AnyNPCs(Terraria.ID.NPCID.Demolitionist) && !Market.Stocked() && Walk.Mirror(p) >= 0 && WorldNotes.Bridge == null && arrows + Gear.Wood(p) * 5 >= 150 && Runner.Where(p).Y > Main.worldSurface;
+            BotLog.Write($"ahead: {(go ? "straight on to hell" : "home first")}, Demolitionist {NPC.AnyNPCs(Terraria.ID.NPCID.Demolitionist)}, mirror {Walk.Mirror(p) >= 0}, {arrows} arrows, {Gear.Wood(p)} wood", true);
+            if (go) { bot.Later.Clear(); bot.Later.Enqueue(new HellRun { Scout = true }); }
+            return default;
+        }
     }
 }

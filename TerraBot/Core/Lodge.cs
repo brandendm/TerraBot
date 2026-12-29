@@ -59,6 +59,8 @@ namespace TerraBot.Core
             failed.Add(Way > 0 ? site.X : site.X + Wide - 1); village = null; Village1 = false; ticks = 0; looked = false;
             if (Tune.Rooms <= 0f || failed.Count >= 3) off = true;
         }
+        /// <summary>Shut in there itself: then it has to get out, room or no room.</summary>
+        public bool Around(Player p) => Tune.Rooms > 0f && Stands && p.Center.X > site.X * 16 && p.Center.X < (site.X + Wide) * 16 && p.Center.Y > (site.Y - Village.High - 1) * 16 && p.Center.Y < site.Y * 16;
         /// <summary>Part of the room. The route planner may not dig through it.</summary>
         public bool Part(int x, int y) => Stands && x >= site.X && x < site.X + Wide && y >= site.Y - Village.High - 1 && y <= site.Y;
         public bool On(Bosses.WallBridge b) => from == 0 || b.From == from;

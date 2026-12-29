@@ -134,6 +134,8 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
+        /// <summary>Bridge first, dynamite later.</summary>
+        public bool Scout;
         Lodge lodge; Shaft shaft; int relays;
         public bool Riding => shaft is { Riding: true };
         Haunt haunt;
@@ -537,6 +539,14 @@ namespace TerraBot.Core
                 Fight = Bosses.WallFight.Create(p, done); Fight.Avoid = lips; Fight.Span = launchFails < 2 ? 10 : launchFails < 4 ? 5 : 3; Fight.Reach = launchFails < 4 ? 110 : 420; if (Tune.Lips > 0f && lip != 0) { Fight.Aim = lip; Fight.Span = lipWide; }
                 return default;
             }
+            // Came down before there was anybody to buy dynamite from. The bridge and the room are there, and by now so is he.
+            if (Scout && !HasDoll(p) && Main.wofNPCIndex < 0 && Dynamite(p) < Sticks && NPC.AnyNPCs(NPCID.Demolitionist) && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
+            {
+                Finished = true; BotLog.Write($"early: the bridge is there and so is the Demolitionist, home for dynamite", true);
+                var bot1 = p.GetModPlayer<BotPlayer>();
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
+                return default;
+            }
             if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))
             {
                 Finished = true;
@@ -738,7 +748,7 @@ namespace TerraBot.Core
         public static bool Deck(int x, int y)
         {
             if (Main.gameMenu || !Main.LocalPlayer.active || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is not HellRun hr) return false;
-            if (hr.lodge != null && hr.lodge.Part(x, y)) return true;
+            if (hr.lodge != null && hr.lodge.Part(x, y) && !hr.lodge.Around(Main.LocalPlayer) && !HasDoll(Main.LocalPlayer)) return true;
             if (hr.done is not { } b) return false;
             return x > Math.Min(b.From, b.To) && x < Math.Max(b.From, b.To) && y == b.DeckAt(x);
         }
