@@ -76,6 +76,8 @@ namespace TerraBot.Core
         public static float Errand = 0f;
         /// <summary>1: the Guide lives over the lava, so no doll is needed. 0.5: the usual 20 sticks will do. 1: 24, and with fewer it goes and buys them (no gain). 0: with money for more than it has it waited for a doll, for good. 2: hurt, it gets well next to his room as well, not on patrol (lost: 78 of 98 hunts won against 86).</summary>
         public static float Settled = 0.5f;
+        /// <summary>The bridge: how much of its life is enough to build on while no potion can be drunk yet. 0: under 80% it stands and waits, up to a minute.</summary>
+        public static float Onward = 0f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
