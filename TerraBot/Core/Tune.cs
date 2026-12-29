@@ -44,6 +44,10 @@ namespace TerraBot.Core
         public static float Early = 40f;
         /// <summary>A room for the Guide over the lava. He moves in at night, and with the floor gone there is no need for a doll.</summary>
         public static float Lodge = 1f;
+        /// <summary>1: a stick of dynamite through the wall for the Guide's floor, instead of the pickaxe.</summary>
+        public static float Blast = 1f;
+        /// <summary>1: digs him out at nine tenths of its life, without waiting another 75 seconds for the rest.</summary>
+        public static float Eager = 1f;
         /// <summary>Houses with roof and inner walls of platforms: half a wood each, and hardly any dirt to dig. The ends stay solid, zombies walk through platforms.</summary>
         public static float Planks = 1f;
         /// <summary>Speed potions the moment they help, bottled jumps worn, and long drops ended with one.</summary>
@@ -68,6 +72,8 @@ namespace TerraBot.Core
         public static float Cross = 1f;
         /// <summary>How far out of its way it goes for a pot until it has the 50 silver the Merchant wants to see.</summary>
         public static float Silver = 0f;
+        /// <summary>1: until there are 50 silver for the Merchant, no ore, only chests, crystals and pots.</summary>
+        public static float Rush = 0f;
         /// <summary>How much stone is kept for arrows on the way through hell.</summary>
         public static float Quiver = 24f;
         /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>

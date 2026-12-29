@@ -731,6 +731,8 @@ namespace TerraBot.Core
             return io;
         }
 
+        /// <summary>A piece of the Guide's room.</summary>
+        public static bool Room(int x, int y) => !Main.gameMenu && Main.LocalPlayer.active && Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is HellRun { lodge: { } l } && l.Part(x, y);
         /// <summary>The finished deck. The route planner may not dig through it.</summary>
         public static bool Deck(int x, int y)
         {

@@ -245,7 +245,7 @@ namespace TerraBot.Core.Bosses
                 for(int y=feet;y<=feet+1 && y<floor;y++)
                     for(int a=(int)(p.Left.X/16);a<=(int)((p.Right.X-0.1f)/16);a++)
                     {
-                        if(!Grid.Solid(a,y) || y>=floors[Math.Clamp((a-origin)*dir,0,Length)])continue;
+                        if(HellRun.Room(a,y) || !Grid.Solid(a,y) || y>=floors[Math.Clamp((a-origin)*dir,0,Length)])continue;
                         if(!Grid.Lava(a,y+1))return Work(p,io,Pack.BestPick(p),a,y);
                     }
                 io.Dir=(edge-x)*dir>2?dir:-dir;

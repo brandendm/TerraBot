@@ -45,7 +45,10 @@ namespace TerraBot.Core
         public bool On(Bosses.WallBridge b) => from == 0 || b.From == from;
         int from, repairs;
         /// <summary>Holes that are meant to be there.</summary>
-        public bool Dug(int x) => digging > 0 && x >= site.X && x < site.X + Wide;
+        public bool Dug(int x) => digging > 0 && x >= site.X - (sticks > 0 ? 8 : 0) && x < site.X + Wide + (sticks > 0 ? 8 : 0);
+        int sticks, fuse, before;
+        /// <summary>One to spare: a stick through a window in the wall takes the whole floor, wherever he stands.</summary>
+        bool Stick(Player p) => Tune.Blast > 0f && sticks < 2 && Pack.Count(p, i => i.type == ItemID.Dynamite) > HellRun.Sticks;
 
         /// <summary>While the bridge is being built, as soon as there is a stretch of it to put the room on.</summary>
         public bool Build(Player p, Spot here, Bosses.WallBridge b, in MoveStats stats, bool sync, Runner legs, bool on, bool all, out Inputs io)
@@ -128,8 +131,16 @@ namespace TerraBot.Core
                 if (++repairs > 3 || Gear.Wood(p) < 12) { off = true; return false; }
                 BotLog.Write("putting the Guide's room right", true); Stands = false; village = new Village { Here = site, Flip = Way < 0 }; Village1 = false; ticks = 0; whole = -1; return false;
             }
+            if (fuse > 0)
+            {
+                // Lit. Down the runway, and wait for it.
+                fuse--; Doing = "a stick for the Guide's floor"; legs.Forget(); int away = (here.X - Edge) * Way;
+                if (away < 14) io.Dir = Way; else if (away > 20) io.Dir = -Way;
+                if (fuse == 0) BotLog.Write($"the stick went off, the Guide is {(In(g) ? "still in" : "falling")}", true);
+                return true;
+            }
             // By night he stands still, at the spot that is his. By day he walks about, and never over an edge.
-            if (!In(g) && (digging = 0) == 0 || Main.dayTime && digging == 0 && Math.Abs(g.Center.X / 16f - Edge) > 5) return false;
+            if (!In(g) && (digging = 0) == 0 || Main.dayTime && digging == 0 && !Stick(p) && Math.Abs(g.Center.X / 16f - Edge) > 5) return false;
             if (digging > 60 * 60) { off = true; BotLog.Map($"the Guide won't fall, he is at {g.Center / 16f}, home {g.homeTileX},{g.homeTileY}, me {here}", site.X + 5, site.Y - 2, 10, 6); return false; }
             int post = Way > 0 ? Edge + 1 : Edge - 2; Doing = "calling on the Guide";
             if (Math.Abs(here.X - post) > 12)
@@ -138,13 +149,21 @@ namespace TerraBot.Core
                 io = legs.Tick(p); return true;
             }
             legs.Forget();
-            if ((p.statLife < p.statLifeMax2 * 0.97f || p.potionDelay > 0) && digging == 0 && ++resting < 60 * (p.statLife < p.statLifeMax2 * 0.9f ? 210 : 75)) return true;
+            if ((p.statLife < p.statLifeMax2 * (Tune.Eager > 0f ? 0.9f : 0.97f) || p.potionDelay > (Tune.Eager > 0f ? 600 : 0)) && digging == 0 && ++resting < 60 * (p.statLife < p.statLifeMax2 * 0.9f ? 210 : 75)) return true;
             // Right up against the wall: the last bit of floor is only just in reach.
             bool open = !Grid.Blocks(Edge, site.Y - 1) && !Grid.Blocks(Edge, site.Y - 2) && !Grid.Blocks(Edge, site.Y - 3) && Grid.Solid(Edge, site.Y);
             float flush = open ? Way > 0 ? Edge * 16 : (Edge + 1) * 16 - p.width : Way > 0 ? (Edge + 1) * 16 : Edge * 16 - p.width;
             if (Math.Abs(p.position.X - flush) > 1.5f || p.velocity.Y != 0f)
             { io.Dir = Math.Sign(flush - p.position.X); if (Math.Abs(p.position.X - flush) < 14f && Math.Abs(p.velocity.X) > 1f) io.Dir = 0; io.Jump = p.velocity.Y != 0f && p.jump > 0; if (++wait < 60 * 6) return true; }
             wait = 0; if (digging++ == 0) BotLog.Write($"the Guide is in, at {(int)(g.Center.X / 16)}: digging out the floor from {here.X}", true);
+            if (Stick(p))
+            {
+                Doing = "a window for a stick";
+                for (int h = 3; h >= 2; h--) if (Grid.Blocks(Edge, site.Y - h)) { io.Aim = new Vector2(Edge * 16 + 8, (site.Y - h) * 16 + 8); io.Use = Pack.Hold(p, Pack.BestPick(p)); return true; }
+                int slot = Pack.Slot(p, i => i.type == ItemID.Dynamite), had = Pack.Count(p, i => i.type == ItemID.Dynamite);
+                if (before > 0 && had < before) { before = 0; sticks++; fuse = 60 * 6; BotLog.Write($"a stick for the Guide's floor, he is at {(int)(g.Center.X / 16)}, thrown from {here.X}", true); return true; }
+                before = had; io.Aim = p.Center + new Vector2(-Way * 200f, -50f); io.Use = Pack.Hold(p, slot) && p.itemAnimation == 0; return true;
+            }
             Doing = "digging out the Guide's floor";
             // Under his feet first, then whatever else can be reached.
             int under = (int)(g.Center.X / 16f), best = 0; float score = 99f;

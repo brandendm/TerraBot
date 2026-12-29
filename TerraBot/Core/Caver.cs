@@ -264,6 +264,7 @@ namespace TerraBot.Core
             bool oreWanted = OreWanted(p, out int oreRank), gems = Zip.Wanted(p), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
             // The Merchant comes for 50 silver, the Demolitionist only after him: the first coins are what everything waits for.
             float pot = Tune.Silver > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant) ? Tune.Silver : 11f;
+            bool rush = Tune.Rush > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant); if (rush) { oreWanted = false; pot = Math.Max(pot, 18f); }
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
                 {
@@ -273,7 +274,7 @@ namespace TerraBot.Core
                     if (TileID.Sets.BasicChest[t.TileType])
                     {
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || Chest.IsLocked(x, y) || Rigged(t)) continue;
-                        worth = Strong ? 105f : 75f;
+                        worth = Strong || rush ? 105f : 75f;
                     }
                     else if (t.TileType == TileID.Heart)
                     {
