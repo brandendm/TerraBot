@@ -5,8 +5,14 @@ import json,sys,random,re,glob,os,math
 N=72; KEEP=18
 def params(f): return [(q[0],float(q[1]),float(q[2])) for q in (l.split() for l in open(f)) if q and q[0]!='#']
 def now(cs,name):
+    a,_,b=name.partition('+')
+    if b: return now(cs,a)-now(cs,b)
     m=re.search(r'\b'+name+r'\s*=\s*(-?[\d.]+)f?',open(cs).read()); return float(m[1])
-def line(P,x): return ';'.join(f'{n}={lo+(hi-lo)*v:.4g}' for (n,lo,hi),v in zip(P,x))
+def line(P,x):
+    V={}
+    for (n,lo,hi),v in zip(P,x):
+        a,_,b=n.partition('+'); V[a]=lo+(hi-lo)*v+(V[b] if b else 0)
+    return ';'.join(f'{k}={v:.4g}' for k,v in V.items())
 def results(d):
     R={}
     for f in glob.glob(d+'/**/*.txt',recursive=True):
@@ -19,7 +25,7 @@ if what=='ask':
     st,pf,cs,out=sys.argv[2:6]; P=params(pf)
     S=json.load(open(st)) if os.path.exists(st) else None
     if not S or S['names']!=[p[0] for p in P]:
-        x=[min(1,max(0,(now(cs,n)-lo)/(hi-lo))) for n,lo,hi in P]; S=dict(names=[p[0] for p in P],gen=0,mean=x,sd=[0.16]*len(P),log=[])
+        x=[min(1,max(0,(now(cs,n)-lo)/(hi-lo))) for n,lo,hi in P]; S=dict(names=[p[0] for p in P],gen=0,mean=x,sd=[0.07]*len(P),log=[])
     rnd=random.Random(1000+S['gen']); X=[S['mean']]
     while len(X)<N-1:   # in pairs, one step this way and the same step back
         z=[rnd.gauss(0,1) for _ in P]
@@ -34,7 +40,7 @@ elif what=='tell':
     el=[S['cands'][i] for _,i in got[:KEEP]]; w=[math.log(KEEP+1)-math.log(k+1) for k in range(KEEP)]; sw=sum(w)
     new=[sum(a*e[j] for a,e in zip(w,el))/sw for j in range(len(P))]
     sd=[math.sqrt(sum(a*(e[j]-S['mean'][j])**2 for a,e in zip(w,el))/sw) for j in range(len(P))]
-    S['mean']=[0.3*a+0.7*b for a,b in zip(S['mean'],new)]; S['sd']=[max(0.03,0.4*a+0.6*b) for a,b in zip(S['sd'],sd)]
+    S['mean']=[0.3*a+0.7*b for a,b in zip(S['mean'],new)]; S['sd']=[max(0.015,0.4*a+0.6*b) for a,b in zip(S['sd'],sd)]
     f=lambda k:(round(100*R[k][0]/R[k][1],1),round(R[k][3]/R[k][1]/3600,2)) if k in R else None
     S['log'].append(dict(gen=S['gen'],today=f('def'),middle=f('c0'),best=f(f'c{got[0][1]}'),top_quarter=round(sum(c for c,_ in got[:KEEP])/KEEP/3600,2),all=round(sum(c for c,_ in got)/len(got)/3600,2),fights=sum(r[1] for r in R.values())))
     S['gen']+=1; S.pop('cands'); S['set']=line(P,S['mean']); json.dump(S,open(st,'w'),indent=1)

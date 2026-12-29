@@ -1,12 +1,13 @@
+# A+B low high means: A is B plus that much.
 # name lowest highest : what the tuner may turn in the Wall fight. The bot's present value is where it starts.
 WGap1 480 900
 WGap2 520 950
 WGap3 700 1100
 WHp1 0.7 0.95
 WHp2 0.4 0.75
-WMax1 600 950
-WMax2 650 1000
-WMax3 750 1100
+WMax1+WGap1 25 220
+WMax2+WGap2 25 220
+WMax3+WGap3 10 180
 WMin 230 520
 WDown 20 160
 WBack 40 200
