@@ -65,7 +65,8 @@ namespace TerraBot.Core
     /// </summary>
     public class HellRun : IJob
     {
-        public const int BlocksWanted = 850, Sticks = 20;
+        public const int Sticks = 20;
+        public static int BlocksWanted => (int)Tune.Blocks;
         readonly Runner legs = new();
         PickUp fetch;
         /// <summary>The bridge under construction, and the finished one.</summary>
@@ -95,7 +96,7 @@ namespace TerraBot.Core
         public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 1f && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 300 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 0 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Main.LocalPlayer)));
 
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
-        const int Enough = 420;
+        static int Enough => (int)(Tune.Span * 0.808f);
 
         readonly Trail trail = new(); bool below; int arrivedAt, shortStays;
         readonly System.Collections.Generic.List<int> graves = new();

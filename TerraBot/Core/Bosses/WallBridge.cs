@@ -18,8 +18,9 @@ namespace TerraBot.Core.Bosses
         public int Falls { get; private set; }
         public int Recovered { get; private set; }
         /// <summary>The dynamite fight used 442 tiles at most.</summary>
-        const int Goal = 520;
-        public const int Most = Goal;
+        /// <summary>How long it gets. The running in a won fight takes 175 tiles, 252 in all but three of a hundred.</summary>
+        static int Goal => (int)Tune.Span;
+        public const int Most = 520;
         /// <summary>First column, direction, and the height of the deck at every column.</summary>
         public int[] Notes()
         {
@@ -39,7 +40,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>As high as a bridge should be: in the open hall, not up in its roof.</summary>
         static int Low=>Main.UnderworldLayer+45;
         // Keep a record of built steps so descending the ramp is not mistaken for falling.
-        readonly int[] floors=new int[Goal+1];
+        readonly int[] floors=new int[Most+1];
         int lastStep=-1, baseline;
         // Blocks put under the deck on purpose, to step down onto.
         readonly System.Collections.Generic.HashSet<Point> support=new();
