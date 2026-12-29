@@ -32,17 +32,18 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 1. Setup, on Linux (or WSL): .NET 8, tModLoader unzipped to `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. Defaults: `TML=~/tml OUT=~/tb FR=~/fr AB=~/ab`.
 2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
 3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take about 18 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`. Games repeat exactly (same world, settings and dice), see "Quicker tests" in METHODS.
-4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
+4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` (over 95 MB in parts, `logs.tar.xz.aa`...; if only the collecting failed, put the run into `test/collect.txt`) on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
    Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, so 300 plays (three settings, 100 worlds) take 6.5 minutes, where 360 whole games take 18, and the noise is about two thirds. Results: branch `results-gym`. Whole games on unused worlds still decide.
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 26220. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 26340. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
-- **0.25.4 (built, not installed):** `Ember`, the hook lets go when it cannot place its block, `Lode` (finish the vein, then smith), `Settled=0.5` (the Guide at home: 20 sticks will do). `Route` (hook moves in the planner), `Pool`, `Low`, `Errand`: no gain, off. See METHODS, "Routes with the hook".
+- **0.25.5 (built, not installed; sha256 0be06f54):** `Yank=30` and `Poise=1` on, neither proven faster, nothing worse. The two together are first played in the run on worlds 26221 to 26340 (`b` new, `o` 0.25.4, `s` `Supply=1`, `c` `Bed=1`).
+- **0.25.4 (installed 29 Dec):** `Ember`, the hook lets go when it cannot place its block, `Lode` (finish the vein, then smith), `Settled=0.5` (the Guide at home: 20 sticks will do). `Route` (hook moves in the planner), `Pool`, `Low`, `Errand`: no gain, off. See METHODS, "Routes with the hook".
 - 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
 - `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
 - **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.

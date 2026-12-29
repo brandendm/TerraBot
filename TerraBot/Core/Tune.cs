@@ -79,9 +79,9 @@ namespace TerraBot.Core
         /// <summary>The bridge: how much of its life is enough to build on while no potion can be drunk yet. 0: under 80% it stands and waits, up to a minute.</summary>
         public static float Onward = 0f;
         /// <summary>Yanking itself along: a throw at the floor ahead is worth it from this many ticks saved, however long the rest of the way is. 0: every throw has to save a fifth of the whole way.</summary>
-        public static float Yank = 0f;
+        public static float Yank = 30f;
         /// <summary>The bridge under fire. 1: sidesteps what would hit and keeps building, instead of walking off from every shot in sight. 2: also shoots whoever fires at it before it lays the next block. 0: walks off.</summary>
-        public static float Poise = 0f;
+        public static float Poise = 1f;
         /// <summary>1: no arrow into a block. Against the Wall every shot is flown ahead first, the arrow counts at its full width, and when one enemy is behind a block the next one is aimed at.</summary>
         // Sure: 0.5 only in the fight with the Wall, 1 everywhere.
         public static float Sure = 0f;
