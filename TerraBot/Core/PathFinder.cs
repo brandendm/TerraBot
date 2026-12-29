@@ -156,6 +156,8 @@ namespace TerraBot.Core
         public float Outside;
         /// <summary>Places it has died at more than once lately. Not forbidden, just expensive.</summary>
         public List<(Point At, int Times)> Danger = new();
+        /// <summary>Where a fall killed it. No deep drops onto those again, whatever it has on.</summary>
+        public List<Point> Falls = new();
     }
 
     public class PathResult
@@ -473,6 +475,7 @@ namespace TerraBot.Core
                         var to = new Spot(lx, row - 1);
                         if (to.Equals(s) || !BodyOpen(lx, row - 1) || !Safe(lx, row - 1)) return;
                         if (row - 1 - y > rq.SafeFall - 6) return;
+                        if (Rotten(lx, row)) return;
                         lands[t.First[k]] = (to, e.Tick, true);
                         return;
                     }
@@ -536,6 +539,20 @@ namespace TerraBot.Core
         }
         bool HeadUnder(Spot s) => map.Damp(s.X, s.Y - 2) || map.Damp(s.X + 1, s.Y - 2);
 
+        /// <summary>Nothing but thin ice under both feet in that row: whoever comes down fast goes through it.</summary>
+        bool Thin(int x, int r)
+        {
+            bool a = map.Support(x, r), b = map.Support(x + 1, r);
+            return (a || b) && (a ? Grid.Thin(x, r) : !map.Blocks(x, r) && !map.Bad(x, r) && !map.Hurts(x, r)) && (b ? Grid.Thin(x + 1, r) : !map.Blocks(x + 1, r) && !map.Bad(x + 1, r) && !map.Hurts(x + 1, r));
+        }
+        /// <summary>A jump onto thin ice goes through it too. Only when there is something to land on not far below.</summary>
+        bool Rotten(int x, int row)
+        {
+            if (Tune.Footing <= 0f || !Thin(x, row)) return false;
+            for (int r = row + 1; r < row + 12; r++) { if (!map.Inside(x, r + 1) || map.Bad(x, r) || map.Bad(x + 1, r) || map.Hurts(x, r) || map.Hurts(x + 1, r)) return true; if ((map.Support(x, r) || map.Support(x + 1, r)) && !Thin(x, r)) return false; }
+            return true;
+        }
+
         /// <summary>Where a body starting in column x with feet at row y comes down.</summary>
         bool FindLanding(int x, int y, bool throughFirst, out int land, out float ticks)
         {
@@ -545,6 +562,8 @@ namespace TerraBot.Core
             {
                 if (!map.Inside(x, r + 1) || !map.Inside(x + 1, r + 1)) return false;
                 bool passing = throughFirst && r == y + 1;   // dropping through the platform underfoot
+                // Fast enough to go through thin ice, four rows down: what counts is what is under it.
+                if (!passing && Tune.Footing > 0f && waterRow < 0 && r - y > 4 && Thin(x, r)) { if (r - y > rq.SafeFall) return false; continue; }
                 if (!passing && (map.Support(x, r) || map.Support(x + 1, r)))
                 {
                     if (map.Hurts(x, r) || map.Hurts(x + 1, r)) return false;
@@ -559,6 +578,7 @@ namespace TerraBot.Core
             }
             if (map.Bad(x, land) || map.Bad(x + 1, land)) return false;
             int dry = (waterRow < 0 ? land : waterRow) - y;
+            if (dry > 20) foreach (Point f in rq.Falls) if (Math.Abs(f.X - x) <= 2 && Math.Abs(f.Y - land) <= 3) return false;
             ticks = (float)Math.Sqrt(Math.Max(0, dry) * 16f * 2f / 0.4f);
             if (dry > 8) ticks = 25f + (dry - 8) * 1.6f;
             if (dry > 22) ticks += 40f;   // the hop at the end

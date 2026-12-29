@@ -423,6 +423,28 @@ namespace TerraBot
                 }
                 return;
             }
+            if (a[0] == "splash")
+            {
+                // A shaft with a puddle at the bottom: which drops does it take, and what do they cost? splash [depths] [water, 255 is a full row] [flat | step: a hole with the water in it under one foot | ice: thin ice halfway, that many rows of it as water]
+                Mobs = false; Runner.ThinkTicks = 1f / 2600f; int ox = 1000, oy = 180;
+                void Rock(int x0, int y0, int x1, int y1, bool on) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) { var tl = Main.tile[x, y]; tl.ClearEverything(); if (on) { tl.HasTile = true; tl.TileType = TileID.Stone; } } }
+                foreach (string kit in new[] { "nothing", "bottle", "carpet" }) foreach (string ds in a[1].Split(',')) foreach (string ws in a[2].Split(','))
+                {
+                    int deep = int.Parse(ds), water = int.Parse(ws); Rock(ox - 30, oy - 20, ox + 30, oy + deep + 12, true); Rock(ox - 8, oy - 6, ox + 8, oy, false); Rock(ox + 4, oy + 1, ox + 5, oy + deep, false);
+                    string floor = a.Length > 3 ? a[3] : "flat"; bool ice = floor == "ice"; if (floor.StartsWith("step")) { int hx = ox + (floor == "step" ? 5 : 4); Rock(hx, oy + deep + 1, hx, oy + deep + 1, false); var hole = Main.tile[hx, oy + deep + 1]; hole.LiquidAmount = (byte)Math.Min(255, water); hole.LiquidType = LiquidID.Water; }
+                    if (ice) for (int y = oy + 16; y < oy + 16 + water; y++) for (int x = ox + 4; x <= ox + 5; x++) { var tl = Main.tile[x, y]; tl.HasTile = true; tl.TileType = TileID.BreakableIce; }
+                    for (int up = 0, left = floor == "flat" ? water : 0; left > 0; up++, left -= 255) for (int x = ox + 4; x <= ox + 5; x++) { var tl = Main.tile[x, oy + deep - up]; tl.LiquidAmount = (byte)Math.Min(255, left); tl.LiquidType = LiquidID.Water; }
+                    foreach (var i in p.inventory) i.TurnToAir(); foreach (var i in p.armor) i.TurnToAir(); if (kit != "nothing") p.armor[3] = new Item(kit == "bottle" ? ItemID.CloudinaBottle : ItemID.FlyingCarpet);
+                    p.inventory[1] = new Item(ItemID.IronPickaxe); p.inventory[20] = new Item(ItemID.StoneBlock, 300);
+                    p.position = new Vector2((ox - 6) * 16, (oy + 1) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.ConsumedLifeCrystals = 15; p.statLifeMax = 400; p.statLife = 400; bp.Job = null; bp.Later.Clear(); bp.Gear = null; for (int k = 0; k < 40; k++) Tick();
+                    p.statLife = 400; bp.Runner.Forget(); int d0 = bp.Runner.Deaths; bp.Start(new SpotGoal(ox + 4, oy + deep, 2)); int tk = 0, far = 0, low = 400, was = 400, hit = 0; string how = "";
+                    for (; tk < 60 * 60 && bp.Runner.Deaths == d0 && bp.Mode == BotMode.Running && Runner.Where(p).Y < oy + deep; tk++) { bp.Gear = null; Tick(); if (a.Length > 4) Console.WriteLine($"RESULT  . {tk} y {p.position.Y / 16 - oy:0.0} v {p.velocity.Y:0.0} fallen {(int)(p.position.Y / 16) - p.fallStart} jump {p.jump} ctl {p.controlJump} wet {p.wet} life {p.statLife} {bp.Doing}"); if (p.velocity.Y > 0f) far = Math.Max(far, (int)(p.position.Y / 16) - p.fallStart); if (bp.Doing.Contains("fall") && how == "") how = "caught itself"; if (p.statLife < was) hit += was - p.statLife; was = p.statLife; low = Math.Min(low, was); }
+                    for (int k = 0; k < 60 && !p.dead && bp.Runner.Deaths == d0; k++) { Tick(); if (p.statLife < was) hit += was - p.statLife; was = p.statLife; }
+                    Console.WriteLine($"RESULT splash {floor} {kit} deep {deep} water {water}: {tk} ticks, longest fall {far}, lost {hit} life{(bp.Runner.Deaths > d0 || p.dead ? ", DEAD" : "")} {how}, wet {p.wet}, at {Runner.Where(p).Y - oy}, left {Main.tile[ox + 4, oy + deep].LiquidAmount}");
+                    for (int k = 0; k < 900 && p.dead; k++) Tick();
+                }
+                return;
+            }
             if (a[0] == "pool")
             {
                 // From given places, down through whatever is there: how often up for air, how far it got.
