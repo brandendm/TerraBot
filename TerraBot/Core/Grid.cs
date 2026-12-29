@@ -44,6 +44,26 @@ namespace TerraBot.Core
 
         public static bool Support(int x, int y) => Solid(x, y) || Platform(x, y);
 
+        /// <summary>Thin ice. It holds whoever walks on it and gives way under whoever falls on it, row after row, without slowing the fall.</summary>
+        public static bool Thin(int x, int y) { Tile t = Main.tile[x, y]; return t.HasTile && !t.IsActuated && t.TileType == TileID.BreakableIce; }
+        /// <summary>Would stop somebody falling fast.</summary>
+        public static bool Catches(int x, int y) => Support(x, y) && !(Tune.Footing > 0f && Thin(x, y));
+        /// <summary>
+        /// Rows from the feet down to what it is going to land on, 99 if that is further than asked, 0 if water breaks the fall first.
+        /// Water under one foot only is a puddle in a hole: the other foot hits the ground.
+        /// </summary>
+        public static int Ground(int l, int r, int foot, int most)
+        {
+            for (int k = 1; k <= most; k++)
+            {
+                bool hit = false, wet = false, dry = false;
+                for (int x = l; x <= r; x++) { if (Catches(x, foot + k) || BadLiquid(x, foot + k)) hit = true; else if (Wet(x, foot + k)) wet = true; else dry = true; }
+                if (Tune.Footing > 0f ? wet && !hit && !dry : wet) return 0;
+                if (hit) return k;
+            }
+            return 99;
+        }
+
         /// <summary>Has to be mined before the body can pass: solid tiles, and cobwebs, which trap you.</summary>
         public static bool Blocks(int x, int y)
         {

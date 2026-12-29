@@ -90,6 +90,8 @@ namespace TerraBot.Core
         public static float Timber = 0f;
         /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
         public static float Leaps = 1f;
+        /// <summary>1: a soft landing also where only one foot comes down in water, thin ice is no floor to fall on, and no deep drop where a fall killed it before.</summary>
+        public static float Footing = 1f;
         /// <summary>1: a bump in the deck is still the deck.</summary>
         public static float Bump = 1f;
         /// <summary>1: from the caves straight on to hell while there is no Demolitionist yet, home for dynamite after the bridge.</summary>
