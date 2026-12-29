@@ -126,10 +126,10 @@ namespace TerraBot.Core
             }
             if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p)) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
 
-            if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p)) || ticks > MaxTicks)
+            if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p) && !Poor(p)) || ticks > MaxTicks)
             {
                 Finished = true; Gear.ArmorFirst = false;
-                BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}", true);
+                BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, worth {Market.Worth(p) / 10000f:0.0} gold, {poor / 3600f:0.0} min for the money", true);
                 return io;
             }
 
@@ -204,6 +204,11 @@ namespace TerraBot.Core
         public static int StrongLife => (int)Tune.Hearty; public static int StrongDefense => (int)Tune.Plated;
 
         /// <summary>Fit to fight: a real bow with ammo, some armor, some life. Loot counts are not the point.</summary>
+        int poor;
+        /// <summary>
+        /// Strong enough, but not rich enough for 24 sticks: one game in three came home without the money, and took a quarter of an hour longer for it. A few minutes more down here cost nothing: what everything waits for is the night.
+        /// </summary>
+        bool Poor(Player p) => Tune.Cash > 0f && Strong && !Main.hardMode && !Market.Stocked() && Market.Worth(p) < Tune.Cash && ++poor < 60 * 60 * 8;
         bool Enough(Player p)
         {
             if (Strong) return (p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense || Tune.Sturdy > 0f && p.statLifeMax >= 140 && p.statDefense >= 4 && p.statLifeMax + 15f * p.statDefense >= Tune.Sturdy) && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);

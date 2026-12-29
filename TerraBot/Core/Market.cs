@@ -120,6 +120,8 @@ namespace TerraBot.Core
 
         static NPC Seller() { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Demolitionist) return n; return null; }
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
+        /// <summary>What it could spend in town: the coins, and a fifth of the value of everything it has no use for.</summary>
+        public static long Worth(Player p) { long all = Purse(p); for (int i = 0; i < 50; i++) if (Spare(p, p.inventory[i], i)) all += (long)p.inventory[i].value * p.inventory[i].stack / 5; return all; }
         public static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
 
         Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, rooms {Village.Scores()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
