@@ -17,6 +17,7 @@ namespace TerraBot.Core
         static string world = ""; static bool finished; static int scouted;
         Point tip, chest; int ticks, tries, scoutTo, wait; uint looked;
         const int Limit = 60 * 200;
+        public static void Forget() { finished = false; scouted = 0; }
 
         static bool Brick(int x, int y) => Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.SandstoneBrick;
 
@@ -43,6 +44,24 @@ namespace TerraBot.Core
             }
             return false;
         }
+        /// <summary>
+        /// The same tunnel, come upon in the caves: it runs down a long way from the pyramid. A stretch of it on screen is enough, it can only lead up to the chest.
+        /// </summary>
+        static bool Below(Spot here, out Point at, out Point chest)
+        {
+            at = chest = default; var seen = new HashSet<Point>(); var next = new Queue<Point>(); float near = 1e9f;
+            for (int x = here.X - 55; x <= here.X + 55; x++) for (int y = here.Y - 31; y <= here.Y + 31; y++)
+                if (Grid.InBounds(x, y) && Main.tile[x, y].WallType == WallID.SandstoneBrick && !Brick(x, y)) { var q = new Point(x, y); seen.Add(q); next.Enqueue(q); float d = Math.Abs(x - here.X) + Math.Abs(y - here.Y); if (d < near) { near = d; at = q; } }
+            if (next.Count < 25) return false;
+            while (next.Count > 0 && seen.Count < 20000)
+            {
+                Point c = next.Dequeue(); Tile t = Main.tile[c.X, c.Y];
+                if (t.HasTile && TileID.Sets.BasicChest[t.TileType] && t.TileType == TileID.Containers) { chest = new Point(c.X - t.TileFrameX % 36 / 18, c.Y - t.TileFrameY / 18 % 2); return true; }
+                foreach (var d in new[] { new Point(1, 0), new Point(-1, 0), new Point(0, 1), new Point(0, -1) })
+                { var q = new Point(c.X + d.X, c.Y + d.Y); if (Grid.InBounds(q.X, q.Y) && Main.tile[q.X, q.Y].WallType == WallID.SandstoneBrick && !Brick(q.X, q.Y) && seen.Add(q)) next.Enqueue(q); }
+            }
+            return false;
+        }
         static float Sand(int from, int way) { int n = 0; for (int k = 1; k <= 55; k++) { int x = from + k * way; if (x < 300 || x > Main.maxTilesX - 300) break; int y = Grid.SurfaceY(x); if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Sand) n++; } return n / 55f; }
 
         public void Stop(string why = null, bool forGood = false) { if (!Busy) return; if (why != null) BotLog.Write("pyramid: " + why, true); if (forGood) finished = true; Busy = false; Legs.Forget(); }
@@ -54,9 +73,11 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p); bool ground = p.velocity.Y == 0f; Legs.Stats = stats; Legs.Synchronous = sync;
             if (!Busy)
             {
-                if (!ground || p.wet || Main.GameUpdateCount - looked < 45 || here.Y > Main.worldSurface || p.statLife < p.statLifeMax2 * 0.6f || Pack.BestPick(p) < 0) return false;
+                if (!ground || p.wet || Main.GameUpdateCount - looked < 45 || here.Y > Main.worldSurface && Tune.Under <= 0f || here.Y > Main.UnderworldLayer - 60 || p.statLife < p.statLifeMax2 * 0.6f || Pack.BestPick(p) < 0) return false;
                 looked = Main.GameUpdateCount; chest = default; scoutTo = 0;
-                if (See(here, out tip)) BotLog.Write($"pyramid: there is one at {tip}", true);
+                if (Tune.Under > 0f && Below(here, out Point inside, out Point gold)) { tip = inside; chest = gold; BotLog.Write($"pyramid: its tunnel at {tip}, and that leads to a chest at {chest}", true); Legs.Begin(new ReachGoal(chest)); }
+                else if (here.Y > Main.worldSurface) return false;
+                else if (See(here, out tip)) BotLog.Write($"pyramid: there is one at {tip}", true);
                 else
                 {
                     // By day only, and each side once.

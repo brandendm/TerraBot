@@ -516,6 +516,8 @@ namespace TerraBot.Core
             return true;
         }
 
+        /// <summary>For tests: as if it never saw a pyramid.</summary>
+        public void ForgetTomb() { tomb.Stop(); Tomb.Forget(); }
         bool Tombs(ref Inputs io)
         {
             // Not before it has a weapon and houses, and not from the middle of a build or a fight.

@@ -365,6 +365,33 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT hell2 {a[1]} trials {n} died {died} started a bridge {done} burning {burn / 60f / n:0.0}s each"); foreach (var kv in why.OrderByDescending(q => q.Value)) Console.WriteLine($"RESULT   {kv.Value} {kv.Key}"); return;
             }
+            if (a[0] == "tunnel")
+            {
+                // tunnel trials seed seconds hook: on its way down to hell it stands somewhere near a pyramid's tunnel, in the caves. Does it come away with what is in the chest?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; var rnd = new Random(int.Parse(a[2])); var spots = new List<Point>(); int got = 0, tried = 0, dd = 0; string all = "";
+                for (int x = 300; x < Main.maxTilesX - 300; x++) for (int y = (int)Main.worldSurface + 5; y < Main.UnderworldLayer - 80; y++)
+                {
+                    if ((x + y * 3) % 5 != 0 || Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 2) || Grid.Blocks(x + 1, y - 2) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1) || !Grid.Support(x, y + 1) || Main.tile[x, y].LiquidAmount > 0) continue;
+                    int n = 0; for (int u = x - 30; u <= x + 30; u += 3) for (int v = y - 18; v <= y + 18; v += 3) if (Main.tile[u, v].WallType == WallID.SandstoneBrick) n++; if (n > 6) spots.Add(new Point(x, y));
+                }
+                Console.WriteLine($"RESULT tunnel {spots.Count} spots"); if (spots.Count == 0) return;
+                for (; tried < int.Parse(a[1]); tried++)
+                {
+                    var at = spots[rnd.Next(spots.Count)]; foreach (var np in Main.npc) if (np.active && !np.townNPC) np.active = false;
+                    foreach (var it in p.inventory) it.TurnToAir(); int[] kit = { ItemID.GoldPickaxe, 1, ItemID.GoldBow, 1, ItemID.WoodenArrow, 400, ItemID.StoneBlock, 600, ItemID.LesserHealingPotion, 6, ItemID.Wood, 80, ItemID.WoodPlatform, 60, ItemID.Torch, 40, ItemID.WorkBench, 1 }; for (int q = 0; q < kit.Length; q += 2) p.inventory[q / 2] = new Item(kit[q], kit[q + 1]);
+                    p.dead = false; p.statLifeMax = 180; p.statLife = 180; p.position = new Vector2(at.X * 16, (at.Y + 1) * 16 - 42); p.velocity = Vector2.Zero; p.fallStart = (int)(p.position.Y / 16); p.miscEquips[4] = a[4] != "0" ? new Item(int.Parse(a[4])) : new Item(); p.RemoveAllGrapplingHooks();
+                    bp.Start(new ColumnGoal(at.X, 100000)); bp.Job = new HellRun(); bp.ForgetTomb(); int d0 = bp.Runner.Deaths, k = 0; bool ok = false; BotLog.Write($"TUNNEL {tried} from {at}", true);
+                    int from = BotLog.Recent.Count; string end = "never looked";
+                    for (; k < int.Parse(a[3]) * 60 && !p.dead && bp.Runner.Deaths == d0; k++)
+                    {
+                        bp.Gear = null; Tick(); string l = BotLog.Recent.LastOrDefault(q => q.Contains("pyramid:") || q.Contains("TUNNEL ")) ?? ""; if (l.Contains("pyramid:")) end = l[(l.IndexOf("pyramid:") + 9)..];
+                        if (l.Contains("got what was in it")) { ok = true; break; } if (l.Contains("can't") || l.Contains("won't") || l.Contains("no way")) break;
+                    }
+                    if (ok) got++; if (p.dead || bp.Runner.Deaths != d0) { dd++; end = "died, " + end; if (p.dead) { p.dead = false; p.respawnTimer = 0; p.Spawn(PlayerSpawnContext.ReviveFromDeath); } }
+                    Console.WriteLine($"RESULT tunnel from {at}: {k / 60}s {end}");
+                }
+                Console.WriteLine($"RESULT tunnel got it {got} of {tried}, died {dd}"); return;
+            }
             if (a[0] == "tomb")
             {
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int cx = int.Parse(a[1]);

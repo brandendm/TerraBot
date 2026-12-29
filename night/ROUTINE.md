@@ -25,3 +25,7 @@ Prove on the same worlds, small and medium: `Ahead=0` against `1`, `Hearty=160;P
 ## Standing still at home (added 29 Dec, asked by Branden)
 
 In 22 of 100 games of 0.24.7 (scout run 52505577207) it stood in town doing nothing until the Demolitionist came: over 5 minutes in 11, 18 minutes in g-181660. `Ahead` (straight on to hell) only gets asked once, after the first caving trip. It doesn't cover: no mirror or potion for the way home, coming home from a second trip for coins or bombs, and coming home from hell with the bridge done and too little dynamite. Give it something useful there within reach of home: the bridge and the Guide's room if they aren't done, else wood for the room, then chests for money, back when he can move in (by day). Prove it on 100 worlds. Building the bridge while waiting (`Idle`) gave nothing twice before, so count minutes standing still and wins, not only the time.
+
+## The studio comes first (added 29 Dec)
+
+Branden flags problems and hands in ideas in the Terraria studio. Read `studio/README.md` and do its "Every round" before picking a problem from the scout's list: open flags, then waiting ideas, then the scout. Write the outcome back into each one, and keep `status/now` up to date.

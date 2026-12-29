@@ -96,10 +96,12 @@ namespace TerraBot.Core
         public static float Knot = 1f;
         /// <summary>1: the hook may end a dodge, by swinging on along the route, and no dodge breaks into a swing.</summary>
         public static float Evade = 0f;
+        /// <summary>1: knows a pyramid by its tunnel as well, down in the caves.</summary>
+        public static float Under = 1f;
         /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
         public static float Rim = 40f;
         /// <summary>Copper it wants to be worth before it leaves the caves for good. 0 doesn't look.</summary>
-        public static float Cash = 0f;
+        public static float Cash = 50000f;
         /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
         public static float Leaps = 1f;
         /// <summary>1: a soft landing also where only one foot comes down in water, thin ice is no floor to fall on, and no deep drop where a fall killed it before.</summary>
