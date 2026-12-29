@@ -1,3 +1,3 @@
 # film.sh setup policy out : plays the fights in the real game, two at a time, and writes down every third tick
-S=$1; P=$2; O=$3; R=$(cd "$(dirname "$0")/.." && pwd); for k in 0 1; do ( D=/tmp/film$k$RANDOM; mkdir -p $D/Mods; cp /root/save/Mods/* $D/Mods/; cp $R/test/checkpoints/303-hell/w.* $D/; cd /root/tml
+TML=${TML:-$HOME/tml}; OUT=${OUT:-$HOME/tb}; S=$1; P=$2; O=$3; R=$(cd "$(dirname "$0")/.." && pwd); for k in 0 1; do ( D=/tmp/film$k$RANDOM; mkdir -p $D/Mods; cp $OUT/mods/*.* $D/Mods/; cp $R/test/checkpoints/303-hell/w.* $D/; cd $TML
  HERE=$R/test TB_FAST=1 TB_FILM=$O.$k TB_CMD="loop LIB $S $O.r$k $P $k 2" timeout -k 3 ${LIM:-560} dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) > $O.log$k 2>&1 < /dev/null; rm -rf $D ) & done; wait; cat $O.0 $O.1 > $O; grep -h "RESULT\|ERR\|nhandled" $O.log?; wc -l $O

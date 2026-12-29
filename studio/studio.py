@@ -6,7 +6,7 @@ studio.py lab           accuracy.json, lab.json and lab.bin: fights from film.sh
 studio.py engine        page/data/engine.json from engine/fight.wasm
 studio.py replay FILE   recordings from the page's database (db_list of `recordings`, saved as JSON) played in the real game, key for key"""
 import sys,os,re,json,gzip,base64,glob,random,statistics as S,collections,struct
-H=os.path.dirname(os.path.abspath(__file__)); D=H+'/page/data'; os.makedirs(D,exist_ok=True); AB=os.environ.get('AB','/root/ab'); sys.path[:0]=[H,H+'/../night']
+H=os.path.dirname(os.path.abspath(__file__)); D=H+'/page/data'; os.makedirs(D,exist_ok=True); AB=os.environ.get('AB',os.path.expanduser('~/ab')); sys.path[:0]=[H,H+'/../night']
 def save(n,o): t=json.dumps(o,separators=(',',':'),ensure_ascii=False); open(f'{D}/{n}.json','w').write(t); print(n,len(t)//1024,'KB')
 def records(f):
     d=open(f,'rb').read(); o=0; R=[]
