@@ -25,20 +25,39 @@ namespace TerraBot.Core
         bool Find(Bosses.WallBridge b, bool all)
         {
             int dir = b.To > b.From ? 1 : -1; if (Find(b, b.From, dir)) return true;
-            return all && Find(b, b.To, -dir);
+            if (!all) return false;
+            if (Find(b, b.To, -dir)) return true; if (Tune.Rooms <= 0f) return false;
+            // Nowhere perfect. A stick takes seven rows of rock along with the floor, and a step in the deck next to the room does no harm.
+            level = roof = burns = 0; return Find(b, b.From, dir, true) || Find(b, b.To, -dir, true);
         }
-        bool Find(Bosses.WallBridge b, int bank, int way)
+        int level, roof, burns; readonly System.Collections.Generic.List<int> failed = new();
+        bool Find(Bosses.WallBridge b, int bank, int way, bool loose = false)
         {
             Way = way; int mid = Main.maxTilesX / 2;
             for (int d = 4; d < Math.Min(130, b.Length - Wide - 14); d++)
             {
                 int near = bank + d * Way, far = near + (Wide - 1) * Way, y = b.DeckAt(near); if ((mid - far) * Way < 20) return false;
-                bool ok = true; for (int k = -2; k < Wide + 5 && ok; k++) { int x = near + k * Way; ok = b.DeckAt(x) == y && Grid.Solid(x, y) && !Grid.Hurts(x, y); for (int h = 1; h <= Village.High + 2 && ok; h++) ok = !Grid.Blocks(x, y - h); }
-                for (int k = 1; k <= 5 && ok; k++) ok = Bosses.WallFight.Shaft(far - k * Way, y);
+                bool ok = true; foreach (int f in failed) ok &= Math.Abs(f - near) > 12; if (!ok) continue;
+                for (int k = -2; k < Wide + 5 && ok; k++)
+                {
+                    int x = near + k * Way, deck = b.DeckAt(x); bool inside = k >= 0 && k < Wide;
+                    ok = (deck == y || loose && !inside && Math.Abs(deck - y) <= 1) && Grid.Solid(x, deck) && !Grid.Hurts(x, deck); if (!ok) { level++; break; }
+                    for (int h = 1; h <= Village.High + 2 && ok; h++) ok = !Grid.Blocks(x, deck - h); if (!ok) roof++;
+                }
+                if (!ok) continue;
+                if (!loose) for (int k = 1; k <= 5 && ok; k++) ok = Bosses.WallFight.Shaft(far - k * Way, y);
+                else { int open = 0; for (int k = 2; k <= 7; k++) if (Bosses.WallFight.Shaft(far - k * Way, y) || Bosses.WallFight.Shaft(far - k * Way, y + 6)) open++; ok = open >= 5; }
+                if (!ok) burns++;
                 if (!ok) continue;
                 Edge = far; site = new Point(Math.Min(near, far), y); return true;
             }
             return false;
+        }
+        /// <summary>Not here, then. Three places before it gives up.</summary>
+        void Elsewhere()
+        {
+            failed.Add(Way > 0 ? site.X : site.X + Wide - 1); village = null; Village1 = false; ticks = 0; looked = false;
+            if (Tune.Rooms <= 0f || failed.Count >= 3) off = true;
         }
         /// <summary>Part of the room. The route planner may not dig through it.</summary>
         public bool Part(int x, int y) => Stands && x >= site.X && x < site.X + Wide && y >= site.Y - Village.High - 1 && y <= site.Y;
@@ -58,12 +77,13 @@ namespace TerraBot.Core
             if (village == null)
             {
                 if (!on || b.Length < 40 || !all && b.Length % 10 != 0 || p.velocity.Y != 0f || Guide() == null) return false;
-                if (Gear.Wood(p) < 34 || Pack.FillerCount(p) < 40) { if (!looked) { looked = true; BotLog.Write($"no room for the Guide, {Gear.Wood(p)} wood"); } return false; }
-                if (!Find(b, all)) { if (all) { off = true; BotLog.Write("no place for a room for the Guide on this bridge"); } return false; }
+                if (Gear.Wood(p) < (Tune.Rooms > 0f ? 24 : 34) || Pack.FillerCount(p) < 40) { if (!looked) { looked = true; BotLog.Write($"no room for the Guide, {Gear.Wood(p)} wood"); } return false; }
+                if (!Find(b, all)) { if (all) { off = true; BotLog.Write($"no place for a room for the Guide on this bridge: not level {level}, covered {roof}, no lava under it {burns}"); } return false; }
                 from = b.From;
                 village = new Village { Here = site, Flip = Way < 0 }; BotLog.Write($"a room for the Guide at {site}, over the lava", true);
             }
-            if (++ticks > 60 * 150) { off = true; BotLog.Write("that room is taking too long, back to the bridge", true); b.Resume(); legs.Forget(); return false; }
+            if (Tune.Rooms > 0f && (Math.Abs(here.X - site.X) > 45 || Math.Abs(here.Y - site.Y) > 40)) return false;   // died, or fell: the way back is the bridge's business
+            if (++ticks > 60 * (Tune.Rooms > 0f ? 75 : 150)) { BotLog.Write("that room is taking too long, back to the bridge", true); Elsewhere(); b.Resume(); legs.Forget(); return false; }
             // The village at home keeps its own place.
             var (s, r, st) = (Village.Site, Village.Rooms, Village.Standing);
             bool livable;
@@ -72,7 +92,7 @@ namespace TerraBot.Core
             Doing = "building a room for the Guide";
             if (ticks % 600 == 0) BotLog.Write($"room for the Guide, {ticks / 60}s: {village.Doing}, {village.Now}, me at {here.X - site.X},{site.Y - here.Y}, holding {p.HeldItem.Name}, aim {(io.Use && io.Aim is Vector2 to ? $"{(int)(to.X / 16) - site.X},{site.Y - (int)(to.Y / 16)}" : "none")}, dir {io.Dir}");
             if (!village.Finished) return true;
-            if (!livable) { off = true; BotLog.Write("nobody could live in that room", true); b.Resume(); legs.Forget(); return false; }
+            if (!livable) { BotLog.Write("nobody could live in that room", true); Elsewhere(); b.Resume(); legs.Forget(); return false; }
             Stands = true; leaving = 60 * 25; Ask(); BotLog.Write($"the Guide's room is done in {ticks / 60}s", true);
             return true;
         }

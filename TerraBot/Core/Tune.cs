@@ -46,6 +46,8 @@ namespace TerraBot.Core
         public static float Lodge = 1f;
         /// <summary>1: a stick of dynamite through the wall for the Guide's floor, instead of the pickaxe.</summary>
         public static float Blast = 1f;
+        /// <summary>1: tries harder for a room for the Guide: less than perfect places, with less wood, and another place after a failed one.</summary>
+        public static float Rooms = 1f;
         /// <summary>1: digs him out at nine tenths of its life, without waiting another 75 seconds for the rest.</summary>
         public static float Eager = 1f;
         /// <summary>Houses with roof and inner walls of platforms: half a wood each, and hardly any dirt to dig. The ends stay solid, zombies walk through platforms.</summary>
