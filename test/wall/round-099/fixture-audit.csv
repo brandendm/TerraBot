@@ -1,0 +1,65 @@
+group,seed,rep,result,initial_life,initial_sticks,seconds,end_life,end_sticks,wall_left,damage,dmg_by_cause,life_per_s,dmg_per_stick,gap75,gap50,gap25,gap10
+hold-v2-control-1,201,41,loss,138,0,111.05,96,0,6564,309,Leech:134;Eye Laser:110;The Hungry:65,2.78,,,,,
+hold-v2-control-1,201,42,loss,119,0,80.92,100,0,7290,249,Eye Laser:114;The Hungry:77;Leech:58,3.08,,,,,
+hold-v2-control-1,201,43,loss,138,0,110.28,100,0,6584,256,Leech:109;Eye Laser:98;The Hungry:49,2.32,,,,,
+hold-v2-control-1,201,44,loss,138,0,67.5,100,0,7200,282,Leech:95;Demon Sickle:74;Demon:47;Eye Laser:40;The Hungry:26,4.18,,,,,
+hold-v2-control-1,201,45,loss,125,0,49.98,100,0,7696,220,Bone Serpent:126;Eye Laser:94,4.4,,,,,
+hold-v2-control-1,201,46,loss,132,0,87.1,100,0,6933,266,Eye Laser:214;Leech:31;The Hungry:21,3.05,,,,,
+hold-v2-control-1,201,47,loss,138,0,110.73,100,0,6587,311,Eye Laser:152;The Hungry:71;Leech:53;Hellbat:28;Lava Slime:7,2.81,,,,,
+hold-v2-control-1,201,48,loss,106,0,48.32,100,0,7811,209,Bone Serpent:98;Eye Laser:88;The Hungry:23,4.33,,,,,
+hold-v2-control-1,203,41,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,42,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,43,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,44,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,45,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,46,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,47,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,203,48,no wake,,,,,,,0,,,,,,,
+hold-v2-control-1,402,41,win,200,32,26.9,25,11,0,175,Hellbat:63;The Hungry:62;Eye Laser:50,6.51,381.0,784,886,889,889
+hold-v2-control-1,402,42,loss,200,32,24.35,100,32,8000,177,The Hungry:103;other 2:74,7.27,,,,,
+hold-v2-control-1,402,43,win,200,32,26.62,94,9,0,106,The Hungry:58;Eye Laser:48,3.98,347.8,788,861,930,897
+hold-v2-control-1,402,44,win,200,32,26.48,170,8,0,30,Eye Laser:30,1.13,333.3,746,921,920,916
+hold-v2-control-1,402,45,win,177,32,29.15,65,9,0,88,Eye Laser:32;Hellbat:31;Burning Sphere:25,3.02,347.8,781,866,923,922
+hold-v2-control-1,402,46,win,92,32,37.43,100,14,0,114,The Hungry:114,3.05,444.4,731,858,,
+hold-v2-control-1,402,47,win,200,32,24.97,172,9,0,28,Eye Laser:28,1.12,347.8,780,888,922,922
+hold-v2-control-1,402,48,win,200,32,26.48,168,8,0,32,Eye Laser:32,1.21,333.3,754,919,924,915
+hold-v2-control-2,201,49,loss,95,0,43.65,100,0,7831,195,Bone Serpent:119;Eye Laser:42;Demon Sickle:34,4.47,,,,,
+hold-v2-control-2,201,50,loss,104,0,58.73,100,0,7524,251,Bone Serpent:101;Eye Laser:90;Leech:37;The Hungry:23,4.27,,,,,
+hold-v2-control-2,201,51,loss,125,0,80.83,100,0,7345,239,Eye Laser:100;The Hungry:83;Leech:36;Burning Sphere:20,2.96,,,,,
+hold-v2-control-2,201,52,loss,138,0,117.73,100,0,6459,307,Leech:114;Eye Laser:108;The Hungry:85,2.61,,,,,
+hold-v2-control-2,201,53,loss,138,0,112.58,100,0,6611,336,Eye Laser:176;Leech:80;The Hungry:63;Piranha:17,2.98,,,,,
+hold-v2-control-2,201,54,loss,138,0,106.4,100,0,6423,275,Eye Laser:168;Leech:79;Hellbat:28,2.58,,,,,
+hold-v2-control-2,201,55,loss,117,0,58.77,100,0,7337,236,Bone Serpent:128;Eye Laser:54;Leech:54,4.02,,,,,
+hold-v2-control-2,201,56,loss,138,0,108.08,100,0,6623,320,Eye Laser:182;Leech:96;The Hungry:42,2.96,,,,,
+hold-v2-control-2,203,49,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,50,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,51,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,52,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,53,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,54,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,55,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,203,56,no wake,,,,,,,0,,,,,,,
+hold-v2-control-2,402,49,win,200,32,26.92,142,10,0,60,Demon Sickle:32;Eye Laser:28,2.23,363.6,790,870,918,921
+hold-v2-control-2,402,50,win,150,32,23.7,89,9,0,62,Eye Laser:46;Bone Serpent:16,2.62,347.8,762,881,920,919
+hold-v2-control-2,402,51,win,156,32,25.77,23,11,0,135,Demon Sickle:72;Demon:49;Eye Laser:14,5.24,381.0,746,869,924,913
+hold-v2-control-2,402,52,win,200,32,26.48,168,8,0,32,Eye Laser:32,1.21,333.3,746,840,921,
+hold-v2-control-2,402,53,win,121,32,23.45,18,10,0,103,Bone Serpent:73;Eye Laser:30,4.39,363.6,752,810,922,
+hold-v2-control-2,402,54,loss,192,32,33.72,100,11,3297,198,The Hungry:104;Burning Sphere:48;Eye Laser:36;Lava Slime:10,5.87,224.0,803,872,,
+hold-v2-control-2,402,55,win,200,32,27.0,35,8,0,165,The Hungry:111;Eye Laser:54,6.11,333.3,784,887,916,869
+hold-v2-control-2,402,56,loss,192,32,27.17,100,21,7019,198,Fire Imp:116;The Hungry:82,7.29,89.2,,,,
+hold-v2-new-611,611,41,win,200,32,23.88,151,8,0,49,Eye Laser:49,2.05,333.3,732,849,914,
+hold-v2-new-611,611,42,win,200,32,23.95,151,8,0,49,Eye Laser:49,2.05,333.3,766,835,920,923
+hold-v2-new-611,611,43,win,200,32,24.57,134,7,0,66,Eye Laser:66,2.69,320.0,730,829,924,916
+hold-v2-new-611,611,44,win,200,32,23.27,172,9,0,28,Eye Laser:28,1.2,347.8,749,881,923,913
+hold-v2-new-611,611,45,win,171,32,24.62,165,7,0,28,Eye Laser:28,1.14,320.0,769,908,924,912
+hold-v2-new-611,611,46,win,200,32,24.57,126,7,0,74,Eye Laser:74,3.01,320.0,732,849,914,915
+hold-v2-new-611,611,47,win,200,32,25.0,113,7,0,66,Eye Laser:66,2.64,320.0,733,860,924,917
+hold-v2-new-611,611,48,win,200,32,23.88,149,9,0,51,Eye Laser:51,2.14,347.8,730,829,924,920
+hold-v2-new-611,611,49,win,170,32,23.92,95,10,0,125,The Hungry:62;Eye Laser:32;Hellbat:31,5.23,363.6,741,862,803,
+hold-v2-new-611,611,50,win,195,32,23.28,170,9,0,30,Eye Laser:30,1.29,347.8,746,822,920,919
+hold-v2-new-611,611,51,win,200,32,24.62,157,7,0,43,Eye Laser:43,1.75,320.0,758,853,923,907
+hold-v2-new-611,611,52,win,193,32,24.62,172,7,0,28,Eye Laser:28,1.14,320.0,771,914,924,911
+hold-v2-new-611,611,53,loss,170,32,30.15,100,17,3939,205,The Hungry:92;Demon:71;Demon Sickle:31;Eye Laser:11,6.8,270.7,645,745,,
+hold-v2-new-611,611,54,win,200,32,24.82,124,7,0,76,Eye Laser:76,3.06,320.0,784,852,924,921
+hold-v2-new-611,611,55,win,79,32,26.63,65,4,0,38,Eye Laser:38,1.43,285.7,742,866,924,924
+hold-v2-new-611,611,56,win,200,32,32.62,100,10,0,207,Bone Serpent:79;The Hungry:61;Eye Laser:43;Hellbat:24,6.35,363.6,783,856,,
