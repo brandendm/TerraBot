@@ -53,6 +53,7 @@ namespace TerraBot.Core
 
         public static Inputs Check(Player p, in MoveStats stats, Inputs io)
         {
+            var line = p.GetModPlayer<BotPlayer>().Line; if (line.Busy) return io;
             if (Tune.Guard <= 0f || p.lavaWet || p.wet || p.dead || p.lavaImmune) return io;
             if (Main.GameUpdateCount - looked >= 8) { looked = Main.GameUpdateCount; near = Look(p); }
             if (!near || Safe(p, stats, io.Dir, io.Jump, io.Down)) return io;
@@ -66,6 +67,8 @@ namespace TerraBot.Core
                     io.Dir = dir; io.Jump = jump; io.Down = false;
                     return io;
                 }
+            // No key helps: the hook, then.
+            if (p.velocity.Y != 0f) line.Start(p, ref io);
             return io;
         }
     }

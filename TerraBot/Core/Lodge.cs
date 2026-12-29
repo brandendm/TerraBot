@@ -158,6 +158,9 @@ namespace TerraBot.Core
                 // Lit. Down the runway, and wait for it.
                 fuse--; Doing = "a stick for the Guide's floor"; legs.Forget(); int away = (here.X - Edge) * Way;
                 if (away < 14) io.Dir = Way; else if (away > 20) io.Dir = -Way;
+                // It can bounce back out of the window and roll along the deck after it. What counts is how far away the stick is, not the room.
+                foreach (Projectile q in Main.ActiveProjectiles)
+                    if (q.owner == p.whoAmI && q.type == ProjectileID.Dynamite && Vector2.Distance(q.Center, p.Center) < 16f * 13f) { int off = Math.Sign(p.Center.X - q.Center.X); io.Dir = off == 0 ? Way : off; if (io.Dir == -Way && away < 5) io.Dir = Way; if (Math.Abs(p.velocity.X) < 0.2f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; }
                 if (fuse == 0) BotLog.Write($"the stick went off, the Guide is {(In(g) ? "still in" : "falling")}", true);
                 return true;
             }

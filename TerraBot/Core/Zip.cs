@@ -27,6 +27,8 @@ namespace TerraBot.Core
         static float Pull(int t) => t switch { 315 => 14f, 487 => 12f, >= 646 and <= 649 => 16f, _ => 11f };
         static float Score(Item i) => IsHook(i) && i.shoot is not 935 and not 403 and not 865 and not 652 and not 446 ? Range(i.shoot) * Math.Min(i.shootSpeed, 20f) : 0f;   // those that work in a way of their own stay in the bag
 
+        public static float Reach(Item i) => Score(i) > 0f ? Range(i.shoot) : 0f;
+        public static float Speed(Item i) => Pull(i.shoot);
         /// <summary>The best one goes where hooks go. With the makings at hand and an anvil near, makes one.</summary>
         public static void Wear(Player p)
         {

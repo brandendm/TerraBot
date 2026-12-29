@@ -108,6 +108,14 @@ namespace TerraBot.Core
         /// <summary>
         /// Falling too far: stick a block to the wall just below and land on that before the drop gets deadly.
         /// </summary>
+        /// <summary>This drop is going to cost half its life or more, and it has no bottle or carpet to land on softly.</summary>
+        bool Deadly()
+        {
+            Player p = Player; if (Tune.Line <= 0f || Mode != BotMode.Running || p.velocity.Y < 5f || p.wet || p.noFallDmg || p.grappling[0] >= 0 || Tune.Hurry > 0f && (Stash.Spring(p) || p.carpet)) return false;
+            int foot = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f), k = 1;
+            for (; k < 120; k++) { bool hit = false; for (int x = l; x <= r; x++) { if (!Grid.InBounds(x, foot + k)) return false; if (Grid.Wet(x, foot + k) && !Grid.BadLiquid(x, foot + k)) return false; hit |= Grid.Support(x, foot + k); } if (hit) break; }
+            int drop = (int)(p.position.Y / 16f) - p.fallStart + k; return (drop - 25 - p.extraFall) * 10 >= Math.Max(30f, p.statLife * 0.5f);
+        }
         bool springing;
         bool Parachute(ref Inputs io)
         {
@@ -245,6 +253,7 @@ namespace TerraBot.Core
             return all;
         }
 
+        public readonly LifeLine Line = new();
         bool LeaveLava(ref Inputs io)
         {
             Player p = Player;
@@ -333,9 +342,122 @@ namespace TerraBot.Core
             if (!Legs.HotStretch(out float until, out float on) || until > 25f || p.statLife > Math.Min(p.statLifeMax2 * 0.9f, Burnt(on) + p.statLifeMax2 * Tune.Breather)) return false;
             breaths++; io.Dir = 0; return true;
         }
+        int hopTo = -1, hopRow, hopTicks, hopStill, hopNot, hopAgain; uint hopAt, hopRest; float hopX, hopGiveUp; bool hopBuild, hopping, hopSwap; readonly System.Collections.Generic.HashSet<(int, int, int)> hopFailed = new();
+        /// <summary>Exactly what the game looks at: every tile the body's outline touches, walls and ceiling as well. Flush against counts.</summary>
+        public static bool Toasting(Player p)
+        {
+            int l = (int)p.position.X, t = (int)p.position.Y, r = (int)(p.position.X + p.width), b = (int)(p.position.Y + p.height);
+            if (l % 16 == 0) l--; if (t % 16 == 0) t--; if (r % 16 == 0) r++; if (b % 16 == 0) b++;
+            l /= 16; t /= 16; r /= 16; b /= 16;
+            for (int x = l; x <= r; x++) if (Hot(x, t) || Hot(x, b)) return true;
+            for (int y = t; y < b; y++) if (Hot(l, y) || Hot(r, y)) return true;
+            return false;
+        }
+        /// <summary>
+        /// On a hot floor there is one decision, and then no second thoughts: the cheapest way to somewhere cool, on foot, on top of a table, or on two blocks of its own.
+        /// In the air hardly anything burns, so it goes there in long jumps where the ceiling allows.
+        /// </summary>
+        bool Hop(ref Inputs io)
+        {
+            Player p = Player; if (p.fireWalk || p.wet || p.dead) { hopping = false; return false; }
+            bool ground = p.velocity.Y == 0f, hot = Toasting(p); Spot s = Runner.Where(p);
+            if (hot) LastHot = Main.GameUpdateCount;
+            if (!hopping)
+            {
+                if (hot && Main.GameUpdateCount < hopRest) return false;
+                if (!hot) return Pave(ref io) || Tune.Cool > 0f && Breathe(ref io);
+                if (Main.GameUpdateCount - hopAt > 600) hopAgain = 0; hopAt = Main.GameUpdateCount; hopAgain++; hopNot = 0; if (hopAgain == 1) hopFailed.Clear(); hopping = true; PickHop(p, s); if (!hopping) return false;
+                // Three times off the same floor and back on it: then let the route have its way once, in one go, with the life for it.
+                if (hopAgain > 3 && p.statLife > 55) { hopping = false; hopAgain = 0; hopRest = Main.GameUpdateCount + 240; return false; }
+            }
+            else if (ground && !hot) { hopping = false; return Pave(ref io) || Tune.Cool > 0f && Breathe(ref io); }
+            else if (++hopTicks > (hopSwap ? 240 : 100) || hopStill > 40) { hopFailed.Add((hopTo, hopRow, hopSwap ? 2 : hopBuild ? 1 : 0)); if (hopFailed.Count > 12) hopFailed.Clear(); PickHop(p, s); if (!hopping) return false; }
+            if (Math.Abs(p.position.X - hopX) > 2f) { hopX = p.position.X; hopStill = 0; } else if (!hopBuild || Math.Abs(p.position.X - Steer.ColumnX(hopTo)) > 6f) hopStill++;
+            float to = Steer.ColumnX(hopTo), off = to - p.position.X; bool there = Math.Abs(off) < 4f;
+            io.Dir = Math.Abs(off) > 60f ? Math.Sign(off) : Steer.To(p.position.X, p.velocity.X, to, seen.Slow);
+            if (io.Dir == 0 && !there && Math.Abs(p.velocity.X) < 0.5f) io.Dir = Math.Sign(off);
+            if (hopBuild && Math.Abs(off) < 14f)
+            {
+                int slot = Pack.FillerSlot(p);
+                if (hopSwap)
+                {
+                    if (slot >= 0 && Pack.Hold(p, slot)) for (int x = hopTo; x <= hopTo + 1; x++) if (Hot(x, hopRow + 1)) { io.Aim = new Vector2(x * 16 + 8, hopRow * 16 + 24); io.Use = true; break; }
+                    io.Jump = ground ? p.releaseJump : p.jump > 0 && p.position.Y > (hopRow - 5) * 16f; return true;
+                }
+                if (slot >= 0 && Pack.Hold(p, slot) && p.Bottom.Y <= hopRow * 16 + 1)
+                    for (int x = hopTo; x <= hopTo + 1; x++) if (!Grid.Blocks(x, hopRow)) { io.Aim = new Vector2(x * 16 + 8, hopRow * 16 + 8); io.Use = true; break; }
+                io.Jump = ground ? p.releaseJump : p.jump > 0; return true;
+            }
+            int dir = Math.Sign(off); bool wall = Math.Abs(off) > 6f && (Grid.Blocks(s.X + (dir > 0 ? 2 : -1), s.Y) || Grid.Blocks(s.X + (dir > 0 ? 2 : -1), s.Y - 1)), up = hopRow < s.Y && Math.Abs(off) < 70f;
+            io.Jump = ground ? p.releaseJump && (wall || up || Math.Abs(off) > 50f && Headroom(s) >= 2) : p.jump > 0 && (wall || up || Math.Abs(off) > 40f);
+            return true;
+        }
+        readonly System.Collections.Generic.Dictionary<Point, int> paved = new(); int paving;
+        /// <summary>
+        /// Hot tiles where the route goes: from cool ground it swaps them for plain blocks first, one after the other, before a foot is set on them.
+        /// Swapping works under furniture and from a few blocks away.
+        /// </summary>
+        bool Pave(ref Inputs io)
+        {
+            Player p = Player; if (Tune.Pave <= 0f || p.velocity.Y != 0f || p.position.Y / 16f < Main.UnderworldLayer - 30 || Fighter.Dodging || Mode != BotMode.Running) return false;
+            int slot = Pack.FillerSlot(p); if (slot < 0 || Pack.FillerCount(p) < 15) return false; Spot s = Runner.Where(p);
+            for (int k = Legs.Index; k < Legs.Steps.Count && k < Legs.Index + 12; k++)
+            {
+                Spot t = Legs.Steps[k].To; if (Math.Abs(t.X - s.X) > 6 || Math.Abs(t.Y - s.Y) > 5) break;
+                // The two under it, and the ones next to those: the body swings a little, and touching is enough.
+                for (int q = 0; q < 4; q++)
+                {
+                    int w = q == 0 ? 0 : q == 1 ? 1 : q == 2 ? -1 : 2, x = t.X >= s.X ? t.X + w : t.X + 1 - w, y = t.Y + 1; if (!Hot(x, y) || !Swaps(p, x, y) || !p.IsInTileInteractionRange(x, y, Terraria.DataStructures.TileReachCheckSettings.Simple)) continue;
+                    var at = new Point(x, y); int n = paved.GetValueOrDefault(at); if (n > 90) continue; paved[at] = n + 1; if (paved.Count > 400) paved.Clear();
+                    if (Pack.Hold(p, slot)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } io.Dir = 0; io.Jump = false; paving++; return true;
+                }
+            }
+            return false;
+        }
+        /// <summary>Free rows over its head, up to six.</summary>
+        static int Headroom(Spot s) { int n = 0; while (n < 6 && !Grid.Blocks(s.X, s.Y - 3 - n) && !Grid.Blocks(s.X + 1, s.Y - 3 - n)) n++; return n; }
+        /// <summary>Not hot, or something this pickaxe can swap.</summary>
+        static bool Swaps(Player p, int x, int y) { if (!Hot(x, y)) return true; int pick = Pack.BestPick(p); return pick >= 0 && Grid.DigTicks(x, y, p.inventory[pick].pick, p.inventory[pick].useTime) >= 0; }
+        static bool Room(int x, int y) { for (int k = 0; k < 2; k++) for (int h = 0; h < 3; h++) if (Grid.Blocks(x + k, y - h) || Grid.BadLiquid(x + k, y - h)) return false; return true; }
+        static bool Cool(int x, int y) => (Grid.Support(x, y + 1) || Grid.Support(x + 1, y + 1)) && !Hot(x, y + 1) && !Hot(x + 1, y + 1) && Room(x, y);
+        void PickHop(Player p, Spot s)
+        {
+            hopTicks = hopStill = 0; hopBuild = hopSwap = false; hopTo = s.X; hopRow = s.Y; float best = 1e9f; int head = Headroom(s), lead = 0, slot = Pack.FillerSlot(p);
+            // Where the route goes anyway counts for something, and more with life to spare: turning back only burns twice. Third time round it has to be that way.
+            for (int k = Legs.Index; k < Legs.Steps.Count && k < Legs.Index + 8; k++) lead += Math.Sign(Legs.Steps[k].To.X - s.X); lead = Math.Sign(lead);
+            float bonus = hopAgain > 2 ? 60f : p.statLife > 90 ? 25f : 8f;
+            for (int d = -1; d <= 1; d += 2)
+            {
+                int y = s.Y;
+                for (int k = 0; k <= 45; k++)
+                {
+                    int x = s.X + d * k, front = d > 0 ? x + 1 : x;
+                    if (k > 0)
+                    {
+                        int up = 0; while (up <= 4 && (Grid.Blocks(front, y - up) || Grid.Blocks(front, y - up - 1) || Grid.Blocks(front, y - up - 2))) up++;
+                        if (up > 4 || up > 1 && head < 2) break; y -= up;
+                        int down = 0; while (down < 22 && !Grid.Support(x, y + 1 + down) && !Grid.Support(x + 1, y + 1 + down) && !Grid.BadLiquid(x, y + 1 + down) && !Grid.BadLiquid(x + 1, y + 1 + down)) down++;
+                        if (down >= 22 || Grid.BadLiquid(x, y + 1 + down) || Grid.BadLiquid(x + 1, y + 1 + down) || Grid.BadLiquid(x, y) || Grid.BadLiquid(x + 1, y)) break;
+                        y += down;
+                    }
+                    float way = (head >= 2 ? 6f + 1.1f * k : 4f + 2.8f * k) - (d == lead && k > 0 ? bonus : 0f);
+                    if (way < best && Cool(x, y) && !hopFailed.Contains((x, y, 0))) { best = way; hopTo = x; hopRow = y; hopBuild = false; }
+                    for (int h = 1; h <= 5 && h <= head + 2; h++) if (way + 6f < best && Cool(x, y - h) && !hopFailed.Contains((x, y - h, 0))) { best = way + 6f; hopTo = x; hopRow = y - h; hopBuild = false; }
+                    if (slot >= 0 && head >= 1 && way + 14f < best && !hopFailed.Contains((x, y, 1)) && !Main.tile[x, y].HasTile && !Main.tile[x + 1, y].HasTile && Room(x, y - 1)) { best = way + 14f; hopTo = x; hopRow = y; hopBuild = true; }
+                    if (way > best + 30f) break;
+                }
+            }
+            bool swaps = slot >= 0 && Tune.Pave > 0f && Swaps(p, s.X, s.Y + 1) && Swaps(p, s.X + 1, s.Y + 1);
+            // Back here again already: whatever keeps leading over this spot, this time the spot itself gets fixed.
+            if (swaps && (best > 34f || hopAgain > 2 && p.velocity.Y == 0f && best > 0f)) { hopBuild = true; hopSwap = true; hopTo = s.X; hopRow = s.Y; }
+            // Ore the pickaxe can't break, and nowhere to go on foot: the route digs or builds its way out, burning or not.
+            else if (best >= 1e9f && Tune.Pave > 0f) { hopping = false; hopRest = Main.GameUpdateCount + 150; }
+            else if (best >= 1e9f) hopTo = s.X + (hopNot > s.X ? -12 : hopNot != 0 ? 12 : lead != 0 ? lead * 12 : 12);
+        }
         bool Hotfoot(ref Inputs io)
         {
             Player p = Player;
+            if (Tune.Leaps > 0f) return Hop(ref io);
             if (p.fireWalk || p.wet) { hotTicks = 0; return false; }
             Spot s = Runner.Where(p);
             if (p.velocity.Y == 0f && (Hot(s.X, s.Y + 1) || Hot(s.X + 1, s.Y + 1))) { if (hotRow != s.Y) { hotRow = s.Y; hotTicks = 60 * 7; } }
@@ -407,7 +529,9 @@ namespace TerraBot.Core
             Fighter.Look4Threats(Player);
 
             Trail();
+            if (Line.Busy && Line.Tick(Player, seen, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (Buried(ref io)) { Doing = "digging itself out"; wasInterrupted = true; return io; }
+            if (Player.lavaWet && Line.Start(Player, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
             if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use && !(Tune.Cool > 0f && hotHands)) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }
@@ -420,6 +544,7 @@ namespace TerraBot.Core
                 io = diver.Tick(Player, seen, Runner.Synchronous); Doing = diver.Doing; wasInterrupted = false;
                 return io;
             }
+            if (Deadly() && Line.Start(Player, ref io, true)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
             Watchdog();
             if (Breakout(ref io)) { wasInterrupted = true; return io; }
@@ -484,7 +609,7 @@ namespace TerraBot.Core
             Player.controlUp = io.Up;
             Player.controlDown = io.Down;
             // Whatever took over from the hook, a dodge say, does not want to be tied to the ceiling.
-            if (Player.grappling[0] >= 0 && Legs.zip.Loose(Player)) { Legs.zip.Drop(); io.Jump = Player.releaseJump; }
+            if (Player.grappling[0] >= 0 && !Line.Busy && Legs.zip.Loose(Player)) { Legs.zip.Drop(); io.Jump = Player.releaseJump; }
             // A bottled jump is kept for landing: everything else that plans a jump counts on one press being one jump.
             if (io.Jump && !springing && Tune.Hurry > 0f && Player.velocity.Y != 0f && Player.jump == 0 && Player.releaseJump && !Player.wet && Player.grappling[0] < 0 && Stash.Spring(Player)) io.Jump = false;
             if (springing && Player.releaseJump && io.Jump) BotLog.Write($"soft landing after {(int)(Player.position.Y / 16f) - Player.fallStart} tiles");

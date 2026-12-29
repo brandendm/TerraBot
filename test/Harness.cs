@@ -317,6 +317,39 @@ namespace TerraBot
                     }
                 return;
             }
+            if (a[0] == "hell2")
+            {
+                // hell2 hot|any trials seed mobs seconds: dropped somewhere in hell, on a hot floor or anywhere at all, with a bridge still to build. What kills it there?
+                Settings(); Mobs = a[4] == "1"; Runner.ThinkTicks = 1f / 2600f; var rnd = new Random(int.Parse(a[3])); int n = int.Parse(a[2]), secs = int.Parse(a[5]); bool hot = a[1] == "hot", over = a[1] is "lava" or "drop", drop = a[1] == "drop";
+                var spots = new List<Point>(); int U = Main.UnderworldLayer;
+                for (int x = 420; x < Main.maxTilesX - 420; x++) for (int y = drop ? (int)Main.worldSurface : U + 5; y < Main.maxTilesY - 40; y++)
+                {
+                    if (!over && !Grid.Support(x, y + 1)) continue; if (over) { int z = 1; while (z < (drop ? 100 : 40) && !Grid.Support(x, y + z) && !Grid.Support(x + 1, y + z) && !Grid.BadLiquid(x, y + z)) z++; if (drop) { if (z < 38 || z >= 100 || !Grid.Support(x, y + z) && !Grid.Support(x + 1, y + z) || (x + y) % 7 != 0) continue; } else if (z < 4 || z >= 40 || !Grid.BadLiquid(x, y + z) || (x + y) % 7 != 0) continue; } bool ok = true; for (int k = 0; k < 2 && ok; k++) for (int h = 0; h < 3 && ok; h++) ok = !Grid.Blocks(x + k, y - h) && Main.tile[x + k, y - h].LiquidAmount == 0;
+                    if (ok && (!hot || TileID.Sets.TouchDamageHot[Main.tile[x, y + 1].TileType] && Grid.Solid(x, y + 1))) spots.Add(new Point(x, y));
+                }
+                Console.WriteLine($"RESULT hell2 {spots.Count} spots"); int died = 0, done = 0; float burn = 0; var why = new Dictionary<string, int>();
+                for (int i = 0; i < n && spots.Count > 0; i++)
+                {
+                    var at = spots[rnd.Next(spots.Count)]; if (!over && !Grid.Support(at.X, at.Y + 1) || Grid.Blocks(at.X, at.Y) || Grid.Blocks(at.X + 1, at.Y - 2)) { i--; if (rnd.Next(2000) == 0) break; continue; }
+                    foreach (var np in Main.npc) if (np.active && !np.townNPC) np.active = false; foreach (var pr in Main.projectile) pr.active = false;
+                    foreach (var it in p.inventory) it.TurnToAir(); for (int q = 0; q < p.buffType.Length; q++) { p.buffType[q] = 0; p.buffTime[q] = 0; }
+                    int[] kit = { ItemID.GoldPickaxe, 1, ItemID.GoldBow, 1, ItemID.WoodenArrow, 400, ItemID.StoneBlock, 600, ItemID.LesserHealingPotion, 6, ItemID.Wood, 80, ItemID.WoodPlatform, 60, ItemID.Torch, 40, ItemID.WorkBench, 1 }; for (int q = 0; q < kit.Length; q += 2) p.inventory[q / 2] = new Item(kit[q], kit[q + 1]);
+                    p.armor[0] = new Item(ItemID.IronHelmet); p.armor[1] = new Item(ItemID.IronChainmail); p.armor[2] = new Item(ItemID.IronGreaves);
+                    p.dead = false; p.statLifeMax = 180; p.statLife = over ? 160 : 140; p.position = new Vector2(at.X * 16 + rnd.Next(0, 12), (at.Y + 1) * 16 - 42); p.velocity = over ? new Vector2((float)rnd.NextDouble() * 6f - 3f, rnd.Next(0, 9)) : Vector2.Zero; p.miscEquips[4] = a.Length > 6 && a[6] != "0" ? new Item(int.Parse(a[6])) : new Item(); p.fallStart = (int)(p.position.Y / 16); p.breath = p.breathMax; p.RemoveAllGrapplingHooks(); WorldNotes.Bridge = null;
+                    bp.Start(new ColumnGoal(at.X, 100000)); bp.Job = new HellRun(); int d0 = bp.Runner.Deaths, b = 0, k2 = 0, still = 0; Vector2 was2 = p.position; BotLog.Write($"DROP {i} at {at}", true); string lastDo = "";
+                    var hist = new Queue<string>();
+                    for (; k2 < secs * 60 && !p.dead && bp.Runner.Deaths == d0; k2++)
+                    {
+                        bp.Gear = null; Tick(); if (p.HasBuff(BuffID.Burning)) b++; lastDo = bp.Doing;
+                        hist.Enqueue($"{k2} {p.position.X / 16f:0.0},{p.Bottom.Y / 16f:0.0} v{p.velocity.X:0.0},{p.velocity.Y:0.0} hp{p.statLife} {(p.controlLeft ? "L" : "")}{(p.controlRight ? "R" : "")}{(p.controlJump ? "J" : "")}{(p.controlDown ? "D" : "")}{(p.controlUseItem ? "u" : "")} {p.HeldItem.Name}/{p.itemAnimation} aim {Main.MouseWorld.X / 16f - at.X:0.0},{Main.MouseWorld.Y / 16f - at.Y:0.0} {bp.Doing}"); if (hist.Count > 240) hist.Dequeue();
+                        if (bp.Job is HellRun { Building: not null }) break;
+                    }
+                    bool dd = p.dead || bp.Runner.Deaths != d0; if (dd) { died++; string lastDeath = System.Text.RegularExpressions.Regex.Match(BotLog.Recent.LastOrDefault(q => q.Contains("died at")) ?? "?", @": ([^:(]*) \(").Groups[1].Value; string w = lastDeath + " / " + System.Text.RegularExpressions.Regex.Replace(lastDo, @"\d+", "N"); why[w] = why.GetValueOrDefault(w) + 1; } else done += bp.Job is HellRun { Building: not null } ? 1 : 0; burn += b;
+                    if (b > 200 || dd) { BotLog.Write($"DRILL {i} at {at} {(dd ? "DIED" : "")} burnt {b} after {k2} doing {lastDo}", true); int cc = 0; foreach (var hq in hist) if (cc++ % 6 == 0) BotLog.Write("  H " + hq); BotLog.Map("where it was", (int)(p.position.X / 16), (int)(p.position.Y / 16), 14, 9); }
+                    if (p.dead) { p.dead = false; p.respawnTimer = 0; p.Spawn(PlayerSpawnContext.ReviveFromDeath); }
+                }
+                Console.WriteLine($"RESULT hell2 {a[1]} trials {n} died {died} started a bridge {done} burning {burn / 60f / n:0.0}s each"); foreach (var kv in why.OrderByDescending(q => q.Value)) Console.WriteLine($"RESULT   {kv.Value} {kv.Key}"); return;
+            }
             if (a[0] == "tomb")
             {
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int cx = int.Parse(a[1]);
