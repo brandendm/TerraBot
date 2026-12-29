@@ -1,0 +1,35 @@
+--- a/TerraBot/Core/Bosses/WallFight.cs
++++ b/TerraBot/Core/Bosses/WallFight.cs
+@@ -210,9 +210,12 @@
+             dangers.Clear();
+             foreach(var q in Main.ActiveProjectiles)
+                 if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
+-                    Vector2.DistanceSquared(q.Center,p.Center)<420f*420f)
++                    Vector2.DistanceSquared(q.Center,p.Center)<600f*600f)
+                     dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
+-                        Width=q.width,Height=q.height,Damage=q.damage,Shot=true});
++                        // Hostile projectile damage is scaled when it hits a player.
++                        // Use the same estimate as Fighter rather than ignoring eye lasers
++                        // whose raw projectile damage is below the defense threshold.
++                        Width=q.width,Height=q.height,Damage=q.damage*2,Shot=true});
+             foreach(var n in Main.ActiveNPCs)
+                 if(!n.friendly && n.damage>0 && !IsBossPart(n) &&
+                     OnScreen(p,n.Center,n.width,n.height) && Vector2.DistanceSquared(n.Center,p.Center)<170f*170f)
+@@ -267,7 +270,7 @@
+             LookAtDangers(p);
+             if(dangers.Count==0)return 0;
+             float plain=HopRisk(p,dir,0,true);
+-            if(plain<7 || plain>=1000)return 0;
++            if(plain<5 || plain>=1000)return 0;
+             int best=0;float cost=HopRisk(p,dir,0);
+             foreach(int h in new[]{3,8,14})
+             {
+@@ -321,7 +324,7 @@
+                 bool roof=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1) &&
+                     (f.Deck==null || feet+1<f.Deck.DeckAt((int)(p.Center.X/16)));
+                 if(blocked || roof)hop=0;
+-                else if(wall!=null && hop==0 && !p.wet)hop=DodgeHop(p,dir);
++                else if(hop==0 && !p.wet)hop=DodgeHop(p,dir);
+                 p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump) || hop>0;
+                 if(hop>0)hop--;
+                 p.controlDown=roof; // off a roof, never through the bridge

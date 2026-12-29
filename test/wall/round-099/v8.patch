@@ -1,0 +1,226 @@
+--- a/TerraBot/Core/Bosses/WallFight.cs
++++ b/TerraBot/Core/Bosses/WallFight.cs
+@@ -191,13 +191,13 @@
+     {
+         int mx,my;
+         bool borrowed;
+-        int hop;
++        int hop, dash;
+         WallFight steering;
+         struct Threat
+         {
+             public Vector2 Position, Velocity;
+             public int Width, Height, Damage;
+-            public bool Shot;
++            public bool Shot, Laser, Flying;
+         }
+         readonly List<Threat> dangers = new();
+         static bool OnScreen(Player p,Vector2 c,int w,int h)
+@@ -212,16 +212,16 @@
+                 if(q.hostile && q.damage>0 && OnScreen(p,q.Center,q.width,q.height) &&
+                     Vector2.DistanceSquared(q.Center,p.Center)<420f*420f)
+                     dangers.Add(new Threat {Position=q.position,Velocity=q.velocity*(q.extraUpdates+1),
+-                        Width=q.width,Height=q.height,Damage=q.damage,Shot=true});
++                        Width=q.width,Height=q.height,Damage=q.damage,Shot=true,Laser=q.type==ProjectileID.EyeLaser});
+             foreach(var n in Main.ActiveNPCs)
+                 if(!n.friendly && n.damage>0 && !IsBossPart(n) &&
+                     OnScreen(p,n.Center,n.width,n.height) && Vector2.DistanceSquared(n.Center,p.Center)<170f*170f)
+                     dangers.Add(new Threat {Position=n.position,Velocity=n.velocity,
+-                        Width=n.width,Height=n.height,Damage=n.damage});
++                        Width=n.width,Height=n.height,Damage=n.damage,Flying=n.noGravity});
+         }
+         // Only examine short, legal movements. Predict the visible project's crossing
+         // of our hitbox, not the Wall's internal firing timers.
+-        float HopRisk(Player p,int dir,int hold,bool shotsOnly=false)
++        float HopRisk(Player p,int dir,int hold,bool shotsOnly=false,int firstDir=2,int firstTicks=0)
+         {
+             var stats=new MoveStats { MaxRun=p.maxRunSpeed, AccRun=Math.Max(p.accRunSpeed,p.maxRunSpeed),
+                 Accel=p.runAcceleration,Slow=p.runSlowdown };
+@@ -230,17 +230,25 @@
+             float risk=0;
+             for(int t=0;t<34;t++)
+             {
+-                g.Step(dir,t<hold);
++                g.Step(t<firstTicks?firstDir:dir,t<hold);
+                 if(Collision.LavaCollision(g.Pos,Ghost.W,Ghost.H))return 1000;
+                 if(t<safe)continue;
+                 foreach(var e in dangers)
+                 {
+                     if(shotsOnly && !e.Shot)continue;
+                     var pos=e.Position+e.Velocity*(t+1);
++                    // Flying enemies can turn toward a jump. Inflate their contact
++                    // envelope modestly rather than treating their velocity as fixed.
++                    if(e.Flying && t>4)
++                    {
++                        var delta=g.Pos+new Vector2(Ghost.W/2,Ghost.H/2)-pos-new Vector2(e.Width/2,e.Height/2);
++                        float len=delta.Length();
++                        if(len>1)pos+=delta/len*Math.Min(30f,.035f*t*t);
++                    }
+                     if(pos.X<g.Pos.X+Ghost.W+4 && pos.X+e.Width>g.Pos.X-4 &&
+                         pos.Y<g.Pos.Y+Ghost.H+4 && pos.Y+e.Height>g.Pos.Y-4)
+                     {
+-                        risk+=Math.Max(2,e.Damage-p.statDefense*.5f)*(1.35f-t/68f);
++                        risk+=Math.Max(2,e.Damage*(e.Laser?1.65f:1f)-p.statDefense*.5f)*(1.35f-t/68f);
+                         safe=t+40;
+                         break;
+                     }
+@@ -260,20 +268,47 @@
+             }
+             return risk;
+         }
+-        int DodgeHop(Player p,int dir)
++        int DodgeHop(Player p,int dir,WallFight f,NPC wall,bool fuseEscape)
+         {
+             if(p.velocity.Y!=0 || !p.releaseJump || p.immune && p.immuneTime>20 ||
+-                Main.GameUpdateCount%3!=0)return 0;
++                Main.GameUpdateCount%2!=0)return 0;
+             LookAtDangers(p);
+             if(dangers.Count==0)return 0;
+             float plain=HopRisk(p,dir,0,true);
+-            if(plain<7 || plain>=1000)return 0;
+-            int best=0;float cost=HopRisk(p,dir,0);
++            if(plain<5 || plain>=1000)return 0;
++            int best=0,bestDash=0;float cost=HopRisk(p,dir,0);
+             foreach(int h in new[]{3,8,14})
+             {
+                 float r=HopRisk(p,dir,h)+2+h*.12f;
+                 if(r<cost){cost=r;best=h;}
+             }
++            // A short run pulse keeps the player on the bridge and changes
++            // the crossing point of a diagonal projectile without jumping.
++            // Never move back toward the Wall or override a fuse escape.
++            float distance=(p.Center.X-wall.Center.X)*f.Direction;
++            if(!fuseEscape && dir==0 && distance<950 &&
++                (f.Deck==null || Math.Abs((f.Direction>0?Math.Max(f.Deck.From,f.Deck.To):Math.Min(f.Deck.From,f.Deck.To))-p.Center.X/16)>12))
++            {
++                foreach(int h in new[]{0,3,8})
++                {
++                    float r=HopRisk(p,dir,h,false,f.Direction,9)+1.5f+h*.12f;
++                    if(r<cost){cost=r;best=h;bestDash=9;}
++                }
++            }
++            dash=bestDash;
++            return best;
++        }
++        int ReviseHop(Player p,int dir,int planned)
++        {
++            if(p.jump<=0 || p.velocity.Y>=0 || Main.GameUpdateCount%3!=0)return planned;
++            LookAtDangers(p);
++            if(dangers.Count==0 || HopRisk(p,dir,planned,true)<5)return planned;
++            int best=planned;float cost=HopRisk(p,dir,planned);
++            foreach(int h in new[]{0,3,Math.Min(9,p.jump)})
++            {
++                float r=HopRisk(p,dir,h)+2f+Math.Abs(h-planned)*.3f;
++                if(r<cost){cost=r;best=h;}
++            }
+             return best;
+         }
+         // Shoot an approaching mob instead of wasting the fallback arrows on the
+@@ -287,9 +322,10 @@
+                     !OnScreen(p,n.Center,n.width,n.height))continue;
+                 var d=n.Center-p.Center;
+                 float dist=d.Length()-n.width*.5f;
+-                if(dist>range || Math.Abs(d.Y)>150 || d.X*f.Direction< -65 && dist>75 ||
++                if(dist>range || Math.Abs(d.Y)>180 || range<=105 && d.X*f.Direction< -65 && dist>75 ||
+                     !Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))continue;
+-                float score=dist+Math.Max(0,n.life)*.45f;
++                float closing=Vector2.Dot(n.velocity-p.velocity,-d/Math.Max(1,d.Length()));
++                float score=dist+Math.Max(0,n.life)*.45f-Math.Max(0,closing)*12f;
+                 if(score<best){target=n;best=score;}
+             }
+             return target;
+@@ -300,15 +336,22 @@
+         public override void PostUpdateRunSpeeds()
+         {
+             var f=Current;
+-            if(f==null){steering=null;hop=0;return;}
+-            if(steering!=f){steering=f;hop=0;}
++            if(f==null){steering=null;hop=dash=0;return;}
++            if(steering!=f){steering=f;hop=dash=0;}
+             var p=Player;
+             var wall=f.Observe(p);
+             int dir=f.Move(p,wall);
++            bool fuseEscape=false;
+             foreach(var q in Main.ActiveProjectiles)
+                 if(q.owner==p.whoAmI && (q.type==ProjectileID.Dynamite || q.type==ProjectileID.Bomb) &&
+                    q.timeLeft<145 && Math.Abs(q.Center.X-p.Center.X)<235 && Math.Abs(q.Center.Y-p.Center.Y)<210)
+-                    dir=f.Direction;
++                    {dir=f.Direction;fuseEscape=true;}
++            if(dash>0){dir=f.Direction;dash--;}
++            // Before the mouth is visible, the ordinary fighter already sees
++            // local threats; keep its forward and jump dodge if it chose one.
++            if(wall==null && f.Mouth<0 && p.GetModPlayer<BotPlayer>().Fighter.Dodging &&
++                (f.Direction>0?p.controlRight:p.controlLeft))dir=f.Direction;
++            bool priorJump=p.controlJump;
+             p.controlLeft=dir<0;
+             p.controlRight=dir>0;
+             // A dodge onto a house roof can trap the runner beside a live fuse.
+@@ -321,8 +364,15 @@
+                 bool roof=p.velocity.Y>=0 && Grid.Through((int)(p.Center.X/16),feet+1) &&
+                     (f.Deck==null || feet+1<f.Deck.DeckAt((int)(p.Center.X/16)));
+                 if(blocked || roof)hop=0;
+-                else if(wall!=null && hop==0 && !p.wet)hop=DodgeHop(p,dir);
+-                p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump) || hop>0;
++                else if(wall!=null && hop==0 && dash==0 && !p.wet)
++                {
++                    hop=DodgeHop(p,dir,f,wall,fuseEscape);
++                    if(dash>0){p.controlLeft=f.Direction<0;p.controlRight=f.Direction>0;}
++                }
++                else if(wall!=null && !p.wet && p.velocity.Y<0 && p.jump>0)
++                    hop=ReviseHop(p,dir,hop);
++                p.controlJump=blocked && (p.jump>0 || p.velocity.Y==0 && p.releaseJump) || hop>0 ||
++                    wall==null && f.Mouth<0 && !roof && priorJump && p.GetModPlayer<BotPlayer>().Fighter.Dodging;
+                 if(hop>0)hop--;
+                 p.controlDown=roof; // off a roof, never through the bridge
+             }
+@@ -348,7 +398,17 @@
+             // Do not spend the first sticks outside their useful fuse range.
+             float hp=(float)wall.life/wall.lifeMax;
+             float maxGap=f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.62f?825:955) : (hp>0.84f?755:955);
+-            if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
++            bool shallowAir=false;
++            if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))
++            {
++                int x=(int)(p.Center.X/16), y=(int)(p.Bottom.Y/16);
++                for(int k=0;k<=2;k++)
++                {
++                    if(!Grid.InBounds(x,y+k) || Grid.BadLiquid(x,y+k))break;
++                    if(Grid.Support(x,y+k)){shallowAir=true;break;}
++                }
++                if(!shallowAir)canThrow=false;
++            }
+             if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
+             if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
+                 !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
+@@ -356,7 +416,7 @@
+                 foreach(var n in Main.ActiveNPCs)
+                     if(!n.friendly && n.damage>0 && Vector2.Distance(n.Center,p.Center)<120+n.width/2)
+                     {canThrow=false;break;}
+-            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?105:245):null;
++            NPC threat=f.Weapon==ItemID.Dynamite?ThreatTarget(p,f,canThrow?105:335):null;
+             if(canThrow && threat?.type!=NPCID.Hellbat)threat=null;
+             if(threat!=null && Pack.BowSlot(p)>=0)canThrow=false;
+             Vector2 aim;
+@@ -365,9 +425,19 @@
+                 float rise=fuse?f.Rise:145;
+                 // At long range against the still-slow Wall, loft the stick instead
+                 // of stopping it on the deck with a steep downward throw.
+-                if(f.Weapon==ItemID.Dynamite && hp>0.50f && behind>820 &&
+-                    Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
+-                    rise=behind>890?45:15;
++                if(f.Weapon==ItemID.Dynamite && hp>0.50f && behind>820)
++                {
++                    // At 62%-50% the Wall is slow but the safe gap is long.
++                    // Check the low arc near its apex, not a ray far overhead.
++                    var apex=p.Center+new Vector2(-f.Direction*55,-24);
++                    if(!shallowAir && hp<.62f && behind>890 &&
++                        Collision.CanHitLine(p.Center,1,1,apex,1,1) &&
++                        Collision.CanHitLine(apex,1,1,p.Center+new Vector2(-f.Direction*105,0),1,1))
++                        rise=65;
++                    else if(Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
++                        rise=behind>890?45:15;
++                }
++                if(shallowAir && rise<0)rise=Math.Min(rise,-95);
+                 aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
+             }
+             else
