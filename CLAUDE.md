@@ -1,0 +1,65 @@
+# TerraBot
+
+A tModLoader mod (C#, Terraria 1.4.4.9) that plays Terraria by itself and speedruns it on random worlds. It goes ranger. Today it gets from an empty character to beating the Wall of Flesh. The goal is Moon Lord, and in the end a world class player, "the Stockfish of Terraria", that improves with little babysitting.
+
+Branden owns it and gives ideas; Claude makes the decisions. Be direct and concise with him, no jargon, say plainly when something may be luck. Also read `TerraBot/AGENTS.md` (hard rules), `docs/METHODS.md` (everything tried, with numbers: don't repeat it), `studio/README.md` and `night/ROUTINE.md`.
+
+## Rules he set
+
+- Player inputs only, no cheats. React only to what would be on screen. No seed is hard-coded. It must not slow the game down.
+- He tests on his own PC. No long tests there. Install only when he says so **and** the game is closed (last line of tModLoader's `client.log` is `Send: shutdown`).
+- Never upload his worlds, characters or logs. This repository is public.
+- Whole-game tests run on GitHub, up to about 40 minutes. Everything new sits behind a setting in `TerraBot/Core/Tune.cs`, is tested old against new on the same unused worlds, and is kept only if it wins or a bug is clearly gone with nothing worse. Failures are written down too.
+- The average times in `Goals.cs` come only from test games, never from his play.
+- When logs don't explain something, use the cockpit (`test/Cockpit.cs`): step into the game and look.
+- Order of work he agreed: rank the slowest pieces, then take the worst ones first. For the opening: dynamite, quarrying, digging down, ore. Then potions and items: teach the facts, let evolution find when to use them.
+- ChatGPT works on branch `chatgpt`. Leave that branch alone.
+
+## Where things are
+
+| Place | What |
+|---|---|
+| `TerraBot/Core/` | `BotPlayer` (each tick), `HellRun` (bridge, demon hunt), `Caver`, `Market` and `Lodge` (shops, houses), `Trips`, `Runner` + `PathFinder` + `Ghost` (movement), `LifeLine` (hook), `Fighter` + `Mini` (looks ahead in fights), `Tomb` (pyramids), `Bosses/` (Wall), `Tune` (all settings) |
+| `test/` | The rig: the mod plus a harness on a dedicated server. `Harness.cs` has the drills, `library/` 771 recorded moments |
+| `mini/` | Mini Terraria: `fight.c`, a fast copy of the fights. `gunzip -k mini/*.bin.gz` before use |
+| `studio/` | The Terraria studio, a page he and Claude share |
+| `tuner/` | Evolution for the Wall fight. Found nothing better than today's numbers |
+| `tools/` | `game.sh` one game or drill here, `fetch.sh RUN` results of a GitHub test, `arms.py`, `deaths.py`, `why.py` |
+| `night/` | The nightly run: `scout.py` ranks problems, `ROUTINE.md`, `LOG.md` |
+
+## How to work
+
+1. Setup, on Linux (or WSL): .NET 8, tModLoader unzipped to `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. Defaults: `TML=~/tml OUT=~/tb FR=~/fr AB=~/ab`.
+2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
+3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take about 18 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`. Games repeat exactly (same world, settings and dice), see "Quicker tests" in METHODS.
+4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
+   Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, so 300 plays (three settings, 100 worlds) take 6.5 minutes, where 360 whole games take 18, and the noise is about two thirds. Results: branch `results-gym`. Whole games on unused worlds still decide.
+5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
+6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
+
+Used seeds: up to 25740. Take new ones above that, but not the gym's 26001 to 26100.
+
+## Where it stands (29 December 2026, 0.25.3)
+
+- 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
+- 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
+- `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
+- **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.
+- `Ember` (hot tiles exact in the look-ahead): 119 won against 117, minutes and deaths within luck. On, since the mistake is gone. `Blocks=650`: not proven, off.
+- The same 360 games on the quicker rig (run 52543912340): 116, 117 and 114 won against 119, 117 and 115, minutes within luck. So the quicker rig gives the same picture.
+- **Gym, down to the finished bridge** (run 52547511680): `Blocks=650` -2.0 +-1.5 minutes but more deaths (0.45 against 0.27 a play), `550` -0.8 +-1.9. Whole games: 650 won fewer in both runs (115:117, 114:117). Stays at 850.
+- Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
+
+Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.
+
+Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life crystal, the Demolitionist the Merchant and an explosive in the bag; they move in by day only. Finishing is mostly gated by being ready (bridge, room for the Guide, at least 24 dynamite) for the second night. About one hell spawn in 88 is a Voodoo Demon.
+
+## Next
+
+1. Quicker still: each whole game loses roughly 50 seconds on GitHub to starting up (an estimate: loading the mod, compiling). Several games in one process, like the gym does, would save most of it; first show with `TB_PRINT` that the games stay the same.
+2. The studio's "Every round": open flags, ideas, his recorded fights.
+3. Mini Terraria: life grows back and hot tiles are exact now. 202 of 1,542 fights still end differently; measure how much of that is only luck.
+4. The slowest pieces: dynamite, quarrying, digging down, ore. In 0.25.1, 35 of 120 games had an unusually long demon hunt.
+5. The gym plays every line to the end; it could stop early on what clearly loses.
+6. Navigation (asked by Branden, from record runs): plan routes around the hook and the carpet, not only shortcuts on a walking route. Today (120 games of 0.25.3): 84 got a hook, typically at minute 16, and by the bot's own estimate it saves a typical 33 seconds a game. Games with and without one took equally long.
+7. Carpet and shaft to hell more often, getting stuck, then everything after the Wall.
