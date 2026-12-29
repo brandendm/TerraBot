@@ -1,0 +1,234 @@
+namespace TerraBot.Core
+{
+    /// <summary>
+    /// The numbers that are judgement calls rather than facts about the game. In one place so that a test run can try
+    /// other values and keep whichever does better.
+    /// </summary>
+    public static class Tune
+    {
+        /// <summary>Life below which it walls in to heal, and the life it leaves at.</summary>
+        public static float HealAt = 110f, HealTo = 150f;
+        /// <summary>Seconds it gives a box to close while something is around, and how long before it tries again.</summary>
+        public static float BoxTime = 7f, BoxAgain = 10f;
+        /// <summary>How bad a hit has to look before it dodges, and how much braver each dodge makes it.</summary>
+        public static float Dodge = 8f, Nerve = 2f;
+        /// <summary>Extra cost per step over the surface, on a normal night and under a blood moon.</summary>
+        public static float Night = 6f, BloodNight = 45f;
+        /// <summary>Stop travelling and finish the fight when an enemy in plain sight is this close, in pixels. 0 is never.</summary>
+        /// <summary>1: the houses go up near where it is, not only near spawn.</summary>
+        public static float Nearby = 1f;
+        /// <summary>1: walkers that are being left behind don't get an arrow.</summary>
+        public static float Pass = 1f;
+        public static float Stand = 0f, StandSeconds = 12f;
+        /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
+        public static float Swing = 0f;
+        /// <summary>1 swings the sword up close when that does clearly more damage than the bow. Off: 27 more deaths out of 342 with it.</summary>
+        public static float Blade = 0f;
+        /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks. Off: it ended up building its way up more often.</summary>
+        public static float Breath = 0f;
+        /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
+        public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
+        /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>
+        public static float Eye = 0f;
+        /// <summary>Minutes at most in the caves before going to hell.</summary>
+        public static float Cave = 40f;
+        /// <summary>1 keeps out of the underground desert: Antlion Chargers and rolling cactus are what kills in the caves.</summary>
+        public static float Dunes = 1f;
+        /// <summary>Throws a grenade at a Bone Serpent when it catches at least this many parts of it. 0 never does.</summary>
+        public static float Grenades = 3f;
+        /// <summary>Waits for the Voodoo Demon on the best stretch of the bridge, this many tiles long. 0 patrols all of it.</summary>
+        public static float Haunt = 0f;
+        /// <summary>How far off, in pixels, it walks toward a Voodoo Demon. They are born 1000 to 1300 out, and are let go of when nobody comes near.</summary>
+        public static float Seek = 1700f;
+        /// <summary>Seconds it will spend on a Voodoo Demon that turns up while the bridge is being built.</summary>
+        public static float Early = 40f;
+        /// <summary>A room for the Guide over the lava. He moves in at night, and with the floor gone there is no need for a doll.</summary>
+        public static float Lodge = 1f;
+        /// <summary>1: a stick of dynamite through the wall for the Guide's floor, instead of the pickaxe.</summary>
+        public static float Blast = 1f;
+        /// <summary>1: tries harder for a room for the Guide: less than perfect places, with less wood, and another place after a failed one.</summary>
+        public static float Rooms = 0f;
+        /// <summary>1: digs him out at nine tenths of its life, without waiting another 75 seconds for the rest.</summary>
+        public static float Eager = 1f;
+        /// <summary>Houses with roof and inner walls of platforms: half a wood each, and hardly any dirt to dig. The ends stay solid, zombies walk through platforms.</summary>
+        public static float Planks = 1f;
+        /// <summary>Speed potions the moment they help, bottled jumps worn, and long drops ended with one.</summary>
+        public static float Hurry = 1f;
+        /// <summary>The hook: a throw has to save this many ticks. 0 leaves it in the bag.</summary>
+        public static float Hook = 25f;
+        /// <summary>Pyramids in sight are looted, and flying on what is in them.</summary>
+        public static float Tomb = 1f, Glide = 1f;
+        /// <summary>Close narrow holes overhead while digging down.</summary>
+        public static float Cap = 1f;
+        /// <summary>Climbing with the hook: up the wall, a block underfoot, and again.</summary>
+        public static float Climb = 1f;
+        /// <summary>Longest dive it plans, in ticks of real time. A full breath lasts 1400.</summary>
+        public static float Dive = 850f;
+        /// <summary>Bombs and a rope straight down to hell.</summary>
+        public static float Shaft = 1f;
+        /// <summary>1: routes are planned with the hook: to a wall or ceiling, one block underfoot, on from there. 0: only shortcuts along a route on foot.</summary>
+        public static float Route = 0f;
+        /// <summary>1: a vein is mined out before it sets up to smith. 0: as soon as there is enough for one piece.</summary>
+        public static float Lode = 0f;
+        /// <summary>1: out of breath twice in the same water, and the way goes around it. 0: down and up again for as long as it takes.</summary>
+        public static float Pool = 0f;
+        /// <summary>1: went for hell without dynamite, woke up at home, and he who sells it has moved in: buy it now, not after the bridge. 0: straight down again.</summary>
+        public static float Errand = 0f;
+        /// <summary>1: the Guide lives over the lava, so no doll is needed: 24 sticks will do, and with fewer it goes and buys them. 0: with money for more than it has it waited for a doll, for good.</summary>
+        public static float Settled = 0f;
+        /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
+        public static float Low = 0f;
+        /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
+        public static float Gems = 24f;
+        /// <summary>Which way to go down in the caves: 1 keeps to the side the jungle is on (test only, it is told which), 0 the old way.</summary>
+        public static float Jungle = 0f;
+        /// <summary>Finishes a crossing in the caves, even where the way leads up.</summary>
+        public static float Cross = 1f;
+        /// <summary>How far out of its way it goes for a pot until it has the 50 silver the Merchant wants to see.</summary>
+        public static float Silver = 0f;
+        /// <summary>1: until there are 50 silver for the Merchant, no ore, only chests, crystals and pots.</summary>
+        public static float Rush = 0f;
+        /// <summary>1: hangs a new rope from wherever a shaft ended with bombs left.</summary>
+        public static float Relay = 0f;
+        /// <summary>1: goes up for air only where the pocket stays dry, and looks further to the sides for one.</summary>
+        public static float Pocket = 0f;
+        /// <summary>1: the hook as a lifeline when nothing else keeps it out of lava.</summary>
+        public static float Line = 1f;
+        /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
+        public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0, Hearts = 1, Dawn = 0;
+        /// <summary>Tiles of bridge, at most 520, and blocks in the bag before it goes down for it.</summary>
+        public static float Span = 520f, Blocks = 850f;
+        /// <summary>Wood in the bag before it goes down into the caves. 0 is whatever the houses left over.</summary>
+        public static float Timber = 60f;
+        /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
+        public static float Lean = 0f;
+        /// <summary>1: goes home to see to the Guide when he is dead or has no room, and doesn't let the lifeline catch it over and over in one spot.</summary>
+        public static float Widow = 0f;
+        /// <summary>1: knows that cobweb stops a fall, lets go of a hook that leads nowhere, and gives a lost girl a wide berth.</summary>
+        public static float Knot = 1f;
+        /// <summary>1: the hook may end a dodge, by swinging on along the route, and no dodge breaks into a swing.</summary>
+        public static float Evade = 0f;
+        /// <summary>1: knows a pyramid by its tunnel as well, down in the caves.</summary>
+        public static float Under = 1f;
+        /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
+        public static float Rim = 40f;
+        /// <summary>Copper it wants to be worth before it leaves the caves for good. 0 doesn't look.</summary>
+        public static float Cash = 50000f;
+        /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
+        public static float Leaps = 1f;
+        /// <summary>1: a soft landing also where only one foot comes down in water, thin ice is no floor to fall on, and no deep drop where a fall killed it before.</summary>
+        public static float Footing = 1f;
+        /// <summary>1: a bump in the deck is still the deck.</summary>
+        public static float Bump = 1f;
+        /// <summary>1: from the caves straight on to hell while there is no Demolitionist yet, home for dynamite after the bridge.</summary>
+        public static float Ahead = 1f;
+        /// <summary>Sticks for the Wall before the first bomb for the shaft. With 24 it lost four first fights in ten, out of sticks; with 39 one in twenty-five.</summary>
+        public static float Sticks = 36f;
+        /// <summary>1: a roof of blocks over its head when water runs down the shaft.</summary>
+        public static float Roof = 0f;
+        /// <summary>How much stone is kept for arrows on the way through hell.</summary>
+        public static float Quiver = 24f;
+        /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>
+        public static float Lips = 1f;
+        /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
+        public static float Clog = 2.5f;
+        /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
+        public static float Idle = 0f;
+        /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>
+        public static float Brink = 1f;
+        /// <summary>Extra cost of landing next to a pressure plate.</summary>
+        public static float Plates = 90f;
+        /// <summary>Or sooner, with this much life and defense.</summary>
+        public static float Hearty = 120f, Plated = 4f;
+        /// <summary>Life plus fifteen times defense that will do as well: plenty of the one makes up for the other.</summary>
+        public static float Sturdy = 0f;
+        /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>
+        public static float Bed = 0f;
+        /// <summary>Dynamite at the Wall: this much further ahead than it gets in one fuse, give or take Slack. 0 is the old fixed distances.</summary>
+        public static float Bow = 1f, Lead = 0f, Slack = 110f;
+        /// <summary>Tiles it patrols on the bridge before turning around. 0 is the whole length.</summary>
+        /// <summary>Destroyer: how high the platform is over the highest ground around, and how far from its pillar.</summary>
+        public static float Perch = 50f, PerchGap = 45f, PerchHalf = 26f;
+        /// <summary>How long the jump key stays down for each block of a pillar.</summary>
+        public static float Hop = 1f;
+        /// <summary>1 goes back down to hell the way it went before.</summary>
+        public static float Trail = 1f;
+        /// <summary>1 looks over the land roughly before planning a long trip, and how firmly it then goes by that.</summary>
+        public static float Flow = 1f, FlowGreed = 1.3f;
+        /// <summary>1 keeps to its path through a dodge, and notices when it is pacing up and down.</summary>
+        public static float Hold = 1f;
+        /// <summary>1 knows how worms, bats and slimes move, 0 guesses the same for all.</summary>
+        public static float Models = 1f;
+        /// <summary>How many ticks ahead a dodge is weighed, and how long it sticks to one.</summary>
+        public static float Look = 100f, Commit = 9f;
+        /// <summary>Seconds of walking and digging a bit of ore or a pot is worth. 0 finds out the hard way.</summary>
+        public static float Weigh = 9f;
+        /// <summary>1 doesn't wall itself in with a worm around. 1 keeps shooting while it gets off hot ground, and walks away from whatever is there.</summary>
+        public static float Open = 1f, HotFight = 1f;
+        /// <summary>1 keeps the bow at point blank. 1 aims by the way the target moves. Range at which it stops digging to shoot. How much a point of life makes a target less attractive.</summary>
+        public static float Point = 1f, Aim = 1f, Hands = 190f, Weak = 0.5f;
+        /// <summary>1 weighs dodges of two moves in a row as well.</summary>
+        public static float Plans = 0f;
+        /// <summary>Extra cost of a step through a spider nest. 1 doesn't try to dodge while stuck in cobweb.</summary>
+        public static float Nest = 90f, Web = 1f;
+        /// <summary>1 digs itself out of sand first. 1 sticks to one way off hot ground (off: it changes nothing).</summary>
+        public static float Sand = 1f, Steady = 0f, Cool = 1f, Toast = 25f, Breather = 0.3f;
+        /// <summary>Part of its life below which it drinks a potion.</summary>
+        public static float Drink = 0.42f;
+        /// <summary>Columns of the bridge it should have seen in two and a half minutes of hunting, or it goes to the other end.</summary>
+        public static float Roam = 260f;
+        /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
+        public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
+        /// <summary>
+        /// The Wall fight, all numbers the tuner may turn: how far ahead it runs in the three stages of the Wall's life and where those begin, how far a stick may be thrown in each and at least,
+        /// how it is thrown, how dangerous lasers and the Hungry count, what a hop and a dash cost, and how it keeps away from its own sticks.
+        /// </summary>
+        public static float WGap1 = 680f, WGap2 = 750f, WGap3 = 925f, WHp1 = 0.84f, WHp2 = 0.62f, WMax1 = 755f, WMax2 = 825f, WMax3 = 955f, WMin = 370f, WDown = 70f, WBack = 100f, WLoft = 820f, WLoftHp = 0.5f,
+            WLaser = 1.65f, WHungry = 1.35f, WJump = 9f, WNear = 135f, WHopBase = 2f, WDash = 1.5f, WFuse = 145f, WClear = 235f;
+        /// <summary>Playing it out first: on, how close something has to be, how many ticks ahead, what is not worth dodging, and what getting on is worth.</summary>
+        public static float Peek = 1f, PeekNear = 600f, PeekFar = 90f, PeekCare = 0.02f, PeekHunt = 0.3f, PeekPrey = 1f, PeekWay = 0.1f;
+        /// <summary>1 looks ahead with strangers around as well, by the rougher rules it has for them.</summary>
+        public static float PeekWild = 1f;
+        /// <summary>This close, an enemy counts even without a clear line of sight.</summary>
+        public static float Close = 130f;
+        /// <summary>1 holds fire when the arrow would hit a block on the way.</summary>
+        public static float Clear = 1f;
+        /// <summary>The end of the Wall: 1 finishes it with arrows, from this close, and with this many arrows to go; sticks go this far ahead once it runs.</summary>
+        public static float Finish = 0f, FinishGap = 600f, FinishShots = 0f, Late = 150f;
+        /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
+        public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.25f, Explore = 0f, Gen = 1f;
+        /// <summary>In a fight: how fast it calms down, how much better a dodge has to be, when it thinks two moves ahead, what a jump costs, from how far it sees them coming.</summary>
+        public static float Calm = 0.04f, Gain = 1f, PlanAt = 4f, Leap = 0f, See = 600f;
+        /// <summary>Extra damage it counts for what sets it on fire, and extra for a hit that kills. How much hurt ahead makes it think again halfway a dodge (0 is never). 1 tries more kinds of jumps.</summary>
+        public static float Scald = 0f, Fatal = 0f, Again = 0f, Fine = 0f;
+        /// <summary>1 drinks when the next hit could kill. Part of its life below which it takes fighting potions.</summary>
+        public static float Mortal = 0f, Sips = 0.75f;
+        /// <summary>The same two while hunting on the bridge, where being careful only means waiting longer.</summary>
+        public static float HuntCare = 0.7f, HuntSee = 420f;
+        /// <summary>How bad: thorns, a long fall, ending up in lava, head under water. How much more a hit counts the sooner it comes, and what getting along is worth.</summary>
+        public static float Thorns = 45f, Plunge = 70f, Burn = 120f, Head = 8f, Soon = 1.6f, Press = 0.012f;
+        /// <summary>Which one it shoots: more for one that hits hard, and more for the one it is shooting at already.</summary>
+        public static float Fierce = 0f, Stick = 0f;
+        /// <summary>1 looks where it is going to come down on the bridge.</summary>
+        public static float Holes = 0f;
+        /// <summary>How fast and how far down before a fall counts as one.</summary>
+        public static float FallV = 6f, FallD = 9f;
+        /// <summary>1 clears the spot a step starts from when it is not in it yet.</summary>
+        public static float Body = 1f;
+        /// <summary>Seconds it goes out of its way for a life crystal it happens to see, whatever it is doing.</summary>
+        public static float Snatch = 15f;
+        /// <summary>The network that steers in a fight: 0 off, 1 when it is time to dodge, 2 whenever something it knows is this close. Which one: 0 is pilot.bin, n is pilotn.bin.</summary>
+        public static float Pilot = 0f, PilotNear = 260f, PilotGen = 0f;
+        public static float Leg = 200f;
+        /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
+        public static float HellBox = 0f;
+        /// <summary>After each leg it goes back this many tiles, then on again: what appeared behind it gets a chance to catch up. 0 turns around for good.</summary>
+        public static float Back = 70f;
+        /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
+        public static float Glass = 0f;   // 12 before it went to the demons by itself. Now they only cost: a minute to put in, one to brick up, and a holed deck in the fight
+        /// <summary>1: looking ahead, hot tiles hurt as in the game: 5 life every 10 ticks, and life grows back. Before, they cost twice that.</summary>
+        public static float Ember = 1f;
+        /// <summary>How far it shoots, in pixels.</summary>
+        public static float Range = 520f;
+    }
+}
