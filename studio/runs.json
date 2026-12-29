@@ -1,0 +1,11 @@
+{
+"52529538923":{"t":"0.25.3, and two changes to it","a":{"b":"0.25.3","e":"The hook may end a dodge","c":"8 gold instead of 5 before leaving the caves"},"v":"Neither helped. 0.25.3 stays as it is: 118 of 120 won, the best so far."},
+"52523773298":{"t":"Money for dynamite, on the long bridge","a":{"b":"0.25.2 as it is","k":"Keeps looting until it has 5 gold","e":"The hook may end a dodge"},"v":"Kept: 119 of 120 won, about 5 minutes faster. The hook change stays off, it died more."},
+"52519047229":{"t":"What to do while no demon shows up","a":{"b":"0.25.1 as it was","g":"Runs errands meanwhile","h":"Errands, and content with 24 dynamite"},"v":"No clear gain. Both stay off."},
+"52514591396":{"t":"Money for dynamite before leaving the caves","a":{"n":"0.25.0 as it was","k":"Keeps looting until it has 5 gold","r":"Keeps looting until it has 7 gold"},"v":"Promising, about 5 minutes faster. Being tested again on the long bridge."},
+"52512959894":{"t":"How long the bridge should be","a":{"b":"Long bridge, old settings","n":"Short bridge","c":"Short bridge, hunts in the middle","m":"Middle length"},"v":"The short bridge is quicker but loses more games to the Wall. Long bridge kept."},
+"52507408391":{"t":"0.25.0 against 0.24.5","a":{"b":"Old settings, long bridge","n":"New settings, short bridge"},"v":"8 minutes faster, but 9 more games lost. Went back to the long bridge."},
+"52500732077":{"t":"Bridge length and wood","a":{"b":"0.24.6 as it was","s":"Short bridge","w":"60 wood for the Guide's room"},"v":"Wood kept: about 3 minutes faster."},
+"52500732106":{"t":"Landing on soft ground","a":{"a0":"Off","a1":"On"},"v":"Kept: about 3 minutes faster over the same worlds."},
+"52487890385":{"t":"The first life crystal","a":{"b":"0.24.6 as it was","h":"First crystal kept until the Demolitionist is in","d":"The same, and pots worth more early on"},"v":"Crystal kept. Pots dropped."}
+}
