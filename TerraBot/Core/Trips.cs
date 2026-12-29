@@ -52,7 +52,9 @@ namespace TerraBot.Core
             Bot.Start(new ColumnGoal(Runner.Where(Main.LocalPlayer).X, 100000));
             Bot.FullRun = true;
             var next = Bot.Later;
-            if (!NPC.AnyNPCs(NPCID.Demolitionist) && !WorldNotes.HasVillage()) { next.Enqueue(new Chop(Tune.Planks > 0f ? 170 : 150)); next.Enqueue(new DirtRun(Tune.Planks > 0f ? 70 : 260)); next.Enqueue(new Village()); }
+            if (!NPC.AnyNPCs(NPCID.Demolitionist) && !WorldNotes.HasVillage()) { next.Enqueue(new Chop(Tune.Planks > 0f ? 170 : 150)); next.Enqueue(new DirtRun(Tune.Planks > 0f ? 70 : 260)); next.Enqueue(new Village());
+                // The Guide's room over the lava takes 34 wood, and there are no trees down there. One game in five had none left by then, and took a quarter of an hour longer.
+                if (Tune.Timber > 0f) next.Enqueue(new Chop((int)Tune.Timber)); }
             if (!NPC.downedBoss1 && Tune.Eye > 0f)
             {
                 next.Enqueue(new Caver { Quick = true });
