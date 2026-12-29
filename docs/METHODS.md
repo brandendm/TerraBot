@@ -265,3 +265,10 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - **The Guide at home and not used.** With coins for more it waited for 28 sticks, and nothing sent it shopping. `Settled=1` (24, and home for more): 85 of 98 hunts won against 86, +2.5 +-2.6 minutes, the trip eats the gain. `Settled=2` (get well next to his room): 78 won, +5.9 +-2.6, worse. With `Widow`: 83, +4.4 +-2.8. `Settled=0.5` (20 will do, no trip): 110 won both, 116 of 120 games the same, the wait for 28 gone (17 half-minutes to 0). On.
 - **A Crawdad in a narrow flooded shaft** (drill `arena ... p_Crawdad:1`): 7 to 10 of 10 lost at 98 life, whatever fight setting is on. Open.
 - The gym's arms do not repeat exactly within one process: the same code in two arms gave 1 minute and 25. Only averages over many worlds count.
+
+## Yanks, the bridge under fire, arrows into blocks (29 Dec, evening)
+
+- **`Yank`** (Branden's idea: hook the floor ahead, again and again). By hand on a flat track of 150 tiles: 423 ticks against 853 on foot with a gem hook, 344 with the Grappling Hook. The bot threw once there, because a throw had to save a fifth of the whole way left. Without that rule: 435 ticks against 792. Gym: caves `15` +0.6 +-1.3 minutes, `30` -0.3 +-1.1; down `15` -0.7 +-1.3, deaths 0.48 against 0.27. About twice the throws at `30`, yet hardly any minutes. Whole games decide. Drill: `yank HOOK [height] [bumps]`.
+- **`Onward`** (hurt and the potion not ready: build on instead of standing there): -0.3 +-1.5 and -0.7 +-1.4, deaths 0.39 and 0.41 against 0.27. Off.
+- **`Poise`** (under fire it sidesteps and keeps building; fireballs count as shots; 2 also shoots back first): `1` -1.2 +-1.2, deaths 0.40 against 0.27; `2` 0.0 +-1.4. Whole games decide on `1`.
+- **`Sure`** (no arrow into a block; the Wall fight never looked): three saved fights, arrows in blocks 30 to 11, hits 43 to 56.
