@@ -647,7 +647,7 @@ namespace TerraBot.Core
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
                 if (Tune.Evade > 0f && Legs.zip.Busy) return io;   // nothing breaks into a swing
-                if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
+                if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
             Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");

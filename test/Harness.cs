@@ -461,6 +461,23 @@ namespace TerraBot
                 bp.Start(new ColumnGoal(sx, 100000)); bp.Job = new Walk(() => new SpotGoal(to, Grid.SurfaceY(to) - 1, 4), "walking past"); int q0 = 0; for (; q0 < 60 * 240 && bp.Mode == BotMode.Running && bp.Job != null; q0++) { bp.Gear = null; Tick(); }
                 Console.WriteLine($"RESULT tomb {q0 / 60}s deaths {bp.Runner.Deaths} at {Runner.Where(p)} wears {string.Join(",", p.armor.Skip(3).Take(5).Where(i => !i.IsAir).Select(i => i.Name))}"); return;
             }
+            if (a[0] == "yank")
+            {
+                // Along a floor, 150 tiles: on foot, the bot as it is, and yanks at the floor ahead one after the other. yank HOOK [ceiling height] [bumps: every so many tiles a step of one]
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; int ox = 1000, oy = 180, tall = a.Length > 2 ? int.Parse(a[2]) : 12, bump = a.Length > 3 ? int.Parse(a[3]) : 0; float hook0 = Tune.Hook;
+                void Way() { var d = new Random(7); int y = oy; for (int x = ox - 12; x <= ox + 175; x++) { if (bump > 0 && x > ox && x % bump == 0) y = Math.Clamp(y + (d.Next(2) * 2 - 1), oy - 3, oy + 3); for (int v = oy - 45; v <= oy + 12; v++) { var tl = Main.tile[x, v]; tl.ClearEverything(); if (v > y || v <= y - tall || x < ox - 8) { tl.HasTile = true; tl.TileType = TileID.Stone; } } } }
+                void Try(string say, int item, Yank by)
+                {
+                    Way(); p.RemoveAllGrapplingHooks(); foreach (var q in Main.projectile) q.active = false; foreach (var i in p.inventory) i.TurnToAir(); foreach (var i in p.armor) i.TurnToAir(); p.miscEquips[4] = item > 0 ? new Item(item) : new Item(); p.inventory[1] = new Item(ItemID.IronPickaxe); p.inventory[20] = new Item(ItemID.StoneBlock, 300);
+                    p.position = new Vector2((ox - 4) * 16, (oy + 1) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLife = p.statLifeMax; bp.Job = null; bp.Later.Clear(); bp.Gear = null; for (int k = 0; k < 30; k++) Tick();
+                    int life = p.statLife, th = Zip.Throws, tk = 0; bp.Runner.Forget(); bp.Start(new SpotGoal(ox + 165, oy, 4)); if (by != null) bp.Job = by;
+                    for (; tk < 3600 && p.position.X < (ox + 150) * 16; tk++) { bp.Gear = null; Tick(); }
+                    Console.WriteLine($"RESULT yank {say}: {tk} ticks, {150f * 16 / tk:0.00} px a tick, {(by != null ? by.Thrown : Zip.Throws - th)} throws, lost {life - p.statLife} life, at {p.position.X / 16 - ox:0}");
+                }
+                int hk = int.Parse(a[1]); Try("on foot", 0, null); Try("bot today", hk, null); foreach (float y in new[] { 8f, 15f, 25f }) { Tune.Yank = y; Try($"bot, Yank={y}", hk, null); } Tune.Yank = 0f;
+                foreach (int far in new[] { 9, 18 }) foreach (int near in new[] { 24, 60 }) foreach (bool air in new[] { false, true }) Try($"chain {far} tiles ahead, lets go at {near} px, throws {(air ? "in the air" : "from the ground")}", hk, new Yank(far, near, air, oy));
+                return;
+            }
             if (a[0] == "mash")
             {
                 // Somebody gets through a one-block hole with a hook. Press everything at random until it happens here too, and print how.
@@ -1156,3 +1173,32 @@ namespace TerraBot { public class Mash : IJob
         return io;
     }
 } }
+
+namespace TerraBot
+{
+    /// <summary>Runs right and hooks the floor so many tiles ahead, lets go near it, and again.</summary>
+    public class Yank : IJob
+    {
+        readonly int far, near, floor; readonly bool air; int wait, held; public int Thrown;
+        public Yank(int far, int near, bool air, int floor) { this.far = far; this.near = near; this.air = air; this.floor = floor; }
+        public bool Finished => false; public Runner Legs { get; } = new(); public string Doing => "yanking"; public bool AllowShelter => false;
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            var io = new Inputs { Dir = 1 }; if (wait > 0) wait--; Vector2 mid = p.position + new Vector2(10f, 21f);
+            if (p.grappling[0] >= 0)
+            {
+                held++; Projectile q = Main.projectile[p.grappling[0]]; if ((q.Center.X - mid.X < near || held > 40) && p.releaseJump) { io.Jump = true; wait = 2; held = 0; }
+                return io;
+            }
+            held = 0; foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.aiStyle == 7) return io;
+            if (wait == 0 && p.releaseHook && (air || p.velocity.Y == 0f))
+            {
+                int x = (int)(mid.X / 16f) + far, y = (int)(p.Bottom.Y / 16f) - 3; while (y < floor + 8 && !Grid.Blocks(x, y)) y++;
+                io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Hook = true; Thrown++; wait = 2;
+            }
+            // A step in the way: hop.
+            if (p.velocity.Y == 0f && p.velocity.X == 0f) io.Jump = p.releaseJump;
+            return io;
+        }
+    }
+}

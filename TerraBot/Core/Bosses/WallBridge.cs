@@ -85,12 +85,27 @@ namespace TerraBot.Core.Bosses
             return io;
         }
         // Let Fighter handle aiming and dodging. Ignore enemies sealed below the deck.
-        static bool Danger(Player p)
+        /// <summary>Fireballs and the like: the game has them as enemies, but they fly straight like a shot.</summary>
+        static bool Ball(NPC n)=>n.type is NPCID.BurningSphere or NPCID.ChaosBall or NPCID.WaterSphere;
+        /// <summary>Somebody who fires from afar, in sight.</summary>
+        internal static bool Gunner(Player p)
+        {
+            foreach(NPC n in Main.ActiveNPCs)
+                if(n.type is NPCID.FireImp or NPCID.Demon && Vector2.DistanceSquared(p.Center,n.Center)<560*560 && Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height))return true;
+            return false;
+        }
+        static bool Danger(Player p, bool steady)
         {
             foreach(NPC n in Main.ActiveNPCs)
             {
                 if(n.friendly || n.damage<=0 || n.dontTakeDamage || n.CountsAsACritter) continue;
                 float range=n.type==NPCID.VoodooDemon?155:n.type==NPCID.Demon?420:245;
+                if(steady)
+                {
+                    if(Ball(n))continue;   // Evade steps out of its way
+                    if(n.type==NPCID.FireImp)range=90;   // stays where it is
+                    if(n.type==NPCID.Demon)range=200;
+                }
                 if(Vector2.DistanceSquared(p.Center,n.Center)>range*range) continue;
                 if(Collision.CanHitLine(p.position,p.width,p.height,n.position,n.width,n.height)) return true;
             }
@@ -98,7 +113,7 @@ namespace TerraBot.Core.Bosses
         }
         // Evaluate each incoming volley against the movement Fighter chose.
         // Recompute from observed velocities every tick as sickles accelerate.
-        readonly Projectile[] volley=new Projectile[12];
+        readonly Entity[] volley=new Entity[12];
         void Evade(Player p)
         {
             if(Length<8 || p.immuneTime>15)return;
@@ -111,6 +126,12 @@ namespace TerraBot.Core.Bosses
                 volley[count++]=q;
                 if(count==volley.Length)break;
             }
+            if(Tune.Poise>0f)
+                foreach(var n in Main.ActiveNPCs)
+                {
+                    if(count==volley.Length)break;
+                    if(Ball(n) && Vector2.DistanceSquared(p.Center,n.Center)<330*330 && Vector2.Dot(p.Center-n.Center,n.velocity)>0)volley[count++]=n;
+                }
             if(count==0)return;
             int planned=p.controlLeft?-1:p.controlRight?1:0;
             float Cost(int move,bool jump)
@@ -125,7 +146,7 @@ namespace TerraBot.Core.Bosses
                     for(int i=0;i<count;i++)
                     {
                         var q=volley[i];
-                        var d=center-(q.Center+q.velocity*(t*(1+q.extraUpdates)*(q.type==ProjectileID.DemonSickle && q.velocity.LengthSquared()<120 ? 1+0.012f*t : 1)));
+                        var d=center-(q.Center+q.velocity*(t*(1+(q is Projectile s?s.extraUpdates:0))*(q is Projectile{type:ProjectileID.DemonSickle} && q.velocity.LengthSquared()<120 ? 1+0.012f*t : 1)));
                         float dx=Math.Max(0,Math.Abs(d.X)-10-q.width/2);
                         float dy=Math.Max(0,Math.Abs(d.Y)-21-q.height/2);
                         float r=dx*dx+dy*dy;
@@ -257,9 +278,11 @@ namespace TerraBot.Core.Bosses
             foreach(var q in Main.ActiveProjectiles)
                 if(q.hostile && q.damage>0 && Vector2.DistanceSquared(q.Center,p.Center)<350*350 &&
                     Vector2.Dot(q.velocity,p.Center-q.Center)>0)evade=55;
+            bool steady=Tune.Poise>0f && Length>=8;
+            if(steady)evade=flee=0;
             if(evade>0)flee=95;
             if(flee>0)flee--;
-            if(Danger(p))
+            if(Danger(p,steady))
             {
                 quiet=18;
                 retreat=Math.Max(retreat,Math.Min(20,(edge-x)*dir+5));

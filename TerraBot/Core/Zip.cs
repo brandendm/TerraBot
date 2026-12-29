@@ -109,7 +109,7 @@ namespace TerraBot.Core
                 ticks++; bool down = p.velocity.Y == 0f && ticks > 1, good = down && on.TryGetValue(Runner.Where(p), out int spot) && spot >= (set ? from + 1 : from);
                 if (good || down && ticks > 2 && Math.Abs(p.velocity.X) < 2f || ticks > 150 + flying || p.wet)
                 {
-                    state = At.Ready; rest = 6; bool asked = set; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= 0 && at >= (set ? from + 1 : from); land = there ? at >= index ? at : -1 : -2; Landed++; bool up = perched && !there; perched = false; int got = there ? at : -1;
+                    state = At.Ready; rest = Tune.Yank > 0f && good ? 0 : 6; bool asked = set; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= 0 && at >= (set ? from + 1 : from); land = there ? at >= index ? at : -1 : -2; Landed++; bool up = perched && !there; perched = false; int got = there ? at : -1;
                     float took = Main.GameUpdateCount - thrownAt, won = there ? before - left[at + 1] - took : -took; Saved += won;
                     if (!up) BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {(set ? $"PLANNED for {table[from + 1].To} at {table[from + 1].Anchor}, {table[from + 1].Cost:0}; block {table[from + 1].Place}, perch {why}, caught {caught}; " : "")}{say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
                     if (up) { rest = 2; float worth = Near(Runner.Where(p), from, out int nk); BotLog.Write($"hook: climbed to {Runner.Where(p)}, {took} ticks for {before - worth:0} of the way, {Climbs} climbs"); return false; }
@@ -148,7 +148,7 @@ namespace TerraBot.Core
                 int far = 0, skip = turn / 2 % 5;
                 for (int k = Math.Min(count - 1, index + 60); k > index + 4; k--)
                 {
-                    Spot s = steps[k].To; Vector2 v = new Vector2(s.X * 16 + 16, s.Y * 16 + 22) - mid; float l = v.Length(); if (l > reach || l < 100f || --skip >= 0) continue;
+                    Spot s = steps[k].To; Vector2 v = new Vector2(s.X * 16 + 16, s.Y * 16 + (Tune.Yank > 0f ? 12 : 22)) - mid; float l = v.Length(); if (l > reach || l < 100f || --skip >= 0) continue;
                     far = k; ray = v / l; break;
                 }
                 if (far == 0) return false;
@@ -162,7 +162,8 @@ namespace TerraBot.Core
             float best = float.MaxValue;
             for (int k = 1; k <= 45; k++) { if (!Tow(ref b, anchor, pull)) break; if (k % 5 != 0) continue; best = Math.Min(best, k + Release(b, anchor, pull, index, out _)); }
             best = Math.Min(best, 45f + 30f + Perch(p, b, index, out _, out _)); best += fly + 4f; float gain = left[index] - best;
-            if (gain < Tune.Hook || best > left[index] * 0.8f) return false;
+            bool yank = Tune.Yank > 0f && turn % 2 == 0;
+            if (yank ? gain < Tune.Yank : gain < Tune.Hook || best > left[index] * 0.8f) return false;
             hoped = gain; before = left[index]; from = index; thrownAt = Main.GameUpdateCount; Throws++;
             io = new Inputs { Aim = mid + ray * 200f, Hook = true, Dir = run }; dir = run; tied = tile; state = At.Thrown; ticks = 0;
             return true;

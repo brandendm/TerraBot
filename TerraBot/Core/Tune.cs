@@ -78,6 +78,10 @@ namespace TerraBot.Core
         public static float Settled = 0.5f;
         /// <summary>The bridge: how much of its life is enough to build on while no potion can be drunk yet. 0: under 80% it stands and waits, up to a minute.</summary>
         public static float Onward = 0f;
+        /// <summary>Yanking itself along: a throw at the floor ahead is worth it from this many ticks saved, however long the rest of the way is. 0: every throw has to save a fifth of the whole way.</summary>
+        public static float Yank = 0f;
+        /// <summary>The bridge under fire. 1: sidesteps what would hit and keeps building, instead of walking off from every shot in sight. 2: also shoots whoever fires at it before it lays the next block. 0: walks off.</summary>
+        public static float Poise = 0f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
