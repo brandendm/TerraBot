@@ -1,0 +1,5 @@
+group,seed,rep,result,initial_life,initial_sticks,seconds,end_life,end_sticks,wall_left,damage,dmg_by_cause,life_per_s,dmg_per_stick,gap75,gap50,gap25,gap10
+wall-debug-0,612,1,loss,170,32,27.73,100,22,8000,159,Burning Sphere:113;Fire Imp:46,5.73,0.0,,,,
+wall-debug-0,612,2,win,196,32,49.88,59,0,0,142,Eye Laser:142,2.85,250.0,736,924,924,915
+wall-debug-1,612,5,win,99,32,27.98,95,12,0,18,Eye Laser:18,0.64,400.0,738,891,880,
+wall-debug-1,612,6,loss,183,32,44.9,100,12,1585,190,Eye Laser:110;The Hungry:59;Leech:21,4.23,320.8,768,902,873,
