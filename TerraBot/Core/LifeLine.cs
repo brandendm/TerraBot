@@ -69,7 +69,7 @@ namespace TerraBot.Core
             Item hook = p.miscEquips[4]; float range = Zip.Reach(hook), pull = Zip.Speed(hook); if (range <= 0f) return false;
             // Saved from the same spot three times in a few minutes: then it is this that keeps it there. One game hung on for an hour and a half.
             Spot here = Runner.Where(p);
-            if (Tune.Widow > 0f)
+            if (Tune.Widow > 0f || Tune.Knot > 0f)
             {
                 saved.RemoveAll(q => Main.GameUpdateCount - q.When > 60 * 60 * 4); int same = 0; foreach (var q in saved) if (Math.Abs(q.At.X - here.X) < 9 && Math.Abs(q.At.Y - here.Y) < 9) same++;
                 if (same >= 3 && !p.lavaWet) { rest = Main.GameUpdateCount + 60 * 6; if (same < 5) { Deathbed.Add(here); Deathbed.Add(here); saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); BotLog.Write($"lifeline: here again at {here}, letting it be", true); } return false; }
@@ -111,6 +111,8 @@ namespace TerraBot.Core
                     return true;
                 case At.Hang:
                     if (!tied) { End(p.velocity.Y == 0f); return false; }
+                    // In cobweb already: that holds it, no fall starts here, and no block goes in between. Let go.
+                    if (Tune.Knot > 0f && !air && Fighter.InWeb(p) && !p.lavaWet) { io.Jump = p.releaseJump; if (io.Jump) End(true); return true; }
                     if (Vector2.DistanceSquared(was, p.position) < 0.3f) still++; else still = 0; was = p.position;
                     if (still < 4) { if (ticks > 240) { io.Jump = p.releaseJump; End(false); } return true; }
                     if (p.lavaWet) { io.Jump = p.releaseJump; End(false); return true; }
@@ -133,7 +135,7 @@ namespace TerraBot.Core
                         else if (Jump(p, stats, out leapDir, out leapHold)) { state = At.Leap; ticks = 0; io.Jump = p.releaseJump; io.Dir = leapDir; }
                         else if (ticks > 60 * 6) { state = At.Leap; ticks = 0; leapDir = 0; leapHold = 1; io.Jump = p.releaseJump; }
                     }
-                    if (ticks > 60 * 20) { io.Jump = p.releaseJump; End(false); }
+                    if (ticks > 60 * (Tune.Knot > 0f ? 8 : 20)) { io.Jump = p.releaseJump; End(false); }
                     return true;
                 case At.Leap:
                     if (tied) { io.Jump = p.releaseJump; io.Dir = leapDir; if (ticks > 30) End(false); return true; }

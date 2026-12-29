@@ -233,3 +233,5 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - **Short bridge** (`Span` 320, `Blocks` 520): two first tests -2.8 +-4.0 and -4.3 +-3.5, then as a package 136 of 150 won against 145, and 90 of 100 against 97 (+0.6 +-3.4). Fewer demons come to a short bridge. Off.
 - **Home for a dead Guide, letting go of the lifeline** (`Widow`), **24 sticks will do** (`Lean`): only tried together with the short bridge. Off until tried alone.
 - 0.25.1 is the long bridge with `Timber`, `Hearts` and the landing fix `Footing`. All +- here are one standard error.
+- **5 gold in the bag before it leaves the caves** (`Cash`), on the short bridge, run 52514591396: median 41.3 minutes against 46.5, -5.2 +-3.7, 90 won against 88. To be repeated on the long bridge.
+- **0.25.2** (`Knot`), after three things Branden saw in 0.25.1: cobweb stops a fall, so no lifeline there; a planned jump is played out before the lifeline calls it deadly (it had hooked itself back 84 times in one game); a drop waited 44 s because patience went by penalties; a lost girl is a Nymph. `Evade` (the hook may end a dodge) is off until tested.

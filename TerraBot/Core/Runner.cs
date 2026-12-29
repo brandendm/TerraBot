@@ -37,6 +37,8 @@ namespace TerraBot.Core
         public static List<(Point At, int Times)> Bad()
         {
             var bad = new List<(Point At, int Times)>();
+            // A lost girl in the caves is a Nymph as soon as anybody gets near her, and she hits harder than all else down there. Wide around her.
+            if (Tune.Knot > 0f) foreach (NPC n in Main.ActiveNPCs) if (n.type == Terraria.ID.NPCID.LostGirl) bad.Add((new Point((int)(n.Center.X / 16f), (int)(n.Center.Y / 16f)), 5));
             foreach (var d in all)
             {
                 if (bad.Exists(b => Near(b.At, d.At))) continue;
@@ -181,6 +183,8 @@ namespace TerraBot.Core
         static bool Free(int x, int y) => !Main.tile[x, y].HasTile && Main.tile[x, y].LiquidAmount == 0;
         uint lidAt; int lidTicks;
 
+        /// <summary>In the middle of a dodge: off on the hook, further along the route, if there is a throw that comes down on it.</summary>
+        public bool Away(Player p, ref Inputs io) => Tune.Evade > 0f && Steps.Count > Index && Goal is not AirGoal && !p.wet && Swing(p, ref io);
         /// <summary>The hook's turn. True when it did the steering, or just came down somewhere.</summary>
         bool Swing(Player p, ref Inputs io)
         {
@@ -816,7 +820,9 @@ namespace TerraBot.Core
                 if (stepTicks == 100) Picture(here);
                 BotLog.Write($"  slow: {s.Kind} {s.From}->{s.To} pos=({p.position.X:0.00},{p.position.Y:0.00}) vel=({p.velocity.X:0.00},{p.velocity.Y:0.00}) wet={p.wet} L{p.controlLeft} R{p.controlRight} J{p.controlJump} D{p.controlDown} idle={idleTicks}");
             }
-            if (stepTicks > s.Cost * 3f + 120f) { Stuck++; Fail(p, "taking too long"); return; }
+            // Ready to drop, and it is standing on something: there is no hole here (any more). And patience goes by what a step takes, not by how much the way was disliked: one drop into deep water was waited for 44 seconds.
+            if (Tune.Knot > 0f && s.Kind == Move.Fall && Grounded(p) && idleTicks > 45 && s.Digs.Length == 0 && !p.wet && Math.Abs(p.position.X - Steer.ColumnX(s.To.X)) < 8f && (Grid.Support(here.X, here.Y + 1) || Grid.Support(here.X + 1, here.Y + 1))) { Stuck++; Fail(p, "no hole to drop into"); return; }
+            if (stepTicks > (Tune.Knot > 0f ? Math.Min(s.Cost, s.Time * 1.5f + 60f) : s.Cost) * 3f + 120f) { Stuck++; Fail(p, "taking too long"); return; }
 
             // Slid back out of the step it is supposed to be on.
             if (Grounded(p) && !jumping && runUp == 0)

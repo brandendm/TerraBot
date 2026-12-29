@@ -113,7 +113,7 @@ namespace TerraBot.Core
         {
             Player p = Player; if (Tune.Line <= 0f || Mode != BotMode.Running || p.velocity.Y < 5f || p.wet || p.noFallDmg || p.grappling[0] >= 0 || Tune.Hurry > 0f && (Stash.Spring(p) || p.carpet)) return false;
             int foot = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f), k = 1;
-            for (; k < 120; k++) { bool hit = false; for (int x = l; x <= r; x++) { if (!Grid.InBounds(x, foot + k)) return false; if (Grid.Wet(x, foot + k) && !Grid.BadLiquid(x, foot + k)) return false; hit |= Grid.Support(x, foot + k); } if (hit) break; }
+            for (; k < 120; k++) { bool hit = false; for (int x = l; x <= r; x++) { if (!Grid.InBounds(x, foot + k)) return false; if (Grid.Wet(x, foot + k) && !Grid.BadLiquid(x, foot + k)) return false; if (Tune.Knot > 0f && Main.tile[x, foot + k].HasTile && Main.tile[x, foot + k].TileType == Terraria.ID.TileID.Cobweb) return false; hit |= Grid.Support(x, foot + k); } if (hit) break; }   // cobweb stops any fall
             // On its way to a rope, as planned: that catches it.
             if (!Line.Busy && Legs.Current is PathStep on)
             {
@@ -122,6 +122,17 @@ namespace TerraBot.Core
                 // Or to a ledge it can come down on in one piece.
                 rope |= Tune.Widow > 0f && on.Kind is Move.Jump or Move.Fall or Move.Drop && on.To.Y - (p.fallStart + 2) < 25 + p.extraFall && (Grid.Support(on.To.X, on.To.Y + 1) || Grid.Support(on.To.X + 1, on.To.Y + 1));
                 if (rope && on.To.Y >= at.Y && on.To.Y - at.Y <= 24 && Math.Abs(on.To.X - at.X) <= 8) return false;
+            }
+            // Straight down it may be deadly, but it is not going straight down: play out the jump or the drop as planned, and see where it really lands, and how hard.
+            if (Tune.Knot > 0f && !Line.Busy && Legs.Current is PathStep to)
+            {
+                Ghost g = Ghost.From(p, seen); float want = Steer.ColumnX(to.To.X);
+                for (int t = 0; t < 130; t++)
+                {
+                    float off = want - g.Pos.X; g.Step(Math.Abs(off) > 60f ? Math.Sign(off) : Steer.To(g.Pos.X, g.Vel.X, want, seen.Slow), false);
+                    if (Collision.LavaCollision(g.Pos, Ghost.W, Ghost.H)) break;
+                    if (g.Vel.Y == 0f) { if (((int)(g.Pos.Y / 16f) - p.fallStart - 25 - p.extraFall) * 10 < Math.Max(30f, p.statLife * 0.5f)) return false; break; }
+                }
             }
             int drop = (int)(p.position.Y / 16f) - p.fallStart + k; return (drop - 25 - p.extraFall) * 10 >= Math.Max(30f, p.statLife * 0.5f);
         }
@@ -525,6 +536,7 @@ namespace TerraBot.Core
             return has;
         }
 
+        public static int swings;
         int webSide; uint webAt;
         /// <summary>
         /// Hanging in cobweb with something after it: a bow does nothing about the web. A blade or a tool swung around cuts everything it sweeps through, and hits what is there.
@@ -604,6 +616,11 @@ namespace TerraBot.Core
             if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
             if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
 
+            if (Tune.Evade > 0f && Wall == null && Bridge == null && Player.position.Y / 16f < Main.UnderworldLayer - 30 && (Fighter.Dodging || wasInterrupted && Doing.StartsWith("dodging")) && !tomb.Busy && !snatch.Busy)
+            {
+                var away = new Inputs();
+                if (Legs.Away(Player, ref away)) { Doing = "swinging away"; swings++; if (!away.Hook) Fighter.Attack(Player, ref away, false); wasInterrupted = false; return away; }
+            }
             if (Fighter.Dodging) Fighter.Dodge(Player, seen, ref io, heading);
             else
             {
@@ -627,6 +644,7 @@ namespace TerraBot.Core
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
+                if (Tune.Evade > 0f && Legs.zip.Busy) return io;   // nothing breaks into a swing
                 if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;

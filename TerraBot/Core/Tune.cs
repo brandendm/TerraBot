@@ -92,6 +92,10 @@ namespace TerraBot.Core
         public static float Lean = 0f;
         /// <summary>1: goes home to see to the Guide when he is dead or has no room, and doesn't let the lifeline catch it over and over in one spot.</summary>
         public static float Widow = 0f;
+        /// <summary>1: knows that cobweb stops a fall, lets go of a hook that leads nowhere, and gives a lost girl a wide berth.</summary>
+        public static float Knot = 1f;
+        /// <summary>1: the hook may end a dodge, by swinging on along the route, and no dodge breaks into a swing.</summary>
+        public static float Evade = 0f;
         /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
         public static float Rim = 40f;
         /// <summary>Copper it wants to be worth before it leaves the caves for good. 0 doesn't look.</summary>
