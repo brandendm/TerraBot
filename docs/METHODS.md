@@ -1,0 +1,256 @@
+# What worked and what didn't
+
+An honest list of how this bot has been improved, with the numbers. "Games" are whole games from nothing on random small worlds, 150 minutes of game time at most. Two sets of 100 games of the *same* version easily differ by 4 wins and 4 minutes, so small differences below mean little.
+
+Last updated December 28, 2026.
+
+## The method that works: get in, look, drill, prove
+
+1. **Get in the game.** `test/Cockpit.cs` puts Claude in the game itself. Time stands still between orders, so there is no rush and no screenshots. It has senses instead: what is in sight, where every monster is and where it is heading, what was born where, what the bot is thinking and why. It can take the controls, or let the bot play and watch.
+2. **Look for waste in whole games.** `night/scout.py` ranks what costs the most minutes and games.
+3. **Build a drill.** A rare moment, over and over. A Voodoo Demon turns up about every ten minutes in a real game. `test/Drill.cs` sends in about 230 in five minutes, born where they were born in real games.
+4. **Prove it on whole games**, old against new, on the same worlds. A better drill score alone doesn't count.
+
+The idea of having Claude play and understand the game from the inside, so the bot can learn from that, is Branden's.
+
+### What it found
+
+The hunt for the Guide Voodoo Doll cost more time than anything else. The effort had gone into making more demons appear. Watching from inside showed that the bot was wasting nearly half of those that did.
+
+| Change | Measured on | Before | After | Verdict |
+|---|---|---|---|---|
+| Walk toward a demon as soon as there is one, over steps and out of ruins | drill | 51-56% caught | 78% caught | Works |
+| The same | 144 real hunts | 44% caught, doll in 54 of 72 | 68% caught, doll in 71 of 72 | Works. The old version got 66 of 72 in another set, so part of the gap is luck |
+| The same, by itself | 100 games each | 94 won, 69.9 min | 92 won, 70.0 min | No gain by itself |
+| Also take a demon that turns up while the bridge is being built | drill | 47% caught | 71% caught | Works |
+| Both together | 100 games each | 94 won, 69.9 min | 98 won, 66.2 min | Works. Other sets since then: 92 to 96 won |
+| No platform "windows" in the bridge beforehand | 100 games each | 96 won, 67.3 min | 96 won, 65.5 min | Kept. Wall fights won: 96 of 100, against 96 of 112 |
+
+Times are the median time to beat the Wall.
+
+### Bugs found by reading the lost games
+
+- With the doll in the bag, it dropped it into a film of lava too thin to burn it, or gave up after five tries. It now looks over the whole bridge first.
+- It waited up to an hour for the Guide, because a hole in a wall had turned five rooms into one.
+- It went to and fro between the two ends of hell and never arrived.
+- About a third of deaths in hell were with no arrows left. It now keeps stone and wood for more.
+- It paced on one spot for two hours. It now breaks out after eight minutes, with a Magic Mirror or dynamite.
+
+- With no lava under the bridge it built the next one over a spot without lava too. It now looks first.
+- It went up and down the same shaft in the caves, in nearly half of all games, for over an hour in the worst. Branden spotted it while watching. Fixed in 0.17.2.
+
+These went in together, so there is no separate number for each.
+
+## Other things that worked
+
+| Method | Result |
+|---|---|
+| **Looking ahead**: play 36 plans 1.5 seconds into the future on an exact copy of Terraria's fight rules, and take the best | Wins 92 to 96% of practice fights. The neural network wins 86%, standing still 76% |
+| **Leaving the caves sooner** (160 life and 7 defense) | About 5 minutes faster, fewer deaths |
+| **Grenades at Bone Serpents** | Dead in about 3 seconds, once 8 minutes. The doll doesn't come any sooner for it |
+
+## What didn't work
+
+| Method | Result |
+|---|---|
+| **Training a neural network to dodge** (AlphaZero style, then copying the look-ahead) | Flat at about 86% over 30 million practice fights, never as good as looking ahead. Stopped |
+| Looking ahead in more situations | Better in saved fights (66.5 to 69.6%, and 82.5 to 85.3%), no change in whole games: 91 won against 91 |
+| Hunting only on the best stretch of the bridge | Worse. Slimes pile up underneath and nothing new appears |
+| A bridge floor of platforms | Worse: 26.5 minutes to the doll instead of 21.5, and nearly twice the deaths |
+| Building the bridge instead of waiting for the Demolitionist | No gain, tried twice: 90 won against 90, later 95 against 97 |
+| Battle Potions for more monsters | About 22 minutes to the doll against 25, not worth fetching the ingredients |
+| Leaving the caves even sooner (120 life, 4 defense) | 9 minutes less in the caves, but then a longer wait for the Demolitionist. No clear gain |
+| Going further for pots, for the first 50 silver | No gain, the silver doesn't come any sooner |
+| Other rhythms of walking up and down while hunting | All the same |
+
+## 0.17.0 in the end
+
+| Set | Won | Typical time | Deaths a game |
+|---|---|---|---|
+| 200 new worlds | 187 (93.5%) | 69 min | 1.5 |
+| The old behavior on the first 100 of those, for comparison | 96 of 100 (0.17.0: 96) | 72 min (0.17.0: 69) | 1.5 (0.17.0: 1.4) |
+| After fixing three bugs from the lost games, 100 other new worlds | 97 of 100 | 61 min | 1.1 |
+| The first automatic nightly run, 100 more new worlds | 95 of 100 | 66 min | 1.5 |
+
+So it is clearly better at the doll and somewhat faster overall. It is not a leap yet.
+
+## What holds it back now
+
+Townspeople only move in by day. The Merchant wants to see 50 silver first, and the Demolitionist, who sells the dynamite, only comes after him. The first night falls about 11 minutes in, before there is usually that much money, so nobody comes until the second morning: the Merchant around minute 23, the Demolitionist around minute 28. Rushing the caves can't change that. Building the bridge in the meantime doesn't help either: 63.5 and 64.8 minutes in two sets of 100 games, against 61.1 without.
+
+## Learned from a world-record run (28 Dec 2026)
+
+Branden pointed out two things from record runs: dynamite straight down to hell, and houses made of platforms. The run watched was Sn0wMak3r's 46:32 (random seed, no major glitches, Terraria 1.4.5.8).
+
+| What the runner does | In the bot? | Result so far |
+|---|---|---|
+| Kills the Guide in lava instead of hunting for his doll | Yes, 0.18.0 (`Lodge`) | Full games: it woke the Wall in most of them, no doll needed. Two faults found and fixed: a stuck roof block, and the hunt staying too close for him to move in |
+| Platform houses | Yes, 0.18.0 (`Planks`) | Houses stood at about 4 min instead of about 6.5 (3 worlds, old and new). 1.4.4 needs a solid floor block per room, so ours stay on the ground with solid ends |
+| Shopkeepers on day one, chest loot sold for about 21 gold, 109 dynamite bought | Not yet | Our bot has about 1 gold left after shopping |
+| Dynamite shaft, surface to hell in about 2.5 min | Not yet | Needs the money first |
+
+These are small checks, not a 100-game proof. The nightly run should compare `Lodge` 0/1 and `Planks` 0/1 on the same worlds.
+
+### Using what it finds for speed (0.19.0, `Hurry`)
+
+Branden's point: the runner uses every potion and movement item the moment it helps. The bot now drinks Swiftness when running, Mining when digging and Builder when building. It wears a Cloud, Blizzard or Sandstorm in a Bottle (it used to sell them) and saves the extra jump for landings, so it can drop up to 80 tiles instead of 22. Tried with gifted items on two worlds: drops of up to 74 tiles, no fall deaths. Not measured over many games.
+
+Not done: double jumps to cross gaps, Flying Carpet, Featherfall and Gravitation potions.
+
+### Where chests are (20 fresh small worlds)
+
+Per area the underground jungle has about twice the chests of the caves near spawn, worth 2 to 3 times the gold. Only telling the bot to head for the jungle side (`Jungle=1`) did not get it more chests: it needs a trip that goes from chest to chest.
+
+### Grappling hooks (0.20.1, `Hook`, `Gems`)
+
+Branden's idea. Anything that shoots a hook counts (Grappling Hook, gem hooks, Web Slinger and so on). While it follows a path the bot plays out one throw a tick with the game's own collision: throw, pull, let go, land. It only throws when it comes down on its own path further on, and sooner. Without a hook it mines gems and crafts one from 15 of a kind.
+
+| Check | Result |
+|---|---|
+| Hook given at the start, same 3 worlds with and without | With: won at 40 and 41 min, third still going at 38. Without: 57 and 44, third still going at 57 (early version) |
+| Getting its own | 5 of 6 worlds, minute 9 to 29 |
+| Swings that land on the path | About a quarter at first, about 80% now |
+| Saved by the swings themselves | 81 to 177 s a game with a hook from the start (3 games) |
+
+Did not work at first: walking on while the hook flies (the forecast is off), letting the walking code run during a swing (it dropped the swing and left the bot hanging), counting a landing as missed because the path had already moved on. Not used in hell, where a swing that ends a bit off means lava.
+
+Open: 6 deaths in those last 3 games. The ones looked at were not during a swing, but that is too few games to rule it out.
+
+### Bomb shaft and water (0.21.0, `Shaft`, `Dive`)
+
+**Shaft.** Record runs stay in the air above their dynamite (Flying Carpet) and drop behind the blasts. The bot hangs on a rope instead and makes it longer as it goes. Tried alone, with 150 bombs and rope given: about 480 to 610 rows in 153 to 181 s when it got to the end of its bombs, about 3 to 4 rows a bomb. Went wrong on the way: aiming while moving (bombs on ledges), climbing away from bombs with a long fuse, a ledge the bombs drop past, being knocked off next to its own bombs (3 deaths in the trials; it now hangs higher and shoots what comes close). Not yet seen in a whole game: the first ones had no money left for rope, which is fixed but untested.
+
+**Water.** Reported by Branden: dig down, up for air, dig down again. The planner makes water three times as dear to avoid it, and the breath clock read that price as time. Now paths carry the real time as well, dives up to 1050 ticks are planned, and half a path may not end under water. See below: the tests could not have shown it.
+
+### Water never moved in the tests (found 28 Dec, fixed)
+
+On a dedicated server `Liquid.curMaxLiquid` stays 0, so in every test up to 0.21.0 no water ever flowed. Tunnels dug out of a lake stayed dry, in the planner's head as well. **All earlier test times are from worlds with frozen water, so a little too good.** The harness sets it now.
+
+With water moving, in Branden's own world from eight places in and around the pools where he saw it loop (75 s each, copper pickaxe; first column is the old settings, which already carried part of the other fixes):
+
+| | old | 0.21.1 |
+|---|---|---|
+| Up for air | 13 | 5 |
+| Under water | 140 s | 72 s |
+| Drowned | 0 | 0 |
+
+It loops less, but it did not get down faster (448 s and 468 s in all): instead of diving it digs its way round, and that is slow with a copper pickaxe. What changed: water follows the planner into its tunnels, breath is counted in real ticks, half a path may not end under water, and once past the middle it goes through instead of back, on a bit of life if need be.
+
+### Climbing with the hook (0.21.1, `Climb`)
+
+Hook the wall high up, one block underfoot, stand, again. Seen in games: 93 ticks for a climb the planner put at 469. Rare so far, a few times a game.
+
+**Lid (0.21.2, `Cap`).** Branden: monsters fall into the narrow holes it digs. With more digging down ahead it puts two blocks overhead, once a hole. No time lost on three descents (212 and 213 s).
+
+### Pyramids and the Flying Carpet (0.22.0, `Tomb`, `Glide`)
+
+Branden's idea. 4 of 20 fresh small worlds had a pyramid. By the game's own dice the chest holds a Flying Carpet 4 times in 9, a Sandstorm in a Bottle 4 in 9, a Pharaoh's set 1 in 9. The bot loots one that is on its screen (sand on top or not, the same rule as for ore and chests in the dark) and looks across a desert it stands at the edge of, once a side, 70 s at most. Started near them, it got the chest in 4 of 4, in 59 to 112 s.
+
+On the carpet it hovers for five seconds and runs half again as fast (4.5 instead of 3, measured). The bot plays flights out in advance like throws of the hook, from a jump or straight off a swing, and uses the carpet to land softly. Only seen in a few flights so far.
+
+### Can a hook pull you through a gap that is too small? No.
+
+Tried in the real game: Grappling Hook, 34 positions each. Tunnels 1 and 2 high: 0 got in. Tunnels 3 high: all. Shafts 1 wide: 0. Shafts 2 wide: 20 of 34. The body keeps its size on the line. Slopes were not tried.
+
+### 0.22.1
+- Building site: the walk to it now counts. In one of the owner's worlds the bot walked 1100 blocks to a flat spot and used up its dirt on the way. Out of dirt it now builds with spare wood, and a failed village gets a second try.
+- `Pass`: walkers being left behind, or on another level, don't get an arrow. Three worlds each way, about 16 minutes: roughly 12% fewer arrow batches per minute, 1 death with it and 0 without. Too few games to call.
+- Shooting takes 0.2 to 0.4% of the ticks in which the hands had work to do, so this is about survival and arrows, not time.
+- One-block gap with a hook: a person reports doing it. The fixed-throw test and the random-key test (hook rarely attached) both failed to copy it. `Watch.cs` records it when a player does it by hand.
+
+### The fast version, first try (28 Dec, `night/fast`)
+Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs a second on one core.
+- **Failed its first test.** Asked what leaving the caves earlier or later does to the finish time, on seven hidden experiments: 2.7 minutes off on average for the change against its control. Guessing "nothing changes" is 2.4 off. Its plans are not to be trusted yet, and no plan was taken from it.
+- Why: life and defense explain 7% of what the rest of a run takes. The same world played twice differs by about 18 minutes, nearly as much as two different worlds (20).
+- What the table showed (569 wins of late versions): fastest quarter 49 minutes, slowest 97. The Guide Voodoo Doll takes 3 minutes in the first and 27 in the last, waiting for dynamite 2 and 10. The caves take 20 and 24.
+- An experiment of 100 worlds a side has noise of about 2.6 minutes, 400 a side 1.3.
+
+### Whole games of 0.22.1 and 0.22.2 (28 Dec)
+- 300 games of 0.22.1 found what nobody had seen: with the bomb shaft on, a third of the shafts ran out of rope and the bot hung there until the end. Won 33 of 50 with it, 49 of 50 without. Also in 0.21.0.
+- 0.22.2 lets go or climbs down, buys rope for the bombs it has, and gets back on after a fall. 300 games on 100 new worlds: won 97 (all new moves), 93 (no shaft), 95 (no shaft, hook or pyramids). Mean of the wins 60.0, 60.6 and 61.6 minutes, medians 54.5, 57.7 and 60.0. The differences are inside the noise (about 2.7).
+- The shaft does make the way to the bridge shorter: 13.7 minutes against 19.9 and 18.1. Part of that is lost again in the next stage, 8.3 against 4.7 and 6.2.
+- Correction: the table above about the doll taking 27 minutes in slow games is from versions before 0.18, before the Guide went into the lava.
+
+### 0.23.0 (28 Dec, evening)
+- Why the Guide stage took over 10 minutes in a quarter of the games, minute by minute: he was already in his room but by day stood where the pickaxe couldn't reach the floor; digging anyway made him homeless; the way down cut through his roof; no room at all.
+- **A stick of dynamite through a window in the wall** (`Blast`, `Eager`): works by day as well and wherever he stands. 100 worlds: 62.4 minutes with it against 66.1, paired -4.3 +-3.3. Likely, not certain.
+- **Coins before ore** (`Rush`): the 50 silver came at minute 11 instead of 14, the Merchant on day one in 39% instead of 33%. The run got longer, +4.5 +-2.9, with 2.3 deaths instead of 1.6: the armor was missing. Off.
+- Fast version 2 (`night/fast/clock.py`: the game's day, night and moving-in rules as events, 1.8 million runs a second on one core). Blind predictions in `predictions-0.23.txt`, written before the games: the stick no change (measured -4.3 +-3.3), coins sooner a gain of 1 to 2 minutes (measured a loss of 4.5 +-2.9). It doesn't know that skipping ore costs armor and lives. Not good enough to choose plans.
+- Next: 79 of 283 games had no room for part of the hunt, 17 minutes each. The deck there isn't level or has rock below.
+
+### 0.23.1 and 0.23.2
+- **A new rope from where a shaft ended, and a roof against water on the rope** (`Relay`, `Roof`): in the rig, starting with all the bombs, four of six shafts went 550 rows or more. In full games (99 pairs of the 240 games in when this was read) the way to the bridge took 15.6 minutes with them and 15.4 without, with 18 drownings against 13. Finish: 2.6 +-3.5 faster, from the stage after, which they don't touch. Off in 0.23.2.
+
+### Lost Wall fights (28 Dec, night)
+400 first fights: won 77%. By sticks in the bag at the start: 20-23 won 55%, 23-24 67%, 24-39 92%, 39-40 96%. Three in four losses were out of sticks, the Wall at 1,200 of 8,000. Health and armor made hardly any difference. Since the bomb shaft (0.20) it bought only 24 before spending the rest on bombs. Now 36 first (`Sticks`), being compared; prediction written before in `night/fast/predictions-sticks.txt`.
+
+### 0.23.3 and the sticks (28 Dec, night)
+- **36 sticks before the first bomb instead of 24** (`Sticks`): 7.4 +-2.7 minutes faster over 91 worlds both won, first fight won without dying 87% against 65%. 30 sticks: about the same as 36. The blind prediction said 5.6. On.
+- **Trying harder for a room for the Guide** (`Rooms`): 136 of 150 won with it, 144 without; time 1.3 +-2.5 worse. Off. Not looked into why.
+
+### Straight on to hell (0.24, 28 Dec, night)
+100 worlds each. The Demolitionist mostly comes at minute 27, by the game's rules; the bridge and the Guide's room don't need his dynamite.
+- **Out of the caves at 120 life and 4 defense, and straight on to hell when he isn't there yet** (`Ahead`, `Hearty`, `Plated`): 58.0 against 61.4 minutes, paired -4.3 +-2.8, 98 won against 97. Under 40 minutes: 19% against 9%. On, as 0.24.1.
+- Most of it is the earlier way out of the caves: that alone -3.3 +-2.3. Written down before: -6 for both, 0 to -1 for that alone. Right direction, wrong reason.
+- Also in 0.24: no longer hops on one spot of the bridge for hours with everything in the bag (`Bump`; 41 of 1093 games), and can dig itself out of the Guide's room. Neither measured separately.
+
+## Dying less (0.24.2 to 0.24.4)
+
+Deaths per 100 full games, on worlds the change had not been tuned on:
+
+| Version | Deaths | Won | What changed |
+|---|---|---|---|
+| all three off (run 52466540947, o) | 322 | 99 of 106 | hot floors, block swap and lifeline switched off |
+| 0.24.2 (same run, b) | 187 | 114 of 120 | off hot floors in jumps, stone swapped in for hot tiles, the hook as a lifeline |
+| 0.24.3 (run 52470232045, b) | 118 | 118 of 120 | lifeline leaves jumps to a rope alone, lets go the way the game does, hook to the air under water, arrows before every trip down |
+
+- 0.24.2 was no faster (+2.9 +-2.5 min): the lifeline cut in on jumps to its own shaft rope, and two games fell down the same shaft 19 more times. 0.24.3 is 4.9 +-2.5 min faster than itself without the lifeline.
+- Letting go of a hook gives a jump only when the hook is level with the body. Anything else is just a drop with the pull still on.
+- 17% of deaths came with fewer than 15 arrows, in under a tenth of the games. It woke up at night with none and walked back down.
+- Shelter in hell: worse in the drill (19 against 2 deaths of 180). Stays off.
+- Boulder drill: 9 deaths of 450 before, 0 after; most were from walling in while one was rolling.
+- **0.24.4** (run 52475122088, 120 worlds each): pressure plates are mined from a distance, boulders are played out by the game's rules, no Wall fight starts while the potion is on cooldown. Boulders, explosives and javelins together 16 to 2 deaths per 100 games, all deaths 149 to 126, time unchanged (+0.1 +-2.8).
+- Swinging a blade to get out of cobweb: worse in the nest drill (75 against 58 deaths of 180). Off (`Unweb`).
+- Not shopping or quarrying in spider nests (`Spiders`): being tested, off until then.
+
+### Falling down the same hole (29 Dec, night, `Footing`)
+With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens the landing. Three faults, all reproduced in a shaft made for it before anything was changed:
+- **A puddle under one foot.** Solid ground on one side and water in a hole on the other: it took that for water that breaks the fall, and never pressed jump. 45 rows cost 200 life, 75 rows were deadly from full life. Now 0 in both. The first guess, a thin film of water over the whole floor, was wrong: that always worked.
+- **Thin ice** holds whoever walks on it and breaks row after row under whoever falls on it. The planner took it for a floor. 40 rows of it cost 300 life, now 0. World 24096 (ice): 7 to 9 deaths by falling in each of four old games, 0 in the one new game.
+- It took the same deadly drop again after waking up, 309 times in one game. Now no drop of more than 20 rows onto a place where a fall killed it.
+
+100 new worlds each way (run 52500732106): won 94 with and 96 without, 1.6 +-3.7 minutes faster, deaths 135 against 126. That is noise both ways: neither fault came up in any of the 100 old games, so this only shows that nothing broke badly. Kept for the bug.
+
+`Spiders` (run 52479152740, 120 worlds each): won 110 with it, 119 without. One of the lost games is the 309 falls and has nothing to do with it, the others were not looked into. Stays off.
+
+## The tuner, and what everything waits for (29 Dec, night)
+
+- **The tuner** (`tuner/`, workflow `tuner`): 71 variations of 26 numbers of the Wall fight against today's, on the same 420 saved fights, round after round without anybody. Two clean rounds: today's numbers won 76%, the best variation 76 and 78%, noise about 3. No gain, stopped. First it lost two goes to combinations that make no sense (keeping further away than it may throw) and to copies of fights where the Wall never woke.
+- **One hell spawn in 88 is a Voodoo Demon**: about one per 9 minutes, whatever the bot does. The Guide's room over the lava is the way that can be planned, and he only moves in at night (minutes 35 to 44).
+- **Wood** (`Timber` 60): one game in five had none left for that room and ended 14 minutes later. 117 of 120 won against 112, -3.1 +-2.4 minutes (one standard error). On.
+- **First crystal kept by day** (`Hearts`): the Nurse asks for an eaten one and takes the Demolitionist's place. Demolitionist on day one in 9 of 100 games instead of 4; 99 won against 97, -2.7 +-3.0. On.
+- **Pots worth more on day one** (`Dawn`): no Merchant any sooner. Off.
+- **Short bridge** (`Span` 320, `Blocks` 520): two first tests -2.8 +-4.0 and -4.3 +-3.5, then as a package 136 of 150 won against 145, and 90 of 100 against 97 (+0.6 +-3.4). Fewer demons come to a short bridge. Off.
+- **Home for a dead Guide, letting go of the lifeline** (`Widow`), **24 sticks will do** (`Lean`): only tried together with the short bridge. Off until tried alone.
+- 0.25.1 is the long bridge with `Timber`, `Hearts` and the landing fix `Footing`. All +- here are one standard error.
+- **5 gold in the bag before it leaves the caves** (`Cash`), on the short bridge, run 52514591396: median 41.3 minutes against 46.5, -5.2 +-3.7, 90 won against 88. To be repeated on the long bridge.
+- **0.25.2** (`Knot`), after three things Branden saw in 0.25.1: cobweb stops a fall, so no lifeline there; a planned jump is played out before the lifeline calls it deadly (it had hooked itself back 84 times in one game); a drop waited 44 s because patience went by penalties; a lost girl is a Nymph. `Evade` (the hook may end a dodge) is off until tested.
+
+## 0.25.3, and hot tiles in the look-ahead (29 Dec, day)
+
+- **0.25.3** (run 52529538923, 120 worlds): 118 won, median 50.2 minutes, 0.90 deaths a game, the best set so far. Going from 5 to 8 gold (`Cash` 80000): +2.9 +-2.6 minutes, 119 won. The hook ending a dodge (`Evade`): -0.4 +-2.4 minutes, 115 won, deaths +0.21 +-0.17. Neither helped, both stay off.
+- **Hot tiles cost twice too much in Mini Terraria and in the mod's look-ahead.** The timer was set back to 20 every tick, so "every other tick" was every tick: 60 life a second, the game takes 30 (5 every 10 ticks). Burning also slowed the wrong things: the game halves acceleration and leaves the higher top speed alone. And life never grew back. All three are now `Player.UpdateLifeRegen`, read from the game's code.
+- Found through two fights Branden recorded. Same keys, many rolls of the dice: place 314 died in 100% of 2,000 before, now 0% (game 0 of 40). Place 158 100% before, now 3% (game 0 to 5 of 40).
+- Over all 1,542 comparison fights hardly anything changes (204 end differently before, 202 now): few of them touch hot tiles. The rest is not explained yet. Damage rolls are not the same in both, so part of it is luck; how much was not measured.
+- In the mod behind `Ember`, off. 771 saved fights with the bot's own dodging: 168 died with it, 178 without (24 against 14 where only one died), which may be luck. Being tested on whole games.
+- **Too many blocks?** It quarries up to 850, a bridge takes about 550, and the typical game still has about 340 at the first count afterwards. `Blocks` 650 is being tested.
+
+## Quicker tests, and games that repeat (29 Dec)
+
+- Run 52534998080, 120 worlds: `Ember` 119 won against 117, -1.8 +-3.1 minutes, deaths 1.44 against 1.50. That may be luck, but the mistake is gone and nothing got worse: on. `Blocks=650` 115 against 117, -0.9 +-2.9 minutes: not proven, off.
+- Where the time went: of 75 seconds for a short game, about 45 were starting up. Ten of them the server looked for a router to open a port in (`Netplay.UseUPNP`), 20 it made the world, once for every arm. And the slowest of 18 machines needed 24 minutes where the quickest took 10.7.
+- Now: no router, every world made once per machine and loaded by all arms, machines that are done take over from the others (`refs/claims`, see `test/run.sh`), plants far from the player and the homes grow at a quarter of the speed, and nothing is computed only for the eye.
+- **A game can be repeated exactly**: same world, same settings, same dice (`TB_DICE`, the world's number unless given): four copies were equal in all of 50,400 ticks. It took three things: always load the world instead of playing on in the process that made it, roll the chances the game rolls while loading again, and no clock in the dodge search (`Fighter.Unhurried`, only in tests: 2.5 ms of real time meant that a busy machine dodged worse).
+- To look for where two runs part: `TB_PRINT=file`. For where time goes: `TBPROF=1`, or `2` for every method of the bot.
+- Measured: 360 whole games 17.8 minutes instead of 24. That came from less waiting; simulating a game itself only went from 129 to 123 seconds. The same games won 116, 117 and 114 against 119, 117 and 115 on the old rig, all minutes within luck.
+- The gym, 300 plays on 100 worlds: 6.5 minutes. One standard error 1.5 to 1.9 minutes, against 2.5 to 2.7 for whole games. Blocks 650: -2.0 +-1.5 minutes, deaths 0.45 against 0.27 a play; 550: -0.8 +-1.9, 89 of 100 bridges done against 93. Neither proven.
