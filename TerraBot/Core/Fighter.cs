@@ -421,7 +421,7 @@ namespace TerraBot.Core
             // In sight, but the arrow drops and there is a floor or an edge in its way: the hands are better used, and so is the arrow.
             if (Tune.Clear > 0f && target != null && !target.boss && Pack.BowSlot(p) is int b && b >= 0 && Vector2.Distance(target.Center, p.Center) > 100f && !Reaches(p, Lead(p, target, p.inventory[b]), target, p.inventory[b].shootSpeed + 3f))
             {
-                if (Tune.Sure > 0f && ++tries < 4) { covered[target.whoAmI] = Main.GameUpdateCount; goto again; }
+                if (Tune.Sure >= 1f && ++tries < 4) { covered[target.whoAmI] = Main.GameUpdateCount; goto again; }
                 aimed = null; return false;
             }
             aimed = target;
@@ -472,7 +472,7 @@ namespace TerraBot.Core
             {
                 if (t > 15) v.Y += 0.1f;
                 at += v; if (Vector2.Distance(at, p.Center) > far) return true;
-                if (Tune.Sure > 0f && Bumps(at)) return false;
+                if (Tune.Sure >= 1f && Bumps(at)) return false;
                 if (Grid.InBounds((int)(at.X / 16f), (int)(at.Y / 16f)) && Grid.Solid((int)(at.X / 16f), (int)(at.Y / 16f))) return false;
             }
             return true;

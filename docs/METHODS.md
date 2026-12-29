@@ -271,7 +271,7 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - **`Yank`** (Branden's idea: hook the floor ahead, again and again). By hand on a flat track of 150 tiles: 423 ticks against 853 on foot with a gem hook, 344 with the Grappling Hook. The bot threw once there, because a throw had to save a fifth of the whole way left. Without that rule: 435 ticks against 792. Gym: caves `15` +0.6 +-1.3 minutes, `30` -0.3 +-1.1; down `15` -0.7 +-1.3, deaths 0.48 against 0.27. About twice the throws at `30`, yet hardly any minutes. Whole games decide. Drill: `yank HOOK [height] [bumps]`.
 - **`Onward`** (hurt and the potion not ready: build on instead of standing there): -0.3 +-1.5 and -0.7 +-1.4, deaths 0.39 and 0.41 against 0.27. Off.
 - **`Poise`** (under fire it sidesteps and keeps building; fireballs count as shots; 2 also shoots back first): `1` -1.2 +-1.2, deaths 0.40 against 0.27; `2` 0.0 +-1.4. Whole games decide on `1`.
-- **`Sure`** (no arrow into a block; the Wall fight never looked): three saved fights, arrows in blocks 30 to 11, hits 43 to 56.
+- **`Sure`** (no arrow into a block; the Wall fight never looked): three saved fights, arrows in blocks 30 to 11, hits 43 to 56. **But 98 hunts (run 52576433979): 77 won against 87, 1.01 deaths against 0.55, +5.9 +-2.7 minutes.** In the Wall fight itself it works: arrows into blocks 229 against 785, hits 1,680 against 1,548, and he died there equally often (18 each). The extra deaths come from elsewhere, probably the retrying of other targets during the hunt (not looked into). Off. Next try: the Wall fight only.
 
 ## The same runner, 45:27 (watched 29 Dec 2026, in stills: no sound, no captions)
 

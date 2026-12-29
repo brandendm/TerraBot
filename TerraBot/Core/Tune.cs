@@ -83,6 +83,7 @@ namespace TerraBot.Core
         /// <summary>The bridge under fire. 1: sidesteps what would hit and keeps building, instead of walking off from every shot in sight. 2: also shoots whoever fires at it before it lays the next block. 0: walks off.</summary>
         public static float Poise = 0f;
         /// <summary>1: no arrow into a block. Against the Wall every shot is flown ahead first, the arrow counts at its full width, and when one enemy is behind a block the next one is aimed at.</summary>
+        // Sure: 0.5 only in the fight with the Wall, 1 everywhere.
         public static float Sure = 0f;
         /// <summary>1: woke up at home short of dynamite, with the man who sells it right there: that before arrows and potions, after every death. 0: only the Merchant, once a trip.</summary>
         public static float Supply = 0f;
