@@ -31,9 +31,9 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 
 1. Setup, on Linux (or WSL): .NET 8, tModLoader unzipped to `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. Defaults: `TML=~/tml OUT=~/tb FR=~/fr AB=~/ab`.
 2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
-3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take 25 to 40 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`. Games repeat exactly (same world, settings and dice), see "Quicker tests" in METHODS.
+3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take about 18 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`. Games repeat exactly (same world, settings and dice), see "Quicker tests" in METHODS.
 4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
-   Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, A play of "down" took 42 seconds against 149 for an hour of whole game (measured on three worlds only), so about 3.5 times quicker. Results: branch `results-gym`. Whole games on unused worlds still decide.
+   Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, so 300 plays (three settings, 100 worlds) take 6.5 minutes, where 360 whole games take 18, and the noise is about two thirds. Results: branch `results-gym`. Whole games on unused worlds still decide.
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
@@ -46,7 +46,8 @@ Used seeds: up to 25740. Take new ones above that, but not the gym's 26001 to 26
 - `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
 - **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.
 - `Ember` (hot tiles exact in the look-ahead): 119 won against 117, minutes and deaths within luck. On, since the mistake is gone. `Blocks=650`: not proven, off.
-- **Test running** (`tests`): the same 360 games again on the quicker rig, `b` Ember=1, `o` Ember=0, `q` Ember=0;Blocks=650. Compare with run 52534998080 (there `m`, `b`, `q`): results should be alike, only quicker.
+- The same 360 games on the quicker rig (run 52543912340): 116, 117 and 114 won against 119, 117 and 115, minutes within luck. So the quicker rig gives the same picture.
+- **Gym, down to the finished bridge** (run 52547511680): `Blocks=650` -2.0 +-1.5 minutes but more deaths (0.45 against 0.27 a play), `550` -0.8 +-1.9. Whole games: 650 won fewer in both runs (115:117, 114:117). Stays at 850.
 - Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
 
 Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.
@@ -55,7 +56,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 ## Next
 
-1. Read the running test, update the studio, tell him in a few lines.
+1. Quicker still: each whole game loses roughly 50 seconds on GitHub to starting up (an estimate: loading the mod, compiling). Several games in one process, like the gym does, would save most of it; first show with `TB_PRINT` that the games stay the same.
 2. The studio's "Every round": open flags, ideas, his recorded fights.
 3. Mini Terraria: life grows back and hot tiles are exact now. 202 of 1,542 fights still end differently; measure how much of that is only luck.
 4. The slowest pieces: dynamite, quarrying, digging down, ore. In 0.25.1, 35 of 120 games had an unusually long demon hunt.
