@@ -132,20 +132,22 @@ namespace TerraBot.Core
             // The carpet: a moment on it right above the ground, and the fall starts over from there.
             if (Tune.Hurry > 0f && p.carpet && (p.canCarpet || p.carpetTime > 0) && p.jump == 0 && !p.AnyExtraJumpUsable())
             {
-                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = Grid.Ground(a, z, foot, 5);
-                if (near is 0 or 99 || fallen + near < safe) return false;
+                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = 99;
+                for (int k = 1; k <= 5 && near == 99; k++) for (int x = a; x <= z; x++) if (Grid.Support(x, foot + k) || Grid.BadLiquid(x, foot + k)) near = k; else if (Grid.Wet(x, foot + k)) return false;
+                if (near == 99 || fallen + near < safe) return false;
                 io.Jump = true; return true;
             }
             if (Tune.Hurry > 0f && Stash.Spring(p))
             {
-                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = Grid.Ground(a, z, foot, 6);
-                if (near is 0 or 99 || fallen + near < safe) return false;
+                int foot = (int)((p.position.Y + p.height - 1f) / 16f), a = (int)((p.position.X + 1f) / 16f), z = (int)((p.position.X + p.width - 1f) / 16f), near = 99;
+                for (int k = 1; k <= 6 && near == 99; k++) for (int x = a; x <= z; x++) if (Grid.Support(x, foot + k) || Grid.BadLiquid(x, foot + k)) near = k; else if (Grid.Wet(x, foot + k)) return false;
+                if (near == 99 || fallen + near < safe) return false;
                 io.Jump = p.releaseJump; springing = true; return true;
             }
             if (fallen < Tune.FallD) return false;
             int feet = (int)((p.position.Y + p.height - 1f) / 16f), l = (int)((p.position.X + 1f) / 16f), r = (int)((p.position.X + p.width - 1f) / 16f);
             for (int k = 1; k <= Math.Max(4, safe - fallen); k++)
-                for (int x = l; x <= r; x++) if (Grid.Catches(x, feet + k) || Grid.Wet(x, feet + k)) return false;   // lands in time
+                for (int x = l; x <= r; x++) if (Grid.Support(x, feet + k) || Grid.Wet(x, feet + k)) return false;   // lands in time
             for (int y = feet + 2; y <= feet + 3; y++)
                 for (int x = l; x <= r; x++)
                 {

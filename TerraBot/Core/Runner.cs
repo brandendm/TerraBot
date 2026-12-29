@@ -20,9 +20,7 @@ namespace TerraBot.Core
     {
         static readonly List<(Point At, uint When)> all = new();
         const uint Memory = 60 * 60 * 6;
-        public static void Clear() { all.Clear(); Falls.Clear(); }
-        /// <summary>Where a fall did it.</summary>
-        public static readonly List<Point> Falls = new();
+        public static void Clear() => all.Clear();
         public static void Add(Spot s) => all.Add((new Point(s.X, s.Y), Main.GameUpdateCount));
         static bool Near(Point a, Point b) => Math.Abs(a.X - b.X) < 10 && Math.Abs(a.Y - b.Y) < 12;
 
@@ -153,7 +151,6 @@ namespace TerraBot.Core
         {
             Deaths++;
             Deathbed.Add(Where(p));
-            if (cause.StartsWith("fall")) { Spot at = Where(p); Deathbed.Falls.Add(new Point(at.X, at.Y)); }
             BotLog.Write($"died at {Where(p)} while {doing}: {cause}", true);
             Forget();
         }
@@ -322,7 +319,7 @@ namespace TerraBot.Core
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
-                Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
+                Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(),
                 Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
             };
             rejoin = null;
