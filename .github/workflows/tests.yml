@@ -65,6 +65,8 @@ jobs:
           mkdir -p /tmp/res; python3 test/summary.py /tmp/all | tee /tmp/res/summary.md >> $GITHUB_STEP_SUMMARY
           echo "commit $GITHUB_SHA, run $GITHUB_RUN_ID, finished $(date -u)" >> /tmp/res/summary.md
           cd /tmp/all && find . -name "*.log" -exec sed -i '/^\[[0-9]*\]   slow: /d' {} + ; tar cJf /tmp/res/logs.tar.xz .
+          # GitHub takes no file over 100 MB: then in parts, cat logs.tar.xz* puts them together
+          cd /tmp/res; [ $(stat -c %s logs.tar.xz) -lt 95000000 ] || { split -b 90m logs.tar.xz logs.tar.xz.; rm logs.tar.xz; }
           cd /tmp/res && git init -q -b results && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "results of $GITHUB_SHA"
           B=results; [ "$GITHUB_REF_NAME" = main ] || B=results-$GITHUB_REF_NAME
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" results:$B
