@@ -21,3 +21,7 @@ Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from t
 ## First thing next (added 28 Dec)
 
 Prove on the same worlds, small and medium: `Ahead=0` against `1`, `Hearty=160;Plated=7` against the default, `Bump=0` against `1`, `Pass=0` against `1` (deaths, hits taken and arrows, not time), `Nearby=0` against `1`, `Lodge=0` against `1`, `Planks=0` against `1`, `Cross=0` against `1`, `Hurry=0` against `1`, `Shaft=0` against `1`, `Dive=0` against `1050` (count "low on air" in the logs), `Hook=0` against `25` (first of all: compare deaths as well as time). Watch for: houses that fail for want of torches (`Village.Second` is untested), rooms with fewer townspeople alive, the Guide not moving in.
+
+## Standing still at home (added 29 Dec, asked by Branden)
+
+In 22 of 100 games of 0.24.7 (scout run 52505577207) it stood in town doing nothing until the Demolitionist came: over 5 minutes in 11, 18 minutes in g-181660. `Ahead` (straight on to hell) only gets asked once, after the first caving trip. It doesn't cover: no mirror or potion for the way home, coming home from a second trip for coins or bombs, and coming home from hell with the bridge done and too little dynamite. Give it something useful there within reach of home: the bridge and the Guide's room if they aren't done, else wood for the room, then chests for money, back when he can move in (by day). Prove it on 100 worlds. Building the bridge while waiting (`Idle`) gave nothing twice before, so count minutes standing still and wins, not only the time.
