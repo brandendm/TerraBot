@@ -82,6 +82,8 @@ namespace TerraBot.Core
         public static float Yank = 0f;
         /// <summary>The bridge under fire. 1: sidesteps what would hit and keeps building, instead of walking off from every shot in sight. 2: also shoots whoever fires at it before it lays the next block. 0: walks off.</summary>
         public static float Poise = 0f;
+        /// <summary>1: no arrow into a block. Against the Wall every shot is flown ahead first, the arrow counts at its full width, and when one enemy is behind a block the next one is aimed at.</summary>
+        public static float Sure = 0f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>

@@ -96,6 +96,7 @@ namespace TerraBot
                 Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); Surface.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
                 foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
                 try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                BotLog.Write(Arrows.Say(), true);
                 BotLog.Close(); System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{dir}/{(arm == 0 ? "b" : arm.ToString())}-{snap}-{r}.log", true);
             }
             gymSay = null;
@@ -1200,5 +1201,17 @@ namespace TerraBot
             if (p.velocity.Y == 0f && p.velocity.X == 0f) io.Jump = p.releaseJump;
             return io;
         }
+    }
+}
+namespace TerraBot
+{
+    /// <summary>Where the arrows end up: in somebody or in a block, during the Wall fight and otherwise.</summary>
+    public class Arrows : GlobalProjectile
+    {
+        public static readonly int[] Hit = new int[2], Block = new int[2];
+        static int Now => Main.wofNPCIndex >= 0 ? 1 : 0;
+        public override void OnHitNPC(Projectile q, NPC n, NPC.HitInfo i, int d) { if (q.arrow && q.friendly) Hit[Now]++; }
+        public override bool OnTileCollide(Projectile q, Vector2 v) { if (q.arrow && q.friendly) Block[Now]++; return true; }
+        public static string Say() { string s = $"ARROWS hit {Hit[0]} block {Block[0]} | wall: hit {Hit[1]} block {Block[1]}"; Hit[0] = Hit[1] = Block[0] = Block[1] = 0; return s; }
     }
 }

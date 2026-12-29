@@ -492,6 +492,8 @@ namespace TerraBot.Core.Bosses
             {
                 slot=Pack.BowSlot(p);
                 if(slot<0 || Tune.Bow<=0f && f.Weapon==ItemID.Dynamite && Pack.Slot(p,i=>i.type==f.Weapon)>=0 && behind>330 && behind<maxGap+60){p.controlUseItem=false;return true;}   // a bow shot now would cost the next throw
+                // Something in the arrow's way: leave that one, the Wall is there to be shot.
+                if(Tune.Sure>0f && threat!=null && !Fighter.Free(p,threat,p.inventory[slot]))threat=null;
                 NPC target=threat??wall;
                 if(threat==null)foreach(var n in Main.ActiveNPCs)
                     if(n.type==NPCID.WallofFleshEye && Math.Abs(n.Center.X-p.Center.X)<Main.screenWidth/2 &&
@@ -501,7 +503,11 @@ namespace TerraBot.Core.Bosses
                 float t=Vector2.Distance(p.Center,target.Center)/(p.inventory[slot].shootSpeed+3.5f);
                 float fall=Math.Max(0,t-15);
                 aim=target.Center+target.velocity*t-new Vector2(0,0.05f*fall*fall);
-                if(finish && threat==null && Shot(p,slot,wall,out Vector2 sure))aim=sure;
+                if(threat==null && (finish || Tune.Sure>0f))
+                {
+                    if(Shot(p,slot,wall,out Vector2 sure))aim=sure;
+                    else if(Tune.Sure>0f){p.controlUseItem=false;return true;}   // no way through right now
+                }
             }
             if(!Pack.Hold(p,slot)){p.controlUseItem=false;return true;}
             mx=Main.mouseX; my=Main.mouseY; borrowed=true;
@@ -523,7 +529,7 @@ namespace TerraBot.Core.Bosses
                 {
                     if(t>15)v.Y=Math.Min(16f,v.Y+0.1f);
                     at+=v;
-                    int x=(int)(at.X/16),y=(int)(at.Y/16);if(!Grid.InBounds(x,y) || Grid.Blocks(x,y))break;
+                    int x=(int)(at.X/16),y=(int)(at.Y/16);if(!Grid.InBounds(x,y) || Grid.Blocks(x,y) || Tune.Sure>0f && Fighter.Bumps(at))break;
                     bool hit=false;
                     foreach(var n in Main.ActiveNPCs)
                     {

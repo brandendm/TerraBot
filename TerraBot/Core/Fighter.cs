@@ -404,10 +404,12 @@ namespace TerraBot.Core
         {
             if (Nearest == null) return false;
             float range = handsNeeded ? Tune.Hands : LongShots ? 760f : Tune.Range;
+            int tries = 0;
+            again:
             NPC target = null; float best = float.MaxValue;
             foreach (NPC n in Main.ActiveNPCs)
             {
-                if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC) continue;
+                if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || tries > 0 && covered[n.whoAmI] == Main.GameUpdateCount) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
@@ -418,7 +420,10 @@ namespace TerraBot.Core
             }
             // In sight, but the arrow drops and there is a floor or an edge in its way: the hands are better used, and so is the arrow.
             if (Tune.Clear > 0f && target != null && !target.boss && Pack.BowSlot(p) is int b && b >= 0 && Vector2.Distance(target.Center, p.Center) > 100f && !Reaches(p, Lead(p, target, p.inventory[b]), target, p.inventory[b].shootSpeed + 3f))
-            { aimed = null; return false; }
+            {
+                if (Tune.Sure > 0f && ++tries < 4) { covered[target.whoAmI] = Main.GameUpdateCount; goto again; }
+                aimed = null; return false;
+            }
             aimed = target;
             if (target == null) return false;
             if (handsNeeded && !target.boss)
@@ -455,6 +460,10 @@ namespace TerraBot.Core
             return dx * dir < 0f && Math.Abs(n.velocity.X) <= Math.Abs(p.velocity.X) + 0.5f || Math.Abs(n.Center.Y - p.Center.Y) > 110f && dx * dir < 200f;
         }
 
+        readonly uint[] covered = new uint[Main.maxNPCs + 1];
+        /// <summary>An arrow is ten pixels wide.</summary>
+        internal static bool Bumps(Vector2 at) => Collision.SolidCollision(at - new Vector2(5f, 5f), 10, 10);
+        internal static bool Free(Player p, NPC n, Item bow) => Reaches(p, Lead(p, n, bow), n, bow.shootSpeed + 3f);
         static bool Reaches(Player p, Vector2 aim, NPC n, float speed)
         {
             Vector2 v = aim - p.Center, at = p.Center; float len = v.Length(); if (len < 1f) return true; v *= speed / len;
@@ -463,6 +472,7 @@ namespace TerraBot.Core
             {
                 if (t > 15) v.Y += 0.1f;
                 at += v; if (Vector2.Distance(at, p.Center) > far) return true;
+                if (Tune.Sure > 0f && Bumps(at)) return false;
                 if (Grid.InBounds((int)(at.X / 16f), (int)(at.Y / 16f)) && Grid.Solid((int)(at.X / 16f), (int)(at.Y / 16f))) return false;
             }
             return true;
