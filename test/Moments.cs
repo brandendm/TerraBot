@@ -278,7 +278,7 @@ namespace TerraBot
         {
             int secs = int.Parse(a[3]), shard = int.Parse(a[4]), shards = int.Parse(a[5]), first = int.Parse(a[6]), count = int.Parse(a[7]), salt = int.Parse(a[8]);
             var files = Directory.GetFiles(a[1], "*.wal", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray(); if (files.Length == 0) { Console.WriteLine("FAIL no fights"); return; }
-            var lines = File.ReadAllLines(a[2]).Where(l => l.Contains('|')).ToArray(); Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true; var clock = System.Diagnostics.Stopwatch.StartNew();
+            var lines = File.ReadAllLines(a[2]).Where(l => l.Contains('|')).ToArray(); Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = Environment.GetEnvironmentVariable("TB_LOUD") == null; var clock = System.Diagnostics.Stopwatch.StartNew();
             var basis = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral).ToDictionary(f => f, f => f.GetValue(null));
             for (int c = shard; c < lines.Length; c += shards)
             {
@@ -288,9 +288,10 @@ namespace TerraBot
                 for (int k = 0; k < count; k++)
                 {
                     Moment m = Moment.Load(files[(first + k) % files.Length]); if (m.MaxX != Main.maxTilesX || m.MaxY != Main.maxTilesY) continue;
-                    Main.rand = new Terraria.Utilities.UnifiedRandom(salt * 104729 + k * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, boss = 0; bool ok = false;
-                    for (; t < secs * 60 && !p.dead && !ok; t++) { Boss(ref boss, ref ok); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); }
-                    n++; if (ok) won++; else if (p.dead) dead++; cost += ok ? t : t + 36000; how.Append(ok ? 'w' : p.dead ? 'x' : '-').Append(t / 60).Append(' ');
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(salt * 104729 + k * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, boss = 0; bool ok = false, dud = false; Main.hardMode = false;
+                    for (; t < secs * 60 && !p.dead && !ok; t++) { Boss(ref boss, ref ok); if (t == 600 && boss == 0 && !ok) { dud = true; break; } if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); }
+                    if (dud) continue;   // the doll found no lava in this copy: no fight, nothing to learn from
+                    n++; if (ok) won++; else if (p.dead) dead++; cost += ok ? t : t + 26000 + 20000.0 * Math.Clamp(boss / 8000.0, 0, 1); how.Append(ok ? 'w' : p.dead ? 'x' : '-').Append(t / 60).Append(' ');
                 }
                 Console.WriteLine($"RESULT CAND {q[0]} {won} {n} {dead} {cost:0} {clock.Elapsed.TotalSeconds:0} {how}");
             }
@@ -304,7 +305,7 @@ namespace TerraBot
             if (a[1] == "EXAM") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/exam";
             if (a[1] == "WLIB") a[1] = (Environment.GetEnvironmentVariable("HERE") ?? "/root") + "/walls";
             var files = Directory.GetFiles(a[1], a[0] == "walls" ? "*.wal" : "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Where((f, i) => i % shards == shard).ToArray();
-            var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true;
+            var clock = System.Diagnostics.Stopwatch.StartNew(); int lived = 0, all = 0; long ticks = 0; Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = Environment.GetEnvironmentVariable("TB_LOUD") == null;
             if (Environment.GetEnvironmentVariable("TB_DEMONS") == "learn")
             { string to = (Environment.GetEnvironmentVariable("TB_HOME") ?? "/root") + "/b/" + Path.GetFileName(Main.SavePath.TrimEnd('/')); Directory.CreateDirectory(to); lessons = new BinaryWriter(new GZipStream(File.Create(to + "/lessons.gz"), CompressionLevel.SmallestSize)); }
             foreach (string f in files)
