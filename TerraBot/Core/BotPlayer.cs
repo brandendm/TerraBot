@@ -525,6 +525,33 @@ namespace TerraBot.Core
             return has;
         }
 
+        readonly System.Collections.Generic.Dictionary<Point, int> plates = new(); public static int Disarmed;
+        /// <summary>
+        /// A pressure plate close by: one hit with the pickaxe from a distance and the trap behind it is harmless. On the ground it waits for that rather than step on it.
+        /// </summary>
+        Inputs Disarm(Inputs io)
+        {
+            Player p = Player; if (Tune.Disarm <= 0f || p.dead || Line.Busy || p.lavaWet || p.itemAnimation > 0 && p.HeldItem.pick <= 0 || Main.GameUpdateCount % 2 != 0 && p.HeldItem.pick <= 0) return io;
+            int cx = (int)(p.Center.X / 16f), cy = (int)(p.Center.Y / 16f), pick = -1; Point at = default; float best = 1e9f; Vector2 to = p.Center + p.velocity * 10f;
+            for (int x = cx - 8; x <= cx + 8; x++) for (int y = cy - 7; y <= cy + 8; y++)
+            {
+                if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || Main.tile[x, y].TileType is not (Terraria.ID.TileID.PressurePlates or Terraria.ID.TileID.WeightedPressurePlate or Terraria.ID.TileID.Detonator)) continue;
+                if (!p.IsInTileInteractionRange(x, y, Terraria.DataStructures.TileReachCheckSettings.Simple) || plates.GetValueOrDefault(new Point(x, y)) > 90) continue;
+                float d = Vector2.Distance(to, new Vector2(x * 16 + 8, y * 16 + 8)); if (d < best) { best = d; at = new Point(x, y); }
+            }
+            if (best >= 1e9f || (pick = Pack.BestPick(p)) < 0) return io;
+            if (plates.Count > 200) plates.Clear(); int n = plates[at] = plates.GetValueOrDefault(at) + 1; if (n == 1) Disarmed++;
+            // Would it be on it before the pickaxe comes down? Then not a step further.
+            if (p.velocity.Y == 0f && io.Dir != 0)
+            {
+                Ghost g = Ghost.From(p, seen); bool on = false;
+                for (int t = 0; t < 22 && !on; t++) { g.Step(io.Dir, io.Jump && t < 15); on = at.X * 16 + 16 > g.Pos.X - 2 && at.X * 16 < g.Pos.X + 22 && at.Y * 16 + 16 > g.Pos.Y && at.Y * 16 < g.Pos.Y + 44; }
+                if (on) { io.Dir = 0; io.Jump = false; }
+            }
+            if (Pack.Hold(p, pick)) { io.Aim = new Vector2(at.X * 16 + 8, at.Y * 16 + 8); io.Use = true; } else io.Use = false;
+            return io;
+        }
+
         /// <summary>Order of business: don't die, get equipped, then travel.</summary>
         Inputs Think()
         {
@@ -609,7 +636,7 @@ namespace TerraBot.Core
             RunTicks++;
             if (FullRun && RunTicks % 15 == 0) GoalTicks[Goals.Now(this).Step] += 15;
             Runner.Stats = seen;
-            Inputs io = Hand ?? LavaGuard.Check(Player, seen, Think());
+            Inputs io = Hand ?? LavaGuard.Check(Player, seen, Disarm(Think()));
 
             Player.controlLeft = io.Dir < 0;
             Player.controlRight = io.Dir > 0;

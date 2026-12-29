@@ -335,7 +335,7 @@ namespace TerraBot.Core
                 return io;
             }
 
-            Ready = done != null && Fight == null && fights < 12 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * 0.55f && NPC.AnyNPCs(NPCID.Guide);
+            Ready = done != null && Fight == null && fights < 12 && Main.wofNPCIndex < 0 && OnDeck(done, here) && Dynamite(p) >= Sticks && p.statLife >= p.statLifeMax2 * (Tune.Fresh > 0f ? 0.7f : 0.55f) && (Tune.Fresh <= 0f || p.potionDelay < 120) && NPC.AnyNPCs(NPCID.Guide);
             if (done != null && Fight == null && Main.wofNPCIndex >= 0 && InHell(p) && !p.dead)
             {
                 fights++; BotLog.Write($"the Wall of Flesh woke up, {Dynamite(p)} dynamite, life {p.statLife}", true);
@@ -519,7 +519,7 @@ namespace TerraBot.Core
             }
             // The Guide has moved in over the lava: nothing to hunt for.
             if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, on, true, out Inputs late)) { Doing = lodge.Doing; return late; }
-            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && Dynamite(p) >= Needed(p) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
+            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && Dynamite(p) >= Needed(p) && (Tune.Fresh <= 0f || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Dynamite falls straight through the windows, so they are bricked up first.

@@ -193,3 +193,19 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 - **Out of the caves at 120 life and 4 defense, and straight on to hell when he isn't there yet** (`Ahead`, `Hearty`, `Plated`): 58.0 against 61.4 minutes, paired -4.3 +-2.8, 98 won against 97. Under 40 minutes: 19% against 9%. On, as 0.24.1.
 - Most of it is the earlier way out of the caves: that alone -3.3 +-2.3. Written down before: -6 for both, 0 to -1 for that alone. Right direction, wrong reason.
 - Also in 0.24: no longer hops on one spot of the bridge for hours with everything in the bag (`Bump`; 41 of 1093 games), and can dig itself out of the Guide's room. Neither measured separately.
+
+## Dying less (0.24.2 to 0.24.4)
+
+Deaths per 100 full games, on worlds the change had not been tuned on:
+
+| Version | Deaths | Won | What changed |
+|---|---|---|---|
+| all three off (run 52466540947, o) | 322 | 99 of 106 | hot floors, block swap and lifeline switched off |
+| 0.24.2 (same run, b) | 187 | 114 of 120 | off hot floors in jumps, stone swapped in for hot tiles, the hook as a lifeline |
+| 0.24.3 (run 52470232045, b) | 118 | 118 of 120 | lifeline leaves jumps to a rope alone, lets go the way the game does, hook to the air under water, arrows before every trip down |
+
+- 0.24.2 was no faster (+2.9 +-2.5 min): the lifeline cut in on jumps to its own shaft rope, and two games fell down the same shaft 19 more times. 0.24.3 is 4.9 +-2.5 min faster than itself without the lifeline.
+- Letting go of a hook gives a jump only when the hook is level with the body. Anything else is just a drop with the pull still on.
+- 17% of deaths came with fewer than 15 arrows, in under a tenth of the games. It woke up at night with none and walked back down.
+- Shelter in hell: worse in the drill (19 against 2 deaths of 180). Stays off.
+- Boulder drill: 9 deaths of 450 before, 0 after; most were from walling in while one was rolling.

@@ -14,7 +14,7 @@ namespace TerraBot.Core
     public class Fighter
     {
         /// <summary>How the different kinds get about.</summary>
-        internal enum Way { Plain, Still, Slime, Bat, Worm, Segment, Crawl }
+        internal enum Way { Plain, Still, Slime, Bat, Worm, Segment, Crawl, Boulder }
 
         internal struct Threat
         {
@@ -45,7 +45,8 @@ namespace TerraBot.Core
             return e;
         }
         static Threat Plain(NPC n) => new Threat { Pos = n.position, Vel = n.velocity, W = n.width, H = n.height, Damage = n.damage, Flies = n.noGravity, Ghostly = n.noTileCollide, Charging = n.boss && n.velocity.Length() > 4.5f, Top = Math.Clamp(n.velocity.Length() * 1.15f, n.noGravity ? 3f : 1.2f, 9f) };
-        internal static Threat Of(Projectile q) => new Threat { Pos = q.position, Vel = q.velocity * (q.extraUpdates + 1), W = q.width, H = q.height, Damage = q.damage * 2, Shot = true };
+        public static bool Rolls(Projectile q) => Tune.Trap > 0f && q.type is Terraria.ID.ProjectileID.Boulder or Terraria.ID.ProjectileID.MiniBoulder && q.aiStyle == 25;
+        internal static Threat Of(Projectile q) => Rolls(q) ? new Threat { Pos = q.position, Vel = q.velocity, W = q.width, H = q.height, Damage = q.damage * 2, Way = Way.Boulder } : new Threat { Pos = q.position, Vel = q.velocity * (q.extraUpdates + 1), W = q.width, H = q.height, Damage = q.damage * 2, Shot = true };
 
         static int Look => (int)Tune.Look;
         readonly List<Threat> threats = new();
@@ -64,6 +65,8 @@ namespace TerraBot.Core
         public int Crowd { get; private set; }
         /// <summary>Of those within sight, how many come straight through walls.</summary>
         public int Diggers { get; private set; }
+        /// <summary>A boulder is loose around here.</summary>
+        public bool Rolling { get; private set; }
         public float NearestDistance { get; private set; } = float.MaxValue;
 
         public void Look4Threats(Player p)
@@ -86,8 +89,9 @@ namespace TerraBot.Core
                 if (d < (n.boss ? 620f : LongShots ? Math.Min(Tune.See, Tune.HuntSee) : Tune.See) && open)
                     threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
             }
+            Rolling = false; foreach (Projectile q in Main.ActiveProjectiles) if (Rolls(q) && Vector2.Distance(q.Center, p.Center) < 900f) Rolling = true;
             foreach (Projectile q in Main.ActiveProjectiles)
-                if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < 420f)
+                if (q.hostile && q.damage > 0 && Vector2.Distance(q.Center, p.Center) < (Rolls(q) ? 900f : 420f))
                     threats.Add(Of(q));
         }
 
@@ -221,6 +225,11 @@ namespace TerraBot.Core
             switch (e.Way)
             {
                 case Way.Still: return;
+                case Way.Boulder:
+                    if (e.Vel.Y <= 6f && e.Vel.X != 0f && Math.Abs(e.Vel.X) < 7f) e.Vel.X += 0.05f * Math.Sign(e.Vel.X);
+                    e.Vel.Y = Math.Min(e.Vel.Y, 16f) + 0.3f; Vector2 full = e.Vel; e.Vel = Collision.TileCollision(e.Pos, full, e.W, e.H, true, true, 1);
+                    if (e.Vel.Y != full.Y && full.Y > 5f) e.Vel.Y = -full.Y * 0.2f; if (e.Vel.X != full.X) { e.Damage = 0; e.Pos.Y -= 99999f; return; }   // broke
+                    e.Pos += e.Vel; return;
                 case Way.Segment:
                     if (ahead is Vector2 a) { Vector2 to = a - mid; float len = to.Length(); if (len > 0.1f) { e.Vel = to * ((len - e.Gap) / len); } }
                     e.Pos += e.Vel; return;

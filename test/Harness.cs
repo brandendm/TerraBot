@@ -320,9 +320,15 @@ namespace TerraBot
             if (a[0] == "hell2")
             {
                 // hell2 hot|any trials seed mobs seconds: dropped somewhere in hell, on a hot floor or anywhere at all, with a bridge still to build. What kills it there?
-                Settings(); Mobs = a[4] == "1"; Runner.ThinkTicks = 1f / 2600f; var rnd = new Random(int.Parse(a[3])); int n = int.Parse(a[2]), secs = int.Parse(a[5]); bool hot = a[1] == "hot", over = a[1] is "lava" or "drop", drop = a[1] == "drop", pond = a[1] == "wet", weak = a[1] is "weak" or "weakcave";
+                Settings(); Mobs = a[4] == "1"; Runner.ThinkTicks = 1f / 2600f; var rnd = new Random(int.Parse(a[3])); int n = int.Parse(a[2]), secs = int.Parse(a[5]); bool hot = a[1] == "hot", over = a[1] is "lava" or "drop", drop = a[1] == "drop", pond = a[1] == "wet", weak = a[1] is "weak" or "weakcave", rock = a[1] == "boulder"; var rocks = new Dictionary<Point, Point>();
                 var spots = new List<Point>(); int U = Main.UnderworldLayer;
-                for (int x = 420; x < Main.maxTilesX - 420; x++) for (int y = drop || pond || a[1] == "weakcave" ? (int)Main.worldSurface : U + 5; y < Main.maxTilesY - 40; y++)
+                if (rock) for (int x = 200; x < Main.maxTilesX - 200; x++) for (int y = (int)Main.worldSurface; y < U; y++)
+                {
+                    if (!Main.tile[x, y].HasTile || Main.tile[x, y].TileType != TileID.PressurePlates || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y) || Grid.Blocks(x + 1, y - 2)) continue; float best = 1e9f; Point rk = default;
+                    for (int u = x - 25; u <= x + 25; u++) for (int v = y - 45; v < y - 2; v++) if (Main.tile[u, v].HasTile && Main.tile[u, v].TileType == TileID.Boulder && Main.tile[u, v].TileFrameX == 0 && Main.tile[u, v].TileFrameY == 0) { float d = Math.Abs(u - x) * 2 + y - v; if (d < best) { best = d; rk = new Point(u, v); } }
+                    if (best < 1e9f) { spots.Add(new Point(x, y)); rocks[new Point(x, y)] = rk; }
+                }
+                if (!rock) for (int x = 420; x < Main.maxTilesX - 420; x++) for (int y = drop || pond || a[1] == "weakcave" ? (int)Main.worldSurface : U + 5; y < Main.maxTilesY - 40; y++)
                 {
                     if (pond) { if (y > U - 30 || (x * 3 + y) % 11 != 0) continue; bool all = true; for (int c = 0; c < 2; c++) for (int d = -3; d <= 0; d++) all &= !Grid.Blocks(x + c, y + d) && Main.tile[x + c, y + d].LiquidAmount > 200 && Main.tile[x + c, y + d].LiquidType == LiquidID.Water; if (all) spots.Add(new Point(x, y)); continue; }
                     if (a[1] == "weakcave" && (y > U - 60 || (x + y * 3) % 13 != 0)) continue; if (!over && !Grid.Support(x, y + 1)) continue; if (over) { int z = 1; while (z < (drop ? 100 : 40) && !Grid.Support(x, y + z) && !Grid.Support(x + 1, y + z) && !Grid.BadLiquid(x, y + z)) z++; if (drop) { if (z < 38 || z >= 100 || !Grid.Support(x, y + z) && !Grid.Support(x + 1, y + z) || (x + y) % 7 != 0) continue; } else if (z < 4 || z >= 40 || !Grid.BadLiquid(x, y + z) || (x + y) % 7 != 0) continue; } bool ok = true; for (int k = 0; k < 2 && ok; k++) for (int h = 0; h < 3 && ok; h++) ok = !Grid.Blocks(x + k, y - h) && Main.tile[x + k, y - h].LiquidAmount == 0;
@@ -331,13 +337,14 @@ namespace TerraBot
                 Console.WriteLine($"RESULT hell2 {spots.Count} spots"); int died = 0, done = 0; float burn = 0; var why = new Dictionary<string, int>();
                 for (int i = 0; i < n && spots.Count > 0; i++)
                 {
-                    var at = spots[rnd.Next(spots.Count)]; if (!over && !pond && !Grid.Support(at.X, at.Y + 1) || Grid.Blocks(at.X, at.Y) || Grid.Blocks(at.X + 1, at.Y - 2)) { i--; if (rnd.Next(2000) == 0) break; continue; }
+                    var at = spots[rnd.Next(spots.Count)]; if (!over && !pond && !rock && !Grid.Support(at.X, at.Y + 1) || Grid.Blocks(at.X, at.Y) || Grid.Blocks(at.X + 1, at.Y - 2)) { i--; if (rnd.Next(2000) == 0) break; continue; }
                     foreach (var np in Main.npc) if (np.active && !np.townNPC) np.active = false; foreach (var pr in Main.projectile) pr.active = false;
                     foreach (var it in p.inventory) it.TurnToAir(); for (int q = 0; q < p.buffType.Length; q++) { p.buffType[q] = 0; p.buffTime[q] = 0; }
                     int[] kit = { ItemID.GoldPickaxe, 1, ItemID.GoldBow, 1, ItemID.WoodenArrow, 400, ItemID.StoneBlock, 600, ItemID.LesserHealingPotion, 6, ItemID.Wood, 80, ItemID.WoodPlatform, 60, ItemID.Torch, 40, ItemID.WorkBench, 1 }; for (int q = 0; q < kit.Length; q += 2) p.inventory[q / 2] = new Item(kit[q], kit[q + 1]);
                     p.armor[0] = new Item(ItemID.IronHelmet); p.armor[1] = new Item(ItemID.IronChainmail); p.armor[2] = new Item(ItemID.IronGreaves);
                     p.dead = false; p.statLifeMax = weak ? 200 : 180; p.statLife = weak ? 80 : over ? 160 : 140; p.ConsumedLifeCrystals = 5; p.position = new Vector2(at.X * 16 + rnd.Next(0, 12), (at.Y + 1) * 16 - 42); p.velocity = over ? new Vector2((float)rnd.NextDouble() * 6f - 3f, rnd.Next(0, 9)) : Vector2.Zero; p.miscEquips[4] = a.Length > 6 && a[6] != "0" ? new Item(int.Parse(a[6])) : new Item(); p.fallStart = (int)(p.position.Y / 16); if (weak) { p.AddBuff(BuffID.PotionSickness, 3000); p.potionDelay = 3000; } p.breath = pond ? p.breathMax * rnd.Next(35, 75) / 100 : p.breathMax; p.RemoveAllGrapplingHooks(); WorldNotes.Bridge = null;
                     bp.Start(new ColumnGoal(at.X, 100000)); bp.Job = new HellRun(); int d0 = bp.Runner.Deaths, b = 0, k2 = 0, still = 0; Vector2 was2 = p.position; BotLog.Write($"DROP {i} at {at}", true); string lastDo = "";
+                    if (rock) { var rk = rocks[at]; for (int c = 0; c < 4; c++) Main.tile[rk.X + c % 2, rk.Y + c / 2].ClearTile(); Projectile.NewProjectile(null, rk.X * 16 + 15.5f, rk.Y * 16 + 16f, 0f, 0f, ProjectileID.Boulder, 70, 10f); p.statLifeMax = 120; p.statLife = 110; p.velocity.X = rnd.Next(-3, 4); }
                     var hist = new Queue<string>();
                     for (; k2 < secs * 60 && !p.dead && bp.Runner.Deaths == d0; k2++)
                     {

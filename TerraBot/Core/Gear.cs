@@ -334,6 +334,7 @@ namespace TerraBot.Core
         public bool Tick(Player p, Fighter f, in MoveStats stats, ref Inputs io)
         {
             float hp = p.statLife / (float)p.statLifeMax2;
+            if (f.Rolling && Tune.Trap > 0f) { active = false; return false; }   // half a shelter stops no boulder, and there is no jumping in it
             if (!active)
             {
                 // Go early when nothing is around, late when something is.

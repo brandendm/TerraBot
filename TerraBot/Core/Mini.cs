@@ -20,12 +20,12 @@ namespace TerraBot.Core
         public struct Shot { public V2 p, v; public int type, w, h, damage; public bool on; public float age; }
         public struct Body { public V2 p, v; public int jump, jumpHeight, wet; public bool release, stair; public float maxRun, accRun, accel, slow, jumpSpeed; }
 
-        const int WATER = 16, LAVA = 32, HOT = 64, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, WALKER = 3, CHARGER = 4, EYE = 5, CRAWLER = 6, BALL = 25, SICKLE = 44;
+        const int WATER = 16, LAVA = 32, HOT = 64, PLATE = 128, PW = 20, PH = 42; public const int MOBS = 10, SHOTS = 32, ARROW = 1, DRIFT = 2, WALKER = 3, CHARGER = 4, EYE = 5, CRAWLER = 6, BALL = 25, SICKLE = 44, BOULDER = 99;
         const int SLIME = 1, MOTHER = 16, IMP = 24, LAVASLIME = 59, HELLBAT = 60, DEMON = 62, BABY = 21;
 
         // The land around, shared by every try.
         public sealed class Land { public ushort[] t = new ushort[0]; public int x0, y0, w, h; }
-        Land m; public Body b; public int life, max, def, immune, lavaCool, fire, burn, use, useTime, tickNo, arrow, fallY; public bool dead; public float arrowSpeed, arrowKnock; uint r;
+        Land m; public Body b; public int life, max, def, immune, lavaCool, fire, burn, use, useTime, tickNo, arrow, fallY; public bool dead, sprung; public float arrowSpeed, arrowKnock; uint r;
         public readonly Mob[] q = new Mob[MOBS]; public readonly Shot[] s = new Shot[SHOTS]; public int mobs, shots;
         /// <summary>The ones it does not know by heart: they go by the rougher rules of the old way of dodging. lead is where the part ahead of a worm's part is in the list.</summary>
         internal readonly Fighter.Threat[] wild = new Fighter.Threat[WILD]; readonly int[] lead = new int[WILD]; internal int wilds; public const int WILD = 44;
@@ -45,7 +45,7 @@ namespace TerraBot.Core
         public Mini(Land land) { m = land; }
         public void Copy(Mini o, uint seed)
         {
-            m = o.m; b = o.b; life = o.life; max = o.max; def = o.def; immune = o.immune; lavaCool = o.lavaCool; fire = o.fire; burn = o.burn; use = o.use; useTime = o.useTime; tickNo = 0; arrow = o.arrow; fallY = o.fallY; dead = false; arrowSpeed = o.arrowSpeed; arrowKnock = o.arrowKnock; r = seed;
+            m = o.m; b = o.b; life = o.life; max = o.max; def = o.def; immune = o.immune; lavaCool = o.lavaCool; fire = o.fire; burn = o.burn; use = o.use; useTime = o.useTime; tickNo = 0; sprung = o.sprung; arrow = o.arrow; fallY = o.fallY; dead = false; arrowSpeed = o.arrowSpeed; arrowKnock = o.arrowKnock; r = seed;
             wilds = o.wilds; Array.Copy(o.wild, wild, wilds); Array.Copy(o.lead, lead, wilds); mobs = o.mobs; shots = o.shots; Array.Copy(o.q, q, mobs); Array.Copy(o.s, s, shots);
         }
 
@@ -451,12 +451,35 @@ namespace TerraBot.Core
         bool ShotMove(ref Shot z)
         {
             if (z.type == BALL || z.type == DRIFT) { z.p.x += z.v.x; z.p.y += z.v.y; return true; }
+            if (z.type == BOULDER) return Roll(ref z);
             z.age++; int W = z.w, H = z.h;
             if (z.type == SICKLE) { if (z.age >= 30) { if (z.age < 100) { z.v.x *= 1.06f; z.v.y *= 1.06f; } else z.age = 200; } W -= 36; H -= 36; }
             else { if (z.age >= 15) { z.age = 15; z.v.y += 0.1f; } if (z.v.y > 16) z.v.y = 16; }
             var c = new V2(z.p.x + z.w * 0.5f - W * 0.5f, z.p.y + z.h * 0.5f - H * 0.5f); V2 was = z.v, v = Collide(c, was, W, H, true, true, out _);
             z.v = v; if (v.x != was.x || v.y != was.y) return z.on = false;
             float slow = WetIn(z.p, z.w, z.h) != 0 ? 0.5f : 1f; z.p.x += v.x * slow; z.p.y += v.y * slow; return true;
+        }
+        bool Rock(int x, int y) { int k = T(x, y); return k != 0 && !Plat(k); }
+        /// <summary>A boulder, by the game's rules: it drops, bounces a little, picks a side to roll to, gathers speed, and breaks on the first wall.</summary>
+        bool Roll(ref Shot z)
+        {
+            if (z.age != 0 && z.v.y <= 0 && z.v.x == 0)
+            {
+                int y = (int)(z.p.y / 16); float go = 0;
+                for (int far = 8; far <= 40 && go == 0; far += far == 8 ? 16 : 16) { int l = (int)((z.p.x - far) / 16), o = (int)((z.p.x + z.w + far) / 16); if (Rock(l, y) || Rock(l, y + 1)) go = 0.5f; else if (Rock(o, y) || Rock(o, y + 1)) go = -0.5f; }
+                z.v.x = go != 0 ? go : (int)((z.p.x + z.w / 2) / 16) % 2 == 0 ? 0.5f : -0.5f;
+            }
+            z.age = 1; if (z.v.y > 16) z.v.y = 16;
+            if (z.v.y <= 6) { if (z.v.x > 0 && z.v.x < 7) z.v.x += 0.05f; if (z.v.x < 0 && z.v.x > -7) z.v.x -= 0.05f; }
+            z.v.y += 0.3f; V2 was = z.v, v = Collide(z.p, was, z.w, z.h, true, true, out _); z.v = v;
+            if (v.y != was.y && was.y > 5) z.v.y = -was.y * 0.2f;
+            if (v.x != was.x) return z.on = false;
+            z.p.x += v.x; z.p.y += v.y; return true;
+        }
+        bool Trap(V2 p)
+        {
+            for (int i = (int)(p.x / 16); i <= (int)((p.x + PW - 0.1f) / 16); i++) for (int j = (int)(p.y / 16); j <= (int)((p.y + PH - 0.1f) / 16); j++) if (Code(i, j) != 1 && (Code(i, j) & PLATE) != 0) return true;
+            return false;
         }
         void Loose(in Shot z) { for (int i = 0; i < shots; i++) if (!s[i].on) { s[i] = z; return; } if (shots < SHOTS) s[shots++] = z; }
         static float Hyp(float x, float y) => MathF.Sqrt(x * x + y * y);
@@ -480,10 +503,12 @@ namespace TerraBot.Core
         {
             if (immune > 0) immune--; if (use > 0) use--; int knock = 0;
             if (immune <= 0) for (int i = 0; i < mobs; i++) { ref Mob n = ref q[i]; if (n.life > 0 && Touch(b.p, PW, PH, n.p, n.w, n.h)) { knock = n.p.x + n.w / 2 < b.p.x + PW / 2 ? 1 : -1; Hurt(n.damage); break; } }
-            if (immune <= 0) for (int i = 0; i < shots; i++) { ref Shot z = ref s[i]; if (z.on && (z.type == BALL || z.type == DRIFT) && Touch(b.p, PW, PH, z.p, z.w, z.h)) { knock = z.p.x + z.w / 2 < b.p.x + PW / 2 ? 1 : -1; Hurt(z.damage); if (z.type == BALL && Rnd(3) == 0) fire = 420; break; } }
+            if (immune <= 0) for (int i = 0; i < shots; i++) { ref Shot z = ref s[i]; if (z.on && (z.type == BALL || z.type == DRIFT || z.type == BOULDER) && Touch(b.p, PW, PH, z.p, z.w, z.h)) { knock = z.p.x + z.w / 2 < b.p.x + PW / 2 ? 1 : -1; Hurt(z.damage); if (z.type == BALL && Rnd(3) == 0) fire = 420; break; } }
             float keep = b.maxRun, keep2 = b.accRun; if (burn > 0) { b.maxRun *= 0.5f; b.accRun *= 0.5f; }
             bool air = b.v.y != 0; BodyStep(dir, jump, knock); b.maxRun = keep; b.accRun = keep2;
             if (b.v.y <= 0 || b.wet != 0) { if (air && b.v.y == 0 && b.wet == 0) { int fell = (int)(b.p.y / 16) - (int)(fallY / 16); if (fell > 25) Lose((fell - 25) * 10); } fallY = (int)b.p.y; }
+            // Setting off a trap: not a hit yet, but it is worth going around.
+            if (!sprung && Trap(b.p)) { sprung = true; if (!dead) life = Math.Max(1, life - (int)Tune.Trap); }
             if (lavaCool > 0) lavaCool--;
             if (LavaIn(b.p, PW, PH)) { if (lavaCool <= 0) { Lose(Harm(80, def, 1)); lavaCool = 40; } fire = 420; } else if (b.wet == WATER) fire = 0;
             if (HotTouch(b.p, PW, PH)) burn = 20;
@@ -544,7 +569,7 @@ namespace TerraBot.Core
             {
                 bool solid = Main.tileSolid[t.TileType], top = Main.tileSolidTop[t.TileType];
                 if (solid && !top) c = t.IsHalfBlock ? 2 : (int)t.Slope > 0 ? 2 + (int)t.Slope : 1; else if (top && (solid || t.TileFrameY == 0)) c = (int)t.Slope is 1 or 2 ? 7 + (int)t.Slope : 7;
-                if (TileID.Sets.TouchDamageHot[t.TileType]) c |= 64;
+                if (TileID.Sets.TouchDamageHot[t.TileType]) c |= 64; if (Tune.Trap > 0f && t.TileType is TileID.PressurePlates or TileID.LandMine) c |= 128;
             }
             int l = t.LiquidAmount; if (l > 0) c |= (t.LiquidType == LiquidID.Lava ? 32 : 16) | Math.Min(l, 255) << 8;
             return (ushort)c;
@@ -574,8 +599,8 @@ namespace TerraBot.Core
             }
             foreach (Projectile z in Main.ActiveProjectiles)
             {
-                if (!z.hostile || z.damage <= 0) continue; float d = Math.Abs(z.Center.X - c.X) + Math.Abs(z.Center.Y - c.Y); if (d >= within) continue;
-                if (z.type != ProjectileID.DemonSickle && Tune.PeekWild <= 0f) { Stranger = z.Name; return false; } close = true;
+                if (!z.hostile || z.damage <= 0) continue; float d = Math.Abs(z.Center.X - c.X) + Math.Abs(z.Center.Y - c.Y); if (d >= (Fighter.Rolls(z) ? 900f : within)) continue;
+                if (z.type != ProjectileID.DemonSickle && !Fighter.Rolls(z) && Tune.PeekWild <= 0f) { Stranger = z.Name; return false; } close = true;
             }
             return close;
         }
@@ -624,7 +649,7 @@ namespace TerraBot.Core
             foreach (Projectile z in Main.ActiveProjectiles)
             {
                 if (f.shots >= Mini.SHOTS) break; if (Math.Abs(z.Center.X - c.X) > 1100f || Math.Abs(z.Center.Y - c.Y) > 800f) continue;
-                if (z.hostile && z.damage > 0) f.s[f.shots++] = new Mini.Shot { p = new(z.position.X, z.position.Y), v = new(z.velocity.X, z.velocity.Y), type = z.type == ProjectileID.DemonSickle ? Mini.SICKLE : Mini.DRIFT, on = true, w = z.width, h = z.height, damage = z.damage * 2, age = z.ai[0] };
+                if (z.hostile && z.damage > 0) f.s[f.shots++] = new Mini.Shot { p = new(z.position.X, z.position.Y), v = new(z.velocity.X, z.velocity.Y), type = z.type == ProjectileID.DemonSickle ? Mini.SICKLE : Fighter.Rolls(z) ? Mini.BOULDER : Mini.DRIFT, on = true, w = z.width, h = z.height, damage = z.damage * 2, age = z.ai[0] };
                 else if (z.arrow && z.friendly) f.s[f.shots++] = new Mini.Shot { p = new(z.position.X, z.position.Y), v = new(z.velocity.X, z.velocity.Y), type = Mini.ARROW, on = true, w = z.width, h = z.height, damage = z.damage, age = z.ai[0] };
             }
         }
