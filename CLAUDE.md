@@ -33,10 +33,11 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
 3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take 25 to 40 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`.
 4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
+   Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, 4 to 5 times quicker than whole games. Results: branch `results-gym`. Whole games on unused worlds still decide.
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 25740. Take new ones above that.
+Used seeds: up to 25740. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
@@ -57,6 +58,6 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 2. The studio's "Every round": open flags, ideas, his recorded fights.
 3. Mini Terraria: life grows back and hot tiles are exact now. 202 of 1,542 fights still end differently; measure how much of that is only luck.
 4. The slowest pieces: dynamite, quarrying, digging down, ore. In 0.25.1, 35 of 120 games had an unusually long demon hunt.
-5. To speed up tests: a "save-state gym", which replays saved pieces of games instead of whole ones and stops early on what clearly loses.
+5. The gym plays every line to the end; it could stop early on what clearly loses.
 6. Navigation (asked by Branden, from record runs): plan routes around the hook and the carpet, not only shortcuts on a walking route.
 7. Carpet and shaft to hell more often, getting stuck, then everything after the Wall.

@@ -8,8 +8,8 @@ one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D
   if [ -d "$OUT/checkpoints/$w" ]; then cp $OUT/checkpoints/$w/w.* $D/; A=""; else A="-autocreate ${SIZE:-1} -worldname s$w -seed $w"; [[ "$w" == m* ]] && A="-autocreate 2 -worldname s$w -seed ${w#m}"; fi
   local envargs=(); [ -z "$demons" ] || envargs+=("TB_DEMONS=$demons");
   cd $TML; env "${envargs[@]}" TB_HOME=$OUT TB_FAST=1 TB_CMD="$c" TB_SET="$s" timeout -k 5 $((l+200)) dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld $A -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 < /dev/null
-  grep -aE "MOMENT|EVO|RESULT|FAIL|ERR |TESTDONE|nhandled|^ [0-9]+min at" $D/o.txt | cut -c1-900 > $OUT/b/$n/$n.txt; tail -c 3000 $D/o.txt | grep -a "rror\|xception" | head -5 >> $OUT/b/$n/$n.txt
-  [ "${c%% *}" = multi ] || cp $D/TerraBot-log.txt $OUT/b/$n/$n.log 2>/dev/null
+  grep -aE "MOMENT|EVO|^GYM|RESULT|FAIL|ERR |TESTDONE|nhandled|^ [0-9]+min at" $D/o.txt | cut -c1-900 > $OUT/b/$n/$n.txt; tail -c 3000 $D/o.txt | grep -a "rror\|xception" | head -5 >> $OUT/b/$n/$n.txt
+  [ "${c%% *}" = multi ] || [ "${c%% *}" = gym ] || cp $D/TerraBot-log.txt $OUT/b/$n/$n.log 2>/dev/null
   rm -rf $D; echo "$(date +%T) $n: $(grep -c . $OUT/b/$n/$n.txt) lines"; }
 export -f one
 grep -v '^#' "$1" | grep . | tr -d '\r' | awk -v s=$SHARD -v n=$SHARDS '(NR-1)%n==s' | tr '\n' '\0' | xargs -0 -P $P -I{} bash -c 'one "$1"' _ {}

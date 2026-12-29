@@ -1,0 +1,78 @@
+name: gym
+# The save-state gym: plays pieces of saved games instead of whole ones. Runs test/gym.txt whenever it changes. See tools/gym.py.
+# Lines with "save" play the start of a new game and keep it on the gym branch; lines with "gym" replay pieces, and what came out goes to the results-gym branch.
+on:
+  push:
+    branches: [main]
+    paths: [test/gym.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gym
+  cancel-in-progress: true
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          n=$(grep -v '^#' test/gym.txt | grep -c .); c=$(( (n + 3) / 4 )); [ $c -gt 18 ] && c=18
+          echo "count=$c" >> $GITHUB_OUTPUT; echo "shards=[$(seq -s, 0 $((c-1)))]" >> $GITHUB_OUTPUT; echo "$n lines on $c machines"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - name: saved games
+        run: |
+          mkdir -p ~/tb/checkpoints; if grep -v '^#' test/gym.txt | grep -q '|gym '; then
+            git fetch -q --depth 1 origin gym
+            for s in $(grep -v '^#' test/gym.txt | grep '|gym ' | cut -d'|' -f2 | sed 's/.*-//' | sort -u); do git show origin/gym:$s.tar.xz | tar xJ -C ~/tb/checkpoints; done; fi
+      - run: bash test/run.sh test/gym.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - if: always()
+        run: |
+          mkdir -p ~/new; for d in $(grep -v '^#' test/gym.txt | grep save | cut -d'|' -f2); do for s in caves down hunt; do [ -d ~/tb/checkpoints/$d-$s ] && cp -r ~/tb/checkpoints/$d-$s ~/new/; done; done; cp -r ~/new ~/tb/b/saved
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  collect:
+    needs: [build, run]
+    if: ${{ !cancelled() && needs.run.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
+      - run: |
+          G="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"; git config --global user.name github-actions; git config --global user.email actions@github.com
+          if ls /tmp/all/saved/*-* > /dev/null 2>&1; then
+            mkdir /tmp/g; cd /tmp/g; for s in caves down hunt; do (cd /tmp/all/saved; XZ_OPT=-T0 tar cJf /tmp/g/$s.tar.xz *-$s); done; ls /tmp/all/saved > list.txt; wc -l list.txt; ls -l
+            git init -q -b gym; git add .; git commit -qm "saved games, $GITHUB_SHA"; git push -qf "$G" gym; cd $GITHUB_WORKSPACE
+          fi
+          rm -rf /tmp/all/saved; mkdir /tmp/res; python3 tools/gym.py /tmp/all test/gym.txt | tee /tmp/res/summary.md >> $GITHUB_STEP_SUMMARY; echo "commit $GITHUB_SHA, run $GITHUB_RUN_ID, finished $(date -u)" >> /tmp/res/summary.md
+          cd /tmp/all; grep -rh "^GYM" . > /tmp/res/gym.txt || true; tar cJf /tmp/res/logs.tar.xz --exclude=*.mom .
+          cd /tmp/res; git init -q -b r; git add .; git commit -qm "gym results of $GITHUB_SHA"; git push -qf "$G" r:results-gym

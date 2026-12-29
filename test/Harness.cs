@@ -47,7 +47,7 @@ namespace TerraBot
             string dir = Home + "/checkpoints/" + name; System.IO.Directory.CreateDirectory(dir);
             var w = new List<string> { $"P {p.position.X} {p.position.Y} {p.statLife} {p.statLifeMax} {p.ConsumedLifeCrystals} {Main.dayTime} {Main.time}" };
             void It(string k, Item[] a) { for (int i = 0; i < a.Length; i++) if (a[i] != null && !a[i].IsAir) w.Add($"{k} {i} {a[i].type} {a[i].stack} {a[i].prefix}"); }
-            It("I", p.inventory); It("A", p.armor);
+            It("I", p.inventory); It("A", p.armor); It("M", p.miscEquips); if (p.GetModPlayer<BotPlayer>().Job is HellRun { Scout: true }) w.Add("S");
             if (p.GetModPlayer<BotPlayer>().Job is HellRun h && F(h, "done").GetValue(h) is Core.Bosses.WallBridge b)
                 w.Add($"B {b.From} {b.To} {F(b, "dir").GetValue(b)} {string.Join(",", (int[])F(b, "floors").GetValue(b))}");
             int net = Main.netMode; Terraria.IO.WorldFile.SaveWorld(false, true); Main.netMode = net;
@@ -58,12 +58,13 @@ namespace TerraBot
         static void Restore(Player p, string name)
         {
             Core.Bosses.WallBridge bridge = null;
-            foreach (var i in p.inventory) i.TurnToAir();
+            foreach (var i in p.inventory) i.TurnToAir(); scouting = false;
             foreach (var l in System.IO.File.ReadAllLines(Home + "/checkpoints/" + name + "/p.txt"))
             {
                 var q = l.Split(' ');
                 if (q[0] == "P") { p.position = new Vector2(float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture)); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLifeMax = int.Parse(q[4]); p.ConsumedLifeCrystals = int.Parse(q[5]); p.statLife = int.Parse(q[3]); Main.dayTime = bool.Parse(q[6]); Main.time = double.Parse(q[7]); }
-                else if (q[0] is "I" or "A") { var a = q[0] == "I" ? p.inventory : p.armor; a[int.Parse(q[1])] = new Item(int.Parse(q[2]), int.Parse(q[3]), int.Parse(q[4])); }
+                else if (q[0] == "S") scouting = true;
+                else if (q[0] is "I" or "A" or "M") { var a = q[0] == "I" ? p.inventory : q[0] == "A" ? p.armor : p.miscEquips; a[int.Parse(q[1])] = new Item(int.Parse(q[2]), int.Parse(q[3]), int.Parse(q[4])); }
                 else if (q[0] == "B")
                 {
                     bridge = new Core.Bosses.WallBridge(); F(bridge, "origin").SetValue(bridge, int.Parse(q[1])); F(bridge, "edge").SetValue(bridge, int.Parse(q[2])); F(bridge, "dir").SetValue(bridge, int.Parse(q[3]));
@@ -73,6 +74,34 @@ namespace TerraBot
             }
             if (bridge != null) { Trips.Hell(); var h = (HellRun)p.GetModPlayer<BotPlayer>().Job; F(h, "done").SetValue(h, bridge); F(h, "column").SetValue(h, bridge.From); }
         }
+
+        static bool scouting;
+        /// <summary>
+        /// The save-state gym. gym STAGE MINUTES REPS SETTINGS/SETTINGS... on a saved moment of a whole game (see "save"): plays only that piece, today's bot (b) and every
+        /// set of settings (1, 2, ...) from the same spot with the same first dice. caves: until it leaves for hell. down: until the bridge is done. hunt: until the Wall is beaten.
+        /// </summary>
+        static void Gym(string[] a)
+        {
+            BotLog.Quiet = true; string name = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')), dir = Home + "/b/" + name, wp = Main.ActiveWorldFileData.Path; System.IO.Directory.CreateDirectory(dir);
+            string snap = Main.ActiveWorldFileData.SeedText + "-" + a[1]; var arms = new List<string> { "" }; if (a.Length > 4) arms.AddRange(a[4].Split('/')); int reps = int.Parse(a[3]);
+            var was = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral && !f.IsInitOnly).ToDictionary(f => f, f => f.GetValue(null));
+            for (int r = 0; r < reps; r++) for (int k = 0; k < arms.Count; k++)
+            {
+                int arm = (k + r) % arms.Count;   // not always the same one first
+                Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
+                System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true); System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
+                Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false;
+                foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var i in Main.item) i.active = false;
+                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
+                foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
+                try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                BotLog.Close(); System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{dir}/{(arm == 0 ? "b" : arm.ToString())}-{snap}-{r}.log", true);
+            }
+            gymSay = null;
+        }
+        static string gymSay;
+        /// <summary>Has this piece of the game been played? caves, down or hunt.</summary>
+        static bool Through(string stage, BotPlayer bp) => stage == "caves" ? bp.Job is HellRun : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
 
         static void Settings()
         {
@@ -252,6 +281,7 @@ namespace TerraBot
             Runner.Clock = new();
             if (a[0] == "arena") { Settings(); Arena(a); return; }
             if (a[0] == "multi") { Multi(a); return; }
+            if (a[0] == "gym") { Gym(a); return; }
             Settings(); Player p = Make();
             Mobs = !a.Contains("nomobs");
             // Parallel restores of the same world can advance in lockstep.
@@ -667,6 +697,11 @@ namespace TerraBot
             if (a[0] == "strong") Trips.Strong();
             if (a[0] == "act2") Trips.EyeAndOn();
             if (a[0] == "lootshore") { bp.Start(new ColumnGoal(Grid.Shore(1))); bp.Job = new Caver(); }
+            if (a.Length > 4 && a[3] == "gym")
+            {
+                if (a[4] == "caves") Trips.Everything(); else if (a[4] == "down") { Trips.Hell(); ((HellRun)bp.Job).Scout = scouting; }
+                bp.FullRun = true;
+            }
             Runner.ThinkTicks = 1f / 2600f;
             bool gaveEye = false, gifted = false; int stillX = 0, stillY = 0, stillT = 0, dump = 0; var sw = Stopwatch.StartNew();
             int t = 0; long last = 0;
@@ -704,6 +739,13 @@ namespace TerraBot
                     Multi(new[]{"multi",label,"20","paired","1",a[4],checkpoint,"1400",tag});
                     return;
                 }
+                if (gymSay != null && Through(a[4], bp)) { t++; break; }
+                // For the gym: the game as it is when a piece begins. The rest of the game isn't played.
+                if (t % 5 == 0 && a.Contains("save") && !p.dead && p.velocity.Y == 0f)
+                {
+                    if (bp.Job is Caver && snaps.Add("caves")) Snap(p, tag + "-caves");
+                    if (bp.Job is HellRun sr) { if (F(sr, "done").GetValue(sr) != null) { Snap(p, tag + "-hunt"); break; } if (sr.Building == null && snaps.Add("down")) Snap(p, tag + "-down"); }
+                }
                 if (t % 30 == 0 && a.Contains("snap") && p.velocity.Y == 0 && !p.dead)
                 {
                     if (bp.Job is HellRun hr)
@@ -717,6 +759,7 @@ namespace TerraBot
                 if (t % 1200 == 1199) { var gg = Goals.Now(bp); BotLog.Write($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); if (t % 12000 == 11999 && gg.Step > 0) BotLog.Write($"countdown {t / 60}s: goal {gg.Step} left {Goals.Left(bp, gg.Step)}s, run {Goals.Clock(Goals.LeftInAll(bp, gg.Step))}, spent {string.Join('/', bp.GoalTicks.Select(q => q / 60))} of {bp.RunTicks / 60}"); }
                 if (t % 3600 == 3599) { Console.WriteLine($" {t / 3600 + 1}min at {Runner.Where(p)} hp {p.statLife} blocks {Pack.FillerCount(p)} replans {bp.Runner.Replans} deaths {bp.Runner.Deaths} doing {bp.Doing} max {p.statLifeMax2} def {p.statDefense} max {p.statLifeMax2} {(Main.dayTime?"day":"night")}"); }
             }
+            if (gymSay != null) { Console.WriteLine($"{gymSay} {(Through(a[4], bp) ? 1 : 0)} {t} {bp.Runner.Deaths} real {sw.Elapsed.TotalSeconds:0}"); return; }
             foreach (var kv in Prof.T) Console.WriteLine($"PROF min at {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");
             if (Runner.Clock != null) foreach (var kv in Runner.Clock.OrderByDescending(q => q.Value.t).Take(26)) Console.WriteLine($"CLOCK {kv.Key} n {kv.Value.n} ticks {kv.Value.t} each {kv.Value.t / (double)Math.Max(1, kv.Value.n):0.0}");
             foreach (var kv in tally.OrderByDescending(q => q.Value).Take(24)) Console.WriteLine($"TALLY {kv.Value} {kv.Key}");
