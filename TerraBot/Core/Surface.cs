@@ -14,6 +14,16 @@ namespace TerraBot.Core
         int blind;
         bool active; int column, ticks, quiet, lowest, off; uint again;
         static readonly System.Collections.Generic.List<(Point At, uint When)> dives = new();
+        static readonly System.Collections.Generic.List<(Point At, uint When)> pools = new();
+        /// <summary>Out of breath here. One game went down and up again in the same pool eight times in a row: from the second time on, every time makes it a worse place to go through.</summary>
+        public static void Dived(Spot here)
+        {
+            if (Tune.Pool <= 0f) return;
+            pools.RemoveAll(d => Main.GameUpdateCount - d.When > 60 * 60 * 5 || d.When > Main.GameUpdateCount); int same = 0;
+            foreach (var d in pools) if (Math.Abs(d.At.X - here.X) < 16 && Math.Abs(d.At.Y - here.Y) < 25) { if (Main.GameUpdateCount - d.When < 400) return; same++; }   // the same dive, seen twice
+            pools.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); if (same == 0) return;
+            Deathbed.Add(here); if (same == 1) Deathbed.Add(here); BotLog.Write($"out of breath around {here} again, time {same + 1}: another way", true);
+        }
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
         static bool Shut(int x, int y) => Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1);
@@ -79,6 +89,7 @@ namespace TerraBot.Core
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;
                 BotLog.Write($"out of breath at {here}, going straight up, {cost} to go", true);
+                Dived(here);
                 // Down and up again in the same flooded hole: one game did that 42 times. From the fourth time on it counts as a place that kills, and the way goes around it.
                 if (Tune.Lean > 0f) { dives.RemoveAll(d => Main.GameUpdateCount - d.When > 60 * 60 * 5); dives.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); int same = 0; foreach (var d in dives) if (Math.Abs(d.At.X - here.X) < 14 && Math.Abs(d.At.Y - here.Y) < 25) same++; if (same >= 4) { Deathbed.Add(here); if (same == 4) { Deathbed.Add(here); BotLog.Write($"the fourth time out of breath around {here}: another way", true); } } }
             }

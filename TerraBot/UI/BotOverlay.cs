@@ -58,7 +58,7 @@ namespace TerraBot.UI
                 PathStep s = run.Steps[k];
                 Color c = s.Kind switch
                 {
-                    Move.Jump => Color.Yellow, Move.Fall or Move.Drop => Color.DeepSkyBlue, Move.DigDown => Color.OrangeRed,
+                    Move.Jump => Color.Yellow, Move.Hook => Color.White, Move.Fall or Move.Drop => Color.DeepSkyBlue, Move.DigDown => Color.OrangeRed,
                     Move.Pillar or Move.Bridge => Color.MediumPurple, _ => Color.LimeGreen
                 };
                 Vector2 at = new Vector2(s.To.X * 16 + 16, s.To.Y * 16 + 10) - Main.screenPosition;

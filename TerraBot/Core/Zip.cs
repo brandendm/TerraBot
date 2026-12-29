@@ -51,6 +51,8 @@ namespace TerraBot.Core
         /// <summary>From the throw until it lands nobody else steers.</summary>
         public bool Busy => state != At.Ready && Main.GameUpdateCount - seen <= 2;
         readonly Dictionary<Point, uint> bad = new(); Point tied;
+        /// <summary>A throw the route asked for (set), and whether the last one came to nothing.</summary>
+        bool set; public bool Flop; public static int Planned;
         public void Drop() { state = At.Ready; rest = 30; }
 
         void Learn(List<PathStep> steps)
@@ -71,11 +73,11 @@ namespace TerraBot.Core
         bool Work(Player p, List<PathStep> steps, int index, in MoveStats stats, ref Inputs io, out int land)
         {
             land = -1; Item hook = p.miscEquips[4]; bool rope = Tune.Hook > 0f && Score(hook) > 0f, rug = Tune.Glide > 0f && p.carpet && !Stash.Spring(p); if (!rope && !rug || index >= steps.Count) { state = At.Ready; return false; }
-            if (Main.GameUpdateCount - seen > 2) state = At.Ready; seen = Main.GameUpdateCount; Learn(steps); if (rest > 0) rest--;
+            if (Main.GameUpdateCount - seen > 2) state = At.Ready; seen = Main.GameUpdateCount; Learn(steps); if (rest > 0) rest--; if (state == At.Ready) set = false; if (set) index = Math.Max(0, from);
             Projectile q = state is At.Thrown or At.Pulled or At.Perch ? Mine(p) : null; float pull = Pull(hook.shoot);
             if (state == At.Thrown)
             {
-                if (q == null || q.ai[0] == 1f || ++ticks > 60) { state = At.Ready; rest = 20; Missed++; return false; }
+                if (q == null || q.ai[0] == 1f || ++ticks > 60) { state = At.Ready; rest = 20; Missed++; Flop = set; set = false; return false; }
                 if (q.ai[0] != 2f) { io = new Inputs { Dir = dir }; return true; }   // on its way: do just what the plan counted on
                 state = At.Pulled; ticks = still = 0;
             }
@@ -83,12 +85,13 @@ namespace TerraBot.Core
             {
                 if (q == null || q.ai[0] != 2f || p.grappling[0] < 0 && ticks > 3) { flying = 0; say = $"line gone, {q == null}"; state = At.Free; ticks = 0; return true; }
                 ticks++; Ghost g = Ghost.From(p, stats), g0 = g; Vector2 to = q.Center;
+                if (ticks == 1 && set) { Tile on = Main.tile[(int)(to.X / 16f), (int)(to.Y / 16f)]; Point a = table[from + 1].Anchor; caught = $"{to.X - a.X * 16 - 8:0.0},{to.Y - a.Y * 16 - 8:0.0} px off, tile {(on.HasTile ? on.TileType : -1)} slope {(int)on.Slope} half {on.IsHalfBlock}, from {p.position.X / 16f:0.00},{p.position.Y / 16f:0.00}"; }
                 float now = Release(g, to, pull, index, out int d0), later = float.MaxValue; int d1 = d0;
                 for (int k = 1; k <= 40; k++) { if (!Tow(ref g, to, pull)) break; if (k is not (1 or 2 or 4 or 8 or 14 or 22 or 32)) continue; float v = k + Release(g, to, pull, index, out int dk); if (v < later) { later = v; d1 = dk; } }
                 float high = Perch(p, g, index, out _, out _) + 30f; bool stay = high < Math.Min(now, later) && high < 9000f;
                 still = p.velocity.LengthSquared() < 1f ? still + 1 : 0;
                 if (stay && still > 1 && Perch(p, Ghost.From(p, stats), index, out cell, out _) < 9000f) { state = At.Perch; ticks = 0; Climbs++; io = new Inputs(); return true; }
-                bool go = stay ? still > 12 || ticks > 90 : now < 9000f && now <= later + 1f || still > 3 || ticks > 90 || now > 9000f && later > 9000f;
+                bool go = stay ? still > 12 || ticks > 90 : now < 9000f && now <= later + 1f || still > 3 || ticks > 90 || !set && now > 9000f && later > 9000f;
                 if (go && p.releaseJump) { Release(g0, to, pull, index, out _); flying = glide; hop = 0; say = $"let go after {ticks} at {p.position.X / 16f:0.0},{p.position.Y / 16f:0.0} v {p.velocity.X:0.0},{p.velocity.Y:0.0}, now {now:0} later {later:0} dir {d0} still {still}, line {(q.Center.X - p.Center.X) / 16f:0.0},{(q.Center.Y - p.Center.Y) / 16f:0.0}, aims for {wants}"; io = new Inputs { Jump = true, Dir = d0 }; dir = d0; Release(g, to, pull, index, out _); flying = glide; state = At.Free; ticks = 0; return true; }
                 io = new Inputs(); return true;
             }
@@ -96,18 +99,19 @@ namespace TerraBot.Core
             {
                 ticks++; io = new Inputs(); bool stands = Grid.Support(cell.X, cell.Y);
                 if ((stands || ticks > 75 || q == null) && p.releaseJump && p.itemAnimation == 0) { io.Jump = io.Down = true; dir = flying = 0; say = $"stood up at {Runner.Where(p)}, {stands}"; state = At.Free; ticks = 0; perched = stands; return true; }
-                int block = Pack.FillerSlot(p); if (!stands && block >= 0 && Pack.Hold(p, block)) { io.Aim = new Vector2(cell.X * 16 + 8, cell.Y * 16 + 8); io.Use = true; }
+                // After that, hands off: it lets go only with nothing in use, and one game hung there clicking for two minutes.
+                int block = Pack.FillerSlot(p); if (!stands && ticks <= 75 && block >= 0 && Pack.Hold(p, block)) { io.Aim = new Vector2(cell.X * 16 + 8, cell.Y * 16 + 8); io.Use = true; }
                 return true;
             }
             if (state == At.Free)
             {
                 if (hop > 0 && Environment.GetEnvironmentVariable("TB_FLY") != null) BotLog.Write($"FLY {ticks} {p.position.X:0.0},{p.position.Y:0.0} v {p.velocity.X:0.00},{p.velocity.Y:0.00} jump {p.jump} rel {p.releaseJump} can {p.canCarpet} time {p.carpetTime} ctl {p.controlJump} | {(ticks < plan.Count ? plan[ticks] : "")}");
-                ticks++; bool down = p.velocity.Y == 0f && ticks > 1, good = down && on.TryGetValue(Runner.Where(p), out int spot) && spot >= from;
+                ticks++; bool down = p.velocity.Y == 0f && ticks > 1, good = down && on.TryGetValue(Runner.Where(p), out int spot) && spot >= (set ? from + 1 : from);
                 if (good || down && ticks > 2 && Math.Abs(p.velocity.X) < 2f || ticks > 150 + flying || p.wet)
                 {
-                    state = At.Ready; rest = 6; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= from; land = there ? at >= index ? at : -1 : -2; Landed++; bool up = perched && !there; perched = false; int got = there ? at : -1;
+                    state = At.Ready; rest = 6; bool asked = set; int at = on.GetValueOrDefault(Runner.Where(p), -1); bool there = good || at >= 0 && at >= (set ? from + 1 : from); land = there ? at >= index ? at : -1 : -2; Landed++; bool up = perched && !there; perched = false; int got = there ? at : -1;
                     float took = Main.GameUpdateCount - thrownAt, won = there ? before - left[at + 1] - took : -took; Saved += won;
-                    if (!up) BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
+                    if (!up) BotLog.Write($"hook: {from}->{(there ? got.ToString() : "off the path")} of {count}, {took} ticks, saved {won:0}, hoped {hoped:0}; {Throws} thrown, {Missed} missed, {Saved / 60:0}s saved so far, {Ms / Calls:0.000} ms a tick, worst {Worst:0.0}, {Slow} of {Calls} over 2; {(set ? $"PLANNED for {table[from + 1].To} at {table[from + 1].Anchor}, {table[from + 1].Cost:0}; block {table[from + 1].Place}, perch {why}, caught {caught}; " : "")}{say}; down at {Runner.Where(p)} x {p.position.X / 16f:0.00} vy {p.velocity.Y}");
                     if (up) { rest = 2; float worth = Near(Runner.Where(p), from, out int nk); BotLog.Write($"hook: climbed to {Runner.Where(p)}, {took} ticks for {before - worth:0} of the way, {Climbs} climbs"); return false; }
                     if (!there || won < -20f) { rest = 60; if (bad.Count > 60) bad.Clear(); bad[tied] = Main.GameUpdateCount + 60 * 90; }
                     return false;
@@ -118,6 +122,16 @@ namespace TerraBot.Core
             if (p.grappling[0] >= 0) { io = new Inputs { Jump = p.releaseJump }; if (io.Jump) BotLog.Write("hook: still hanging, letting go"); rest = 60; return true; }
             // Hell is one lake of lava: a swing that ends a bit off costs a life there.
             if (p.position.Y / 16f > Main.UnderworldLayer - 30) return false;
+            if (steps[index].Kind == Move.Hook)
+            {
+                // The route itself goes this way: from about where it was worked out, on the run if need be, at the very tile it was worked out for.
+                PathStep s = steps[index]; if (!rope || p.velocity.Y != 0f || p.wet || p.itemAnimation > 0 || !p.releaseHook || Mine(p) != null || Math.Abs(p.position.X - Steer.ColumnX(s.From.X)) > 11f || Runner.Where(p).Y != s.From.Y) return false;
+                // Where it would catch from right here: the same tile, or one next to it.
+                Vector2 me = p.position + new Vector2(10f, 21f), way = new Vector2(s.Anchor.X * 16 + 8, s.Anchor.Y * 16 + 8) - me; way /= Math.Max(1f, way.Length()); bool stood = Math.Abs(p.position.X - Steer.ColumnX(s.From.X)) < 2f && Math.Abs(p.velocity.X) < 0.3f; if (stood) way = s.Ray;
+                if (!Hit(me, way, Range(hook.shoot) - 8f, out Vector2 real) || Math.Abs(real.X / 16f - s.Anchor.X - 0.5f) + Math.Abs(real.Y / 16f - s.Anchor.Y - 0.5f) > 1.5f) { Flop = stood; return false; }
+                hoped = 0f; before = left[index]; from = index - 1; set = true; thrownAt = Main.GameUpdateCount; Throws++; Planned++; perched = false;
+                io = new Inputs { Aim = me + way * 200f, Hook = true }; dir = 0; tied = s.Anchor; state = At.Thrown; ticks = 0; return true;
+            }
             if (rest > 0 || p.wet || p.itemAnimation > 0 && p.HeldItem.pick > 0 && p.velocity.Y != 0f || left[index] < 70f || p.grappling[0] >= 0 || Mine(p) != null) return false;
             if (rug && p.velocity.Y == 0f && p.canCarpet && p.releaseJump && Leap(p, steps, index, stats, ref io)) return true;
             if (!rope) return false;
@@ -184,11 +198,11 @@ namespace TerraBot.Core
         static bool Hit(Vector2 from, Vector2 ray, float range, out Vector2 at)
         {
             at = default;
-            for (float d = 12f; d < range; d += 6f)
+            for (float d = Tune.Route > 0f ? 0f : 12f; d < range; d += 6f)
             {
                 Vector2 c = from + ray * d; int x0 = (int)((c.X - 5f) / 16f), x1 = (int)((c.X + 5f) / 16f), y0 = (int)((c.Y - 5f) / 16f), y1 = (int)((c.Y + 5f) / 16f);
                 for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++)
-                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasUnactuatedTile && Main.tileSolid[Main.tile[x, y].TileType]) { at = new Vector2(x * 16 + 8, y * 16 + 8); return true; }
+                    if (Grid.InBounds(x, y) && Main.tile[x, y].HasUnactuatedTile && (Main.tileSolid[Main.tile[x, y].TileType] || Tune.Route > 0f && Main.tile[x, y].TileType == TileID.MinecartTrack)) { at = new Vector2(x * 16 + 8, y * 16 + 8); return true; }
             }
             return false;
         }
@@ -212,17 +226,19 @@ namespace TerraBot.Core
         /// <summary>
         /// Hanging there, one block goes under its feet, against the wall it hangs on, and it stands: a whole pillar for the price of one block.
         /// </summary>
+        string why = "", caught = "";
         float Perch(Player p, Ghost g, int index, out Point at, out int node)
         {
-            at = default; node = -1; if (Tune.Climb <= 0f || Pack.FillerCount(p) < 3) return 9999f;
+            at = default; node = -1; if (Tune.Climb <= 0f || Pack.FillerCount(p) < 3) { why = "no blocks"; return 9999f; }
             int l = (int)((g.Pos.X + 1f) / 16f), r = (int)((g.Pos.X + Ghost.W - 1f) / 16f), y = (int)Math.Ceiling((g.Bottom - 0.5f) / 16f);
-            int col = (int)Math.Round((g.Pos.X - 6f) / 16f); if (!Grid.InBounds(l, y) || Grid.Wet(l, y - 2) || Grid.BadLiquid(l, y) || Grid.BadLiquid(r, y)) return 9999f;
+            int col = (int)Math.Round((g.Pos.X - 6f) / 16f); if (!Grid.InBounds(l, y) || Grid.Wet(l, y - 2) || Grid.BadLiquid(l, y) || Grid.BadLiquid(r, y)) { why = $"wet {l},{y}"; return 9999f; }
             for (int x = l; x <= r; x++)
             {
-                if (Grid.Support(x, y)) return 9999f;   // stands already, that is not a climb
-                if (at == default && !Main.tile[x, y].HasTile && (Grid.Solid(x - 1, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y + 1))) at = new Point(x, y);
+                if (Grid.Support(x, y)) { why = $"stands {x},{y}"; return 9999f; }   // stands already, that is not a climb
+                if (at == default && !Main.tile[x, y].HasTile && (Grid.Solid(x - 1, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y + 1) || Tune.Route > 0f && (Main.tile[x, y].WallType > 0 || Main.tile[x - 1, y].WallType > 0 || Main.tile[x + 1, y].WallType > 0 || Main.tile[x, y + 1].WallType > 0))) at = new Point(x, y);
             }
-            if (at == default) return 9999f;
+            if (at == default) { why = $"no cell {l}-{r},{y} {Main.tile[l, y].HasTile} {Main.tile[r, y].HasTile}"; return 9999f; }
+            why = $"cell {at.X},{at.Y} col {col}"; if (set && from + 1 < count && Math.Abs(table[from + 1].To.X - col) <= 1 && Math.Abs(table[from + 1].To.Y - y + 1) <= 1) { node = from + 1; return left[from + 2]; }
             return Near(new Spot(col, y - 1), index, out node);
         }
 

@@ -49,6 +49,7 @@ namespace TerraBot.Core
         /// <summary>Open sky, dry ground, nobody's house, near that column.</summary>
         static int Place(int near)
         {
+            int pick = -1; float least = float.MaxValue;
             for (int k = 0; k < 90; k++) foreach (int x in new[] { near + k, near - k })
             {
                 int y = Grid.SurfaceY(x); bool ok = Grid.InBounds(x, y);
@@ -58,9 +59,11 @@ namespace TerraBot.Core
                     for (int h = 1; h <= 15 && ok; h++) ok = !Main.tile[x + i, y - 4 - h].HasTile;
                     for (int h = -4; h <= 25 && ok; h++) ok = Main.tile[x + i, y + h].LiquidAmount == 0;
                 }
-                if (ok) return x;
+                if (!ok) continue; if (Tune.Low <= 0f) return x;
+                // Up a mountain is work twice: the climb, and then all of it to blast through again.
+                float cost = k * 5.4f + ((int)Main.worldSurface - y) * Tune.Low; if (cost < least) { least = cost; pick = x; }
             }
-            return -1;
+            return pick;
         }
         static bool Rope(int x, int y) => Main.tile[x, y].HasTile && Main.tileRope[Main.tile[x, y].TileType];
 

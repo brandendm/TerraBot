@@ -189,6 +189,8 @@ namespace TerraBot.Core
         bool Swing(Player p, ref Inputs io)
         {
             if (zip.Tick(p, Steps, Index, Stats, ref io, out int land)) { Doing = "swinging on the hook"; idleTicks = stepTicks = offTicks = 0; return true; }
+            if (zip.Flop) { zip.Flop = false; if (Current is { Kind: Move.Hook } s) { penalties[(s.From, s.To)] = penalties.GetValueOrDefault((s.From, s.To)) + 600f; Fail(p, "the hook found no hold"); } return false; }
+            if (land == -2 && Current is { Kind: Move.Hook } off) { penalties[(off.From, off.To)] = penalties.GetValueOrDefault((off.From, off.To)) + 600f; Forget(); return true; }
             if (land >= 0) { Index = land + 1; stepTicks = idleTicks = offTicks = fails = runUp = 0; jumping = landed = false; return true; }
             if (land == -2) { Rejoin(); return true; }
             return false;
@@ -208,7 +210,7 @@ namespace TerraBot.Core
                 if (Goal is not RestockGoal) mainGoal = Goal;
                 Goal = new AirGoal();
                 emptyPlans = 0; Forget();
-                BotLog.Write("low on air, heading up", true);
+                BotLog.Write("low on air, heading up", true); Surface.Dived(here);
             }
             else if (Goal is AirGoal && Grounded(p) && !noAir && p.breath > p.breathMax * 0.8f)
             {
@@ -319,7 +321,7 @@ namespace TerraBot.Core
                 Start = from, Goal = Goal, Stats = Stats, SafeFall = Stash.SafeFall(p),
                 Pick = pick < 0 ? 0 : p.inventory[pick].pick,
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
-                Blocks = Pack.FillerCount(p),
+                Blocks = Pack.FillerCount(p), Reach = Tune.Route > 0f && Tune.Hook > 0f ? Math.Max(0f, Zip.Reach(p.miscEquips[4]) - 16f) : 0f, Shot = Math.Max(6f, p.miscEquips[4].shootSpeed), Pull = Zip.Speed(p.miscEquips[4]),
                 Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? Tune.Dive > 0f ? (append ? 560 : Math.Max(0, 1400 - AirLeft(p))) : (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
                 StayDry = Goal is not AirGoal && emptyPlans < 3 && !Grid.HeadUnder(from.X, from.Y),
@@ -420,7 +422,7 @@ namespace TerraBot.Core
             {
                 PathStep s = Steps[k];
                 PathStep next = k + 1 < Steps.Count ? Steps[k + 1] : null;
-                bool exact = next != null && next.Kind is Move.DigDown or Move.Drop or Move.Pillar;
+                bool exact = next != null && next.Kind is Move.DigDown or Move.Drop or Move.Pillar or Move.Hook;
                 if (!At(p, here, s, exact ? 6f : 7.9f)) continue;
                 if (Clock != null) { string key = s.Kind + (s.Digs.Length > 0 ? " dig" + Math.Min(4, s.Digs.Length) : "") + (s.Place.HasValue ? " place" : ""); var v = Clock.GetValueOrDefault(key); Clock[key] = (v.n + 1, v.t + stepTicks); }
                 Index = k + 1; stepTicks = 0; idleTicks = 0; jumping = false; landed = false; fails = 0; runUp = 0;
@@ -489,6 +491,10 @@ namespace TerraBot.Core
                     else if (!ground && p.velocity.Y < 0f && ++jumpTicks < Tune.Hop) io.Jump = true;   // two blocks up is enough to put one under the feet
                     break;
 
+                case Move.Hook:   // the throw itself is up to Zip
+                    io.Dir = Steer.To(x, vx, fromX, slow);
+                    break;
+
                 case Move.Jump:
                     DoJump(p, s, ref io, ground);
                     break;
@@ -497,7 +503,7 @@ namespace TerraBot.Core
             // Standing on the water itself: down is the only way in.
             if (ground && (p.waterWalk || p.waterWalk2) && s.Kind is Move.Fall or Move.Drop or Move.DigDown && ground && s.To.Y > here.Y && !Grid.Support(here.X, here.Y + 1) && !Grid.Support(here.X + 1, here.Y + 1) && (Grid.Wet(here.X, here.Y + 1) || Grid.Wet(here.X + 1, here.Y + 1)) && !Grid.BadLiquid(here.X, here.Y + 1) && !Grid.BadLiquid(here.X + 1, here.Y + 1)) io.Down = true;
 
-            if (s.Kind != Move.Jump || !jumping) Work(p, s, ref io);
+            if (s.Kind != Move.Hook && (s.Kind != Move.Jump || !jumping)) Work(p, s, ref io);
         }
 
         /// <summary>The world is not what it was when this step was planned: no use jumping at it. Null when all is well.</summary>
@@ -505,7 +511,7 @@ namespace TerraBot.Core
         {
             if (s.Place is Point c)
             {
-                if (s.Kind is not Move.Pillar and not Move.Bridge || Grid.Support(c.X, c.Y) || Holds(c.X, c.Y)) return null;
+                if (s.Kind == Move.Hook || s.Kind is not Move.Pillar and not Move.Bridge || Grid.Support(c.X, c.Y) || Holds(c.X, c.Y)) return null;
                 // Nothing to stick the block to. Under the other foot there may be.
                 int o = c.X == s.From.X ? s.From.X + 1 : s.From.X;
                 if (s.Kind == Move.Pillar && !Grid.Solid(o, c.Y) && Holds(o, c.Y)) { s.Place = new Point(o, c.Y); return null; }
@@ -526,7 +532,7 @@ namespace TerraBot.Core
             if (Index + 1 >= Steps.Count) return false;
             PathStep n = Steps[Index + 1];
             int d = Math.Sign(s.To.X - s.From.X);
-            if (Math.Sign(n.To.X - n.From.X) != d) return false;
+            if (n.Kind == Move.Hook || Math.Sign(n.To.X - n.From.X) != d) return false;
             if (n.Kind == Move.Bridge) return Grid.Support(n.Place.Value.X, n.Place.Value.Y);
             return !FirstDig(n, out _);
         }
@@ -734,7 +740,7 @@ namespace TerraBot.Core
             {
                 PathStep w = Steps[k];
                 // Don't undermine the ground before getting there.
-                if (k > Index && w.Kind is Move.DigDown or Move.Pillar && k != Index) break;
+                if (k > Index && w.Kind is Move.DigDown or Move.Pillar or Move.Hook && k != Index) break;
                 if (FirstDig(w, out Point dig))
                 {
                     if (k > Index && HoldsUp(dig, k)) return;

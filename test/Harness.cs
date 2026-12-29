@@ -84,7 +84,7 @@ namespace TerraBot
         static void Gym(string[] a)
         {
             BotLog.Quiet = true; string name = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')), dir = Home + "/b/" + name, wp = Main.ActiveWorldFileData.Path; System.IO.Directory.CreateDirectory(dir);
-            string snap = Main.ActiveWorldFileData.SeedText + "-" + a[1]; var arms = new List<string> { "" }; if (a.Length > 4) arms.AddRange(a[4].Split('/')); int reps = int.Parse(a[3]);
+            string snap = Main.ActiveWorldFileData.SeedText + "-" + (a[1] == "course" ? "down" : a[1]); var arms = new List<string> { "" }; if (a.Length > 4) arms.AddRange(a[4].Split('/')); int reps = int.Parse(a[3]);
             var was = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral && !f.IsInitOnly).ToDictionary(f => f, f => f.GetValue(null));
             for (int r = 0; r < reps; r++) for (int k = 0; k < arms.Count; k++)
             {
@@ -101,8 +101,21 @@ namespace TerraBot
             gymSay = null;
         }
         static string gymSay;
+        /// <summary>Practice for getting around: a hook, blocks, no monsters, and eight places in the caves to reach one after the other, the same for everyone.</summary>
+        static Goal[] Course(Player p)
+        {
+            if (!Zip.IsHook(p.miscEquips[4])) p.miscEquips[4] = new Item(ItemID.AmethystHook); p.inventory[49] = new Item(ItemID.StoneBlock, 400); p.statLife = p.statLifeMax;
+            var dice = new Random(Main.ActiveWorldFileData.Seed); var goals = new List<Goal>(); Spot at = Runner.Where(p);
+            for (int k = 0; k < 200000 && goals.Count < 8; k++)
+            {
+                int x = at.X + dice.Next(-110, 111), y = Math.Clamp(at.Y + dice.Next(-70, 71), (int)Main.worldSurface + 5, Main.UnderworldLayer - 80); if (x < 300 || x > Main.maxTilesX - 300 || Math.Abs(x - at.X) + Math.Abs(y - at.Y) < 45) continue;
+                bool ok = Grid.Solid(x, y + 1) && Grid.Solid(x + 1, y + 1) && !Grid.Hurts(x, y + 1) && !Grid.Hurts(x + 1, y + 1); for (int h = -1; h < 5 && ok; h++) for (int i = -2; i < 4; i++) ok &= Main.tile[x + i, y - Math.Max(0, h)].LiquidAmount == 0 && (i < 0 || i > 1 || !Grid.Blocks(x + i, y - Math.Max(0, h)));
+                if (ok) { goals.Add(new SpotGoal(x, y)); at = new Spot(x, y); }
+            }
+            return goals.ToArray();
+        }
         /// <summary>Has this piece of the game been played? caves, down or hunt.</summary>
-        static bool Through(string stage, BotPlayer bp) => stage == "caves" ? bp.Job is HellRun : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
+        static bool Through(string stage, BotPlayer bp) => stage == "course" ? bp.Mode != BotMode.Running : stage == "caves" ? bp.Job is HellRun : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
 
         static void Settings()
         {
@@ -227,7 +240,7 @@ namespace TerraBot
             System.IO.File.Copy($"{Home}/checkpoints/{a[5]}/w.wld", Main.ActiveWorldFileData.Path, true);
             foreach (string foe in a[3].Split(','))
             {
-                var q = foe.Split(':'); bool hell = q[0].StartsWith("h_"), weak = q[0].StartsWith("w_"), night = q[0].StartsWith("n_") || weak, drown = q[0] == "drown"; int type = drown ? 0 : NPCID.Search.GetId(hell || night ? q[0][2..] : q[0]), count = int.Parse(q[1]);
+                var q = foe.Split(':'); bool hell = q[0].StartsWith("h_"), weak = q[0].StartsWith("w_"), night = q[0].StartsWith("n_") || weak, drown = q[0] == "drown", shaft = q[0].StartsWith("p_"); int type = drown ? 0 : NPCID.Search.GetId(hell || night || shaft ? q[0][2..] : q[0]), count = int.Parse(q[1]);
                 int dead = 0, lost = 0, kills = 0, secs = 0, n0 = 0, n = int.Parse(a[2]); var st = new int[8]; int ar0 = 0; double real = 0; var clock = Stopwatch.StartNew();
                 for (int k = 0; k < n; k++)
                 {
@@ -257,16 +270,22 @@ namespace TerraBot
                         if (open < 38) continue;
                         cx = x; cy = y; break;
                     }
+                    if (shaft)
+                    {
+                        // At the bottom of a narrow shaft with its feet in water, the potion just gone, and something coming down after it.
+                        for (int x = cx - 8; x <= cx + 9; x++) for (int y = cy - 14; y <= cy + 14; y++) { var c = Main.tile[x, y]; c.ClearEverything(); if (x < cx - 1 || x > cx + 1 || y > cy || y < cy - 9) { c.HasTile = true; c.TileType = TileID.Stone; } else if (y >= cy - 1) c.LiquidAmount = 255; }
+                    }
                     p.position = new Vector2(cx * 16 + 6, (cy + 1) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLife = p.statLifeMax; p.immuneTime = 0;
                     if (drown) { p.breath = p.breathMax * 4 / 10; Trips.Strong(); } else if (night) { if (weak) { p.statLifeMax = 100; p.ConsumedLifeCrystals = 0; for (int i = 0; i < 50; i++) if (p.inventory[i].damage > 0 || p.inventory[i].healLife > 0) p.inventory[i].TurnToAir(); for (int i = 0; i < 10; i++) p.armor[i].TurnToAir(); p.inventory[0].SetDefaults(ItemID.CopperPickaxe); p.inventory[1].SetDefaults(ItemID.WoodenBow); p.inventory[2].SetDefaults(ItemID.CopperAxe); p.inventory[3].SetDefaults(ItemID.WoodenArrow); p.inventory[3].stack = 200; } p.statLife = p.statLifeMax * 65 / 100; Trips.Strong(); } else Trips.Hell();
                     for (int i = 0; i < 5; i++) Tick();
                     int made = 0; var mine = new List<int>();
                     for (int tries = 0; !drown && tries < 4000 && made < count; tries++)
                     {
-                        int x = cx + rnd.Next(-26, 27), y = cy - rnd.Next(-2, 14);
-                        if (Math.Abs(x - cx) < 12 || !Grid.InBounds(x, y) || Grid.Solid(x, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y - 1) || Grid.Solid(x + 1, y - 1) || Main.tile[x, y].LiquidAmount > 0 || !Collision.CanHitLine(p.position, 20, 42, new Vector2(x * 16, y * 16), 16, 16)) continue;
+                        int x = shaft ? cx - rnd.Next(0, 2) : cx + rnd.Next(-26, 27), y = shaft ? cy - 7 : cy - rnd.Next(-2, 14);
+                        if (!shaft && Math.Abs(x - cx) < 12 || !Grid.InBounds(x, y) || Grid.Solid(x, y) || Grid.Solid(x + 1, y) || Grid.Solid(x, y - 1) || Grid.Solid(x + 1, y - 1) || Main.tile[x, y].LiquidAmount > 0 || !Collision.CanHitLine(p.position, 20, 42, new Vector2(x * 16, y * 16), 16, 16)) continue;
                         int id = NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(), x * 16 + 8, y * 16 + 8, type); if (id < 200) { made++; mine.Add(id); }
                     }
+                    if (shaft) { p.statLife = Math.Min(98, p.statLifeMax2); p.AddBuff(BuffID.PotionSickness, 3000); }
                     if (made == 0 && !drown) { n0++; continue; }
                     int t = 0, hp = p.statLife, d0 = bp.Runner.Deaths, limit = 60 * int.Parse(a[4]); double c0 = clock.Elapsed.TotalSeconds;
                     for (; t < limit && bp.Runner.Deaths == d0; t++) { Tick(); { st[0]++; if (bp.Doing.StartsWith("dodging")) st[1]++; var near = mine.Where(i => Main.npc[i].active).Select(i => Main.npc[i]).OrderBy(e => Vector2.Distance(e.Center, p.Center)).FirstOrDefault(); if (near != null) { float nd = Vector2.Distance(near.Center, p.Center); bool see = Collision.CanHitLine(p.position, 20, 42, near.position, near.width, near.height); if (nd < 500 && see) { st[2]++; if (p.itemAnimation > 0 && p.HeldItem.useAmmo > 0) st[3]++; else if (p.itemAnimation > 0 && p.HeldItem.pick > 0) st[4]++; else if (p.itemAnimation > 0 && p.HeldItem.createTile >= 0) st[5]++; else if (p.itemAnimation > 0) st[6]++; else st[7]++; } } } if (p.statLife < hp) lost += hp - p.statLife; hp = p.statLife; if (drown ? p.breath >= p.breathMax * 95 / 100 : !mine.Any(i => Main.npc[i].active)) break; }
@@ -710,8 +729,8 @@ namespace TerraBot
             if (a[0] == "lootshore") { bp.Start(new ColumnGoal(Grid.Shore(1))); bp.Job = new Caver(); }
             if (a.Length > 4 && a[3] == "gym")
             {
-                if (a[4] == "caves") Trips.Everything(); else if (a[4] == "down") { Trips.Hell(); ((HellRun)bp.Job).Scout = scouting; }
-                bp.FullRun = true;
+                if (a[4] == "course") { Mobs = false; bp.Start(Course(p)); bp.Gear = null; } else if (a[4] == "caves") Trips.Everything(); else if (a[4] == "down") { Trips.Hell(); ((HellRun)bp.Job).Scout = scouting; }
+                bp.FullRun = a[4] != "course";
             }
             Runner.ThinkTicks = 1f / 2600f;
             bool gaveEye = false, gifted = false; int stillX = 0, stillY = 0, stillT = 0, dump = 0; var sw = Stopwatch.StartNew();

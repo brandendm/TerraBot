@@ -355,6 +355,12 @@ namespace TerraBot.Core
             }
             if (done != null) return Hunt(p, here, stats);
 
+            if (Tune.Errand > 0f && Scout && done == null && Building == null && !p.dead && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60 && p.velocity.Y == 0f && Dynamite(p) < Sticks && NPC.AnyNPCs(NPCID.Demolitionist) && Market.Purse(p) >= Sticks * 2000L)
+            {
+                Finished = true; BotLog.Write("woke up at home, and the Demolitionist is here by now: dynamite first, that saves a trip", true);
+                var bot = p.GetModPlayer<BotPlayer>(); bot.Later.Enqueue(new Market(15)); bot.Later.Enqueue(new HellRun { column = column });
+                return default;
+            }
             if (Tune.Rearm > 0f && (shaft == null || shaft.Finished) && Rearm(p, here, out Inputs shopping)) { if (!p.dead) return shopping; }
             if (shaft == null && !InHell(p) && here.Y < Main.worldSurface && Building == null && Shaft.Ready(p)) { shaft = new Shaft(); legs.Forget(); }
             if (shaft is { Finished: true } && relays < 6 && ticks % 20 == 0 && !InHell(p) && Building == null && Shaft.Again(p, here) is Shaft next) { shaft = next; relays++; legs.Forget(); }

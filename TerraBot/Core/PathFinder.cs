@@ -6,7 +6,7 @@ using Terraria.ID;
 
 namespace TerraBot.Core
 {
-    public enum Move { Start, Walk, Ascend, Fall, Drop, Bridge, DigDown, Pillar, Jump }
+    public enum Move { Start, Walk, Ascend, Fall, Drop, Bridge, DigDown, Pillar, Jump, Hook }
 
     /// <summary>A place to stand: X is the left of the two columns the body fills, Y the row its feet are in.</summary>
     public readonly struct Spot : IEquatable<Spot>
@@ -31,6 +31,8 @@ namespace TerraBot.Core
         /// <summary>Head under water there, counting the water that follows it into the tunnel.</summary>
         public bool Deep;
         public int JumpHold;
+        /// <summary>The tile the hook goes for.</summary>
+        public Point Anchor; public Vector2 Ray;
     }
 
     public abstract class Goal
@@ -134,6 +136,8 @@ namespace TerraBot.Core
     public class PathRequest
     {
         public Spot Start;
+        /// <summary>The hook: how far it reaches, how fast it flies and pulls, in pixels. 0 reach: none.</summary>
+        public float Reach, Shot = 11f, Pull = 11f;
         /// <summary>Tiles already run in a straight line, signed by direction.</summary>
         public int StartRun;
         public Goal Goal;
@@ -347,6 +351,7 @@ namespace TerraBot.Core
             }
             Down(n);
             Pillar(n);
+            if (rq.Reach > 0f && ((n.Spot.X * 7 + n.Spot.Y * 3) % 3 == 0 || n.Parent == null || n.Step.Kind == Move.Hook)) Hooks(n);
         }
 
         /// <summary>Walk, step off an edge, or bridge. Returns the cheapest cost found.</summary>
@@ -432,6 +437,53 @@ namespace TerraBot.Core
             if (!Safe(x, y - 1)) return;
             Add(n, new Spot(x, y - 1), Move.Pillar, cost + 34f, new Point(col, y));
         }
+
+        // ---- the hook ----
+
+        static readonly (float X, float Y)[] rays = Rays();
+        static (float, float)[] Rays() { var r = new (float, float)[23]; for (int k = 0; k < r.Length; k++) { double a = -Math.PI + 0.05 + k * (Math.PI - 0.1) / (r.Length - 1); r[k] = ((float)Math.Cos(a), (float)Math.Sin(a)); } return r; }
+        bool Wide(float cx, float cy) { int l = (int)((cx - 10f) / 16f), r = (int)((cx + 9.9f) / 16f), b = (int)((cy + 20.9f) / 16f); for (int y = (int)((cy - 21f) / 16f); y <= b; y++) for (int x = l; x <= r; x++) if (map.Blocks(x, y)) return false; return true; }
+        static bool Holds(int x, int y) { Tile t = Main.tile[x, y]; return t.WallType > 0 || t.HasTile && Main.tileSolid[t.TileType]; }
+
+        /// <summary>To a wall or a ceiling on the line, and there it stands on what is underfoot, or on one block it puts there.</summary>
+        void Hooks(Node n)
+        {
+            if (n.Blocks < 4 || n.Spot.Y > Main.UnderworldLayer - 36 || InWater(n.Spot) || HeadUnder(n.Spot)) return;
+            float cx = n.Spot.X * 16f + 16f, cy = (n.Spot.Y + 1) * 16f - 21f;
+            foreach (var (rx, ry) in rays)
+            {
+                Point at = default; float far = 0f;
+                for (float d = 0f; d < rq.Reach && at == default; d += 7f)
+                {
+                    float hx = cx + rx * d, hy = cy + ry * d; int x0 = (int)((hx - 5f) / 16f), x1 = (int)((hx + 5f) / 16f), y0 = (int)((hy - 5f) / 16f), y1 = (int)((hy + 5f) / 16f);
+                    for (int x = x0; x <= x1 && at == default; x++) for (int y = y0; y <= y1; y++) if (map.Support(x, y) || Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.MinecartTrack) { at = new Point(x, y); far = d; break; }
+                }
+                if (at == default || far < 80f || !map.Inside(at.X, at.Y)) continue;
+                // The body on the line, a bit at a time, along what is in the way like the real one.
+                float bx = cx, by = cy, tx = at.X * 16f + 8f, ty = at.Y * 16f + (Main.tile[at.X, at.Y].IsHalfBlock ? 12f : 8f), way = 0f; bool good = true;
+                for (int k = 0; k < 90 && good; k++)
+                {
+                    float dx = tx - bx, dy = ty - by, l = MathF.Sqrt(dx * dx + dy * dy); if (l < 1f) break; float s = Math.Min(8f, l) / l, ox = bx, oy = by; dx *= s; dy *= s;
+                    if (Wide(bx + dx, by)) bx += dx; else if (dx > 0f) bx = Math.Max(bx, MathF.Floor((bx + dx + 10f) / 16f) * 16f - 10f); else bx = Math.Min(bx, MathF.Floor((bx + dx - 10f) / 16f) * 16f + 26f);
+                    if (Wide(bx, by + dy)) by += dy; else if (dy > 0f) by = Math.Max(by, MathF.Floor((by + dy + 21f) / 16f) * 16f - 21f); else by = Math.Min(by, MathF.Floor((by + dy - 21f) / 16f) * 16f + 37f);
+                    float moved = Math.Abs(bx - ox) + Math.Abs(by - oy); if (moved < 0.5f) break; way += 8f;
+                    int c = (int)(bx / 16f), w = (int)(by / 16f); good = map.Inside(c, w - 4) && !map.Bad(c, w) && !map.Bad(c, w + 1) && !map.Wet(c, w) && !map.Hurts(c, w) && !map.Hurts(c, w + 1) && !map.Hurts(c, w - 1);
+                }
+                if (!good || way < 64f) continue;
+                float px = bx - 10f, bottom = by + 21f; int left = (int)((px + 1f) / 16f), right = (int)((px + 19f) / 16f), foot = (int)Math.Ceiling((bottom - 0.5f) / 16f), col = (int)Math.Round((px - 6f) / 16f);
+                var to = new Spot(col, foot - 1); if (to.Equals(n.Spot) || Math.Abs(to.X - n.Spot.X) + Math.Abs(to.Y - n.Spot.Y) < 5 || !BodyOpen(col, foot - 1) || !Safe(col, foot - 1)) continue;
+                bool stands = map.Support(left, foot) || map.Support(right, foot); Point? block = null;
+                if (stands) { if (map.Hurts(left, foot) || map.Hurts(right, foot)) continue; }
+                else
+                {
+                    for (int x = left; x <= right && block == null; x++) if (!Main.tile[x, foot].HasTile && (Holds(x - 1, foot) || Holds(x + 1, foot) || Holds(x, foot + 1) || Main.tile[x, foot].WallType > 0)) block = new Point(x, foot);
+                    if (block == null || Village.SomeoneAt(block.Value.X, foot)) continue;
+                }
+                digs.Clear(); hold = at; along = new Vector2(rx, ry);
+                Add(n, to, Move.Hook, far / rq.Shot + way / rq.Pull + (stands ? 8f : 28f), block);
+            }
+        }
+        Point hold; Vector2 along;
 
         void Jumps(Node n, int d)
         {
@@ -629,7 +681,7 @@ namespace TerraBot.Core
             n.Run = kind == Move.Walk && digs.Count == 0 ? (Math.Sign(from.Run) == dir ? from.Run + dir : dir) : 0;
             n.Step = new PathStep
             {
-                Kind = kind, From = from.Spot, To = to, Cost = cost, Time = Tune.Dive > 0f ? real : cost, Deep = deep, Place = place, JumpHold = hold,
+                Kind = kind, From = from.Spot, To = to, Cost = cost, Time = Tune.Dive > 0f ? real : cost, Deep = deep, Place = place, JumpHold = hold, Anchor = kind == Move.Hook ? this.hold : default, Ray = along,
                 Digs = kind == Move.Jump || digs.Count == 0 ? Array.Empty<Point>() : digs.ToArray()
             };
             open.Enqueue(n, g + n.H * greed);

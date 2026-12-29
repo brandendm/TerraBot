@@ -124,7 +124,7 @@ namespace TerraBot.Core
                 if (smith.Finished) { nextSmith = ticks + (smith.Worked ? 600 : 7200); smith = null; legs.Forget(); }
                 return io;
             }
-            if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p)) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
+            if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p) && (Tune.Lode <= 0f || !MoreHere(p, here))) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
 
             if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p) && !Poor(p)) || ticks > MaxTicks)
             {
@@ -375,6 +375,18 @@ namespace TerraBot.Core
             return null;
         }
 
+        /// <summary>Ore it wants and can get at, a few steps away: that first, then everything is made in one go.</summary>
+        bool MoreHere(Player p, Spot here)
+        {
+            if (!OreWanted(p, out _)) return false;
+            for (int x = here.X - 14; x <= here.X + 15; x++) for (int y = here.Y - 12; y <= here.Y + 10; y++)
+            {
+                if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || !Ore.IsTile(Main.tile[x, y].TileType) || Strong && OreWorth(p, Main.tile[x, y].TileType) <= 0f) continue; var at = new Point(x, y);
+                if (done.Contains(at) || later.TryGetValue(at, out int wait) && ticks < wait || Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y) || Grid.BadLiquid(x, y - 1)) continue;
+                return true;
+            }
+            return false;
+        }
         static bool Vein(int tile) => Ore.IsTile(tile) || Zip.Gem(tile) > 0;
         void Got()
         {
