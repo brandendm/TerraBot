@@ -209,3 +209,6 @@ Deaths per 100 full games, on worlds the change had not been tuned on:
 - 17% of deaths came with fewer than 15 arrows, in under a tenth of the games. It woke up at night with none and walked back down.
 - Shelter in hell: worse in the drill (19 against 2 deaths of 180). Stays off.
 - Boulder drill: 9 deaths of 450 before, 0 after; most were from walling in while one was rolling.
+- **0.24.4** (run 52475122088, 120 worlds each): pressure plates are mined from a distance, boulders are played out by the game's rules, no Wall fight starts while the potion is on cooldown. Boulders, explosives and javelins together 16 to 2 deaths per 100 games, all deaths 149 to 126, time unchanged (+0.1 +-2.8).
+- Swinging a blade to get out of cobweb: worse in the nest drill (75 against 58 deaths of 180). Off (`Unweb`).
+- Not shopping or quarrying in spider nests (`Spiders`): being tested, off until then.

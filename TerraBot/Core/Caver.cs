@@ -237,6 +237,8 @@ namespace TerraBot.Core
             return t >= 0 && (TileID.Sets.Conversion.Sandstone[t] || TileID.Sets.Conversion.HardenedSand[t]);
         }
 
+        /// <summary>The web-hung wall of a spider nest.</summary>
+        public static bool Nested(int x, int y) => Main.tile[x, y].WallType == WallID.SpiderUnsafe || Main.tile[x + 1, y - 1].WallType == WallID.SpiderUnsafe;
         /// <summary>How much of what is on screen to that side is desert, 0 to 1.</summary>
         static float Sand(Spot here, int side)
         {
@@ -290,6 +292,8 @@ namespace TerraBot.Core
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;
                     if (dunes && Dune(x, y)) worth = t.TileType == TileID.Heart ? worth * 0.5f : TileID.Sets.BasicChest[t.TileType] ? worth * 0.35f : 0f;
+                    // Inside a spider nest: only what is worth being chewed on for. A chest there can hold the one hook to be found.
+                    if (Tune.Spiders > 0f && Nested(x, y)) worth = TileID.Sets.BasicChest[t.TileType] ? worth * (p.miscEquips[4].IsAir ? 0.6f : 0.3f) : t.TileType == TileID.Heart ? worth * 0.4f : 0f;
                     if (dist > worth || done.Contains(new Point(x, y)) || later.TryGetValue(new Point(x, y), out int wait) && ticks < wait) continue;
                     if (Ore.IsTile(t.TileType) && (Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y))) continue;   // no ore is worth drowning for
                     if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3)) continue;   // lava, or deep under water

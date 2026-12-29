@@ -525,6 +525,22 @@ namespace TerraBot.Core
             return has;
         }
 
+        int webSide; uint webAt;
+        /// <summary>
+        /// Hanging in cobweb with something after it: a bow does nothing about the web. A blade or a tool swung around cuts everything it sweeps through, and hits what is there.
+        /// </summary>
+        Inputs Unweb(Inputs io)
+        {
+            Player p = Player; if (Tune.Unweb <= 0f || p.dead || Line.Busy || p.lavaWet || Fighter.Nearest is not NPC foe || Fighter.NearestDistance > 500f || !Fighter.InWeb(p)) return io;
+            int slot = -1; float best = 0f;
+            for (int i = 0; i < 50; i++) { Item it = p.inventory[i]; if (it.IsAir || it.noMelee || it.damage <= 0 || it.useStyle != Terraria.ID.ItemUseStyleID.Swing || it.useAmmo > 0) continue; float v = (it.damage + 6f) * (it.width + 20f) / Math.Max(8, it.useAnimation); if (v > best) { best = v; slot = i; } }
+            if (slot < 0) return io;
+            float off = foe.Center.X - p.Center.X; int away = off > 0f ? -1 : 1;
+            if (Main.GameUpdateCount - webAt > 40) { webSide = io.Dir != 0 ? io.Dir : away; } webAt = Main.GameUpdateCount;
+            io.Dir = Fighter.NearestDistance < 40f ? Math.Sign(off) : webSide; if (io.Dir == 0) io.Dir = webSide; io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; io.Down = false;
+            if (Pack.Hold(p, slot)) { io.Aim = p.Center + new Vector2(io.Dir * 60f, 0f); io.Use = true; } else io.Use = false;
+            return io;
+        }
         readonly System.Collections.Generic.Dictionary<Point, int> plates = new(); public static int Disarmed;
         /// <summary>
         /// A pressure plate close by: one hit with the pickaxe from a distance and the trap behind it is harmless. On the ground it waits for that rather than step on it.
@@ -636,7 +652,7 @@ namespace TerraBot.Core
             RunTicks++;
             if (FullRun && RunTicks % 15 == 0) GoalTicks[Goals.Now(this).Step] += 15;
             Runner.Stats = seen;
-            Inputs io = Hand ?? LavaGuard.Check(Player, seen, Disarm(Think()));
+            Inputs io = Hand ?? LavaGuard.Check(Player, seen, Unweb(Disarm(Think())));
 
             Player.controlLeft = io.Dir < 0;
             Player.controlRight = io.Dir > 0;

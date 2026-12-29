@@ -96,7 +96,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>Stuck in cobweb: it hardly moves, whatever keys are down.</summary>
-        static bool InWeb(Player p)
+        public static bool InWeb(Player p)
         {
             for (int x = (int)(p.position.X / 16f); x <= (int)((p.position.X + p.width) / 16f); x++)
                 for (int y = (int)(p.position.Y / 16f); y <= (int)((p.position.Y + p.height) / 16f); y++)

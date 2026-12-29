@@ -963,6 +963,12 @@ namespace TerraBot.Core
         {
             Doing = $"quarrying blocks ({have}/{BlocksWanted})";
             int pick = Pack.BestPick(p), d = tunnel;
+            // A spider nest ahead: the other way, or further down when there is one on both sides.
+            if (Tune.Spiders > 0f && ticks % 15 == 0)
+            {
+                bool Nest(int way) { for (int k = 0; k <= 14; k++) for (int h = -1; h <= 5; h += 2) if (Grid.InBounds(here.X + way * k, here.Y - h) && Main.tile[here.X + way * k, here.Y - h].WallType == Terraria.ID.WallID.SpiderUnsafe) return true; return false; }
+                if (Nest(d)) { if (Nest(-d)) { tunnel = 0; noQuarry = ticks + 60 * 25; legs.Forget(); return default; } tunnel = d = -d; legs.Forget(); }
+            }
             if (pick >= 0 && p.velocity.Y == 0f && !p.wet)
                 for (int k = 0; k <= 3; k++)
                     for (int h = 4; h >= 0; h--)
