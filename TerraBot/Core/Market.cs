@@ -192,7 +192,7 @@ namespace TerraBot.Core
             // The way down first: with 20 sticks the Wall can be fought, and every bomb is three rows not dug by hand. Rope comes from the Merchant.
             if (Tune.Shaft > 0f && !Main.hardMode && WorldNotes.Bridge == null)
             {
-                while (Have(p) < 24 && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
+                while (Have(p) < (int)Tune.Sticks && p.BuyItem(price)) { p.GetItem(p.whoAmI, new Item(ItemID.Dynamite), GetItemSettings.NPCEntityToPlayerInventorySettings); bought++; }
                 p.GetItemExpectedPrice(new Item(ItemID.Bomb), out _, out long cheap); int more = 0;
                 while (cheap > 0 && Shaft.Bombs(p) < 170 && Purse(p) > Math.Max(1500, 11 * (3 * Shaft.Bombs(p) + 90 - Shaft.Ropes(p))) + cheap && p.BuyItem(cheap)) { p.GetItem(p.whoAmI, new Item(ItemID.Bomb), GetItemSettings.NPCEntityToPlayerInventorySettings); more++; }
                 BotLog.Write($"bought {more} bombs at {cheap / 100f:0.0} silver for the shaft, {Shaft.Bombs(p)} in the bag", true);

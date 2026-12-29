@@ -78,6 +78,8 @@ namespace TerraBot.Core
         public static float Rush = 0f;
         /// <summary>1: hangs a new rope from wherever a shaft ended with bombs left.</summary>
         public static float Relay = 0f;
+        /// <summary>Sticks for the Wall before the first bomb for the shaft. With 24 it lost four first fights in ten, out of sticks; with 39 one in twenty-five.</summary>
+        public static float Sticks = 36f;
         /// <summary>1: a roof of blocks over its head when water runs down the shaft.</summary>
         public static float Roof = 0f;
         /// <summary>How much stone is kept for arrows on the way through hell.</summary>
