@@ -1,0 +1,8 @@
+*.tmod
+bin/
+obj/
+.vs/
+__pycache__/
+mini/*.bin
+mini/fight.so
+studio/engine/native.so
