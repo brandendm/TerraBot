@@ -15,6 +15,11 @@ namespace TerraBot.Core
         readonly Dictionary<Point, (int n, uint until)> not = new();
         Point target; bool broken, weighed; int ticks, allowed, noWay, pickup; uint looked;
 
+        /// <summary>
+        /// The Nurse asks for one eaten life crystal, and takes the place of the Demolitionist, who comes after her. So by day, with the Merchant in or on his way, the first crystal stays in the bag.
+        /// </summary>
+        public static bool Save(Player p) => Tune.Hearts > 0f && Main.dayTime && Main.time < 53000 && p.ConsumedLifeCrystals == 0 && p.statLife > 60 && !NPC.AnyNPCs(NPCID.Nurse) && !NPC.AnyNPCs(NPCID.Demolitionist)
+            && (NPC.AnyNPCs(NPCID.Merchant) || Market.Purse(p) >= 2500);
         /// <summary>True while it has the controls.</summary>
         public bool Tick(Player p, in MoveStats stats, bool sync, ref Inputs io)
         {
@@ -23,7 +28,7 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p); bool ground = p.velocity.Y == 0f;
             bool room = p.ConsumedLifeCrystals < Player.LifeCrystalMax;
             int bag = Pack.Slot(p, i => i.type == ItemID.LifeCrystal);
-            if (bag >= 0 && room && ground)
+            if (bag >= 0 && room && ground && !Save(p))
             {
                 if (Busy) { BotLog.Write($"got a life crystal on the way, {ticks / 60} s", true); Stop(); }
                 if (Pack.Hold(p, bag)) io.Use = p.releaseUseItem;

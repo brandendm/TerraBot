@@ -95,7 +95,7 @@ namespace TerraBot.Core
 
             // Use crystals as soon as they are in the bag.
             int crystal = Pack.Slot(p, i => i.type == ItemID.LifeCrystal);
-            if (crystal >= 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && ground)
+            if (crystal >= 0 && p.ConsumedLifeCrystals < Player.LifeCrystalMax && ground && !Snatch.Save(p))
             {
                 if (Doing != "using a life crystal") BotLog.Write("got a life crystal", true);
                 Doing = "using a life crystal";
@@ -266,6 +266,8 @@ namespace TerraBot.Core
             bool oreWanted = OreWanted(p, out int oreRank), gems = Zip.Wanted(p), dunes = Tune.Dunes > 0f, bombs = Pack.Count(p, Stash.Explosive) == 0;
             // The Merchant comes for 50 silver, the Demolitionist only after him: the first coins are what everything waits for.
             float pot = Tune.Silver > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant) ? Tune.Silver : 11f;
+            // Him by the first evening, and the dynamite man right after: half the game shorter. For as long as that can still work, coins count for more.
+            if (Tune.Dawn > 0f && Main.dayTime && Main.time < 50000 && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant)) pot = Math.Max(pot, Tune.Dawn);
             bool rush = Tune.Rush > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant); if (rush) { oreWanted = false; pot = Math.Max(pot, 18f); }
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)

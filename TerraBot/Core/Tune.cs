@@ -83,7 +83,7 @@ namespace TerraBot.Core
         /// <summary>1: the hook as a lifeline when nothing else keeps it out of lava.</summary>
         public static float Line = 1f;
         /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
-        public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0;
+        public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0, Hearts = 0, Dawn = 0;
         /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
         public static float Leaps = 1f;
         /// <summary>1: a bump in the deck is still the deck.</summary>
