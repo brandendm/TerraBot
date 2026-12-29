@@ -27,7 +27,7 @@ namespace TerraBot.Core
             foreach (float s in share) Mean += s / share.Count; int top = 0;
             for (int i = 0; i + wide < share.Count; i++) { float z = 0f; for (int k = 0; k <= wide; k++) z += share[i + k] / (wide + 1); if (z > Best) { Best = z; top = i; } }
             int second = -1; float other = 0f;   // and one far enough off that what lives under the first is forgotten
-            for (int i = 0; i + wide < share.Count; i++) { if (Math.Abs(i - top) * Step < 150) continue; float z = 0f; for (int k = 0; k <= wide; k++) z += share[i + k] / (wide + 1); if (z > other) { other = z; second = i; } }
+            for (int i = 0; i + wide < share.Count; i++) { if (Math.Abs(i - top) * Step < Math.Min(150, (hi - lo) * 0.45f)) continue; float z = 0f; for (int k = 0; k <= wide; k++) z += share[i + k] / (wide + 1); if (z > other) { other = z; second = i; } }
             if (second < 0) return;   // too short to choose: the whole bridge
             spots[0] = lo + top * Step; spots[1] = lo + second * Step; Go(0, wide * Step);
             BotLog.Write($"the best places to wait are {spots[0]} and {spots[1]}: {Best:P0} and {other:P0} of what turns up there can get here, {Mean:P0} on the bridge as a whole", true);

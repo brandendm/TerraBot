@@ -67,6 +67,13 @@ namespace TerraBot.Core
         {
             if (Tune.Line <= 0f || state != At.Off || Main.GameUpdateCount < rest || p.dead || p.grappling[0] >= 0) return false;
             Item hook = p.miscEquips[4]; float range = Zip.Reach(hook), pull = Zip.Speed(hook); if (range <= 0f) return false;
+            // Saved from the same spot three times in a few minutes: then it is this that keeps it there. One game hung on for an hour and a half.
+            Spot here = Runner.Where(p);
+            if (Tune.Widow > 0f)
+            {
+                saved.RemoveAll(q => Main.GameUpdateCount - q.When > 60 * 60 * 4); int same = 0; foreach (var q in saved) if (Math.Abs(q.At.X - here.X) < 9 && Math.Abs(q.At.Y - here.Y) < 9) same++;
+                if (same >= 3 && !p.lavaWet) { rest = Main.GameUpdateCount + 60 * 6; if (same < 5) { Deathbed.Add(here); Deathbed.Add(here); saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); BotLog.Write($"lifeline: here again at {here}, letting it be", true); } return false; }
+            }
             float shot = Math.Max(6f, hook.shootSpeed), best = 1e9f; bool wet = p.lavaWet; Vector2 c = p.Center; Vector2 pick = default;
             for (int k = 0; k < 48; k++)
             {
@@ -80,11 +87,12 @@ namespace TerraBot.Core
                 float cost = fly + Vector2.Distance(pos, end) / pull + (dip + bad) * 6f; if (cost < best) { best = cost; pick = at; }
             }
             if (best >= 1e9f) { rest = Main.GameUpdateCount + 4; return false; }
-            aim = pick; state = At.Thrown; ticks = still = 0; casts++; air = false; Thrown++;
+            saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); aim = pick; state = At.Thrown; ticks = still = 0; casts++; air = false; Thrown++;
             BotLog.Write($"lifeline: hook to {(int)(aim.X / 16)},{(int)(aim.Y / 16)} from {Runner.Where(p)}, {(fall ? "a deadly drop" : wet ? "in the lava" : "over lava")}, life {p.statLife}", true);
             return Tick(p, MoveStats.Default, ref io);
         }
 
+        readonly List<(Point At, uint When)> saved = new();
         void End(bool ok) { state = At.Off; rest = Main.GameUpdateCount + (ok ? 0u : 6u); if (ok) Out++; else Lost++; }
 
         public bool Tick(Player p, in MoveStats stats, ref Inputs io)

@@ -140,6 +140,8 @@ namespace TerraBot.Core
             io = legs.Tick(p); return true;
         }
 
+        /// <summary>Would build, but there is no wood.</summary>
+        public bool Bare => looked && village == null && !Stands && !off;
         public bool Evicting => fuse > 0 || digging > 0;
         /// <summary>He is in, and everything else is ready: out goes the floor.</summary>
         public bool Evict(Player p, Spot here, Bosses.WallBridge b, in MoveStats stats, Runner legs, out Inputs io)

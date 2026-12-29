@@ -119,6 +119,8 @@ namespace TerraBot.Core
             {
                 Spot at = Runner.Where(p); bool rope = false;
                 for (int x = on.To.X; x <= on.To.X + 1; x++) for (int y = on.To.Y - 2; y <= on.To.Y + 1; y++) rope |= Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tileRope[Main.tile[x, y].TileType];
+                // Or to a ledge it can come down on in one piece.
+                rope |= Tune.Widow > 0f && on.Kind is Move.Jump or Move.Fall or Move.Drop && on.To.Y - (p.fallStart + 2) < 25 + p.extraFall && (Grid.Support(on.To.X, on.To.Y + 1) || Grid.Support(on.To.X + 1, on.To.Y + 1));
                 if (rope && on.To.Y >= at.Y && on.To.Y - at.Y <= 24 && Math.Abs(on.To.X - at.X) <= 8) return false;
             }
             int drop = (int)(p.position.Y / 16f) - p.fallStart + k; return (drop - 25 - p.extraFall) * 10 >= Math.Max(30f, p.statLife * 0.5f);

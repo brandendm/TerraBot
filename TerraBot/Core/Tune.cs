@@ -90,6 +90,10 @@ namespace TerraBot.Core
         public static float Timber = 80f;
         /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
         public static float Lean = 1f;
+        /// <summary>1: goes home to see to the Guide when he is dead or has no room, and doesn't let the lifeline catch it over and over in one spot.</summary>
+        public static float Widow = 1f;
+        /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
+        public static float Rim = 40f;
         /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
         public static float Leaps = 1f;
         /// <summary>1: a soft landing also where only one foot comes down in water, thin ice is no floor to fall on, and no deep drop where a fall killed it before.</summary>

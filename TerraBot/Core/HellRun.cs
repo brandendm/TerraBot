@@ -492,9 +492,10 @@ namespace TerraBot.Core
         }
 
         /// <summary>Up and down the finished bridge. Whatever drops above it lands on it.</summary>
+        int widow, barren;
         Inputs Hunt(Player p, Spot here, in MoveStats stats)
         {
-            int lo = Math.Min(done.From, done.To) + 40, hi = Math.Max(done.From, done.To) - 40;
+            int lo = Math.Min(done.From, done.To) + (int)Tune.Rim, hi = Math.Max(done.From, done.To) - (int)Tune.Rim;
             if (lodge is { Stands: true }) { if (lodge.Way > 0) lo = Math.Max(lo, lodge.Edge + 6); else hi = Math.Min(hi, lodge.Edge - 6); }
             if (lodge is { Shy: true }) { if (lodge.Way > 0) lo = Math.Min(hi - 40, Math.Max(lo, lodge.Edge + 75)); else hi = Math.Max(lo + 40, Math.Min(hi, lodge.Edge - 75)); }
             if (lodge != null && ticks % 1800 == 0) BotLog.Write("the Guide: " + lodge.State(p));
@@ -573,6 +574,21 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(new AwaitGuide());
                 bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 });
                 return default;
+            }
+            // A lost fight costs the Guide his life, and somebody else may have his old room by now. Without him the Wall can't be woken at all, doll or no doll, and he only comes by day, to a room of his own.
+            // The same trip when there was no wood for his room down here: another ten minutes of hoping for a demon is worth less than a few trees.
+            if (Tune.Widow > 0f && Main.wofNPCIndex < 0 && !Scout && errands < 12 && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
+            {
+                bool gone = !NPC.AnyNPCs(NPCID.Guide); if (!gone) widow = 0; else if (Main.dayTime) widow++;
+                bool bare = !gone && !HasDoll(p) && lodge is { Bare: true } && Gear.Wood(p) < 34; if (bare) barren++; else barren = 0;
+                if (widow > 60 * 150 || barren > 60 * 60 * 6 && errands < 4)
+                {
+                    Finished = true; BotLog.Write(gone ? "the Guide is dead and isn't coming back by himself: home, to see to a room for him" : "no wood for the Guide's room and no demon: home for some trees", true);
+                    var bot2 = p.GetModPlayer<BotPlayer>(); bot2.Later.Enqueue(Trips.WalkHome());
+                    if (Dynamite(p) < Needed(p)) bot2.Later.Enqueue(new Market(15)); if (gone) bot2.Later.Enqueue(new AwaitGuide());
+                    bot2.Later.Enqueue(new Chop(80)); bot2.Later.Enqueue(new HellRun { done = done, lodge = bare ? null : lodge, column = column, errands = errands + 1 });
+                    return default;
+                }
             }
             // Shut in upstairs in a ruin on the bridge: walking off it and hunting took turns running into the same wall for half an hour.
             if (Tune.Seek > 0f && InHell(p) && Main.wofNPCIndex < 0 && here.X >= lo && here.X <= hi)

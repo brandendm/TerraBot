@@ -61,19 +61,21 @@ namespace TerraBot.Core
     {
         int waited, ticks;
         /// <summary>The houses have been seen to already.</summary>
-        public bool Repaired;
+        public bool Repaired, Built;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing => "waiting for the Guide to move back in";
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            // A hole in the wall, a torch gone: nobody lives there any more, and then he can be waited for until the end of days.
-            if (ticks == 0 && !Repaired && !NPC.AnyNPCs(NPCID.Guide) && Village.Site != default && Village.Count() < Village.Rooms && !Village.Vacancy())
+            // A hole in the wall, a torch gone: nobody lives there any more, and then he can be waited for until the end of days. The same when somebody else has taken his room.
+            if ((ticks == 0 || waited == 60 * 60 * 3) && !(Repaired && (Built || Tune.Widow <= 0f)) && !NPC.AnyNPCs(NPCID.Guide) && Village.Site != default && !Village.Vacancy() && (Village.Count() < Village.Rooms || Tune.Widow > 0f))
             {
+                bool mend = !Repaired && Village.Count() < Village.Rooms;
                 var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
-                foreach (var j in new IJob[] { new DirtRun(120), new Chop(60), new Village { Repair = true }, Trips.WalkHome(), new AwaitGuide { Repaired = true } }) bot.Later.Enqueue(j);
+                foreach (var j in mend ? new IJob[] { new DirtRun(120), new Chop(60), new Village { Repair = true }, Trips.WalkHome(), new AwaitGuide { Repaired = true, Built = Built } }
+                    : new IJob[] { new DirtRun(200), new Chop(110), new Village { Limit = 2 }, Trips.WalkHome(), new AwaitGuide { Repaired = true, Built = true } }) bot.Later.Enqueue(j);
                 foreach (var j in rest) bot.Later.Enqueue(j);
-                BotLog.Write($"no room for the Guide to come back to, {Village.Count()} of {Village.Rooms} livable: mending the houses", true);
+                BotLog.Write($"no room for the Guide to come back to, {Village.Count()} of {Village.Rooms} livable: {(mend ? "mending the houses" : "all taken, two more")}", true);
                 Finished = true; return default;
             }
             if (Main.dayTime) waited++;
