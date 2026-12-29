@@ -1,0 +1,1 @@
+A bot that plays Terraria using only the inputs a player has. From an empty bag to beating the Wall of Flesh, on random worlds.
