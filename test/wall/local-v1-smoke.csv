@@ -1,0 +1,3 @@
+group,seed,rep,result,initial_life,initial_sticks,seconds,end_life,end_sticks,wall_left,damage,dmg_by_cause,life_per_s,dmg_per_stick,gap75,gap50,gap25,gap10
+local-check,612,1,loss,170,32,40.42,100,17,2420,145,Eye Laser:88;Burning Sphere:45;Skeleton:12,3.59,372.0,732,840,,
+local-check,612,2,win,143,32,72.08,35,13,0,118,Eye Laser:48;Demon Sickle:40;Voodoo Demon:30,1.64,421.1,744,,,
