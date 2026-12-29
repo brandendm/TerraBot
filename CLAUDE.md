@@ -42,6 +42,7 @@ Used seeds: up to 25980. Take new ones above that, but not the gym's 26001 to 26
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
+- **0.25.4 (built, not installed):** `Ember`, the hook lets go when it cannot place its block, `Lode` (finish the vein, then smith), `Settled=0.5` (the Guide at home: 20 sticks will do). `Route` (hook moves in the planner), `Pool`, `Low`, `Errand`: no gain, off. See METHODS, "Routes with the hook".
 - 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
 - `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
 - **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.

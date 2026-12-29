@@ -69,13 +69,13 @@ namespace TerraBot.Core
         /// <summary>1: routes are planned with the hook: to a wall or ceiling, one block underfoot, on from there. 0: only shortcuts along a route on foot.</summary>
         public static float Route = 0f;
         /// <summary>1: a vein is mined out before it sets up to smith. 0: as soon as there is enough for one piece.</summary>
-        public static float Lode = 0f;
+        public static float Lode = 1f;
         /// <summary>1: out of breath twice in the same water, and the way goes around it. 0: down and up again for as long as it takes.</summary>
         public static float Pool = 0f;
         /// <summary>1: went for hell without dynamite, woke up at home, and he who sells it has moved in: buy it now, not after the bridge. 0: straight down again.</summary>
         public static float Errand = 0f;
         /// <summary>1: the Guide lives over the lava, so no doll is needed. 0.5: the usual 20 sticks will do. 1: 24, and with fewer it goes and buys them (no gain). 0: with money for more than it has it waited for a doll, for good. 2: hurt, it gets well next to his room as well, not on patrol (lost: 78 of 98 hunts won against 86).</summary>
-        public static float Settled = 0f;
+        public static float Settled = 0.5f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
