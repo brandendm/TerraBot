@@ -212,3 +212,13 @@ Deaths per 100 full games, on worlds the change had not been tuned on:
 - **0.24.4** (run 52475122088, 120 worlds each): pressure plates are mined from a distance, boulders are played out by the game's rules, no Wall fight starts while the potion is on cooldown. Boulders, explosives and javelins together 16 to 2 deaths per 100 games, all deaths 149 to 126, time unchanged (+0.1 +-2.8).
 - Swinging a blade to get out of cobweb: worse in the nest drill (75 against 58 deaths of 180). Off (`Unweb`).
 - Not shopping or quarrying in spider nests (`Spiders`): being tested, off until then.
+
+### Falling down the same hole (29 Dec, night, `Footing`)
+With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens the landing. Three faults, all reproduced in a shaft made for it before anything was changed:
+- **A puddle under one foot.** Solid ground on one side and water in a hole on the other: it took that for water that breaks the fall, and never pressed jump. 45 rows cost 200 life, 75 rows were deadly from full life. Now 0 in both. The first guess, a thin film of water over the whole floor, was wrong: that always worked.
+- **Thin ice** holds whoever walks on it and breaks row after row under whoever falls on it. The planner took it for a floor. 40 rows of it cost 300 life, now 0. World 24096 (ice): 7 to 9 deaths by falling in each of four old games, 0 in the one new game.
+- It took the same deadly drop again after waking up, 309 times in one game. Now no drop of more than 20 rows onto a place where a fall killed it.
+
+100 new worlds each way (run 52500732106): won 94 with and 96 without, 1.6 +-3.7 minutes faster, deaths 135 against 126. That is noise both ways: neither fault came up in any of the 100 old games, so this only shows that nothing broke badly. Kept for the bug.
+
+`Spiders` (run 52479152740, 120 worlds each): won 110 with it, 119 without. One of the lost games is the 309 falls and has nothing to do with it, the others were not looked into. Stays off.

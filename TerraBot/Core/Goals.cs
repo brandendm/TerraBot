@@ -18,10 +18,10 @@ namespace TerraBot.Core
         };
 
         /// <summary>
-        /// Seconds each of them takes on average, in 192 test games of 0.17.0 that beat the Wall. Fixed numbers from night/averages.py:
+        /// Seconds each of them takes on average, in 94 test games of 0.24.7 that beat the Wall. Fixed numbers from night/averages.py:
         /// nothing that is played with the mod changes them, or somebody trying things out would spoil them.
         /// </summary>
-        public static readonly int[] Average = { 79, 334, 1443, 357, 1008, 741, 165 };
+        public static readonly int[] Average = { 78, 205, 910, 498, 1029, 526, 249 };
 
         /// <summary>Seconds left for this goal by the average. Below zero when it is taking longer.</summary>
         public static int Left(BotPlayer bot, int step) => Average[step - 1] - bot.GoalTicks[step] / 60;
