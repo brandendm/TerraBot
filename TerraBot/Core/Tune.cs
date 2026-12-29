@@ -85,9 +85,11 @@ namespace TerraBot.Core
         /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
         public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0, Hearts = 1, Dawn = 0;
         /// <summary>Tiles of bridge, at most 520, and blocks in the bag before it goes down for it.</summary>
-        public static float Span = 520f, Blocks = 850f;
+        public static float Span = 320f, Blocks = 520f;
         /// <summary>Wood in the bag before it goes down into the caves. 0 is whatever the houses left over.</summary>
-        public static float Timber = 0f;
+        public static float Timber = 80f;
+        /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
+        public static float Lean = 1f;
         /// <summary>1: off a hot floor in long jumps, with one decision and no second thoughts.</summary>
         public static float Leaps = 1f;
         /// <summary>1: a soft landing also where only one foot comes down in water, thin ice is no floor to fall on, and no deep drop where a fall killed it before.</summary>

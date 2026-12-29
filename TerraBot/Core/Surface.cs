@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -12,6 +13,7 @@ namespace TerraBot.Core
         const int Highest = 24;
         int blind;
         bool active; int column, ticks, quiet, lowest, off; uint again;
+        static readonly System.Collections.Generic.List<(Point At, uint When)> dives = new();
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
         static bool Shut(int x, int y) => Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1);
@@ -77,6 +79,8 @@ namespace TerraBot.Core
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;
                 BotLog.Write($"out of breath at {here}, going straight up, {cost} to go", true);
+                // Down and up again in the same flooded hole: one game did that 42 times. From the fourth time on it counts as a place that kills, and the way goes around it.
+                if (Tune.Lean > 0f) { dives.RemoveAll(d => Main.GameUpdateCount - d.When > 60 * 60 * 5); dives.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); int same = 0; foreach (var d in dives) if (Math.Abs(d.At.X - here.X) < 14 && Math.Abs(d.At.Y - here.Y) < 25) same++; if (same >= 4) { Deathbed.Add(here); if (same == 4) { Deathbed.Add(here); BotLog.Write($"the fourth time out of breath around {here}: another way", true); } } }
             }
             if (here.Y < lowest) { lowest = here.Y; quiet = 0; }
             bool breathing = !under && p.velocity.Y == 0f;

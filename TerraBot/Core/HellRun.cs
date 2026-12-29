@@ -81,7 +81,7 @@ namespace TerraBot.Core
         int errands, roof, planned, paceTicks, paceX, paceWas;
         readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
         /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
-        int Needed(Player p) => errands < 2 && Dynamite(p) is >= Sticks and < 28 && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
+        int Needed(Player p) => errands < 2 && Dynamite(p) >= Sticks && Dynamite(p) < (Tune.Lean > 0f ? 24 : 28) && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
         /// <summary>Stretches of hell (first and last column) where a bridge failed.</summary>
         readonly System.Collections.Generic.List<Point> bad = new();
