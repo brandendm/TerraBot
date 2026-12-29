@@ -147,6 +147,12 @@ namespace TerraBot.Core
         public static float Roam = 260f;
         /// <summary>At the Wall: extra distance, range at which small fry gets shot between throws and instead of one, 1 for all kinds and not only bats, and the hurt a hop has to save.</summary>
         public static float WallGap = 0f, WallNear = 335f, WallClose = 105f, WallHungry = 0f, WallHop = 5f;
+        /// <summary>
+        /// The Wall fight, all numbers the tuner may turn: how far ahead it runs in the three stages of the Wall's life and where those begin, how far a stick may be thrown in each and at least,
+        /// how it is thrown, how dangerous lasers and the Hungry count, what a hop and a dash cost, and how it keeps away from its own sticks.
+        /// </summary>
+        public static float WGap1 = 680f, WGap2 = 750f, WGap3 = 925f, WHp1 = 0.84f, WHp2 = 0.62f, WMax1 = 755f, WMax2 = 825f, WMax3 = 955f, WMin = 370f, WDown = 70f, WBack = 100f, WLoft = 820f, WLoftHp = 0.5f,
+            WLaser = 1.65f, WHungry = 1.35f, WJump = 9f, WNear = 135f, WHopBase = 2f, WDash = 1.5f, WFuse = 145f, WClear = 235f;
         /// <summary>Playing it out first: on, how close something has to be, how many ticks ahead, what is not worth dodging, and what getting on is worth.</summary>
         public static float Peek = 1f, PeekNear = 600f, PeekFar = 90f, PeekCare = 0.02f, PeekHunt = 0.3f, PeekPrey = 1f, PeekWay = 0.1f;
         /// <summary>1 looks ahead with strangers around as well, by the rougher rules it has for them.</summary>

@@ -262,6 +262,7 @@ namespace TerraBot
             Console.WriteLine($"spawned {Runner.Where(p)} vel {p.velocity} surface {Grid.SurfaceY(Main.spawnTileX)}");
             var bp = p.GetModPlayer<BotPlayer>();
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
+            if (a[0] == "tune") { Moments.TuneRun(a, p, bp, Tick); return; }
             if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
             if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
             if (a[0] == "land") { Trace.Land(a); return; }

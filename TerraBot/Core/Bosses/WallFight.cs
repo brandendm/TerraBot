@@ -93,7 +93,8 @@ namespace TerraBot.Core.Bosses
             // Start opening the gap before each leash change.
             // At 68% the Wall is still slow; 925 px makes a downward stick
             // fall short for a whole phase. Widen just before the real speed changes.
-            float target=Weapon==ItemID.Dynamite ? (hp>0.84f?gap:hp>0.62f?Math.Max(750,gap):925) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
+            float first=gap==680?Tune.WGap1:gap;
+            float target=Weapon==ItemID.Dynamite ? (hp>Tune.WHp1?first:hp>Tune.WHp2?Math.Max(Tune.WGap2,first):Tune.WGap3) : (hp>0.84f?gap:hp>0.68f?Math.Max(750,gap):925);
             if(Tune.Lead>0f && Weapon==ItemID.Dynamite)target=Lead(hp);
             target+=Tune.WallGap;
             if(Finishing(p,wall))target=Math.Min(target,Tune.FinishGap);
@@ -320,7 +321,7 @@ namespace TerraBot.Core.Bosses
                     if(pos.X<g.Pos.X+Ghost.W+4 && pos.X+e.Width>g.Pos.X-4 &&
                         pos.Y<g.Pos.Y+Ghost.H+4 && pos.Y+e.Height>g.Pos.Y-4)
                     {
-                        risk+=Math.Max(2,e.Damage*(e.Laser?1.65f:e.Hungry?1.35f:1f)-p.statDefense*.5f)*(1.35f-t/68f);
+                        risk+=Math.Max(2,e.Damage*(e.Laser?Tune.WLaser:e.Hungry?Tune.WHungry:1f)-p.statDefense*.5f)*(1.35f-t/68f);
                         safe=t+40;
                         break;
                     }
@@ -348,15 +349,15 @@ namespace TerraBot.Core.Bosses
             if(dangers.Count==0)return 0;
             float plain=HopRisk(p,dir,0,true);
             bool closeHungry=dangers.Exists(e=>e.Hungry &&
-                Vector2.DistanceSquared(e.Position+new Vector2(e.Width/2,e.Height/2),p.Center)<135f*135f);
+                Vector2.DistanceSquared(e.Position+new Vector2(e.Width/2,e.Height/2),p.Center)<Tune.WNear*Tune.WNear);
             // A tethered Hungry can punish a hop that would have avoided a
             // modest eye laser. Prefer a ground pulse in close contact.
             if(plain>=1000 || plain<Tune.WallHop && !closeHungry)return 0;
-            float jumpPenalty=closeHungry?9f:0f;
+            float jumpPenalty=closeHungry?Tune.WJump:0f;
             int best=0,bestDash=0;float cost=HopRisk(p,dir,0);
             if(plain>=5)foreach(int h in new[]{3,8,14})
             {
-                float r=HopRisk(p,dir,h)+2+h*.12f+jumpPenalty;
+                float r=HopRisk(p,dir,h)+Tune.WHopBase+h*.12f+jumpPenalty;
                 if(r<cost){cost=r;best=h;}
             }
             // A short run pulse keeps the player on the bridge and changes
@@ -369,7 +370,7 @@ namespace TerraBot.Core.Bosses
                 foreach(int h in new[]{0,3,8})
                 {
                     if(h>0 && plain<5)continue;
-                    float r=HopRisk(p,dir,h,false,f.Direction,12)+1.5f+h*.12f+(h>0?jumpPenalty:0f);
+                    float r=HopRisk(p,dir,h,false,f.Direction,12)+Tune.WDash+h*.12f+(h>0?jumpPenalty:0f);
                     if(r<cost){cost=r;best=h;bestDash=12;}
                 }
             }
@@ -409,7 +410,7 @@ namespace TerraBot.Core.Bosses
             bool fuseEscape=false;
             foreach(var q in Main.ActiveProjectiles)
                 if(q.owner==p.whoAmI && (q.type==ProjectileID.Dynamite || q.type==ProjectileID.Bomb) &&
-                   q.timeLeft<145 && Math.Abs(q.Center.X-p.Center.X)<235 && Math.Abs(q.Center.Y-p.Center.Y)<210)
+                   q.timeLeft<Tune.WFuse && Math.Abs(q.Center.X-p.Center.X)<Tune.WClear && Math.Abs(q.Center.Y-p.Center.Y)<210)
                     {dir=f.Direction;fuseEscape=true;}
             if(dash>0){dir=f.Direction;dash--;}
             // Before the mouth is visible, the ordinary fighter already sees
@@ -460,10 +461,10 @@ namespace TerraBot.Core.Bosses
                 Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*86,-12),1,1);
             // Do not spend the first sticks outside their useful fuse range.
             float hp=(float)wall.life/wall.lifeMax;
-            float maxGap=Tune.WallGap+(f.Weapon==ItemID.Dynamite ? (hp>0.84f?755:hp>0.62f?825:955) : (hp>0.84f?755:955));
+            float maxGap=Tune.WallGap+(f.Weapon==ItemID.Dynamite ? (hp>Tune.WHp1?Tune.WMax1:hp>Tune.WHp2?Tune.WMax2:Tune.WMax3) : (hp>0.84f?755:955));
             if(f.Weapon==ItemID.Dynamite && (p.velocity.Y< -2 || p.velocity.Y>3))canThrow=false;
             if(Tune.Lead>0f && f.Weapon==ItemID.Dynamite){float lead=WallFight.Lead((float)wall.life/wall.lifeMax);maxGap=lead+Tune.Slack;if(behind<lead-Tune.Slack)canThrow=false;}
-            if(fuse && (behind<370 || behind>maxGap || p.velocity.X*f.Direction<0 ||
+            if(fuse && (behind<Tune.WMin || behind>maxGap || p.velocity.X*f.Direction<0 ||
                 !Collision.CanHitLine(p.Center,1,1,p.Center-new Vector2(f.Direction*105,0),1,1)))canThrow=false;
             if(f.Weapon==ItemID.Grenade)
                 foreach(var n in Main.ActiveNPCs)
@@ -477,13 +478,13 @@ namespace TerraBot.Core.Bosses
             Vector2 aim;
             if(canThrow)
             {
-                float rise=fuse?f.Rise:145;
+                float rise=fuse?f.Rise==-70?-Tune.WDown:f.Rise:145;
                 // At long range against the still-slow Wall, loft the stick instead
                 // of stopping it on the deck with a steep downward throw.
-                if(f.Weapon==ItemID.Dynamite && hp>0.50f && behind>820 &&
+                if(f.Weapon==ItemID.Dynamite && hp>Tune.WLoftHp && behind>Tune.WLoft &&
                     Collision.CanHitLine(p.Center,1,1,p.Center+new Vector2(-f.Direction*160,-65),1,1))
-                    rise=behind>890?45:15;
-                aim=p.Center+new Vector2(-f.Direction*(fuse?100:320),-rise);
+                    rise=behind>Tune.WLoft+70?45:15;
+                aim=p.Center+new Vector2(-f.Direction*(fuse?Tune.WBack:320),-rise);
                 // It runs so fast at the end that a stick thrown back goes off behind it.
                 if(f.Weapon==ItemID.Dynamite && hp<0.1f && Tune.Late!=0f)aim=p.Center+new Vector2(f.Direction*Tune.Late,-rise);
             }

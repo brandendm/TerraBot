@@ -271,6 +271,31 @@ namespace TerraBot
             for (int y = s.Y - 12; y <= s.Y + 5; y++) { string row = "SHOW   "; for (int x = s.X - 20; x <= s.X + 21; x++) row += x >= s.X && x <= s.X + 1 && y <= s.Y && y > s.Y - 3 ? '@' : Grid.Lava(x, y) ? 'L' : Grid.Solid(x, y) ? '#' : Grid.Platform(x, y) ? '=' : Grid.Damp(x, y) ? '~' : Main.tile[x, y].HasTile ? ',' : '.'; Console.WriteLine(row); }
         }
 
+        /// <summary>
+        /// tune folder candidates-file seconds shard shards first count salt: every candidate plays the same saved Wall fights. One line each: how many won, and what it cost in ticks, a lost fight counting ten minutes on top.
+        /// </summary>
+        public static void TuneRun(string[] a, Player p, BotPlayer bp, Action tick)
+        {
+            int secs = int.Parse(a[3]), shard = int.Parse(a[4]), shards = int.Parse(a[5]), first = int.Parse(a[6]), count = int.Parse(a[7]), salt = int.Parse(a[8]);
+            var files = Directory.GetFiles(a[1], "*.wal", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray(); if (files.Length == 0) { Console.WriteLine("FAIL no fights"); return; }
+            var lines = File.ReadAllLines(a[2]).Where(l => l.Contains('|')).ToArray(); Runner.ThinkTicks = 1f / 2600f; BotLog.Quiet = true; var clock = System.Diagnostics.Stopwatch.StartNew();
+            var basis = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral).ToDictionary(f => f, f => f.GetValue(null));
+            for (int c = shard; c < lines.Length; c += shards)
+            {
+                foreach (var kv in basis) kv.Key.SetValue(null, kv.Value);
+                var q = lines[c].Split('|'); foreach (var kv in q[1].Split(';', StringSplitOptions.RemoveEmptyEntries)) { var z = kv.Split('='); typeof(Tune).GetField(z[0]).SetValue(null, float.Parse(z[1], System.Globalization.CultureInfo.InvariantCulture)); }
+                int won = 0, n = 0, dead = 0; double cost = 0; var how = new System.Text.StringBuilder();
+                for (int k = 0; k < count; k++)
+                {
+                    Moment m = Moment.Load(files[(first + k) % files.Length]); if (m.MaxX != Main.maxTilesX || m.MaxY != Main.maxTilesY) continue;
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(salt * 104729 + k * 7919 + 13); m.Put(p, bp); BotLog.Recent.Clear(); int t = 0, boss = 0; bool ok = false;
+                    for (; t < secs * 60 && !p.dead && !ok; t++) { Boss(ref boss, ref ok); if (bp.Mode != BotMode.Running) Moment.OnWards(p, bp); tick(); }
+                    n++; if (ok) won++; else if (p.dead) dead++; cost += ok ? t : t + 36000; how.Append(ok ? 'w' : p.dead ? 'x' : '-').Append(t / 60).Append(' ');
+                }
+                Console.WriteLine($"RESULT CAND {q[0]} {won} {n} {dead} {cost:0} {clock.Elapsed.TotalSeconds:0} {how}");
+            }
+        }
+
         /// <summary>moments folder seconds repeats [shard shards]: how many of them does it live through now?</summary>
         public static void Replay(string[] a, Player p, BotPlayer bp, Action tick)
         {
