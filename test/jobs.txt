@@ -1,4 +1,4 @@
-# from the caves straight to hell and home for dynamite after the bridge: with the caves ending early (a), as they are (b), and early without it (g)
+# from the caves straight to hell and home for dynamite after the bridge: with the caves ending early (a), as they are (b), and early without it (g) (0.24.0, second start)
 a-22901|22901|all 150|1900|Hearty=120;Plated=4|
 b-22901|22901|all 150|1900||
 g-22901|22901|all 150|1900|Hearty=120;Plated=4;Ahead=0|

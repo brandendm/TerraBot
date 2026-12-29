@@ -136,6 +136,7 @@ namespace TerraBot.Core
 
         /// <summary>Bridge first, dynamite later.</summary>
         public bool Scout;
+        int deckAt = -9999;
         Lodge lodge; Shaft shaft; int relays;
         public bool Riding => shaft is { Riding: true };
         Haunt haunt;
@@ -491,6 +492,9 @@ namespace TerraBot.Core
             bool on = OnDeck(done, here);
             // Hopping about under the bridge brings its feet near the deck for a moment. That's not on it: two minds about where to go is how it stays there for good.
             if (p.velocity.Y == 0f) under = !on && here.Y > done.DeckAt(here.X); else if (under) on = false;
+            // The same the other way round: up on a bump in the deck for a moment it is still on the bridge. Forgetting the way there each time kept it hopping on one spot for hours.
+            if (on) deckAt = ticks;
+            else if (Tune.Bump > 0f && HasDoll(p) && !under && ticks - deckAt < 300 && here.X > lo && here.X < hi && done.DeckAt(here.X) - 1 - here.Y is >= 0 and <= 6) on = true;
             // Woke up in the camp: shut the door, get well, then out again.
             if (camp is { Slept: true } && camp.Within(here) && Main.wofNPCIndex < 0)
             {
