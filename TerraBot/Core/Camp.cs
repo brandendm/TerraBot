@@ -158,13 +158,14 @@ namespace TerraBot.Core
             Tile t = Main.tile[o.X, o.Y];
             return o.What switch
             {
-                Do.Floor or Do.Block => Grid.Solid(o.X, o.Y),
+                Do.Floor or Do.Block => Grid.Solid(o.X, o.Y) || Slept && Doorway(o) && Grid.Platform(o.X, o.Y),
                 Do.Dig => !t.HasTile || t.TileType is TileID.Beds or TileID.Platforms or TileID.Torches || o.X == X(Wide - 1) || o.X == X(0),
                 Do.Wall => Main.wallHouse[t.WallType],
                 Do.Plank => Grid.Platform(o.X, o.Y),
                 _ => BedTile().HasValue
             };
         }
+        bool Doorway(Op o) => o.What == Do.Block && o.X == X(0) && o.Y > y - High;
         Point? BedTile()
         {
             for (int i = 1; i < Wide - 1; i++) for (int h = 1; h <= 2; h++) { int x = X(i), r = y - h; if (Main.tile[x, r].HasTile && Main.tile[x, r].TileType == TileID.Beds && Player.IsHoveringOverABottomSideOfABed(x, r)) return new Point(x, r); }
@@ -172,6 +173,12 @@ namespace TerraBot.Core
         }
         public bool Inside(Spot s) { int i = (s.X - near) * d; return i >= -1 && i < Wide && s.Y < y && s.Y >= y - High; }
 
+        /// <summary>Would dying lead here right now?</summary>
+        public bool Works(Player p) { p.FindSpawn(); return p.SpawnX >= 0 && Player.CheckSpawn(p.SpawnX, p.SpawnY); }
+        public int Mends { get; private set; }
+        /// <summary>From outside, with a platform or a block in the doorway: the hole is too low to walk in through.</summary>
+        public void Mend() { Mends++; Finished = false; tries.Clear(); ticks = clicks = passes = opTicks = 0; }
+        public Spot Site => new(X(-2), y - 1);
         public int Side => d;
         /// <summary>Shut the wall towards the bridge. True once it is.</summary>
         public bool Shut(Player p, in MoveStats stats, ref Inputs io) => Door(p, stats, true, ref io);
@@ -203,6 +210,7 @@ namespace TerraBot.Core
             var io = new Inputs();
             if (++ticks > 60 * 200) return End("taking too long");
             Spot here = Runner.Where(p);
+            if (Slept && ticks % 20 == 1 && Works(p)) return End("the bedroom is whole again");
             Op o = default; bool any = false;
             foreach (Op q in plan) if (!Met(q) && tries.GetValueOrDefault(q) < 2) { o = q; any = true; break; }
             if (!any && plan.Exists(q => !Met(q)) && passes++ < 2) { tries.Clear(); return io; }
@@ -225,6 +233,7 @@ namespace TerraBot.Core
             int col = (o.X - near) * d;
             int stand = o.What == Do.Floor || o.What == Do.Dig ? col - 3 : o.X == X(0) ? 3 : o.What == Do.Bed ? 4 : Math.Clamp(col, 2, Wide - 4);
             if (o.What == Do.Block && o.Y > y - High - 1 && col == Wide - 1) stand = Wide - 4;
+            bool outside = Slept && Doorway(o) && !Within(here); if (outside) stand = -3;
             to = Steer.ColumnX(X(stand) - (d < 0 ? 1 : 0));
             if (Math.Abs(p.position.X - to) > 14f || p.velocity.Y != 0f)
             {
@@ -238,7 +247,7 @@ namespace TerraBot.Core
                 Do.Wall => Pack.Slot(p, i => i.createWall > 0),
                 Do.Plank => Pack.Slot(p, i => i.createTile == TileID.Platforms),
                 Do.Bed => Pack.Slot(p, i => i.createTile == TileID.Beds),
-                _ => Main.tile[o.X, o.Y].HasTile && !Main.tileCut[Main.tile[o.X, o.Y].TileType] ? Pack.BestPick(p) : Pack.FillerSlot(p)
+                _ => Main.tile[o.X, o.Y].HasTile && !Main.tileCut[Main.tile[o.X, o.Y].TileType] ? Pack.BestPick(p) : outside && Pack.Slot(p, i => i.createTile == TileID.Platforms) is int plank && plank >= 0 ? plank : Pack.FillerSlot(p)
             };
             if (slot < 0) return End($"out of {o.What.ToString().ToLower()}s");
             if (Pack.Hold(p, slot)) { io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = true; }

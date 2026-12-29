@@ -15,7 +15,37 @@ namespace TerraBot.Core
         public string Doing => why;
         /// <summary>No need to go at all when this is true at the start.</summary>
         public Func<bool> Unless;
-        int warp;
+        int warp, holing;
+        /// <summary>
+        /// The spawn point is a bed in hell, and that is where a mirror leads. The game only looks at the moment itself whether the bedroom is whole, and remembers the bed:
+        /// with a hole in the wall it goes home, and once that is mended the bed works again. Seen in a record run.
+        /// </summary>
+        bool LeaveBed(Player p, out Inputs io)
+        {
+            io = default; if (p.position.Y / 16f < Main.UnderworldLayer || holing > 60 * 60) return false;
+            p.FindSpawn(); if (p.SpawnX < 0 || !Player.CheckSpawn(p.SpawnX, p.SpawnY)) return false;
+            holing++; if (holing == 1) BotLog.Write($"the mirror leads to the bed at {p.SpawnX},{p.SpawnY}: a hole in the bedroom wall first", true);
+            int row = p.SpawnY - 1; float off = p.Center.X / 16f - p.SpawnX;
+            if (Math.Abs(off) > 9f || Math.Abs(p.Bottom.Y / 16f - p.SpawnY) > 4f)
+            {
+                if (Legs.Want is not SpotGoal g || g.Target.X != p.SpawnX || Legs.Finished) Legs.Begin(new SpotGoal(p.SpawnX, row, 7));
+                io = Legs.Tick(p); return true;
+            }
+            // The first wall either way from the bed, whichever is closer to where it stands: it may be outside.
+            int at = 0;
+            foreach (int s in new[] { 1, -1 })
+                for (int k = 2; k <= 12; k++)
+                {
+                    int c = p.SpawnX + s * k; if (!Grid.InBounds(c, row) || !Main.tile[c, row].HasTile || !Main.tileSolid[Main.tile[c, row].TileType]) continue;
+                    if (at == 0 || Math.Abs(p.Center.X / 16f - c - 0.5f) < Math.Abs(p.Center.X / 16f - at - 0.5f)) at = c;
+                    break;
+                }
+            if (holing % 120 == 1) BotLog.Write($"opening the bedroom at {at},{row}, bed {p.SpawnX},{p.SpawnY}, me {Runner.Where(p)}, tile {(at == 0 ? -1 : Main.tile[at, row].TileType)}, pick {Pack.BestPick(p)}, room {WorldGen.StartRoomCheck(p.SpawnX, row)} {WorldGen.numRoomTiles}");
+            if (at == 0) return false;
+            if (Math.Abs(p.Center.X / 16f - at) > 4f) { io.Dir = Math.Sign(at - p.Center.X / 16f); return true; }
+            if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(at * 16 + 8, row * 16 + 8); io.Use = true; }
+            return true;
+        }
         /// <summary>A mirror or a recall potion does in a second what takes minutes on foot.</summary>
         public static int Mirror(Player p) { int m = Pack.Slot(p, i => i.type is ItemID.MagicMirror or ItemID.IceMirror); return m >= 0 ? m : Pack.Slot(p, i => i.type == ItemID.RecallPotion); }
         public Walk(Func<Goal> where, string why, int minutes = 12) { this.where = where; this.why = why; limit = minutes * 3600; }
@@ -24,6 +54,7 @@ namespace TerraBot.Core
             Legs.Stats = stats; Legs.Synchronous = sync;
             if (ticks == 0 && Unless != null && Unless()) { Finished = true; return default; }
             int mirror = Mirror(p);
+            if (Tune.Bed > 0f && mirror >= 0 && where() is SpotGoal { } top && Math.Abs(top.Target.X - Main.spawnTileX) < 30 && LeaveBed(p, out Inputs hole)) { ticks++; return hole; }
             if (mirror >= 0 && warp < 900 && Vector2.Distance(p.Center, new Vector2(Main.spawnTileX, Main.spawnTileY) * 16f) > 1600f && where() is SpotGoal home && Math.Abs(home.Target.X - Main.spawnTileX) < 30)
             {
                 warp++; ticks++;

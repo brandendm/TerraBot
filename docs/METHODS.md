@@ -272,3 +272,16 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - **`Onward`** (hurt and the potion not ready: build on instead of standing there): -0.3 +-1.5 and -0.7 +-1.4, deaths 0.39 and 0.41 against 0.27. Off.
 - **`Poise`** (under fire it sidesteps and keeps building; fireballs count as shots; 2 also shoots back first): `1` -1.2 +-1.2, deaths 0.40 against 0.27; `2` 0.0 +-1.4. Whole games decide on `1`.
 - **`Sure`** (no arrow into a block; the Wall fight never looked): three saved fights, arrows in blocks 30 to 11, hits 43 to 56.
+
+## The same runner, 45:27 (watched 29 Dec 2026, in stills: no sound, no captions)
+
+https://www.youtube.com/watch?v=bb0EeXFcPos, random seed, Terraria 1.4.5.8 (we play 1.4.4.9). Times are the run's own clock.
+
+- Pyramid within the first minute, platform houses up at 2:16, in the jungle caves by 4:50, back home at about 6:20 to shop.
+- **One shopping trip, then straight down:** leaves home at about 7:15, digs a shaft with dynamite, in hell at about 9:40. Potions, blocks and dynamite are all in the bag by then.
+- **Room with a bed in hell** (10:12 to 10:20) at the bridge. After Skeletron and the dungeon it drinks a Recall Potion at 14:28 and stands in that room a second later. No second way down. How he got home with the spawn point already in hell (Branden asked): at 10:24 he takes a platform out of the bedroom, and going home then says the bedroom is missing a wall and puts him at the surface. By 14:29 the same bed works again. How the hole got closed was not seen. To be tried in 1.4.4.9.
+- **Short bridge:** built from about 9:48 to 10:06, a few screens long at most, joined to ash that was there already.
+- The Wall is up at about 14:35, dead at 14:55. Ours: 30 s in the middle, so the fight is not where we lose. Our bridge is finished at minute 41 in the middle.
+- After the Wall (for later): hardmode ore by dynamite, shimmer at about 24:00, mechanical bosses together, pillars, Moon Lord dead at 45:27.
+
+For us, in this order: the bed (`Bed` exists and is off, no numbers written down), one trip with everything instead of coming home after the bridge, dynamite shaft earlier.

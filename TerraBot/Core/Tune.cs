@@ -84,6 +84,8 @@ namespace TerraBot.Core
         public static float Poise = 0f;
         /// <summary>1: no arrow into a block. Against the Wall every shot is flown ahead first, the arrow counts at its full width, and when one enemy is behind a block the next one is aimed at.</summary>
         public static float Sure = 0f;
+        /// <summary>1: woke up at home short of dynamite, with the man who sells it right there: that before arrows and potions, after every death. 0: only the Merchant, once a trip.</summary>
+        public static float Supply = 0f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>

@@ -479,6 +479,24 @@ namespace TerraBot
                 foreach (int far in new[] { 9, 18 }) foreach (int near in new[] { 24, 60 }) foreach (bool air in new[] { false, true }) Try($"chain {far} tiles ahead, lets go at {near} px, throws {(air ? "in the air" : "from the ground")}", hk, new Yank(far, near, air, oy));
                 return;
             }
+            if (a[0] == "bedtrip")
+            {
+                // A bed for a saved hunt: sets up camp, goes home through a hole in its wall, is put back on the deck, mends it, and goes home the plain way, which has to end in the bed. bedtrip SAVE
+                Settings(); Tune.Bed = 1f; Mobs = false; Runner.ThinkTicks = 1f / 2600f; Restore(p, a[1]); if (bp.Mode != BotMode.Running) Trips.Hell(); var h = bp.Job as HellRun; var br = (Core.Bosses.WallBridge)F(h, "done").GetValue(h);
+                void Give(int slot, int type, int n) { p.inventory[slot] = new Item(type, n); }
+                Give(40, ItemID.Bed, 1); Give(41, ItemID.WoodWall, 80); Give(42, ItemID.StoneBlock, 300); Give(43, ItemID.MagicMirror, 1); Give(44, ItemID.WoodPlatform, 60);
+                foreach (var i in p.inventory) if (i.type == ItemID.GuideVoodooDoll) i.TurnToAir(); foreach (var n in Main.npc) if (n.active && n.type == NPCID.Guide) n.active = false;
+                void Deck() { int x = (br.From + br.To) / 2; p.RemoveAllGrapplingHooks(); p.position = new Vector2(x * 16, br.DeckAt(x) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); p.statLife = p.statLifeMax2; }
+                bool Until(Func<bool> done, int limit, string what) { int k = 0; for (; k < limit && !done(); k++) { p.statLife = p.statLifeMax2; Tick(); } Console.WriteLine($"RESULT bedtrip {what}: {(done() ? "yes" : "NO")} after {k / 60}s, at {Runner.Where(p)}, {bp.Doing}"); return done(); }
+                bool Bed() { p.FindSpawn(); return p.SpawnX >= 0 && Player.CheckSpawn(p.SpawnX, p.SpawnY); }
+                bool Top() => p.position.Y / 16f < Main.worldSurface && Math.Abs(p.Center.X / 16f - Main.spawnTileX) < 60; bool InBed() => Math.Abs(p.Center.X / 16f - p.SpawnX) < 4 && Math.Abs(p.Bottom.Y / 16f - p.SpawnY) < 3;
+                Deck(); if (!Until(() => WorldNotes.Camped && Bed(), 60 * 240, "camp built and spawn set")) return;
+                var camp = (Camp)F(h, "camp").GetValue(h); Deck(); bp.Later.Clear(); bp.Job = Trips.WalkHome(); if (!Until(Top, 60 * 90, "home through the hole")) return;
+                Console.WriteLine($"RESULT bedtrip bed works while there is a hole: {Bed()}");
+                var h2 = new HellRun(); F(h2, "done").SetValue(h2, br); F(h2, "camp").SetValue(h2, camp); bp.Job = null; for (int k = 0; k < 120; k++) Tick(); p.position = new Vector2((camp.Site.X - camp.Side * 12) * 16, br.DeckAt(camp.Site.X - camp.Side * 12) * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); Trips.Hell(); bp.Later.Clear(); bp.Job = h2; if (!Until(() => Bed() && (bool)F(h2, "camped").GetValue(h2), 60 * 120, "mended")) return;
+                bp.Job = null; p.Teleport(new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 48)); for (int k = 0; k < 60; k++) Tick(); p.Spawn(PlayerSpawnContext.RecallFromItem); for (int k = 0; k < 5; k++) Tick(); Console.WriteLine($"RESULT bedtrip mirror from home leads to the bed: {InBed()}, at {Runner.Where(p)}");
+                return;
+            }
             if (a[0] == "mash")
             {
                 // Somebody gets through a one-block hole with a hook. Press everything at random until it happens here too, and print how.

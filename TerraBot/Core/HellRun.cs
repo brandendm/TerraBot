@@ -447,7 +447,7 @@ namespace TerraBot.Core
                 static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
-        Market shop; bool shopped; int shopTicks;
+        Market shop; bool shopped; int shopTicks, shopDeaths = -1;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         bool under;
         /// <summary>At home, on whatever trip down: no arrows, nor anything to make them from, means trees first, and the Merchant if he is right here.</summary>
@@ -463,6 +463,12 @@ namespace TerraBot.Core
                 else { Doing = wood.Doing; io = wood.Tick(p, legs.Stats, legs.Synchronous); return true; }
             }
             // At home anyway, with coins from hell: the Merchant is right here. Not at the price of a long walk.
+            if (Tune.Supply > 0f && shop == null && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60 && p.velocity.Y == 0f && !p.dead && shopDeaths != p.GetModPlayer<BotPlayer>().Runner.Deaths)
+            {
+                shopDeaths = p.GetModPlayer<BotPlayer>().Runner.Deaths; NPC d = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Demolitionist && Math.Abs(n.Center.X / 16f - here.X) < 130f) d = n;
+                if (d != null && Dynamite(p) < 28 && Market.Worth(p) >= 5 * 2100L)
+                { shopped = true; shop = new Market(0) { CoinTrips = 3 }; shopTicks = 0; BotLog.Write($"supply: {Dynamite(p)} dynamite and worth {Market.Worth(p) / 100} silver, to the Demolitionist while it is here", true); }
+            }
             if (shop == null && !shopped && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60)
             {
                 shopped = true;
@@ -566,7 +572,7 @@ namespace TerraBot.Core
             {
                 Finished = true; BotLog.Write($"early: the bridge is there and so is the Demolitionist, home for dynamite", true);
                 var bot1 = p.GetModPlayer<BotPlayer>();
-                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
                 return default;
             }
             // Everything but the dynamite, and that can be had: go and get it. Hunting for a doll it doesn't need took one game twenty minutes.
@@ -574,7 +580,7 @@ namespace TerraBot.Core
             {
                 Finished = true; BotLog.Write($"the Guide is in his room and only {Dynamite(p)} dynamite: home for more", true);
                 var bot3 = p.GetModPlayer<BotPlayer>();
-                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 } }) bot3.Later.Enqueue(j);
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot3.Later.Enqueue(j);
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))
@@ -588,7 +594,7 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(Trips.WalkHome());
                 bot0.Later.Enqueue(new Market(15));
                 bot0.Later.Enqueue(new AwaitGuide());
-                bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, column = column, errands = errands + 1 });
+                bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 });
                 return default;
             }
             // A lost fight costs the Guide his life, and somebody else may have his old room by now. Without him the Wall can't be woken at all, doll or no doll, and he only comes by day, to a room of his own.
@@ -634,6 +640,8 @@ namespace TerraBot.Core
                 int dir=walk==0?Math.Sign((lo+hi)/2-here.X):walk;
                 return new Inputs {Dir=dir,Down=true,Jump=p.velocity.X==0 && p.velocity.Y==0 && p.releaseJump};
             }
+            // Back from a trip home, which took a hole in the bedroom wall: mend it.
+            if (camp is { Slept: true, Finished: true } && on && Main.wofNPCIndex < 0 && ticks % 60 == 0 && camp.Mends < 5 && !camp.Works(p)) { camp.Mend(); camped = false; BotLog.Write("the bedroom has a hole in it, mending", true); }
             // Set up camp first. After that, dying only costs a few seconds.
             if (camp == null && !camped && Camp.Ready(p) && Main.wofNPCIndex < 0 && on)
             {
@@ -646,9 +654,8 @@ namespace TerraBot.Core
                 {
                     if (camp.Near(here)) { var c = camp.Tick(p, stats); Doing = camp.Doing; if (camp.Finished) { camped = true; WorldNotes.Camped = camp.Slept; } return c; }
                     Doing = "going to the camp site";
-                    var go = new Inputs { Dir = camp.Way(here) };
-                    if (Math.Abs(p.velocity.X) < 0.1f) go.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; else if (p.jump > 0) go.Jump = true;
-                    return go;
+                    if (legs.Want is not SpotGoal cg || cg.Target.X != camp.Site.X || cg.Target.Y != camp.Site.Y || legs.Finished) legs.Begin(new SpotGoal(camp.Site.X, camp.Site.Y, 3));
+                    return legs.Tick(p);
                 }
             }
             if (on) roof = 0; else if (roof >= 60 * 8 && ++roof > 60 * 60) roof = 0;   // walking off it doesn't work here: let the route planner do it
