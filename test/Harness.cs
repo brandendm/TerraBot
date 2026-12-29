@@ -93,7 +93,7 @@ namespace TerraBot
                 System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true); System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                 Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false;
                 foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var i in Main.item) i.active = false;
-                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
+                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); Surface.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
                 foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
                 try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
                 BotLog.Close(); System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{dir}/{(arm == 0 ? "b" : arm.ToString())}-{snap}-{r}.log", true);

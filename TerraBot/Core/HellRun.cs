@@ -529,7 +529,7 @@ namespace TerraBot.Core
             }
             // The Guide has moved in over the lava: nothing to hunt for.
             if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, on, true, out Inputs late)) { Doing = lodge.Doing; return late; }
-            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && (Dynamite(p) >= Plenty(p) || Tune.Settled > 0f && lodge.Evicting) && (Tune.Fresh <= 0f || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
+            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && (Dynamite(p) >= Plenty(p) || Tune.Settled > 0f && lodge.Evicting) && (Tune.Fresh <= 0f || Tune.Settled > 1f && lodge.Lives || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Dynamite falls straight through the windows, so they are bricked up first.

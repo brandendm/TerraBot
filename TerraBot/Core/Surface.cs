@@ -26,6 +26,7 @@ namespace TerraBot.Core
         }
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
+        public static void Clear() { pools.Clear(); dives.Clear(); }
         static bool Shut(int x, int y) => Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1);
 
         /// <summary>
