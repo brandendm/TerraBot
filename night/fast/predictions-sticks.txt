@@ -1,0 +1,4 @@
+293 way down: 15.4 min + -0.022 a bomb
+a lost first fight costs 28.0 min
+Sticks=30 against 24: -4.8 min
+Sticks=36 against 24: -5.6 min
