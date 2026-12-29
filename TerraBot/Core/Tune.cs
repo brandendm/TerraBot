@@ -75,9 +75,9 @@ namespace TerraBot.Core
         /// <summary>1: until there are 50 silver for the Merchant, no ore, only chests, crystals and pots.</summary>
         public static float Rush = 0f;
         /// <summary>1: hangs a new rope from wherever a shaft ended with bombs left.</summary>
-        public static float Relay = 1f;
+        public static float Relay = 0f;
         /// <summary>1: a roof of blocks over its head when water runs down the shaft.</summary>
-        public static float Roof = 1f;
+        public static float Roof = 0f;
         /// <summary>How much stone is kept for arrows on the way through hell.</summary>
         public static float Quiver = 24f;
         /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>

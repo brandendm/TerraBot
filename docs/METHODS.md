@@ -177,3 +177,6 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 - **Coins before ore** (`Rush`): the 50 silver came at minute 11 instead of 14, the Merchant on day one in 39% instead of 33%. The run got longer, +4.5 +-2.9, with 2.3 deaths instead of 1.6: the armor was missing. Off.
 - Fast version 2 (`night/fast/clock.py`: the game's day, night and moving-in rules as events, 1.8 million runs a second on one core). Blind predictions in `predictions-0.23.txt`, written before the games: the stick no change (measured -4.3 +-3.3), coins sooner a gain of 1 to 2 minutes (measured a loss of 4.5 +-2.9). It doesn't know that skipping ore costs armor and lives. Not good enough to choose plans.
 - Next: 79 of 283 games had no room for part of the hunt, 17 minutes each. The deck there isn't level or has rock below.
+
+### 0.23.1 and 0.23.2
+- **A new rope from where a shaft ended, and a roof against water on the rope** (`Relay`, `Roof`): in the rig, starting with all the bombs, four of six shafts went 550 rows or more. In full games (99 pairs of the 240 games in when this was read) the way to the bridge took 15.6 minutes with them and 15.4 without, with 18 drownings against 13. Finish: 2.6 +-3.5 faster, from the stage after, which they don't touch. Off in 0.23.2.
