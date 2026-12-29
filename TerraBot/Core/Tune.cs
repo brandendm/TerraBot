@@ -99,7 +99,7 @@ namespace TerraBot.Core
         /// <summary>Extra cost of landing next to a pressure plate.</summary>
         public static float Plates = 90f;
         /// <summary>Or sooner, with this much life and defense.</summary>
-        public static float Hearty = 160f, Plated = 7f;
+        public static float Hearty = 120f, Plated = 4f;
         /// <summary>Life plus fifteen times defense that will do as well: plenty of the one makes up for the other.</summary>
         public static float Sturdy = 0f;
         /// <summary>1 brings a bed to hell and sets the spawn point there.</summary>

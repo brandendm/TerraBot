@@ -187,3 +187,9 @@ Runs reduced to decisions, prices from 3,900 real test games. About 65,000 runs 
 ### 0.23.3 and the sticks (28 Dec, night)
 - **36 sticks before the first bomb instead of 24** (`Sticks`): 7.4 +-2.7 minutes faster over 91 worlds both won, first fight won without dying 87% against 65%. 30 sticks: about the same as 36. The blind prediction said 5.6. On.
 - **Trying harder for a room for the Guide** (`Rooms`): 136 of 150 won with it, 144 without; time 1.3 +-2.5 worse. Off. Not looked into why.
+
+### Straight on to hell (0.24, 28 Dec, night)
+100 worlds each. The Demolitionist mostly comes at minute 27, by the game's rules; the bridge and the Guide's room don't need his dynamite.
+- **Out of the caves at 120 life and 4 defense, and straight on to hell when he isn't there yet** (`Ahead`, `Hearty`, `Plated`): 58.0 against 61.4 minutes, paired -4.3 +-2.8, 98 won against 97. Under 40 minutes: 19% against 9%. On, as 0.24.1.
+- Most of it is the earlier way out of the caves: that alone -3.3 +-2.3. Written down before: -6 for both, 0 to -1 for that alone. Right direction, wrong reason.
+- Also in 0.24: no longer hops on one spot of the bridge for hours with everything in the bag (`Bump`; 41 of 1093 games), and can dig itself out of the Guide's room. Neither measured separately.

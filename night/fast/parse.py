@@ -5,7 +5,7 @@ def one(f):
     if ' min at GOAL' not in t: return None
     g=[]
     for m in re.finditer(r'^\[(\d+)\] min at GOAL \d+ (\d) ([^|]*)\|([^|]*)\|',t,re.M): g.append((int(m[1]),int(m[2]),m[4].strip()))
-    if not any(x[1]>=3 for x in g): return None
+    if not any(x[1]>=3 for x in g) and not any(q in f for q in ('52377053171','52388133296','52436862252','52441015626','52444801540','52444897672','52451998464','/runX')): return None
     traj=[]
     for a,k,p in g:
         q=re.search(r'Life (\d+) of (\d+), defense (\d+) of (\d+)',p); 
