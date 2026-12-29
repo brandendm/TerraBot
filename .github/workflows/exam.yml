@@ -40,7 +40,7 @@ jobs:
       - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
       - uses: actions/download-artifact@v4
         with: { name: mod, path: ~/tb/mods }
-      - run: mkdir -p ~/fights && gh release download wall-fights -p "*.tar" -O - | tar x -C ~/fights
+      - run: mkdir -p ~/fights && tar xf tuner/fights.tar -C ~/fights
       - run: bash tuner/play.sh exam ${{ matrix.shard }} 0
       - uses: actions/upload-artifact@v4
         if: always()

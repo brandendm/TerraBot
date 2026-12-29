@@ -1,6 +1,9 @@
 name: tuner
 # Tunes the bot's numbers by itself: a round of candidates on saved fights, then the next round, then an exam on fights it never saw.
 on:
+  push:
+    branches: [main]
+    paths: [tuner/start.txt]
   workflow_dispatch:
     inputs:
       rounds: { description: rounds still to go after this one, default: "7" }
@@ -29,7 +32,7 @@ jobs:
       - id: a
         run: |
           mkdir -p ~/tb/mods/plan; cd tuner
-          [ "${{ inputs.fresh }}" = yes ] || curl -sfL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/tuner/state.json -o state.json || true
+          [ "${{ github.event_name }}" = push ] || [ "${{ inputs.fresh }}" = yes ] || curl -sfL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/tuner/state.json -o state.json || true
           echo "round=$(python3 opt.py ask state.json wall.txt ../TerraBot/Core/Tune.cs cands.txt | grep -o '[0-9]*$')" >> $GITHUB_OUTPUT
           echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT; cp state.json cands.txt ~/tb/mods/plan/; head -3 cands.txt
       - uses: actions/upload-artifact@v4
@@ -49,7 +52,7 @@ jobs:
       - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
       - uses: actions/download-artifact@v4
         with: { name: mod, path: ~/tb/mods }
-      - run: mkdir -p ~/fights && gh release download wall-fights -p "*.tar" -O - | tar x -C ~/fights
+      - run: mkdir -p ~/fights && tar xf tuner/fights.tar -C ~/fights
       - run: bash tuner/play.sh round ${{ matrix.shard }} ${{ needs.ask.outputs.round }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,6 +73,6 @@ jobs:
           mkdir /tmp/s; cp state.json /tmp/log.md /tmp/s; cd /tmp/s; git init -q -b tuner; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "round ${{ needs.ask.outputs.round }}"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" tuner:tuner
       - run: |
-          n=${{ inputs.rounds }}
-          if [ $n -gt 0 ]; then gh workflow run tuner.yml -R $GITHUB_REPOSITORY -f rounds=$((n-1)) -f ref=${{ needs.ask.outputs.sha }}
-          else gh workflow run exam.yml -R $GITHUB_REPOSITORY -f ref=${{ needs.ask.outputs.sha }}; fi
+          n=${{ github.event_name == 'push' && 7 || inputs.rounds }}
+          if [ $n -gt 0 ]; then gh workflow run tuner.yml -R $GITHUB_REPOSITORY -f rounds=$((n-1)) --ref main -f ref=${{ needs.ask.outputs.sha }}
+          else gh workflow run exam.yml -R $GITHUB_REPOSITORY --ref main -f ref=${{ needs.ask.outputs.sha }}; fi
