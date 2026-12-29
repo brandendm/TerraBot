@@ -222,3 +222,14 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 100 new worlds each way (run 52500732106): won 94 with and 96 without, 1.6 +-3.7 minutes faster, deaths 135 against 126. That is noise both ways: neither fault came up in any of the 100 old games, so this only shows that nothing broke badly. Kept for the bug.
 
 `Spiders` (run 52479152740, 120 worlds each): won 110 with it, 119 without. One of the lost games is the 309 falls and has nothing to do with it, the others were not looked into. Stays off.
+
+## The tuner, and what everything waits for (29 Dec, night)
+
+- **The tuner** (`tuner/`, workflow `tuner`): 71 variations of 26 numbers of the Wall fight against today's, on the same 420 saved fights, round after round without anybody. Two clean rounds: today's numbers won 76%, the best variation 76 and 78%, noise about 3. No gain, stopped. First it lost two goes to combinations that make no sense (keeping further away than it may throw) and to copies of fights where the Wall never woke.
+- **One hell spawn in 88 is a Voodoo Demon**: about one per 9 minutes, whatever the bot does. The Guide's room over the lava is the way that can be planned, and he only moves in at night (minutes 35 to 44).
+- **Wood** (`Timber` 60): one game in five had none left for that room and ended 14 minutes later. 117 of 120 won against 112, -3.1 +-2.4 minutes (one standard error). On.
+- **First crystal kept by day** (`Hearts`): the Nurse asks for an eaten one and takes the Demolitionist's place. Demolitionist on day one in 9 of 100 games instead of 4; 99 won against 97, -2.7 +-3.0. On.
+- **Pots worth more on day one** (`Dawn`): no Merchant any sooner. Off.
+- **Short bridge** (`Span` 320, `Blocks` 520): two first tests -2.8 +-4.0 and -4.3 +-3.5, then as a package 136 of 150 won against 145, and 90 of 100 against 97 (+0.6 +-3.4). Fewer demons come to a short bridge. Off.
+- **Home for a dead Guide, letting go of the lifeline** (`Widow`), **24 sticks will do** (`Lean`): only tried together with the short bridge. Off until tried alone.
+- 0.25.1 is the long bridge with `Timber`, `Hearts` and the landing fix `Footing`. All +- here are one standard error.

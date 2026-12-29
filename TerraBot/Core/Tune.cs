@@ -85,13 +85,13 @@ namespace TerraBot.Core
         /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
         public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0, Hearts = 1, Dawn = 0;
         /// <summary>Tiles of bridge, at most 520, and blocks in the bag before it goes down for it.</summary>
-        public static float Span = 320f, Blocks = 520f;
+        public static float Span = 520f, Blocks = 850f;
         /// <summary>Wood in the bag before it goes down into the caves. 0 is whatever the houses left over.</summary>
-        public static float Timber = 80f;
+        public static float Timber = 60f;
         /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
-        public static float Lean = 1f;
+        public static float Lean = 0f;
         /// <summary>1: goes home to see to the Guide when he is dead or has no room, and doesn't let the lifeline catch it over and over in one spot.</summary>
-        public static float Widow = 1f;
+        public static float Widow = 0f;
         /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
         public static float Rim = 40f;
         /// <summary>Copper it wants to be worth before it leaves the caves for good. 0 doesn't look.</summary>
