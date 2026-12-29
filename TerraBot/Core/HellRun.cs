@@ -134,7 +134,7 @@ namespace TerraBot.Core
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
-        Lodge lodge; Shaft shaft;
+        Lodge lodge; Shaft shaft; int relays;
         public bool Riding => shaft is { Riding: true };
         Haunt haunt;
         int footing;
@@ -352,6 +352,7 @@ namespace TerraBot.Core
             if (done != null) return Hunt(p, here, stats);
 
             if (shaft == null && !InHell(p) && here.Y < Main.worldSurface && Building == null && Shaft.Ready(p)) { shaft = new Shaft(); legs.Forget(); }
+            if (shaft is { Finished: true } && relays < 6 && ticks % 20 == 0 && !InHell(p) && Building == null && Shaft.Again(p, here) is Shaft next) { shaft = next; relays++; legs.Forget(); }
             if (shaft is { Finished: false }) { var dive = shaft.Tick(p, stats, legs, column); Doing = shaft.Doing; if (shaft.Finished) { legs.Forget(); if (shaft.Column > 0) column = shaft.Column; } return dive; }
 
             int have = Pack.FillerCount(p);
