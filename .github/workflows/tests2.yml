@@ -46,7 +46,16 @@ jobs:
       - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
       - uses: actions/download-artifact@v4
         with: { name: mod, path: ~/tb/mods }
-      - run: bash test/run.sh test/jobs2.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - run: |
+          git config user.name tests; git config user.email tests@users.noreply.github.com
+          CLAIMS=refs/claims/$GITHUB_RUN_ID bash test/run.sh test/jobs2.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  tidy:
+    needs: [build, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git ls-remote origin "refs/claims/$GITHUB_RUN_ID/*" | cut -f2 | xargs -r -n 100 git push -q origin --delete || true

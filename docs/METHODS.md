@@ -244,3 +244,11 @@ With a jump bottle or a carpet the bot takes drops of up to 80 rows and softens 
 - Over all 1,542 comparison fights hardly anything changes (204 end differently before, 202 now): few of them touch hot tiles. The rest is not explained yet. Damage rolls are not the same in both, so part of it is luck; how much was not measured.
 - In the mod behind `Ember`, off. 771 saved fights with the bot's own dodging: 168 died with it, 178 without (24 against 14 where only one died), which may be luck. Being tested on whole games.
 - **Too many blocks?** It quarries up to 850, a bridge takes about 550, and the typical game still has about 340 at the first count afterwards. `Blocks` 650 is being tested.
+
+## Quicker tests, and games that repeat (29 Dec)
+
+- Run 52534998080, 120 worlds: `Ember` 119 won against 117, -1.8 +-3.1 minutes, deaths 1.44 against 1.50. That may be luck, but the mistake is gone and nothing got worse: on. `Blocks=650` 115 against 117, -0.9 +-2.9 minutes: not proven, off.
+- Where the time went: of 75 seconds for a short game, about 45 were starting up. Ten of them the server looked for a router to open a port in (`Netplay.UseUPNP`), 20 it made the world, once for every arm. And the slowest of 18 machines needed 24 minutes where the quickest took 10.7.
+- Now: no router, every world made once per machine and loaded by all arms, machines that are done take over from the others (`refs/claims`, see `test/run.sh`), plants far from the player and the homes grow at a quarter of the speed, and nothing is computed only for the eye.
+- **A game can be repeated exactly**: same world, same settings, same dice (`TB_DICE`, the world's number unless given): four copies were equal in all of 50,400 ticks. It took three things: always load the world instead of playing on in the process that made it, roll the chances the game rolls while loading again, and no clock in the dodge search (`Fighter.Unhurried`, only in tests: 2.5 ms of real time meant that a busy machine dodged worse).
+- To look for where two runs part: `TB_PRINT=file`. For where time goes: `TBPROF=1`, or `2` for every method of the bot.

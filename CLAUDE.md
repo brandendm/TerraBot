@@ -31,7 +31,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 
 1. Setup, on Linux (or WSL): .NET 8, tModLoader unzipped to `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. Defaults: `TML=~/tml OUT=~/tb FR=~/fr AB=~/ab`.
 2. Quick check: `CMD="hell2 drop 50 1 1 20 84" bash tools/game.sh a 21811`. The last number is the hook; without it the result is misleadingly bad.
-3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take 25 to 40 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`.
+3. Whole games: write `ARM-SEED|SEED|all 150|1900|Setting=1;Other=0|` lines into `test/jobs.txt` (workflow `tests`) or `test/jobs2.txt` (`tests2`) and push. 360 games take 25 to 40 minutes. A push that changes the same file again cancels a running test. Name the unchanged arm `b`. Games repeat exactly (same world, settings and dice), see "Quicker tests" in METHODS.
 4. `bash tools/fetch.sh RUN` (needs `gh`; without it the last `tests` run is in `logs.tar.xz` on the `results` branch, unpack to `$AB/raw/RUN/all`). In `arms.py`, "+-" is one standard error, so a difference below twice that may be luck. Look at games won first, then minutes. Two sets of the same version differ by about 4 wins and 4 minutes.
    Quicker, for choosing: the **save-state gym** (`test/gym.txt`, workflow `gym`, `tools/gym.py` tells how). It replays one piece (caves, down to the finished bridge, hunt) of 100 saved games, worlds 26001 to 26100, A play of "down" took 42 seconds against 149 for an hour of whole game (measured on three worlds only), so about 3.5 times quicker. Results: branch `results-gym`. Whole games on unused worlds still decide.
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
@@ -45,7 +45,8 @@ Used seeds: up to 25740. Take new ones above that, but not the gym's 26001 to 26
 - 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
 - `Evade=1` (the hook may end a dodge): 4.8 +-3.2 faster, wins equal, more deaths. Off, being tested again.
 - **0.25.3 on 120 worlds (run 52529538923): 118 won, median 50.2 minutes, 0.90 deaths.** `Evade` and `Cash=80000` did not help.
-- **Test running** (`tests`), seeds 25621 to 25740: `b` 0.25.3, `m` Ember=1 (hot tiles exact in the look-ahead), `q` Blocks=650.
+- `Ember` (hot tiles exact in the look-ahead): 119 won against 117, minutes and deaths within luck. On, since the mistake is gone. `Blocks=650`: not proven, off.
+- **Test running** (`tests`): the same 360 games again on the quicker rig, `b` Ember=1, `o` Ember=0, `q` Ember=0;Blocks=650. Compare with run 52534998080 (there `m`, `b`, `q`): results should be alike, only quicker.
 - Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
 
 Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.

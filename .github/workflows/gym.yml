@@ -52,7 +52,9 @@ jobs:
           mkdir -p ~/tb/checkpoints; if grep -v '^#' test/gym.txt | grep -q '|gym '; then
             git fetch -q --depth 1 origin gym
             for s in $(grep -v '^#' test/gym.txt | grep '|gym ' | cut -d'|' -f2 | sed 's/.*-//' | sort -u); do git show origin/gym:$s.tar.xz | tar xJ -C ~/tb/checkpoints; done; fi
-      - run: bash test/run.sh test/gym.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - run: |
+          git config user.name tests; git config user.email tests@users.noreply.github.com
+          CLAIMS=refs/claims/$GITHUB_RUN_ID bash test/run.sh test/gym.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
       - if: always()
         run: |
           mkdir -p ~/new; for d in $(grep -v '^#' test/gym.txt | grep save | cut -d'|' -f2); do for s in caves down hunt; do [ -d ~/tb/checkpoints/$d-$s ] && cp -r ~/tb/checkpoints/$d-$s ~/new/; done; done; cp -r ~/new ~/tb/b/saved
@@ -65,6 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: git ls-remote origin "refs/claims/$GITHUB_RUN_ID/*" | cut -f2 | xargs -r -n 100 git push -q origin --delete || true
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
       - run: |

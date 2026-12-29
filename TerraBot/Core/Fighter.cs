@@ -13,6 +13,8 @@ namespace TerraBot.Core
     /// </summary>
     public class Fighter
     {
+        /// <summary>Only in tests: look at every dodge, however busy the machine is. Otherwise the same game goes differently each time.</summary>
+        public static bool Unhurried;
         /// <summary>How the different kinds get about.</summary>
         internal enum Way { Plain, Still, Slime, Bat, Worm, Segment, Crawl, Boulder }
 
@@ -152,7 +154,7 @@ namespace TerraBot.Core
             float ask = boss ? 4f : Tune.PlanAt;
             if (Tune.Plans > 0f && best > ask)
             {
-                long stop = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
+                long stop = Unhurried ? long.MaxValue : System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
                 for (int d = -1; d <= 1 && best > ask; d++)
                     foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
                         for (int turn = 14; turn <= 34; turn += 20)

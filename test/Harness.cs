@@ -27,7 +27,8 @@ namespace TerraBot
             Main.hasFocus = true; Main.ignoreErrors = false; p.active = true; Main.gameMenu = false; Main.blockInput = false; Main.drawingPlayerChat = false;
             Main.screenPosition = p.Center - new Vector2(960, 540);
             Main.LocalPlayer.mouseInterface = false;
-            try { upd.Invoke(Main.instance, new object[] { Stopwatch.StartNew() }); }
+            Prof.start = Prof.N;
+            try { upd.Invoke(Main.instance, new object[] { Stopwatch.StartNew() }); if (Prof.On) { Prof.Mark("l looks of tiles, rest", Prof.at); Prof.Mark("= whole update", Prof.start); } }
             catch (TargetInvocationException e) { errs++; var l = e.InnerException.ToString().Split((char)10); string k = l.Length > 1 ? l[1] : l[0]; if (seenErr.Add(k)) Console.WriteLine("ERR " + e.InnerException.GetType().Name + string.Join(" <", l.Skip(1).Take(4).Select(q => q.Trim().Split(" in ")[0]))); }
             if (!Mobs) foreach (var n in Main.npc) if (n.active && !n.friendly) n.active = false;
         }
@@ -88,11 +89,11 @@ namespace TerraBot
             for (int r = 0; r < reps; r++) for (int k = 0; k < arms.Count; k++)
             {
                 int arm = (k + r) % arms.Count;   // not always the same one first
-                Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
+                Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); _ = WorldGen.genRand; WorldGen._genRand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
                 System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true); System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                 Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false;
                 foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var i in Main.item) i.active = false;
-                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
+                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
                 foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
                 try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
                 BotLog.Close(); System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{dir}/{(arm == 0 ? "b" : arm.ToString())}-{snap}-{r}.log", true);
@@ -129,8 +130,17 @@ namespace TerraBot
         public static void Auto(string cmd)
         {
             int n = 0; Action go = null;
-            go = () => { if (++n < 20) return; Main.OnTickForThirdPartySoftwareOnly -= go; try { Run(cmd.Split(' ')); } catch (Exception e) { Console.WriteLine("FAIL " + e); } Console.WriteLine("TESTDONE"); Console.Out.Flush(); BotLog.Close(); Environment.Exit(0); };
+            go = () => { if (++n < 20) return; Main.OnTickForThirdPartySoftwareOnly -= go; Keep(); try { if (cmd != "make") Run(cmd.Split(' ')); } catch (Exception e) { Console.WriteLine("FAIL " + e); } Console.WriteLine("TESTDONE"); Console.Out.Flush(); BotLog.Close(); Environment.Exit(0); };
             Main.OnTickForThirdPartySoftwareOnly += go;
+        }
+
+        /// <summary>A world just made, put aside for the other games on it (test/run.sh). Whole or not at all: others may be looking.</summary>
+        static void Keep()
+        {
+            if (Environment.GetEnvironmentVariable("TB_KEEP") is not { Length: > 0 } dir || System.IO.Directory.Exists(dir)) return;
+            string wp = Main.ActiveWorldFileData.Path, half = dir + "." + Environment.ProcessId; System.IO.Directory.CreateDirectory(half); System.IO.File.Copy(wp, half + "/w.wld");
+            string tw = System.IO.Path.ChangeExtension(wp, ".twld"); if (System.IO.File.Exists(tw)) System.IO.File.Copy(tw, half + "/w.twld");
+            try { System.IO.Directory.Move(half, dir); } catch (System.IO.IOException) { System.IO.Directory.Delete(half, true); }
         }
 
         static Player Make()
@@ -282,6 +292,7 @@ namespace TerraBot
             if (a[0] == "arena") { Settings(); Arena(a); return; }
             if (a[0] == "multi") { Multi(a); return; }
             if (a[0] == "gym") { Gym(a); return; }
+            if (gymSay == null && Environment.GetEnvironmentVariable("TB_DICE") is string dice && int.TryParse(dice, out _)) { _ = WorldGen.genRand; WorldGen.totalX = WorldGen.totalD = 0; WorldGen.spawnDelay = 0; Main.rand = new Terraria.Utilities.UnifiedRandom(int.Parse(dice)); WorldGen._genRand = new Terraria.Utilities.UnifiedRandom(int.Parse(dice)); NPC.setFireFlyChance(); }
             Settings(); Player p = Make();
             Mobs = !a.Contains("nomobs");
             // Parallel restores of the same world can advance in lockstep.
@@ -705,14 +716,16 @@ namespace TerraBot
             Runner.ThinkTicks = 1f / 2600f;
             bool gaveEye = false, gifted = false; int stillX = 0, stillY = 0, stillT = 0, dump = 0; var sw = Stopwatch.StartNew();
             int t = 0; long last = 0;
+            if (Prof.On) Console.WriteLine($"PROF village {Village.Standing} at {Village.Site}, {Village.Count()} rooms, bridge {WorldNotes.Bridge != null}"); Prof.Clear(); long begun = Prof.N;
             for (; t < limit && bp.Mode == BotMode.Running; t++)
             {
                 int had0 = p.statLife; bool dead0 = p.dead, knew0 = a[0] == "all" && Foresight.Knows(p, Tune.PeekNear); string odd0 = Foresight.Stranger;
-                Tick(); if (a[0] == "all") Moments.Ledger(p, had0, dead0, knew0, odd0, bp, t); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
+                long pt = Prof.N; Tick(); Print(p, t); pt = Prof.Mark("= tick", pt); if (a[0] == "all") Moments.Ledger(p, had0, dead0, knew0, odd0, bp, t); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
+                pt = Prof.Mark("rig ledger, tally", pt);
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? 1900 : 170)) { Console.WriteLine("out of real time"); break; }
                 if (Environment.GetEnvironmentVariable("TB_BED") != null && t == 5) { for (int i = 40; i < 44; i++) p.inventory[i].TurnToAir(); p.inventory[40] = new Item(ItemID.Bed); p.inventory[41] = new Item(ItemID.WoodWall, 48); p.inventory[42] = new Item(ItemID.WoodPlatform, 12); if (Pack.FillerCount(p) < 200) p.inventory[43] = new Item(ItemID.StoneBlock, 300); }
-                if (a[0] is "from" or "all" or "hell") Census(p, t); if (a[0] == "all" && t % 60 == 0) Town(p, t);
+                pt = Prof.Mark("rig gap", pt); if (a[0] is "from" or "all" or "hell") Census(p, t); pt = Prof.Mark("rig census", pt); if (a[0] == "all" && t % 60 == 0) Town(p, t);
                 if (a.Contains("bdrill")) Drill.Build(p, bp, t);
                 if (a.FirstOrDefault(q => q.StartsWith("drill")) is string dr) { Drill.Rep = dr.Length > 5 ? int.Parse(dr[5..]) : 0; Drill.Tick(p, bp, t); }
                 if (Environment.GetEnvironmentVariable("TB_DOLL") != null && t == 5) { p.inventory[40].SetDefaults(ItemID.GuideVoodooDoll); p.inventory[41].SetDefaults(ItemID.Dynamite); p.inventory[41].stack = 34; BotLog.Write("test: doll and dynamite handed out"); }
@@ -721,7 +734,7 @@ namespace TerraBot
                 if (Environment.GetEnvironmentVariable("TB_PANES") is string pn && t == 5 && bp.Job is HellRun ph && F(ph, "done").GetValue(ph) is Core.Bosses.WallBridge pb)
                 { int lo = Math.Min(pb.From, pb.To), hi = Math.Max(pb.From, pb.To), n = int.Parse(pn), done = 0; for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 8; k++) if (Grid.Solid(c + k, pb.DeckAt(c + k))) { Main.tile[c + k, pb.DeckAt(c + k)].ResetToType(TileID.Platforms); done++; } } BotLog.Write($"test: {done} tiles of platform in the deck"); }
                 if (t < 10) pooled = false; PutPool(bp);
-                if (a[0] is "all" or "from" or "hell") Moments.Watch(p, bp, t, Home);
+                pt = Prof.Mark("rig gap", pt); if (a[0] is "all" or "from" or "hell") Moments.Watch(p, bp, t, Home); pt = Prof.Mark("rig moments", pt);
                 if (Environment.GetEnvironmentVariable("TB_RUNWAY") != null && t == 5) { int ry = Main.spawnTileY - 32; for (int rx = Main.spawnTileX - 110; rx < Main.spawnTileX + 110; rx++) if (!Main.tile[rx, ry].HasTile) WorldGen.PlaceTile(rx, ry, TileID.Dirt, true, true); BotLog.Write($"test: runway at row {ry}"); }
                 if (Environment.GetEnvironmentVariable("TB_FULL") is string fu && t == 5) { int n = 0; for (int i = 10; i < 50; i++) if (p.inventory[i].IsAir) { p.inventory[i].SetDefaults(fu == "own" ? ItemID.CloudinaBottle : n % 2 == 0 ? ItemID.Amethyst : ItemID.Spear); n++; } BotLog.Write($"test: filled {n} slots", true); }
                 if (Environment.GetEnvironmentVariable("TB_DRY") != null && t == 5) for (int i = 0; i < 58; i++) if (p.inventory[i].ammo == AmmoID.Arrow || p.inventory[i].createTile == TileID.WorkBenches) p.inventory[i].TurnToAir();
@@ -756,11 +769,11 @@ namespace TerraBot
                 }
                 if (t % 60 == 0) { var hh = Runner.Where(p); if (Math.Abs(hh.X - stillX) + Math.Abs(hh.Y - stillY) > 8) { stillX = hh.X; stillY = hh.Y; stillT = t; } else if (t - stillT > 3600 && t - stillT < 3600 + 240 && !bp.Shelter.Active) dump = 40; }
                 if (dump > 0) { dump--; var L = bp.Legs; Console.WriteLine($"min at STILL {t} {Runner.Where(p)} v={p.velocity} doing={bp.Doing} want={L.Want} goal={L.Goal} step={L.Current?.Kind} {L.Current?.From}->{L.Current?.To} wait={L.Waiting} plans={L.Plans} rep={L.Replans} dodg={bp.Fighter.Dodging} near={bp.Fighter.Nearest?.TypeName} {bp.Fighter.NearestDistance:0} wet={p.wet} br={p.breath} item={p.HeldItem.Name}/{p.itemAnimation} dir={p.controlLeft}{p.controlRight}{p.controlJump}"); }
-                if (t % 1200 == 1199) { var gg = Goals.Now(bp); BotLog.Write($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); if (t % 12000 == 11999 && gg.Step > 0) BotLog.Write($"countdown {t / 60}s: goal {gg.Step} left {Goals.Left(bp, gg.Step)}s, run {Goals.Clock(Goals.LeftInAll(bp, gg.Step))}, spent {string.Join('/', bp.GoalTicks.Select(q => q / 60))} of {bp.RunTicks / 60}"); }
+                pt = Prof.Mark("rig rest", pt); if (t % 1200 == 1199) { var gg = Goals.Now(bp); BotLog.Write($"min at GOAL {t / 3600} {gg.Step} {gg.Title} | {gg.Progress} | next {Goals.Next(gg)} || {bp.Doing}"); if (t % 12000 == 11999 && gg.Step > 0) BotLog.Write($"countdown {t / 60}s: goal {gg.Step} left {Goals.Left(bp, gg.Step)}s, run {Goals.Clock(Goals.LeftInAll(bp, gg.Step))}, spent {string.Join('/', bp.GoalTicks.Select(q => q / 60))} of {bp.RunTicks / 60}"); }
                 if (t % 3600 == 3599) { Console.WriteLine($" {t / 3600 + 1}min at {Runner.Where(p)} hp {p.statLife} blocks {Pack.FillerCount(p)} replans {bp.Runner.Replans} deaths {bp.Runner.Deaths} doing {bp.Doing} max {p.statLifeMax2} def {p.statDefense} max {p.statLifeMax2} {(Main.dayTime?"day":"night")}"); }
             }
             if (gymSay != null) { Console.WriteLine($"{gymSay} {(Through(a[4], bp) ? 1 : 0)} {t} {bp.Runner.Deaths} real {sw.Elapsed.TotalSeconds:0}"); return; }
-            foreach (var kv in Prof.T) Console.WriteLine($"PROF min at {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");
+            Prof.Mark("= loop", begun); Prof.Own(); foreach (var kv in Prof.T.Where(q => q.Value > Stopwatch.Frequency / 10)) Console.WriteLine($"PROF {kv.Key} {kv.Value * 1000 / Stopwatch.Frequency}ms");
             if (Runner.Clock != null) foreach (var kv in Runner.Clock.OrderByDescending(q => q.Value.t).Take(26)) Console.WriteLine($"CLOCK {kv.Key} n {kv.Value.n} ticks {kv.Value.t} each {kv.Value.t / (double)Math.Max(1, kv.Value.n):0.0}");
             foreach (var kv in tally.OrderByDescending(q => q.Value).Take(24)) Console.WriteLine($"TALLY {kv.Value} {kv.Key}");
             // Some of the worlds as they are right after the Wall, to build the rest of the game on.
@@ -775,6 +788,17 @@ namespace TerraBot
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");
             if (!r.Finished) { var h = Runner.Where(p); Map(h.X, h.Y, 45, 16); if (r.Current != null) Console.WriteLine($"step {r.Current.Kind} {r.Current.From}->{r.Current.To}"); }
+        }
+
+        /// <summary>TB_PRINT=file: a line a tick on what the game looks like, to find where two runs of the same game part.</summary>
+        static System.IO.StreamWriter prints; static readonly FieldInfo dieAt = typeof(Terraria.Utilities.UnifiedRandom).GetField("inext", BindingFlags.NonPublic | BindingFlags.Instance), dieSeeds = typeof(Terraria.Utilities.UnifiedRandom).GetField("SeedArray", BindingFlags.NonPublic | BindingFlags.Instance);
+        static void Print(Player p, int t)
+        {
+            if (Environment.GetEnvironmentVariable("TB_PRINT") is not { } file) return; prints ??= new System.IO.StreamWriter(file) { AutoFlush = true };
+            string Die(Terraria.Utilities.UnifiedRandom r) { int h = 17; foreach (int v in (int[])dieSeeds.GetValue(r)) h = h * 31 + v; return $"{dieAt.GetValue(r)}/{h:x}"; }
+            var sb = new System.Text.StringBuilder(); foreach (var n in Main.npc) if (n.active) sb.Append($" {n.whoAmI}:{n.type}@{n.position.X:0.##},{n.position.Y:0.##}");
+            int items = 0; foreach (var i in Main.item) if (i.active) items += i.type * i.stack; int bag = 0; foreach (var i in p.inventory) bag += i.type * i.stack;
+            prints.WriteLine($"{t} me {p.position.X:0.##},{p.position.Y:0.##} | rand {Die(Main.rand)} | gen {Die(WorldGen.genRand)} | liquid {Liquid.numLiquid},{LiquidBuffer.numLiquidBuffer} | items {items} | bag {bag} | npc{sb} | wind {Main.windSpeedCurrent:0.####} time {Main.time}");
         }
 
         static readonly HashSet<string> seenFirst = new();
@@ -891,14 +915,40 @@ namespace TerraBot
 }
 namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModSystem { public static System.Collections.Generic.SortedDictionary<string,long> T = new();
   static void Add(string k, long t0) { T.TryGetValue(k, out long v); T[k] = v + System.Diagnostics.Stopwatch.GetTimestamp() - t0; }
-  static long N => System.Diagnostics.Stopwatch.GetTimestamp();
-  public override void Load() { if (System.Environment.GetEnvironmentVariable("TBPROF") == null) return;
+  public static long N => System.Diagnostics.Stopwatch.GetTimestamp();
+  // TBPROF=2: every larger method of the bot, its own time without what it calls, and how often. Other threads aren't counted.
+  static readonly System.Collections.Generic.List<string> names = new(); static readonly long[] own = new long[20000], times = new long[20000]; static readonly int[] stack = new int[4000]; static int depth, main; static long since;
+  public static void In(int id) { if (System.Environment.CurrentManagedThreadId != main) return; long n = N; if (depth > 0) own[stack[depth - 1]] += n - since; if (depth < 3999) stack[depth++] = id; times[id]++; since = N; }
+  public static void Out(int id) { if (System.Environment.CurrentManagedThreadId != main) return; long n = N; while (depth > 0) { int k = stack[--depth]; own[k] += n - since; since = n; if (k == id) break; } since = N; }
+  public static void Clear() { T.Clear(); System.Array.Clear(own); System.Array.Clear(times); depth = 0; main = System.Environment.CurrentManagedThreadId; }
+  public static void Own() { foreach (int i in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Range(0, names.Count), i => own[i]), 40)) if (own[i] > 0) System.Console.WriteLine($"PROF own {own[i] * 1000 / System.Diagnostics.Stopwatch.Frequency}ms {names[i]} x{times[i]}"); }
+  public static bool On; public static long Mark(string k, long t0) { if (On) Add(k, t0); return N; }
+  static void Whole(System.Type c, string m) { try { var i = c.GetMethod(m, (System.Reflection.BindingFlags)60, null, System.Type.EmptyTypes, null); string k = c.Name + "." + m;
+    Terraria.ModLoader.MonoModHooks.Add(i, (System.Action<System.Action>)(o => { long t = N; o(); Add(k, t); }));
+    } catch (System.Exception e) { System.Console.WriteLine("PROF no " + c.Name + "." + m + " " + e.GetType().Name); } }
+  public override void PreUpdatePlayers() => at = Mark("a before players", start); public override void PostUpdatePlayers() => at = Mark("b players", at);
+  public override void PreUpdateNPCs() => at = Mark("c gap", at); public override void PostUpdateNPCs() => at = Mark("d spawn, bestiary, npcs", at);
+  public override void PostUpdateGores() => at = Mark("e gores", at); public override void PostUpdateProjectiles() => at = Mark("f projectiles", at); public override void PostUpdateItems() => at = Mark("g items", at);
+  public override void PostUpdateDusts() => at = Mark("h dust", at); public override void PreUpdateTime() => at = Mark("i texts", at); public override void PostUpdateTime() => at = Mark("j time", at);
+  public override void PostUpdateEverything() => at = Mark("k world, invasion", at); public static long start, at;
+  public override void Load() { if (System.Environment.GetEnvironmentVariable("TBPROF") == null) return; On = true;
+   Whole(typeof(Terraria.WorldGen), "UpdateWorld_Inner");
+   if (System.Environment.GetEnvironmentVariable("TBPROF") == "2")
+   {
+    foreach (var c in typeof(global::TerraBot.Core.BotPlayer).Assembly.GetTypes()) if (c.Namespace is "TerraBot.Core" or "TerraBot.Core.Bosses" && !c.ContainsGenericParameters)
+     foreach (var m in c.GetMethods((System.Reflection.BindingFlags)62))
+     {
+      if (m.IsGenericMethod || m.IsAbstract || m.GetMethodBody() is not { } b || b.GetILAsByteArray().Length < 150) continue; int id = names.Count; names.Add(c.Name + "." + m.Name);
+      try { Terraria.ModLoader.MonoModHooks.Modify(m, il =>
+       {
+        var q = new MonoMod.Cil.ILCursor(il); q.EmitLdcI4(id); q.EmitCall(typeof(Prof).GetMethod("In"));
+        while (q.TryGotoNext(MonoMod.Cil.MoveType.AfterLabel, i => i.OpCode == Mono.Cecil.Cil.OpCodes.Ret)) { q.EmitLdcI4(id); q.EmitCall(typeof(Prof).GetMethod("Out")); q.Index++; }
+       }); } catch { }
+     }
+   }
    Terraria.On_WorldGen.UpdateWorld += o => { long t = N; o(); Add("UpdateWorld", t); };
-   Terraria.On_NPC.UpdateNPC += (o, s, i) => { long t = N; o(s, i); Add("NPCs", t); };
    Terraria.On_NPC.SpawnNPC += o => { long t = N; o(); Add("SpawnNPC", t); };
    Terraria.On_Player.Update += (o, s, i) => { long t = N; o(s, i); Add("Player(+bot)", t); };
-   Terraria.On_Projectile.Update += (o, s, i) => { long t = N; o(s, i); Add("Projectiles", t); };
-   Terraria.On_Item.UpdateItem += (o, s, i) => { long t = N; o(s, i); Add("Items", t); };
    Terraria.On_Liquid.UpdateLiquid += o => { long t = N; o(); Add("Liquid", t); };
    Terraria.On_Main.UpdateTime += o => { long t = N; o(); Add("Time", t); };
    Terraria.On_Dust.UpdateDust += o => { long t = N; o(); Add("Dust", t); };
@@ -907,7 +957,36 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
   } }
  class NoSky : Terraria.Graphics.Effects.CustomSky { bool on; public override void Update(Microsoft.Xna.Framework.GameTime t) { } public override void Draw(Microsoft.Xna.Framework.Graphics.SpriteBatch b, float min, float max) { } public override bool IsActive() => on; public override void Reset() => on = false; public override void Activate(Microsoft.Xna.Framework.Vector2 p, params object[] a) => on = true; public override void Deactivate(params object[] a) => on = false; }
  public class Stubs : Terraria.ModLoader.ModSystem { public override void Load() {
-  if (System.Environment.GetEnvironmentVariable("TB_FAST") != null) { int n = 0; Terraria.On_WorldGen.UpdateWorld += o => { if (++n % 4 == 0 || Village.Standing) o(); }; }
+  // Nobody connects from outside: looking for a router to open a port in took ten seconds of every start.
+  Terraria.Netplay.UseUPNP = false; global::TerraBot.Core.Fighter.Unhurried = true;
+  if (System.Environment.GetEnvironmentVariable("TB_FAST") != null)
+  {
+   // Growing plants everywhere is half the work once the houses stand. Then all of it runs every tick, as people move in through it, but what grows does so
+   // only near the player and near homes. The rest of the world keeps growing at a quarter of the speed, as before the houses.
+   int n = 0; bool part = false, all = System.Environment.GetEnvironmentVariable("TB_GROW") == "all"; var homes = new System.Collections.Generic.List<(int x, int y)>(); var col = new bool[8900]; int px = 0, py = 0;
+   Terraria.On_WorldGen.UpdateWorld += o =>
+   {
+    part = ++n % 4 != 0; if (part && !Village.Standing) return; if (all) part = false;
+    if (n % 60 == 1 || homes.Count == 0) { homes.Clear(); homes.Add((Main.spawnTileX, Main.spawnTileY)); if (Village.Site != default) homes.Add((Village.Site.X, Village.Site.Y)); foreach (var q in Main.npc) if (q.active && q.townNPC && !q.homeless) homes.Add((q.homeTileX, q.homeTileY));
+     System.Array.Clear(col); foreach (var (x, y) in homes) for (int i = System.Math.Max(0, x - 79); i < System.Math.Min(col.Length, x + 80); i++) col[i] = true; }
+    var at = Main.LocalPlayer.Center; px = (int)(at.X / 16f); py = (int)(at.Y / 16f);
+    o(); part = false;
+   };
+   bool Near(int i, int j)
+   {
+    if (i - px < 130 && px - i < 130 && j - py < 90 && py - j < 90) return true; if (!col[i]) return false;
+    foreach (var (x, y) in homes) if (System.Math.Abs(i - x) < 80 && System.Math.Abs(j - y) < 60) return true; return false;
+   }
+   Terraria.On_WorldGen.UpdateWorld_OvergroundTile += (o, i, j, c, w) => { if (!part || Near(i, j)) o(i, j, c, w); };
+   Terraria.On_WorldGen.UpdateWorld_UndergroundTile += (o, i, j, c, w) => { if (!part || Near(i, j)) o(i, j, c, w); };
+   // Only for the eye, and nobody looks.
+   Terraria.GameContent.Drawing.On_TileDrawing.Update += (o, s) => { };
+   Terraria.GameContent.Drawing.On_WallDrawing.Update += (o, s) => { };
+   Terraria.On_Main.UpdateParticleSystems += (o, s) => { };
+   Terraria.GameContent.Bestiary.On_NPCWasNearPlayerTracker.ScanWorldForFinds += (o, s) => { };
+   Terraria.On_CombatText.UpdateCombatText += o => { };
+   Terraria.On_PopupText.UpdateItemText += o => { };
+  }
   if (System.Environment.GetEnvironmentVariable("TB_CMD") is string auto) HarnessCommand.Auto(auto);
   Terraria.On_Lighting.Clear += o => { };
   Terraria.On_Lighting.AddLight_int_int_float_float_float += (o, a, b, c, d, e) => { };
