@@ -98,7 +98,7 @@ namespace TerraBot.Core
                 case Phase.Seek:
                     Doing = "looking for corruption or crimson";
                     if (ground && ticks % 30 == 0 && Math.Abs(here.X - from) > 60 && EvilHere(here) >= 40) { BotLog.Write($"corrupted land at {here}, going down to row {level}", true); Go(Phase.Down); break; }
-                    if (here.X < 400 || here.X > Main.maxTilesX - 400) { dir = here.X < 400 ? 1 : -1; if (++turns > 3) { End("no corruption anywhere", p); break; } legs.Forget(); }
+                    if (here.X < 400 || here.X > Main.maxTilesX - 400) { int inward = here.X < 400 ? 1 : -1; if (inward != dir) turns++; dir = inward; if (turns > 3) { End("no corruption anywhere", p); break; } legs.Forget(); }
                     if (legs.Want is not CaveGoal cg || legs.Finished || Math.Sign(cg.X - here.X) != dir) legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 120, 380, Main.maxTilesX - 380), Math.Min(here.Y, level)));
                     return legs.Tick(p);
                 case Phase.Down:

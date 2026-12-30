@@ -9,7 +9,7 @@ namespace TerraBot.Core
     /// <summary>Goes after monsters instead of waiting for them: most sit behind rock, fill up what may be alive at once, and never come.</summary>
     public class Hunter
     {
-        int prey = -1, chase, calls; bool going; readonly HashSet<int> hopeless = new();
+        int prey = -1, chase, calls, vain; bool going; readonly HashSet<int> hopeless = new();
         public static bool Meaty(int t) => t is NPCID.EaterofSouls or NPCID.LittleEater or NPCID.BigEater or NPCID.Corruptor or NPCID.DevourerHead or NPCID.BloodCrawler or NPCID.BloodCrawlerWall or NPCID.FaceMonster or NPCID.Crimera or NPCID.LittleCrimera or NPCID.BigCrimera or NPCID.Herpling;
         /// <summary>Worth a trip: drops something, not a chest with 3,500 life, not a fish.</summary>
         static bool Prey(NPC n, Player p) => n.active && !n.friendly && n.damage > 0 && n.value > 0f && !n.dontTakeDamage && n.lifeMax < 1500 && !(n.wet && n.noGravity) && Math.Abs(n.Center.X - p.Center.X) < 950f && Math.Abs(n.Center.Y - p.Center.Y) < 560f && !Grid.Wet((int)(n.Center.X / 16), (int)(n.Center.Y / 16));
@@ -27,7 +27,7 @@ namespace TerraBot.Core
             if (prey < 0) return false;
             NPC f = Main.npc[prey]; int nx = (int)(f.Center.X / 16), ny = (int)(f.Bottom.Y / 16) - 1;
             if (Collision.CanHitLine(p.position, p.width, p.height, f.position, f.width, f.height) && Vector2.Distance(f.Center, p.Center) < 480f) { legs.Forget(); going = false; return true; }
-            if (!going || legs.Finished || legs.Want is not SpotGoal g || Math.Abs(g.Target.X - nx) + Math.Abs(g.Target.Y - ny) > 12) { going = true; legs.Begin(new SpotGoal(nx, up ? Math.Max(ny, 60) : ny, 6)); }
+            if (!going || legs.Finished || legs.Want is not SpotGoal g || Math.Abs(g.Target.X - nx) + Math.Abs(g.Target.Y - ny) > 12) { if (going && legs.Finished && ++vain > 3) { hopeless.Add(prey); vain = 0; prey = -1; going = false; return false; } going = true; legs.Begin(new SpotGoal(nx, up ? Math.Max(ny, 60) : ny, vain > 0 ? 2 : 6)); }
             io = legs.Tick(p); return true;
         }
 

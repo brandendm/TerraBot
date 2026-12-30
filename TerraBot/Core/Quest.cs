@@ -126,7 +126,7 @@ namespace TerraBot.Core
         {
             var at = w.At; bool biome = In(p, at.B), layer = In(here.Y, at.L);
             if (there && w.How == How.Hunt && at.B != Biome.Any && Math.Abs(here.X - home) < 70 && layer) { off = biome ? 0 : off + 1; if (off < 60 * 15) return true; atlas.Dry(at, home); there = false; off = 0; }
-            if (biome && layer && !atlas.IsDry(at, here.X))
+            if (biome && layer && (at.B == Biome.Any || !atlas.IsDry(at, here.X)))
             {
                 if (!there) { there = true; off = 0; home = at.B != Biome.Any && atlas.Best(at, here, out var q) && Math.Abs(q.X - here.X) < 90 ? q.X : here.X; BotLog.Write($"there: {at} at {here}, home {home}, {ticks / 60}s", true); }
                 return true;
@@ -135,7 +135,7 @@ namespace TerraBot.Core
             // Not over the surface by night: werewolves, wraiths.
             if (!Main.dayTime && at.L != Layer.Surface && here.Y < Main.worldSurface - 3) { Doing = "underground for the night"; if (legs.Want is not SpotGoal ng || legs.Finished || ng.Target.Y < Main.worldSurface) legs.Begin(new SpotGoal(Math.Clamp(here.X + dir * 12, 380, Main.maxTilesX - 380), (int)Main.worldSurface + 14, 6)); io = legs.Tick(p); return false; }
             Spot to; bool look = false;
-            if (at.B == Biome.Any) to = new Spot(here.X + 4 * dir, Row(w, here.X));
+            if (at.B == Biome.Any) { to = new Spot(here.X + 4 * dir, Row(w, here.X)); if (!goingTo.Equals(default(Spot)) && Math.Abs(goingTo.X - here.X) < 90 && Math.Abs(goingTo.Y - to.Y) < 40) to = goingTo; }   // not a new one with every step
             else if (atlas.Best(at, here, out to)) { }
             else if (atlas.Above(at, here, out to)) to = new Spot(to.X, Row(w, to.X));
             else { look = true; to = default; }
@@ -143,7 +143,7 @@ namespace TerraBot.Core
             {
                 if (!goingTo.Equals(to)) { goingTo = to; picked = ticks; legs.Forget(); }
                 // Arrived, and it isn't what it was said to be; or no way there.
-                if (Math.Abs(here.X - to.X) <= 7 && Math.Abs(here.Y - to.Y) <= 9 && ground || ticks - picked > 60 * 150) { atlas.Dry(at, to.X); goingTo = default; return false; }
+                if (Math.Abs(here.X - to.X) <= 7 && Math.Abs(here.Y - to.Y) <= 9 && ground || ticks - picked > 60 * 150) { if (at.B != Biome.Any) atlas.Dry(at, to.X); else dir = -dir; goingTo = default; return false; }
                 if (legs.Want is not SpotGoal sg || !sg.Target.Equals(to) || legs.Finished) legs.Begin(new SpotGoal(to.X, to.Y, 6)); io = legs.Tick(p); return false;
             }
             // Not seen yet: on to the nearest stretch it hasn't been to.
@@ -280,7 +280,7 @@ namespace TerraBot.Core
             {
                 if (++fetch > 60 * 300) { fetch = 0; BotLog.Write($"can't get back to my {need} at {stood}", true); mine.RemoveWhere(q => Math.Abs(q.X - stood.X) < 5); seen = -9999; return io; }
                 Doing = "back to where I left " + Lang.GetItemNameValue(Book.Makers(Main.tile[stood.X, stood.Y].TileType).FirstOrDefault()); idle = 0;
-                if (legs.Want is not ReachGoal wg || wg.At != stood || legs.Finished) legs.Begin(new ReachGoal(stood)); return legs.Tick(p);
+                if (legs.Want is not SpotGoal wg || wg.Target.X != stood.X || wg.Target.Y != stood.Y || legs.Finished) legs.Begin(new SpotGoal(stood.X, stood.Y, 2)); return legs.Tick(p);
             }
             fetch = 0;
             if (!ground || FlatGoal.Start(here) is not int s) { if (legs.Want is not FlatGoal || legs.Finished) legs.Begin(new FlatGoal()); return legs.Tick(p); }
