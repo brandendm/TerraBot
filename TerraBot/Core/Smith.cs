@@ -102,7 +102,7 @@ namespace TerraBot.Core
             if (phase == Phase.Find)
             {
                 Doing = "looking for a flat spot to smith on";
-                if (p.velocity.Y == 0f && FlatGoal.Start(here) is int s) { floor = s; row = here.Y; Go(Phase.Bench); return io; }
+                if (p.velocity.Y == 0f && FlatGoal.Start(here) is int s) { floor = s; row = here.Y; Go(Hard ? Phase.Furnace : Phase.Bench); return io; }   // hardmode metal needs no workbench
                 if (legs.Want is not FlatGoal || legs.Finished) legs.Begin(new FlatGoal());
                 if (legs.Pacing >= 2) { Quit("nowhere flat around here"); return io; }
                 return legs.Tick(p);

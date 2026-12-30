@@ -15,12 +15,12 @@ namespace TerraBot.Core
     {
         const int SightX = 58, SightY = 32, Below = 22;
         enum Phase { Seek, Down, Sweep, Ore, Smith }
-        Phase phase; readonly Hunter hunter = new(); int meat; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
+        Phase phase; readonly Hunter hunter = new(); int meat, anvilAt; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
         public Runner Legs => smith?.Legs ?? legs; readonly Runner legs = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to the altars";
         public int Altars { get; private set; }
-        const int Wanted = 3;
+        const int Wanted = 6;
 
         static int Power(Player p) { int k = Pack.BestPick(p); return k < 0 ? 0 : p.inventory[k].pick; }
         public static bool HasAnvil(Player p) => Pack.Slot(p, i => i.type is ItemID.MythrilAnvil or ItemID.OrichalcumAnvil) >= 0;
@@ -28,9 +28,15 @@ namespace TerraBot.Core
         static bool Next(Player p)
         {
             if (Power(p) < 110) return Ore.Bars(p, Ore.Hard[0]) >= 15 || Ore.Bars(p, Ore.Hard[1]) >= 18;
-            return !HasAnvil(p) && (Ore.Bars(p, Ore.Hard[2]) >= 10 || Ore.Bars(p, Ore.Hard[3]) >= 12);
+            if (!HasAnvil(p)) return Ore.Bars(p, Ore.Hard[2]) >= 10 || Ore.Bars(p, Ore.Hard[3]) >= 12;
+            // Repeater, then all of the armor in one go.
+            foreach (var k in Ore.Hard) { int b = Ore.Bars(p, k); if (Gear.Shot(p) < 32f ? b >= 12 : p.statDefense < Plate && b >= 54) return true; }
+            return false;
         }
-        static bool Wants(Player p, int tile) => Power(p) < 110 ? tile is TileID.Cobalt or TileID.Palladium : tile is TileID.Mythril or TileID.Orichalcum;
+        const int Plate = 30;
+        /// <summary>Fit for the corrupted caves. In molten armor it dies there every three minutes.</summary>
+        public static bool Armed(Player p) => Gear.Shot(p) >= 32f && p.statDefense >= Plate;
+        static bool Wants(Player p, int tile) => HasAnvil(p) ? tile is TileID.Cobalt or TileID.Palladium or TileID.Mythril or TileID.Orichalcum : Power(p) < 110 ? tile is TileID.Cobalt or TileID.Palladium : tile is TileID.Mythril or TileID.Orichalcum;
 
         void End(string why, Player p) { Finished = true; BotLog.Write($"hardrock: {why}, {ticks / 60}s, {Altars} altars, pick {Power(p)}, anvil {HasAnvil(p)}, me at {Runner.Where(p)}", true); legs.Forget(); }
         void Go(Phase f) { phase = f; since = 0; target = false; legs.Forget(); }
@@ -55,10 +61,10 @@ namespace TerraBot.Core
             if (smith != null)
             {
                 io = smith.Tick(p, stats, sync); Doing = smith.Doing;
-                if (smith.Finished) { smith = null; since = 0; BotLog.Write($"now pick {Power(p)}, anvil {HasAnvil(p)}, defense {p.statDefense}", true); if (HasAnvil(p)) End("got the anvil", p); }
+                if (smith.Finished) { smith = null; since = 0; BotLog.Write($"now pick {Power(p)}, anvil {HasAnvil(p)}, defense {p.statDefense}, bow {Gear.Shot(p)}", true); if (HasAnvil(p) && anvilAt == 0) { anvilAt = ticks; BotLog.Write($"got the anvil after {ticks / 60}s", true); } if (HasAnvil(p) && Armed(p)) End("armed", p); }
                 return io;
             }
-            if (HasAnvil(p)) { End("has the anvil", p); return io; }
+            if (HasAnvil(p) && (Armed(p) || ticks - anvilAt > 60 * 600)) { End(Armed(p) ? "armed" : "anvil, but no armor", p); return io; }
             int hammer = Pack.Slot(p, i => i.type == ItemID.Pwnhammer);
             if (dir == 0) { dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1; if (hammer < 0) { End("no Pwnhammer", p); return io; } }
             int level = (int)Main.worldSurface + Below; bool ground = p.velocity.Y == 0f;
@@ -66,14 +72,14 @@ namespace TerraBot.Core
             if (phase != Phase.Ore)
             {
                 // The chunks for the Mechanical Worm drop here, near the surface, and hardly at all where the souls are.
-                if (Harvest.Meat(p) < Harvest.Parts && phase == Phase.Sweep && meat < 60 * 420)
+                if (Harvest.Meat(p) < Harvest.Parts && phase == Phase.Sweep && meat < 60 * Tune.Chunks)
                 {
                     if (ticks % 1800 == 0) { string who = ""; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) who += $" {n.TypeName}@{(int)(n.Center.X / 16) - here.X},{(int)(n.Center.Y / 16) - here.Y}"; BotLog.Write($"about at {here}, zone {p.ZoneCorrupt} {p.ZoneCrimson}:{who}"); }
                     if (hunter.Collect(p, legs, ref io)) { Doing = "picking up chunks"; meat++; return io; }
                     if (hunter.Tick(p, here, legs, true, true, false, ref io)) { Doing = $"hunting for chunks ({Harvest.Meat(p)})"; meat++; since--; return io; }
                     if (Altars >= Wanted) { meat++; idle = 0; }
                 }
-                else if (Altars >= Wanted) { BotLog.Write($"{Altars} altars after {ticks / 60}s, now the ore", true); Go(Phase.Ore); return io; }
+                else if (Altars >= Wanted || Altars >= 3 && ticks > 60 * 360) { BotLog.Write($"{Altars} altars after {ticks / 60}s, now the ore", true); Go(Phase.Ore); return io; }
                 if (!target && ground && ticks % 20 == 0 && See(here, t => t == TileID.DemonAltar, out at)) { target = true; since = 0; legs.Forget(); BotLog.Write($"an altar at {at}, me {here}", true); }
                 if (target)
                 {
@@ -100,7 +106,7 @@ namespace TerraBot.Core
                 case Phase.Sweep:
                     Doing = "a tunnel past the altars"; if (ground && ticks % 60 == 0) idle = EvilHere(here) >= 40 ? 0 : idle + 1;
                     if (idle > 6 && Altars < 2 && here.X > 420 && here.X < Main.maxTilesX - 420) { idle = 0; from = here.X; BotLog.Write($"only a stripe of corruption, on from {here}"); Go(Phase.Seek); break; }
-                    if (idle > 25 || here.X < 400 && dir < 0 || here.X > Main.maxTilesX - 400 && dir > 0) { idle = 0; if (++turns > 5) { if (Altars >= 2) { Go(Phase.Ore); break; } End("no more altars", p); break; } dir = -dir; legs.Forget(); BotLog.Write($"no corruption around {here} any more, turning round"); }
+                    if (idle > 25 || here.X < 400 && dir < 0 || here.X > Main.maxTilesX - 400 && dir > 0) { idle = 0; if (++turns > (Altars >= 3 ? 2 : 5)) { if (Altars >= 2) { Go(Phase.Ore); break; } End("no more altars", p); break; } dir = -dir; legs.Forget(); BotLog.Write($"no corruption around {here} any more, turning round"); }
                     if (legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 70, 380, Main.maxTilesX - 380), level));
                     return legs.Tick(p);
                 case Phase.Ore:

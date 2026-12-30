@@ -101,6 +101,8 @@ namespace TerraBot.Core
         public static float Spoils = 1f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>
         public static float Biomes = 1f;
+        /// <summary>Seconds it hunts for chunks while breaking altars. In hardmode hardly any drop: 0, they are fetched before the Wall.</summary>
+        public static float Chunks = 0f;
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
         public static float Bombard = 0f;
         /// <summary>1: with obsidian in the bag it blasts hellstone after the Wall and makes the Molten Pickaxe, then molten armor.</summary>

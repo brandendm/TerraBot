@@ -122,6 +122,7 @@ namespace TerraBot.Core
             if (type == TileID.Cobweb) return useTime;
             if (type != TileID.ClosedDoor && Main.tileFrameImportant[type] && !Main.tileSolid[type]) return -1;
             if (Main.tileContainer[type]) return -1;
+            if (Main.tileDungeon[type] && !NPC.downedBoss3 && y > Main.worldSurface) return -1;   // behind it the Dungeon Guardian, one touch is death
 
             // Tiles held in place by a tree, chest or altar standing on them.
             if (!WorldGen.CanKillTile(x, y)) return -1;
