@@ -120,10 +120,20 @@ namespace TerraBot.Core
 
         /// <summary>The way the record runs do it: roof and inner walls out of platforms. Not on the bridge, where grenades fly.</summary>
         bool Light => Tune.Planks > 0f && Here == null;
+        bool leftward;
         void Draw()
         {
             int x0 = Site.X, f = Site.Y; plan = new List<Op>();
-            for (int x = x0; x < x0 + Wide; x++) { for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); for (int y = Math.Min(f + 3, Math.Max(f, Grid.SurfaceY(x) - 1)); y >= f; y--) plan.Add(new(Do.Block, x, y)); }
+            // The floor and the deck next to it were blown up: a block needs something to hold on to, so from the nearest deck that stands, on whichever side.
+            leftward = false;
+            if (Here != null && Tune.Anew > 0f && !Grid.Solid(x0, f))
+            {
+                int l = 0, q = 0; for (int k = 1; k <= 20; k++) { if (l == 0 && Grid.Solid(x0 - k, f)) l = k; if (q == 0 && Grid.Solid(x0 + Wide - 1 + k, f)) q = k; }
+                leftward = q > 0 && (l == 0 || q < l);
+                if (leftward) for (int k = q - 1; k >= 1; k--) plan.Add(new(Do.Block, x0 + Wide - 1 + k, f)); else for (int k = l - 1; k >= 1; k--) plan.Add(new(Do.Block, x0 - k, f));
+                BotLog.Write($"the floor is gone, from the deck {(leftward ? "right" : "left")} of it, {(leftward ? q : l) - 1} blocks to there");
+            }
+            for (int i = 0; i < Wide; i++) { int x = leftward ? x0 + Wide - 1 - i : x0 + i; for (int h = High + 1; h >= 1; h--) plan.Add(new(Do.Dig, x, f - h)); for (int y = Math.Min(f + 3, Math.Max(f, Grid.SurfaceY(x) - 1)); y >= f; y--) plan.Add(new(Do.Block, x, y)); }
             int b0 = Here != null ? Flip ? 1 : 7 : 2, c0 = Here != null ? Flip ? 4 : 5 : 6, t0 = Here != null ? Flip ? 7 : 2 : 7;   // his spot is between table and chair, close to the wall it is dug out from
             plan.Add(new(Do.Bench, x0 + b0, f - 1)); plan.Add(new(Do.Stock, x0 + b0, f - 1));
             for (int x = x0 + 1; x < x0 + Wide - 1; x++) for (int h = 1; h <= High; h++) plan.Add(new(Do.Wall, x, f - h));
@@ -183,12 +193,15 @@ namespace TerraBot.Core
             _ => Pack.BestPick(p)
         };
 
+        static bool Stone(Player p) => Tune.Stony > 0f && Gear.Wood(p) < 45;
         /// <summary>Make whatever the next bit of work takes. False when there is nothing to make it from.</summary>
         static bool Supply(Player p, Do w)
         {
             p.AdjTiles();
             return w switch
             {
+                Do.Wall when Stone(p) && Gear.Make(p, r => r.createItem.type == ItemID.StoneWall, true) => true,
+                Do.Platform when Stone(p) && Gear.Make(p, r => r.createItem.type == ItemID.StonePlatform, true) => true,
                 Do.Wall => Gear.Make(p, r => r.createItem.createWall > 0 && r.requiredItem.Count == 1 && r.requiredItem[0].type is ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood && r.requiredItem[0].stack == 1, true),
                 Do.Platform => Gear.Make(p, r => r.createItem.createTile == TileID.Platforms && Gear.IsWood(r.requiredItem[0]), true),
                 Do.Bench => Gear.Make(p, r => r.createItem.createTile == TileID.WorkBenches && Gear.IsWood(r.requiredItem[0]), true),
@@ -265,17 +278,17 @@ namespace TerraBot.Core
             int stand = side < 0 ? o.X - 3 : o.X + 2;
             if (stand <= Site.X && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X + 2;
             if (stand < Site.X - 3) stand = o.X + 2;
-            if (passes == 0 && (o.What == Do.Dig || o.What == Do.Block && o.Y >= Site.Y)) stand = o.X - 3;   // from the side that is already level
+            if (passes == 0 && (o.What == Do.Dig || o.What == Do.Block && o.Y >= Site.Y)) stand = leftward ? o.X + 2 : o.X - 3;   // from the side that is already level
             if (stand + 1 >= Site.X + Wide - 1 && side > 0 && o.X < Site.X + Wide - 1 && !digFree && !(o.What == Do.Block && o.Y == Site.Y)) stand = o.X - 3;
             bool near = Math.Abs(here.X - stand) <= 1 && Math.Abs(here.Y - row) <= 3
                 // The floor grows from the left: anything ahead that can be reached goes down on the walk.
-                || passes == 0 && o.What == Do.Block && o.Y >= Site.Y && here.X < o.X - 1 && here.X >= Site.X - 5 && Math.Abs(here.Y - row) <= 1 && p.velocity.Y == 0f && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)
+                || passes == 0 && o.What == Do.Block && o.Y >= Site.Y && (leftward ? here.X > o.X + 1 && here.X <= Site.X + Wide + 24 : here.X < o.X - 1 && here.X >= Site.X - (Here != null && Tune.Anew > 0f ? 24 : 5)) && Math.Abs(here.Y - row) <= 1 && p.velocity.Y == 0f && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple)
                 || ticks < proper && p.velocity.Y == 0f && (o.X < here.X || o.X > here.X + 1) && p.IsInTileInteractionRange(o.X, o.Y, Terraria.DataStructures.TileReachCheckSettings.Simple);   // can't get closer, but close enough
             if (!near && !(o.X >= here.X - 3 && o.X <= here.X + 4 && (o.X < here.X || o.X > here.X + 1 || o.Y < here.Y - 2) && Math.Abs(here.Y - row) <= 1 && here.X > Site.X && here.X + 1 < Site.X + Wide - 1 && (o.What != Do.Block || o.Y == Site.Y - High - 1 || side * (here.X - o.X) >= 0)))
             {
                 Doing = $"building houses ({100 * at / plan.Count}%)";
                 if (here.X != stuckX) { stuckX = here.X; stuck = 0; } else if (++stuck > 60 * 3) { stuck = 0; proper = ticks + 60 * 8; }
-                bool level = Math.Abs(here.Y - row) <= 3 && here.X >= Site.X - 5 && here.X <= Site.X + Wide + 3 && ticks > proper;
+                bool level = Math.Abs(here.Y - row) <= 3 && here.X >= Site.X - 5 && here.X <= Site.X + Wide + 3 && ticks > proper && !(Here != null && Tune.Anew > 0f && here.Y > row + 1);   // down in the crater: up to the deck with the planner
                 if (!level) { int far = Math.Abs(here.X - stand); if (far > 60 && far < nearest - 8) { nearest = far; away = 0; } if (++away < 60 * 40) opTicks = 0; if (Legs.Want is not SpotGoal g || g.Target.X != stand) Legs.Begin(new SpotGoal(stand, row, 1));
                     // There, as far as the planner is concerned: the last step goes on foot, or it would arrive forever.
                     if (Legs.Finished) { if (Math.Abs(here.X - stand) > 3 || Math.Abs(here.Y - row) > 3) Legs.Forget(); proper = Math.Min(proper, ticks); io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(stand), stats.Slow); if (Math.Abs(p.velocity.X) < 0.1f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return io; }

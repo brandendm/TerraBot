@@ -87,6 +87,12 @@ namespace TerraBot.Core
         public static float Sure = 0f;
         /// <summary>1: woke up at home short of dynamite, with the man who sells it right there: that before arrows and potions, after every death. 0: only the Merchant, once a trip.</summary>
         public static float Supply = 0f;
+        /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
+        public static float Anew = 1f;
+        /// <summary>1: walls and platforms of the Guide's room out of stone when wood is short. 16 wood will do instead of 34.</summary>
+        public static float Stony = 1f;
+        /// <summary>1: at home with too little wood for the Guide's room, some trees before going down again.</summary>
+        public static float Logs = 1f;
         /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
         public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>

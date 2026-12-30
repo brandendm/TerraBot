@@ -428,6 +428,29 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT hell2 {a[1]} trials {n} died {died} started a bridge {done} burning {burn / 60f / n:0.0}s each"); foreach (var kv in why.OrderByDescending(q => q.Value)) Console.WriteLine($"RESULT   {kv.Value} {kv.Key}"); return;
             }
+            if (a[0] == "reroom")
+            {
+                // reroom snapshot trials seconds mobs: the Guide's room on a finished bridge, blown up by a stick somewhere in it, him gone. Is there a room again, and how soon?
+                Runner.ThinkTicks = 1f / 2600f; Mobs = a[4] == "1"; Restore(p, a[1]); var rnd = new Random(5); int good = 0, tried = 0; double sum = 0;
+                if (bp.Job is not HellRun hr) { Console.WriteLine("RESULT reroom no bridge"); return; }
+                Core.Lodge L() => (Core.Lodge)F(hr, "lodge").GetValue(hr); var bridge = (Core.Bosses.WallBridge)F(hr, "done").GetValue(hr);
+                void Kit() { foreach (var it in p.inventory) if (it.type is ItemID.GuideVoodooDoll) it.TurnToAir(); if ((L()?.Stands ?? false) || tried > 0) p.inventory[37] = new Item(ItemID.Dynamite, 40); if (Gear.Wood(p) < 80) p.inventory[38] = new Item(ItemID.Wood, 80); if (Pack.FillerCount(p) < 200) p.inventory[39] = new Item(ItemID.StoneBlock, 300); p.statLife = p.statLifeMax2; }
+                void At(int x) { p.dead = false; p.position = new Vector2(x * 16, bridge.DeckAt(x) * 16 - 42); p.velocity = Vector2.Zero; p.fallStart = (int)(p.position.Y / 16); p.RemoveAllGrapplingHooks(); }
+                At((bridge.From + bridge.To) / 2); int k = 0; for (; k < 60 * 400 && !(L()?.Stands ?? false) && bp.Job == hr; k++) { Kit(); bp.Gear = null; Tick(); if (p.dead) At((bridge.From + bridge.To) / 2); }
+                if (!(L()?.Stands ?? false)) { Console.WriteLine($"RESULT reroom no first room in {k / 60}s"); return; }
+                for (; tried < int.Parse(a[2]); tried++)
+                {
+                    var l = L(); var site = (Point)F(l, "site").GetValue(l); int way = l.Way, cx = site.X + rnd.Next(-1, 10), cy = site.Y - 1; F(l, "leaving").SetValue(l, 0); F(l, "digging").SetValue(l, 0);
+                    for (int x = cx - 7; x <= cx + 7; x++) for (int y = cy - 7; y <= cy + 7; y++) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < 49) { WorldGen.KillTile(x, y, noItem: true); if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < 36) Main.tile[x, y].WallType = 0; }
+                    foreach (var g in Main.npc) if (g.active && g.type == NPCID.Guide) { g.homeless = true; g.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 60); }
+                    At(l.Edge + way * 40); int d0 = bp.Runner.Deaths; bool died = false; bool gone = false;
+                    for (k = 0; k < int.Parse(a[3]) * 60 && bp.Job == hr; k++) { Kit(); bp.Gear = null; Tick(); if (p.dead) { died = true; break; } bool st = L()?.Stands ?? false; if (!st) gone = true; if (st && gone) break; }
+                    bool ok = gone && (L()?.Stands ?? false); if (ok) { good++; sum += k / 60.0; }
+                    Console.WriteLine($"RESULT reroom stick at {cx - site.X}: {(ok ? "room again" : died ? "died" : "none")} {k / 60}s, me {Runner.Where(p)} site {site}, {bp.Doing}"); if (died) { p.dead = false; p.respawnTimer = 0; p.statLife = 100; }
+                    if (!ok && !died) break;
+                }
+                Console.WriteLine($"RESULT reroom {good} of {tried + (tried < int.Parse(a[2]) ? 1 : 0)}, {(good > 0 ? sum / good : 0):0}s"); return;
+            }
             if (a[0] == "tunnel")
             {
                 // tunnel trials seed seconds hook: on its way down to hell it stands somewhere near a pyramid's tunnel, in the caves. Does it come away with what is in the chest?

@@ -457,6 +457,9 @@ namespace TerraBot.Core
             // Woke up at home without arrows, or anything to make them from: a few trees first. Unarmed, the way down is hopeless.
             if (wood == null && !InHell(p) && here.Y < Main.worldSurface && (Main.dayTime || Tune.Rearm > 0f && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 15) && Pack.Count(p, i => i.ammo == AmmoID.Arrow) < 60 && (Gear.Wood(p) < 16 || Tune.Quiver > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) < 3) && woodTrips < 5)
             { woodTrips++; woodTicks = 0; wood = Tune.Quiver > 0f ? Gear.ForQuiver(45) : Gear.ForWood(45); BotLog.Write("out of arrows, chopping some wood first", true); }
+            // No room for the Guide yet, and too little wood for one: it stands next to the trees now, and down there grow none.
+            if (Tune.Logs > 0f && wood == null && done != null && !InHell(p) && here.Y < Main.worldSurface && Main.dayTime && !p.dead && !HasDoll(p) && woodTrips < 5 && (lodge == null ? Gear.Wood(p) < 26 : lodge.Short(p)))
+            { woodTrips++; woodTicks = 0; wood = Gear.ForWood(60); BotLog.Write($"only {Gear.Wood(p)} wood for the Guide's room, some trees first", true); }
             if (wood != null)
             {
                 if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }
@@ -533,9 +536,11 @@ namespace TerraBot.Core
                 if (camp.Open(p, stats, ref io2)) io2.Dir = camp.Out;
                 return io2;
             }
+            // On its way to the Guide's room a step in the deck doesn't count as off the bridge, or two minds about where to go keep it there.
+            bool onto = on || Tune.Anew > 0f && lodge is { Trekking: true } && !under && here.X > Math.Min(done.From, done.To) && here.X < Math.Max(done.From, done.To) && done.DeckAt(here.X) - here.Y is > 0 and < 16;
             // The Guide has moved in over the lava: nothing to hunt for.
-            if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, on, true, out Inputs late)) { Doing = lodge.Doing; return late; }
-            if (lodge != null && on && !HasDoll(p) && Main.wofNPCIndex < 0 && (Dynamite(p) >= Plenty(p) || Tune.Settled > 0f && lodge.Evicting) && (Tune.Fresh <= 0f || Tune.Settled > 1f && lodge.Lives || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
+            if (!HasDoll(p) && Main.wofNPCIndex < 0 && (lodge = lodge == null || !lodge.On(done) ? new Lodge() : lodge).Build(p, here, done, stats, legs.Synchronous, legs, onto, true, out Inputs late)) { Doing = lodge.Doing; return late; }
+            if (lodge != null && onto && !HasDoll(p) && Main.wofNPCIndex < 0 && (Dynamite(p) >= Plenty(p) || Tune.Settled > 0f && lodge.Evicting) && (Tune.Fresh <= 0f || Tune.Settled > 1f && lodge.Lives || p.potionDelay < 120 && p.statLife >= p.statLifeMax2 * 0.7f || lodge.Evicting) && lodge.Evict(p, here, done, stats, legs, out Inputs evict)) { Doing = lodge.Doing; return evict; }
             if (HasDoll(p) && on && Dynamite(p) >= Needed(p) && NPC.AnyNPCs(NPCID.Guide) && fights < 5 && Main.wofNPCIndex < 0)
             {
                 // Dynamite falls straight through the windows, so they are bricked up first.
