@@ -388,6 +388,14 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
             }
+            if (a[0] == "meat")
+            {
+                // meat snapshot hour: at home with what it had when the Wall fell, but before hardmode. Six chunks or vertebrae from the surface.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; Restore(p, a[1]); Main.hardMode = false; Main.dayTime = true; Main.time = 3600 * double.Parse(a[2]); Main.bloodMoon = false; p.statLife = p.statLifeMax2; foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var it in p.inventory) if (it.type is ItemID.RottenChunk or ItemID.Vertebrae) it.TurnToAir();
+                p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; var job = new Butcher(15); bp.Job = job; int k = 0, falls = 0; string marks = ""; int had = 0;
+                for (; k < 15 * 3600 && !job.Finished; k++) { bool was = p.dead; Tick(); if (p.dead && !was) falls++; int m = Harvest.Meat(p); if (m > had) { had = m; marks += $" {m}@{k / 60}"; } }
+                Console.WriteLine($"RESULT meat {had} after {k / 60}s,{marks}, {falls} deaths, at {Runner.Where(p)} | {string.Join(" / ", BotLog.Recent.Where(l => l.Contains("corruption at") || l.Contains("butcher:")))}"); return;
+            }
             if (a[0] == "souls")
             {
                 // souls snapshot trials seconds: at home after the Wall, with molten armor, pickaxe and bow and the Pwnhammer, palladium pickaxe and orichalcum anvil. The parts for a Mechanical Worm.
@@ -399,13 +407,13 @@ namespace TerraBot
                     int[] set = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
                     foreach (int gift in new[] { (int)ItemID.PalladiumPickaxe, ItemID.OrichalcumAnvil, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
                     if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
-                    p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; var job = new Harvest(); bp.Job = job;
+                    p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; var kc0 = (int[])NPC.killCount.Clone(); var job = new Harvest(); bp.Job = job; if (a.Length > 4) { foreach (var it in p.inventory) if (it.type is ItemID.PalladiumPickaxe or ItemID.OrichalcumAnvil) it.TurnToAir(); p.GetItem(0, new Item(ItemID.MoltenPickaxe), GetItemSettings.NPCEntityToPlayerInventorySettings); p.GetItem(0, new Item(ItemID.Pwnhammer), GetItemSettings.NPCEntityToPlayerInventorySettings); bp.Job = new Hardrock(); bp.Later.Enqueue(job); }
                     int k = 0, falls = 0; string how = ""; for (; k < int.Parse(a[3]) * 60 && !job.Finished; k++)
                     {
                         bool was = p.dead; Tick(); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
                         
                     }
-                    bool got = p.HasItem(ItemID.MechanicalWorm); if (got) ok++; Console.WriteLine($"RESULT souls {(got ? "worm" : "no")} {k / 60}s, {Harvest.Bag(p)}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing} | {BotLog.Recent.LastOrDefault(l => l.Contains("harvest:"))}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
+                    bool got = p.HasItem(ItemID.MechanicalWorm); if (got) ok++; { var kl = new List<string>(); for (int b = 1; b < NPC.killCount.Length; b++) if (NPC.killCount[b] > kc0[b]) kl.Add($"{Lang.GetNPCNameValue(Item.BannerToNPC(b))} {NPC.killCount[b] - kc0[b]}"); Console.WriteLine("RESULT kills: " + string.Join(", ", kl)); } Console.WriteLine($"RESULT souls {(got ? "worm" : "no")} {k / 60}s, {Harvest.Bag(p)}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing} | {BotLog.Recent.LastOrDefault(l => l.Contains("harvest:"))}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
                 }
                 Console.WriteLine($"RESULT souls {ok} of {a[2]}"); return;
             }
@@ -429,6 +437,12 @@ namespace TerraBot
                     if (Hardrock.HasAnvil(p)) ok++; Console.WriteLine($"RESULT altars {(Hardrock.HasAnvil(p) ? "anvil" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, ore {string.Join("/", Ore.Hard.Select(h => Ore.Bars(p, h)))} bars, at {Runner.Where(p)}, {job.Doing} | {BotLog.Recent.LastOrDefault(l => l.Contains("hardrock:"))}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
                 }
                 Console.WriteLine($"RESULT altars {ok} of {a[2]}"); return;
+            }
+            if (a[0] == "low")
+            {
+                // low snapshot: how far down could the box over the Destroyer be, by how far it walks? Wyverns need the row to be above 0.45 of the surface line plus half a spawn screen.
+                Restore(p, a[1]); string say = ""; foreach (int far in new[] { 50, 150, 300, 500, 800 }) { int bestRow = 0, bestX = 0; for (int c = Main.spawnTileX - far; c <= Main.spawnTileX + far; c += 3) { int hi = Main.maxTilesY; for (int q = -30; q <= 30; q += 2) hi = Math.Min(hi, Grid.SurfaceY(c + q)); if (hi > bestRow) { bestRow = hi; bestX = c - Main.spawnTileX; } } say += $" {far}:{bestRow - 75}@{bestX}"; }
+                Console.WriteLine($"RESULT low need {Main.worldSurface * 0.45 + 48:0}, box row by reach{say}"); return;
             }
             if (a[0] == "worm")
             {

@@ -15,7 +15,7 @@ namespace TerraBot.Core
     {
         const int SightX = 58, SightY = 32, Below = 22;
         enum Phase { Seek, Down, Sweep, Ore, Smith }
-        Phase phase; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
+        Phase phase; readonly Hunter hunter = new(); int meat; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
         public Runner Legs => smith?.Legs ?? legs; readonly Runner legs = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to the altars";
@@ -65,7 +65,15 @@ namespace TerraBot.Core
 
             if (phase != Phase.Ore)
             {
-                if (Altars >= Wanted) { BotLog.Write($"{Altars} altars after {ticks / 60}s, now the ore", true); Go(Phase.Ore); return io; }
+                // The chunks for the Mechanical Worm drop here, near the surface, and hardly at all where the souls are.
+                if (Harvest.Meat(p) < Harvest.Parts && phase == Phase.Sweep && meat < 60 * 420)
+                {
+                    if (ticks % 1800 == 0) { string who = ""; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) who += $" {n.TypeName}@{(int)(n.Center.X / 16) - here.X},{(int)(n.Center.Y / 16) - here.Y}"; BotLog.Write($"about at {here}, zone {p.ZoneCorrupt} {p.ZoneCrimson}:{who}"); }
+                    if (hunter.Collect(p, legs, ref io)) { Doing = "picking up chunks"; meat++; return io; }
+                    if (hunter.Tick(p, here, legs, true, true, false, ref io)) { Doing = $"hunting for chunks ({Harvest.Meat(p)})"; meat++; since--; return io; }
+                    if (Altars >= Wanted) { meat++; idle = 0; }
+                }
+                else if (Altars >= Wanted) { BotLog.Write($"{Altars} altars after {ticks / 60}s, now the ore", true); Go(Phase.Ore); return io; }
                 if (!target && ground && ticks % 20 == 0 && See(here, t => t == TileID.DemonAltar, out at)) { target = true; since = 0; legs.Forget(); BotLog.Write($"an altar at {at}, me {here}", true); }
                 if (target)
                 {

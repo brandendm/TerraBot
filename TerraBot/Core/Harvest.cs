@@ -6,29 +6,62 @@ using Terraria.ID;
 
 namespace TerraBot.Core
 {
+    /// <summary>Goes after monsters instead of waiting for them: most sit behind rock, fill up what may be alive at once, and never come.</summary>
+    public class Hunter
+    {
+        int prey = -1, chase, calls; bool going; readonly HashSet<int> hopeless = new();
+        public static bool Meaty(int t) => t is NPCID.EaterofSouls or NPCID.LittleEater or NPCID.BigEater or NPCID.Corruptor or NPCID.DevourerHead or NPCID.BloodCrawler or NPCID.BloodCrawlerWall or NPCID.FaceMonster or NPCID.Crimera or NPCID.LittleCrimera or NPCID.BigCrimera or NPCID.Herpling;
+        /// <summary>Worth a trip: drops something, not a chest with 3,500 life, not a fish.</summary>
+        static bool Prey(NPC n, Player p) => n.active && !n.friendly && n.damage > 0 && n.value > 0f && !n.dontTakeDamage && n.lifeMax < 1500 && !(n.wet && n.noGravity) && Math.Abs(n.Center.X - p.Center.X) < 950f && Math.Abs(n.Center.Y - p.Center.Y) < 560f && !Grid.Wet((int)(n.Center.X / 16), (int)(n.Center.Y / 16));
+
+
+        /// <summary>True when it is busy with one. meat: those that drop chunks or vertebrae first; only: nothing else.</summary>
+        public bool Tick(Player p, Spot here, Runner legs, bool meat, bool only, bool up, ref Inputs io)
+        {
+            if (++calls % 7200 == 0) hopeless.Clear();
+            if (prey < 0 || !Prey(Main.npc[prey], p) || only && !Meaty(Main.npc[prey].type) || ++chase > 60 * 25)
+            {
+                if (prey >= 0 && chase > 60 * 25) hopeless.Add(prey); chase = 0; prey = -1; going = false; float bd = 900f;
+                foreach (NPC n in Main.ActiveNPCs) if (Prey(n, p) && !hopeless.Contains(n.whoAmI) && (!only || Meaty(n.type))) { float d = Vector2.Distance(n.Center, p.Center) - (meat && Meaty(n.type) ? 500f : 0f); if (d < bd) { bd = d; prey = n.whoAmI; } }
+            }
+            if (prey < 0) return false;
+            NPC f = Main.npc[prey]; int nx = (int)(f.Center.X / 16), ny = (int)(f.Bottom.Y / 16) - 1;
+            if (Collision.CanHitLine(p.position, p.width, p.height, f.position, f.width, f.height) && Vector2.Distance(f.Center, p.Center) < 480f) { legs.Forget(); going = false; return true; }
+            if (!going || legs.Finished || legs.Want is not SpotGoal g || Math.Abs(g.Target.X - nx) + Math.Abs(g.Target.Y - ny) > 12) { going = true; legs.Begin(new SpotGoal(nx, up ? Math.Max(ny, 60) : ny, 6)); }
+            io = legs.Tick(p); return true;
+        }
+
+        int got; readonly HashSet<Point> leave = new();
+        /// <summary>Souls, chunks and vertebrae that lie around.</summary>
+        public bool Collect(Player p, Runner legs, ref Inputs io)
+        {
+            Item best = null; float near = 700f; foreach (Item it in Main.ActiveItems) if (it.type is ItemID.SoulofNight or ItemID.RottenChunk or ItemID.Vertebrae) { float d = Vector2.Distance(it.Center, p.Center); if (d < near && !leave.Contains(new Point(it.whoAmI, it.type))) { near = d; best = it; } }
+            if (best == null) { got = 0; return false; }
+            int x = (int)(best.Center.X / 16), y = (int)(best.Center.Y / 16); if (++got > 60 * 15) { got = 0; leave.Add(new Point(best.whoAmI, best.type)); return false; }
+            if (legs.Want is not SpotGoal g || Math.Abs(g.Target.X - x) > 2 || Math.Abs(g.Target.Y - y) > 2 || legs.Finished) legs.Begin(new SpotGoal(x, y, 1));
+            io = legs.Tick(p); return true;
+        }
+    }
+
     /// <summary>
     /// The parts of a Mechanical Worm: six Souls of Night, six chunks or vertebrae, five iron or lead bars. In hardmode everything that dies in the corruption or crimson
     /// below the rock layer has one chance in five of a soul, so it goes there and lets them come.
     /// </summary>
     public class Harvest : IJob
     {
-        const int Souls = 6, Parts = 6, Iron = 5;
+        public const int Souls = 6, Parts = 6; const int Iron = 5;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to hunt for souls";
-        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; int prey = -1, chase; bool going; readonly HashSet<int> hopeless = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
+        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; readonly Hunter hunter = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
 
         static int Count(Player p, params int[] t) => Pack.Count(p, i => Array.IndexOf(t, i.type) >= 0);
         public static int Night(Player p) => Count(p, ItemID.SoulofNight);
-        static int Meat(Player p) => Math.Max(Count(p, ItemID.RottenChunk), Count(p, ItemID.Vertebrae));
+        public static int Meat(Player p) => Math.Max(Count(p, ItemID.RottenChunk), Count(p, ItemID.Vertebrae));
         static int Metal(Player p) => Math.Max(Ore.Bars(p, Ore.All[0]), Ore.Bars(p, Ore.All[1]));
         static bool Has(Player p) => Count(p, ItemID.MechanicalWorm) > 0;
         public static string Bag(Player p) => $"{Night(p)} souls, {Meat(p)} chunks, {Metal(p)} iron";
         static bool Evil(Player p) => p.ZoneCorrupt || p.ZoneCrimson;
-
-        static bool Meaty(int t) => t is NPCID.EaterofSouls or NPCID.LittleEater or NPCID.BigEater or NPCID.Corruptor or NPCID.DevourerHead or NPCID.BloodCrawler or NPCID.BloodCrawlerWall or NPCID.FaceMonster or NPCID.Crimera or NPCID.LittleCrimera or NPCID.BigCrimera or NPCID.Herpling;
-        /// <summary>Worth a trip: drops something, not a chest with 3,500 life, not a fish.</summary>
-        static bool Prey(NPC n, Player p) => n.active && !n.friendly && n.damage > 0 && n.value > 0f && !n.dontTakeDamage && n.lifeMax < 1500 && !(n.wet && n.noGravity) && Math.Abs(n.Center.X - p.Center.X) < 950f && Math.Abs(n.Center.Y - p.Center.Y) < 560f && !Grid.Wet((int)(n.Center.X / 16), (int)(n.Center.Y / 16));
 
         void End(string why, Player p) { Finished = true; BotLog.Write($"harvest: {why}, {ticks / 60}s, {Bag(p)}, me at {Runner.Where(p)}", true); Legs.Forget(); }
 
@@ -69,14 +102,7 @@ namespace TerraBot.Core
                 Doing = $"hunting for souls ({Bag(p)})";
                 since = 0; hunt++; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) { foes++; if (n.value > 0f && (Main.player[n.target < 0 || n.target > 254 ? 0 : n.target].Center - n.Center).Length() < 900f) close++; }
                 if (hunt % 3600 == 0) { int kills = 0; foreach (int k in NPC.killCount) kills += k; string who = ""; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) who += $" {n.TypeName}@{(int)(n.Center.X / 16) - here.X},{(int)(n.Center.Y / 16) - here.Y}"; BotLog.Write($"hunt minute {hunt / 3600}: {foes / 3600f:0.0} about, {close / 3600f:0.0} close, {kills - killed} killed, {Bag(p)}, zone {(p.ZoneCorrupt ? "corrupt" : p.ZoneCrimson ? "crimson" : "none")}:{who}", true); killed = kills; foes = close = 0; }
-                // They sit behind rock and fill up what may be alive at once, so nothing new comes either: dig to the nearest one that is worth it.
-                if (prey < 0 || !Prey(Main.npc[prey], p) || ++chase > 60 * 25) { if (prey >= 0 && chase > 60 * 25) hopeless.Add(prey); chase = 0; prey = -1; float bd = 900f; foreach (NPC n in Main.ActiveNPCs) if (Prey(n, p) && !hopeless.Contains(n.whoAmI)) { float d = Vector2.Distance(n.Center, p.Center) - (Meat(p) < Parts && Meaty(n.type) ? 500f : 0f); if (d < bd) { bd = d; prey = n.whoAmI; } } if (hunt % 7200 == 0) hopeless.Clear(); }
-                if (prey >= 0)
-                {
-                    NPC n = Main.npc[prey]; int nx = (int)(n.Center.X / 16), ny = (int)(n.Bottom.Y / 16) - 1; if (Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && Vector2.Distance(n.Center, p.Center) < 480f) { Legs.Forget(); going = false; return io; }
-                    if (!going || Legs.Finished || Legs.Want is not SpotGoal pg || Math.Abs(pg.Target.X - nx) + Math.Abs(pg.Target.Y - ny) > 12) { going = true; Legs.Begin(new SpotGoal(nx, up ? Math.Max(ny, 60) : ny, 6)); }
-                    return Legs.Tick(p);
-                }
+                if (hunter.Tick(p, here, Legs, Meat(p) < Parts, false, up, ref io)) return io;
                 // To and fro over some forty blocks, with solid ground to shoot from.
                 if (Legs.Want is not CaveGoal || Legs.Finished) { dug = !dug; Legs.Begin(new CaveGoal(Math.Clamp(home + (dug ? 20 : -20), 380, Main.maxTilesX - 380), here.Y)); }
                 return Legs.Tick(p);
