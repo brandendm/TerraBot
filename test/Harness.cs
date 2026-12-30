@@ -138,6 +138,16 @@ namespace TerraBot
         /// <summary>Has this piece of the game been played? caves, down or hunt.</summary>
         static bool Through(string stage, BotPlayer bp) => stage == "course" ? bp.Mode != BotMode.Running : stage == "caves" ? bp.Job is HellRun : stage == "loot" ? Main.hardMode && bp.Mode != BotMode.Running : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
 
+        /// <summary>At home right after the Wall, with molten gear and the Pwnhammer as gifts.</summary>
+        static void After(Player p, BotPlayer bp, string snap)
+        {
+            Main.rand = new Terraria.Utilities.UnifiedRandom(5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
+            Restore(p, snap); p.dead = false; Main.hardMode = true; Main.dayTime = true; Main.time = 3600; Main.bloodMoon = false; WorldGen.altarCount = 0;
+            int[] set = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
+            foreach (int gift in new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+            if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
+            p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
+        }
         static void Settings()
         {
             foreach (var kv in (Environment.GetEnvironmentVariable("TB_SET") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
@@ -444,6 +454,25 @@ namespace TerraBot
                 Settings(); Mobs = false; Runner.ThinkTicks = 1f / 15f; Restore(p, a[1]); p.statLife = p.statLifeMax2; p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; bp.Later.Clear(); bp.Job = null; bp.Start(new SpotGoal(Main.spawnTileX + 60, (int)Main.rockLayer + 60, 3)); bp.Gear = null;
                 var from = Runner.Where(p); int every = int.Parse(a[2]), k = 0, still = 0, lost = 0; for (; k < int.Parse(a[3]) * 60 && bp.Mode == BotMode.Running; k++) { bp.Gear = null; if (k > 0 && k % 400 == 0) bp.Runner.Forget(); if (bp.Runner.Current == null && k > 300) lost++; if (every > 0 && k % every == 0 && bp.Runner.Current == null && k > 300) F(bp, "wasInterrupted").SetValue(bp, true); if (a.Length > 4 && bp.Runner.Current == null && k > 300 && p.velocity.Y == 0f && k % 5 == 0) p.velocity.Y = -6f; var w0 = p.position; Tick(); if (p.position == w0) still++; }
                 var at = Runner.Where(p); Console.WriteLine($"RESULT flinch every {a[2]}: down {at.Y - from.Y} rows in {k / 60}s, stood still {still / 60}s, without a route {lost / 60f:0.0}s, {bp.Doing}"); return;
+            }
+            if (a[0] == "quest")
+            {
+                // quest snapshot seconds item: from right after the Wall, with the same gifts as "souls ... all": does the planner get it by itself?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
+                for (; k < int.Parse(a[2]) * 60 && !job.Finished; k++)
+                {
+                    bool was = p.dead; int al = job.Altars; Tick(); worst = Math.Max(worst, Core.Quest.Ticks); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
+                    if (job.Altars > al) marks += $" altar{job.Altars}@{k / 60}"; if (k % 60 == 0) foreach (var it in p.inventory) if (!it.IsAir && job.Plan != null && Core.Quest.Keep.Contains(it.type) && had.Add(it.type)) marks += $" {it.Name.Replace(" ", "")}@{k / 60}";
+                    if (k % 1800 == 0 && job.Doing != lastly) { lastly = job.Doing; Console.WriteLine($"RESULT   {k / 60}s {lastly} at {Runner.Where(p)}"); }
+                }
+                Console.WriteLine($"RESULT quest {(p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing}, planning at most {worst}ms | {job.Plan}"); return;
+            }
+            if (a[0] == "book")
+            {
+                // book snapshot items: how would the planner get these, from what is in the bag?
+                After(p, bp, a[1]); var watch = Stopwatch.StartNew(); Core.Book.Refresh(); Console.WriteLine($"RESULT read in {watch.ElapsedMilliseconds}ms, {Core.Book.Ways.Count} items from the world, {Core.Book.Cost.Count(c => c < Core.Book.Never)} reachable");
+                foreach (string q in a[2].Split(',')) { int id = ItemID.Search.GetId(q); watch.Restart(); var b = Core.Blueprint.For(p, id, 1, 0); Console.WriteLine($"RESULT {q} in {watch.Elapsed.TotalMilliseconds:0}ms, alone {Core.Book.Cost[id]:0}s | {b}"); if (Core.Book.Ways.TryGetValue(id, out var ws)) foreach (var w in ws) Console.WriteLine($"RESULT   {w.How} {w.At} {w.Each:0}s prey {(w.Prey == null ? "" : string.Join("/", w.Prey.Select(z => NPCID.Search.GetName(z))))}"); }
+                return;
             }
             if (a[0] == "low")
             {

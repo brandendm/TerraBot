@@ -1,361 +1,145 @@
-# the freeze fix also for hopping: b with it, o without, f standing only
-b-27661|27661|all 150|1900||
-b-27662|27662|all 150|1900||
-b-27663|27663|all 150|1900||
-b-27664|27664|all 150|1900||
-b-27665|27665|all 150|1900||
-b-27666|27666|all 150|1900||
-b-27667|27667|all 150|1900||
-b-27668|27668|all 150|1900||
-b-27669|27669|all 150|1900||
-b-27670|27670|all 150|1900||
-b-27671|27671|all 150|1900||
-b-27672|27672|all 150|1900||
-b-27673|27673|all 150|1900||
-b-27674|27674|all 150|1900||
-b-27675|27675|all 150|1900||
-b-27676|27676|all 150|1900||
-b-27677|27677|all 150|1900||
-b-27678|27678|all 150|1900||
-b-27679|27679|all 150|1900||
-b-27680|27680|all 150|1900||
-b-27681|27681|all 150|1900||
-b-27682|27682|all 150|1900||
-b-27683|27683|all 150|1900||
-b-27684|27684|all 150|1900||
-b-27685|27685|all 150|1900||
-b-27686|27686|all 150|1900||
-b-27687|27687|all 150|1900||
-b-27688|27688|all 150|1900||
-b-27689|27689|all 150|1900||
-b-27690|27690|all 150|1900||
-b-27691|27691|all 150|1900||
-b-27692|27692|all 150|1900||
-b-27693|27693|all 150|1900||
-b-27694|27694|all 150|1900||
-b-27695|27695|all 150|1900||
-b-27696|27696|all 150|1900||
-b-27697|27697|all 150|1900||
-b-27698|27698|all 150|1900||
-b-27699|27699|all 150|1900||
-b-27700|27700|all 150|1900||
-b-27701|27701|all 150|1900||
-b-27702|27702|all 150|1900||
-b-27703|27703|all 150|1900||
-b-27704|27704|all 150|1900||
-b-27705|27705|all 150|1900||
-b-27706|27706|all 150|1900||
-b-27707|27707|all 150|1900||
-b-27708|27708|all 150|1900||
-b-27709|27709|all 150|1900||
-b-27710|27710|all 150|1900||
-b-27711|27711|all 150|1900||
-b-27712|27712|all 150|1900||
-b-27713|27713|all 150|1900||
-b-27714|27714|all 150|1900||
-b-27715|27715|all 150|1900||
-b-27716|27716|all 150|1900||
-b-27717|27717|all 150|1900||
-b-27718|27718|all 150|1900||
-b-27719|27719|all 150|1900||
-b-27720|27720|all 150|1900||
-b-27721|27721|all 150|1900||
-b-27722|27722|all 150|1900||
-b-27723|27723|all 150|1900||
-b-27724|27724|all 150|1900||
-b-27725|27725|all 150|1900||
-b-27726|27726|all 150|1900||
-b-27727|27727|all 150|1900||
-b-27728|27728|all 150|1900||
-b-27729|27729|all 150|1900||
-b-27730|27730|all 150|1900||
-b-27731|27731|all 150|1900||
-b-27732|27732|all 150|1900||
-b-27733|27733|all 150|1900||
-b-27734|27734|all 150|1900||
-b-27735|27735|all 150|1900||
-b-27736|27736|all 150|1900||
-b-27737|27737|all 150|1900||
-b-27738|27738|all 150|1900||
-b-27739|27739|all 150|1900||
-b-27740|27740|all 150|1900||
-b-27741|27741|all 150|1900||
-b-27742|27742|all 150|1900||
-b-27743|27743|all 150|1900||
-b-27744|27744|all 150|1900||
-b-27745|27745|all 150|1900||
-b-27746|27746|all 150|1900||
-b-27747|27747|all 150|1900||
-b-27748|27748|all 150|1900||
-b-27749|27749|all 150|1900||
-b-27750|27750|all 150|1900||
-b-27751|27751|all 150|1900||
-b-27752|27752|all 150|1900||
-b-27753|27753|all 150|1900||
-b-27754|27754|all 150|1900||
-b-27755|27755|all 150|1900||
-b-27756|27756|all 150|1900||
-b-27757|27757|all 150|1900||
-b-27758|27758|all 150|1900||
-b-27759|27759|all 150|1900||
-b-27760|27760|all 150|1900||
-b-27761|27761|all 150|1900||
-b-27762|27762|all 150|1900||
-b-27763|27763|all 150|1900||
-b-27764|27764|all 150|1900||
-b-27765|27765|all 150|1900||
-b-27766|27766|all 150|1900||
-b-27767|27767|all 150|1900||
-b-27768|27768|all 150|1900||
-b-27769|27769|all 150|1900||
-b-27770|27770|all 150|1900||
-b-27771|27771|all 150|1900||
-b-27772|27772|all 150|1900||
-b-27773|27773|all 150|1900||
-b-27774|27774|all 150|1900||
-b-27775|27775|all 150|1900||
-b-27776|27776|all 150|1900||
-b-27777|27777|all 150|1900||
-b-27778|27778|all 150|1900||
-b-27779|27779|all 150|1900||
-b-27780|27780|all 150|1900||
-o-27661|27661|all 150|1900|Flinch=0|
-o-27662|27662|all 150|1900|Flinch=0|
-o-27663|27663|all 150|1900|Flinch=0|
-o-27664|27664|all 150|1900|Flinch=0|
-o-27665|27665|all 150|1900|Flinch=0|
-o-27666|27666|all 150|1900|Flinch=0|
-o-27667|27667|all 150|1900|Flinch=0|
-o-27668|27668|all 150|1900|Flinch=0|
-o-27669|27669|all 150|1900|Flinch=0|
-o-27670|27670|all 150|1900|Flinch=0|
-o-27671|27671|all 150|1900|Flinch=0|
-o-27672|27672|all 150|1900|Flinch=0|
-o-27673|27673|all 150|1900|Flinch=0|
-o-27674|27674|all 150|1900|Flinch=0|
-o-27675|27675|all 150|1900|Flinch=0|
-o-27676|27676|all 150|1900|Flinch=0|
-o-27677|27677|all 150|1900|Flinch=0|
-o-27678|27678|all 150|1900|Flinch=0|
-o-27679|27679|all 150|1900|Flinch=0|
-o-27680|27680|all 150|1900|Flinch=0|
-o-27681|27681|all 150|1900|Flinch=0|
-o-27682|27682|all 150|1900|Flinch=0|
-o-27683|27683|all 150|1900|Flinch=0|
-o-27684|27684|all 150|1900|Flinch=0|
-o-27685|27685|all 150|1900|Flinch=0|
-o-27686|27686|all 150|1900|Flinch=0|
-o-27687|27687|all 150|1900|Flinch=0|
-o-27688|27688|all 150|1900|Flinch=0|
-o-27689|27689|all 150|1900|Flinch=0|
-o-27690|27690|all 150|1900|Flinch=0|
-o-27691|27691|all 150|1900|Flinch=0|
-o-27692|27692|all 150|1900|Flinch=0|
-o-27693|27693|all 150|1900|Flinch=0|
-o-27694|27694|all 150|1900|Flinch=0|
-o-27695|27695|all 150|1900|Flinch=0|
-o-27696|27696|all 150|1900|Flinch=0|
-o-27697|27697|all 150|1900|Flinch=0|
-o-27698|27698|all 150|1900|Flinch=0|
-o-27699|27699|all 150|1900|Flinch=0|
-o-27700|27700|all 150|1900|Flinch=0|
-o-27701|27701|all 150|1900|Flinch=0|
-o-27702|27702|all 150|1900|Flinch=0|
-o-27703|27703|all 150|1900|Flinch=0|
-o-27704|27704|all 150|1900|Flinch=0|
-o-27705|27705|all 150|1900|Flinch=0|
-o-27706|27706|all 150|1900|Flinch=0|
-o-27707|27707|all 150|1900|Flinch=0|
-o-27708|27708|all 150|1900|Flinch=0|
-o-27709|27709|all 150|1900|Flinch=0|
-o-27710|27710|all 150|1900|Flinch=0|
-o-27711|27711|all 150|1900|Flinch=0|
-o-27712|27712|all 150|1900|Flinch=0|
-o-27713|27713|all 150|1900|Flinch=0|
-o-27714|27714|all 150|1900|Flinch=0|
-o-27715|27715|all 150|1900|Flinch=0|
-o-27716|27716|all 150|1900|Flinch=0|
-o-27717|27717|all 150|1900|Flinch=0|
-o-27718|27718|all 150|1900|Flinch=0|
-o-27719|27719|all 150|1900|Flinch=0|
-o-27720|27720|all 150|1900|Flinch=0|
-o-27721|27721|all 150|1900|Flinch=0|
-o-27722|27722|all 150|1900|Flinch=0|
-o-27723|27723|all 150|1900|Flinch=0|
-o-27724|27724|all 150|1900|Flinch=0|
-o-27725|27725|all 150|1900|Flinch=0|
-o-27726|27726|all 150|1900|Flinch=0|
-o-27727|27727|all 150|1900|Flinch=0|
-o-27728|27728|all 150|1900|Flinch=0|
-o-27729|27729|all 150|1900|Flinch=0|
-o-27730|27730|all 150|1900|Flinch=0|
-o-27731|27731|all 150|1900|Flinch=0|
-o-27732|27732|all 150|1900|Flinch=0|
-o-27733|27733|all 150|1900|Flinch=0|
-o-27734|27734|all 150|1900|Flinch=0|
-o-27735|27735|all 150|1900|Flinch=0|
-o-27736|27736|all 150|1900|Flinch=0|
-o-27737|27737|all 150|1900|Flinch=0|
-o-27738|27738|all 150|1900|Flinch=0|
-o-27739|27739|all 150|1900|Flinch=0|
-o-27740|27740|all 150|1900|Flinch=0|
-o-27741|27741|all 150|1900|Flinch=0|
-o-27742|27742|all 150|1900|Flinch=0|
-o-27743|27743|all 150|1900|Flinch=0|
-o-27744|27744|all 150|1900|Flinch=0|
-o-27745|27745|all 150|1900|Flinch=0|
-o-27746|27746|all 150|1900|Flinch=0|
-o-27747|27747|all 150|1900|Flinch=0|
-o-27748|27748|all 150|1900|Flinch=0|
-o-27749|27749|all 150|1900|Flinch=0|
-o-27750|27750|all 150|1900|Flinch=0|
-o-27751|27751|all 150|1900|Flinch=0|
-o-27752|27752|all 150|1900|Flinch=0|
-o-27753|27753|all 150|1900|Flinch=0|
-o-27754|27754|all 150|1900|Flinch=0|
-o-27755|27755|all 150|1900|Flinch=0|
-o-27756|27756|all 150|1900|Flinch=0|
-o-27757|27757|all 150|1900|Flinch=0|
-o-27758|27758|all 150|1900|Flinch=0|
-o-27759|27759|all 150|1900|Flinch=0|
-o-27760|27760|all 150|1900|Flinch=0|
-o-27761|27761|all 150|1900|Flinch=0|
-o-27762|27762|all 150|1900|Flinch=0|
-o-27763|27763|all 150|1900|Flinch=0|
-o-27764|27764|all 150|1900|Flinch=0|
-o-27765|27765|all 150|1900|Flinch=0|
-o-27766|27766|all 150|1900|Flinch=0|
-o-27767|27767|all 150|1900|Flinch=0|
-o-27768|27768|all 150|1900|Flinch=0|
-o-27769|27769|all 150|1900|Flinch=0|
-o-27770|27770|all 150|1900|Flinch=0|
-o-27771|27771|all 150|1900|Flinch=0|
-o-27772|27772|all 150|1900|Flinch=0|
-o-27773|27773|all 150|1900|Flinch=0|
-o-27774|27774|all 150|1900|Flinch=0|
-o-27775|27775|all 150|1900|Flinch=0|
-o-27776|27776|all 150|1900|Flinch=0|
-o-27777|27777|all 150|1900|Flinch=0|
-o-27778|27778|all 150|1900|Flinch=0|
-o-27779|27779|all 150|1900|Flinch=0|
-o-27780|27780|all 150|1900|Flinch=0|
-f-27661|27661|all 150|1900|Flinch=1|
-f-27662|27662|all 150|1900|Flinch=1|
-f-27663|27663|all 150|1900|Flinch=1|
-f-27664|27664|all 150|1900|Flinch=1|
-f-27665|27665|all 150|1900|Flinch=1|
-f-27666|27666|all 150|1900|Flinch=1|
-f-27667|27667|all 150|1900|Flinch=1|
-f-27668|27668|all 150|1900|Flinch=1|
-f-27669|27669|all 150|1900|Flinch=1|
-f-27670|27670|all 150|1900|Flinch=1|
-f-27671|27671|all 150|1900|Flinch=1|
-f-27672|27672|all 150|1900|Flinch=1|
-f-27673|27673|all 150|1900|Flinch=1|
-f-27674|27674|all 150|1900|Flinch=1|
-f-27675|27675|all 150|1900|Flinch=1|
-f-27676|27676|all 150|1900|Flinch=1|
-f-27677|27677|all 150|1900|Flinch=1|
-f-27678|27678|all 150|1900|Flinch=1|
-f-27679|27679|all 150|1900|Flinch=1|
-f-27680|27680|all 150|1900|Flinch=1|
-f-27681|27681|all 150|1900|Flinch=1|
-f-27682|27682|all 150|1900|Flinch=1|
-f-27683|27683|all 150|1900|Flinch=1|
-f-27684|27684|all 150|1900|Flinch=1|
-f-27685|27685|all 150|1900|Flinch=1|
-f-27686|27686|all 150|1900|Flinch=1|
-f-27687|27687|all 150|1900|Flinch=1|
-f-27688|27688|all 150|1900|Flinch=1|
-f-27689|27689|all 150|1900|Flinch=1|
-f-27690|27690|all 150|1900|Flinch=1|
-f-27691|27691|all 150|1900|Flinch=1|
-f-27692|27692|all 150|1900|Flinch=1|
-f-27693|27693|all 150|1900|Flinch=1|
-f-27694|27694|all 150|1900|Flinch=1|
-f-27695|27695|all 150|1900|Flinch=1|
-f-27696|27696|all 150|1900|Flinch=1|
-f-27697|27697|all 150|1900|Flinch=1|
-f-27698|27698|all 150|1900|Flinch=1|
-f-27699|27699|all 150|1900|Flinch=1|
-f-27700|27700|all 150|1900|Flinch=1|
-f-27701|27701|all 150|1900|Flinch=1|
-f-27702|27702|all 150|1900|Flinch=1|
-f-27703|27703|all 150|1900|Flinch=1|
-f-27704|27704|all 150|1900|Flinch=1|
-f-27705|27705|all 150|1900|Flinch=1|
-f-27706|27706|all 150|1900|Flinch=1|
-f-27707|27707|all 150|1900|Flinch=1|
-f-27708|27708|all 150|1900|Flinch=1|
-f-27709|27709|all 150|1900|Flinch=1|
-f-27710|27710|all 150|1900|Flinch=1|
-f-27711|27711|all 150|1900|Flinch=1|
-f-27712|27712|all 150|1900|Flinch=1|
-f-27713|27713|all 150|1900|Flinch=1|
-f-27714|27714|all 150|1900|Flinch=1|
-f-27715|27715|all 150|1900|Flinch=1|
-f-27716|27716|all 150|1900|Flinch=1|
-f-27717|27717|all 150|1900|Flinch=1|
-f-27718|27718|all 150|1900|Flinch=1|
-f-27719|27719|all 150|1900|Flinch=1|
-f-27720|27720|all 150|1900|Flinch=1|
-f-27721|27721|all 150|1900|Flinch=1|
-f-27722|27722|all 150|1900|Flinch=1|
-f-27723|27723|all 150|1900|Flinch=1|
-f-27724|27724|all 150|1900|Flinch=1|
-f-27725|27725|all 150|1900|Flinch=1|
-f-27726|27726|all 150|1900|Flinch=1|
-f-27727|27727|all 150|1900|Flinch=1|
-f-27728|27728|all 150|1900|Flinch=1|
-f-27729|27729|all 150|1900|Flinch=1|
-f-27730|27730|all 150|1900|Flinch=1|
-f-27731|27731|all 150|1900|Flinch=1|
-f-27732|27732|all 150|1900|Flinch=1|
-f-27733|27733|all 150|1900|Flinch=1|
-f-27734|27734|all 150|1900|Flinch=1|
-f-27735|27735|all 150|1900|Flinch=1|
-f-27736|27736|all 150|1900|Flinch=1|
-f-27737|27737|all 150|1900|Flinch=1|
-f-27738|27738|all 150|1900|Flinch=1|
-f-27739|27739|all 150|1900|Flinch=1|
-f-27740|27740|all 150|1900|Flinch=1|
-f-27741|27741|all 150|1900|Flinch=1|
-f-27742|27742|all 150|1900|Flinch=1|
-f-27743|27743|all 150|1900|Flinch=1|
-f-27744|27744|all 150|1900|Flinch=1|
-f-27745|27745|all 150|1900|Flinch=1|
-f-27746|27746|all 150|1900|Flinch=1|
-f-27747|27747|all 150|1900|Flinch=1|
-f-27748|27748|all 150|1900|Flinch=1|
-f-27749|27749|all 150|1900|Flinch=1|
-f-27750|27750|all 150|1900|Flinch=1|
-f-27751|27751|all 150|1900|Flinch=1|
-f-27752|27752|all 150|1900|Flinch=1|
-f-27753|27753|all 150|1900|Flinch=1|
-f-27754|27754|all 150|1900|Flinch=1|
-f-27755|27755|all 150|1900|Flinch=1|
-f-27756|27756|all 150|1900|Flinch=1|
-f-27757|27757|all 150|1900|Flinch=1|
-f-27758|27758|all 150|1900|Flinch=1|
-f-27759|27759|all 150|1900|Flinch=1|
-f-27760|27760|all 150|1900|Flinch=1|
-f-27761|27761|all 150|1900|Flinch=1|
-f-27762|27762|all 150|1900|Flinch=1|
-f-27763|27763|all 150|1900|Flinch=1|
-f-27764|27764|all 150|1900|Flinch=1|
-f-27765|27765|all 150|1900|Flinch=1|
-f-27766|27766|all 150|1900|Flinch=1|
-f-27767|27767|all 150|1900|Flinch=1|
-f-27768|27768|all 150|1900|Flinch=1|
-f-27769|27769|all 150|1900|Flinch=1|
-f-27770|27770|all 150|1900|Flinch=1|
-f-27771|27771|all 150|1900|Flinch=1|
-f-27772|27772|all 150|1900|Flinch=1|
-f-27773|27773|all 150|1900|Flinch=1|
-f-27774|27774|all 150|1900|Flinch=1|
-f-27775|27775|all 150|1900|Flinch=1|
-f-27776|27776|all 150|1900|Flinch=1|
-f-27777|27777|all 150|1900|Flinch=1|
-f-27778|27778|all 150|1900|Flinch=1|
-f-27779|27779|all 150|1900|Flinch=1|
-f-27780|27780|all 150|1900|Flinch=1|
+# the planner (q) against the hand-written steps (s): from right after the Wall to a Mechanical Worm, 70 minutes at most
+q-26955|26955-after|quest 26955-after 4200 MechanicalWorm|3000||
+q-26960|26960-after|quest 26960-after 4200 MechanicalWorm|3000||
+q-26970|26970-after|quest 26970-after 4200 MechanicalWorm|3000||
+q-26975|26975-after|quest 26975-after 4200 MechanicalWorm|3000||
+q-26990|26990-after|quest 26990-after 4200 MechanicalWorm|3000||
+q-26995|26995-after|quest 26995-after 4200 MechanicalWorm|3000||
+q-27005|27005-after|quest 27005-after 4200 MechanicalWorm|3000||
+q-27010|27010-after|quest 27010-after 4200 MechanicalWorm|3000||
+q-27015|27015-after|quest 27015-after 4200 MechanicalWorm|3000||
+q-27025|27025-after|quest 27025-after 4200 MechanicalWorm|3000||
+q-27030|27030-after|quest 27030-after 4200 MechanicalWorm|3000||
+q-27045|27045-after|quest 27045-after 4200 MechanicalWorm|3000||
+q-27050|27050-after|quest 27050-after 4200 MechanicalWorm|3000||
+q-27060|27060-after|quest 27060-after 4200 MechanicalWorm|3000||
+q-27065|27065-after|quest 27065-after 4200 MechanicalWorm|3000||
+q-27080|27080-after|quest 27080-after 4200 MechanicalWorm|3000||
+q-27085|27085-after|quest 27085-after 4200 MechanicalWorm|3000||
+q-27095|27095-after|quest 27095-after 4200 MechanicalWorm|3000||
+q-27100|27100-after|quest 27100-after 4200 MechanicalWorm|3000||
+q-27105|27105-after|quest 27105-after 4200 MechanicalWorm|3000||
+q-27115|27115-after|quest 27115-after 4200 MechanicalWorm|3000||
+q-27120|27120-after|quest 27120-after 4200 MechanicalWorm|3000||
+q-27125|27125-after|quest 27125-after 4200 MechanicalWorm|3000||
+q-27130|27130-after|quest 27130-after 4200 MechanicalWorm|3000||
+q-27135|27135-after|quest 27135-after 4200 MechanicalWorm|3000||
+q-27140|27140-after|quest 27140-after 4200 MechanicalWorm|3000||
+q-27145|27145-after|quest 27145-after 4200 MechanicalWorm|3000||
+q-27150|27150-after|quest 27150-after 4200 MechanicalWorm|3000||
+q-27155|27155-after|quest 27155-after 4200 MechanicalWorm|3000||
+q-27160|27160-after|quest 27160-after 4200 MechanicalWorm|3000||
+q-27165|27165-after|quest 27165-after 4200 MechanicalWorm|3000||
+q-27170|27170-after|quest 27170-after 4200 MechanicalWorm|3000||
+q-27175|27175-after|quest 27175-after 4200 MechanicalWorm|3000||
+q-27180|27180-after|quest 27180-after 4200 MechanicalWorm|3000||
+q-27185|27185-after|quest 27185-after 4200 MechanicalWorm|3000||
+q-27190|27190-after|quest 27190-after 4200 MechanicalWorm|3000||
+q-27195|27195-after|quest 27195-after 4200 MechanicalWorm|3000||
+q-27200|27200-after|quest 27200-after 4200 MechanicalWorm|3000||
+q-27205|27205-after|quest 27205-after 4200 MechanicalWorm|3000||
+q-27210|27210-after|quest 27210-after 4200 MechanicalWorm|3000||
+q-27215|27215-after|quest 27215-after 4200 MechanicalWorm|3000||
+q-27220|27220-after|quest 27220-after 4200 MechanicalWorm|3000||
+q-27225|27225-after|quest 27225-after 4200 MechanicalWorm|3000||
+q-27230|27230-after|quest 27230-after 4200 MechanicalWorm|3000||
+q-27235|27235-after|quest 27235-after 4200 MechanicalWorm|3000||
+q-27240|27240-after|quest 27240-after 4200 MechanicalWorm|3000||
+q-27245|27245-after|quest 27245-after 4200 MechanicalWorm|3000||
+q-27250|27250-after|quest 27250-after 4200 MechanicalWorm|3000||
+q-27255|27255-after|quest 27255-after 4200 MechanicalWorm|3000||
+q-27260|27260-after|quest 27260-after 4200 MechanicalWorm|3000||
+q-27265|27265-after|quest 27265-after 4200 MechanicalWorm|3000||
+q-27270|27270-after|quest 27270-after 4200 MechanicalWorm|3000||
+q-27275|27275-after|quest 27275-after 4200 MechanicalWorm|3000||
+q-27280|27280-after|quest 27280-after 4200 MechanicalWorm|3000||
+q-27285|27285-after|quest 27285-after 4200 MechanicalWorm|3000||
+q-27290|27290-after|quest 27290-after 4200 MechanicalWorm|3000||
+q-27295|27295-after|quest 27295-after 4200 MechanicalWorm|3000||
+q-27300|27300-after|quest 27300-after 4200 MechanicalWorm|3000||
+q-27305|27305-after|quest 27305-after 4200 MechanicalWorm|3000||
+q-27310|27310-after|quest 27310-after 4200 MechanicalWorm|3000||
+q-27315|27315-after|quest 27315-after 4200 MechanicalWorm|3000||
+q-27320|27320-after|quest 27320-after 4200 MechanicalWorm|3000||
+q-27325|27325-after|quest 27325-after 4200 MechanicalWorm|3000||
+q-27330|27330-after|quest 27330-after 4200 MechanicalWorm|3000||
+q-27335|27335-after|quest 27335-after 4200 MechanicalWorm|3000||
+q-27340|27340-after|quest 27340-after 4200 MechanicalWorm|3000||
+q-27545|27545-after|quest 27545-after 4200 MechanicalWorm|3000||
+q-27550|27550-after|quest 27550-after 4200 MechanicalWorm|3000||
+q-27555|27555-after|quest 27555-after 4200 MechanicalWorm|3000||
+q-27560|27560-after|quest 27560-after 4200 MechanicalWorm|3000||
+q-27565|27565-after|quest 27565-after 4200 MechanicalWorm|3000||
+q-27570|27570-after|quest 27570-after 4200 MechanicalWorm|3000||
+s-26955|26955-after|souls 26955-after 1 4200 all|3000||
+s-26960|26960-after|souls 26960-after 1 4200 all|3000||
+s-26970|26970-after|souls 26970-after 1 4200 all|3000||
+s-26975|26975-after|souls 26975-after 1 4200 all|3000||
+s-26990|26990-after|souls 26990-after 1 4200 all|3000||
+s-26995|26995-after|souls 26995-after 1 4200 all|3000||
+s-27005|27005-after|souls 27005-after 1 4200 all|3000||
+s-27010|27010-after|souls 27010-after 1 4200 all|3000||
+s-27015|27015-after|souls 27015-after 1 4200 all|3000||
+s-27025|27025-after|souls 27025-after 1 4200 all|3000||
+s-27030|27030-after|souls 27030-after 1 4200 all|3000||
+s-27045|27045-after|souls 27045-after 1 4200 all|3000||
+s-27050|27050-after|souls 27050-after 1 4200 all|3000||
+s-27060|27060-after|souls 27060-after 1 4200 all|3000||
+s-27065|27065-after|souls 27065-after 1 4200 all|3000||
+s-27080|27080-after|souls 27080-after 1 4200 all|3000||
+s-27085|27085-after|souls 27085-after 1 4200 all|3000||
+s-27095|27095-after|souls 27095-after 1 4200 all|3000||
+s-27100|27100-after|souls 27100-after 1 4200 all|3000||
+s-27105|27105-after|souls 27105-after 1 4200 all|3000||
+s-27115|27115-after|souls 27115-after 1 4200 all|3000||
+s-27120|27120-after|souls 27120-after 1 4200 all|3000||
+s-27125|27125-after|souls 27125-after 1 4200 all|3000||
+s-27130|27130-after|souls 27130-after 1 4200 all|3000||
+s-27135|27135-after|souls 27135-after 1 4200 all|3000||
+s-27140|27140-after|souls 27140-after 1 4200 all|3000||
+s-27145|27145-after|souls 27145-after 1 4200 all|3000||
+s-27150|27150-after|souls 27150-after 1 4200 all|3000||
+s-27155|27155-after|souls 27155-after 1 4200 all|3000||
+s-27160|27160-after|souls 27160-after 1 4200 all|3000||
+s-27165|27165-after|souls 27165-after 1 4200 all|3000||
+s-27170|27170-after|souls 27170-after 1 4200 all|3000||
+s-27175|27175-after|souls 27175-after 1 4200 all|3000||
+s-27180|27180-after|souls 27180-after 1 4200 all|3000||
+s-27185|27185-after|souls 27185-after 1 4200 all|3000||
+s-27190|27190-after|souls 27190-after 1 4200 all|3000||
+s-27195|27195-after|souls 27195-after 1 4200 all|3000||
+s-27200|27200-after|souls 27200-after 1 4200 all|3000||
+s-27205|27205-after|souls 27205-after 1 4200 all|3000||
+s-27210|27210-after|souls 27210-after 1 4200 all|3000||
+s-27215|27215-after|souls 27215-after 1 4200 all|3000||
+s-27220|27220-after|souls 27220-after 1 4200 all|3000||
+s-27225|27225-after|souls 27225-after 1 4200 all|3000||
+s-27230|27230-after|souls 27230-after 1 4200 all|3000||
+s-27235|27235-after|souls 27235-after 1 4200 all|3000||
+s-27240|27240-after|souls 27240-after 1 4200 all|3000||
+s-27245|27245-after|souls 27245-after 1 4200 all|3000||
+s-27250|27250-after|souls 27250-after 1 4200 all|3000||
+s-27255|27255-after|souls 27255-after 1 4200 all|3000||
+s-27260|27260-after|souls 27260-after 1 4200 all|3000||
+s-27265|27265-after|souls 27265-after 1 4200 all|3000||
+s-27270|27270-after|souls 27270-after 1 4200 all|3000||
+s-27275|27275-after|souls 27275-after 1 4200 all|3000||
+s-27280|27280-after|souls 27280-after 1 4200 all|3000||
+s-27285|27285-after|souls 27285-after 1 4200 all|3000||
+s-27290|27290-after|souls 27290-after 1 4200 all|3000||
+s-27295|27295-after|souls 27295-after 1 4200 all|3000||
+s-27300|27300-after|souls 27300-after 1 4200 all|3000||
+s-27305|27305-after|souls 27305-after 1 4200 all|3000||
+s-27310|27310-after|souls 27310-after 1 4200 all|3000||
+s-27315|27315-after|souls 27315-after 1 4200 all|3000||
+s-27320|27320-after|souls 27320-after 1 4200 all|3000||
+s-27325|27325-after|souls 27325-after 1 4200 all|3000||
+s-27330|27330-after|souls 27330-after 1 4200 all|3000||
+s-27335|27335-after|souls 27335-after 1 4200 all|3000||
+s-27340|27340-after|souls 27340-after 1 4200 all|3000||
+s-27545|27545-after|souls 27545-after 1 4200 all|3000||
+s-27550|27550-after|souls 27550-after 1 4200 all|3000||
+s-27555|27555-after|souls 27555-after 1 4200 all|3000||
+s-27560|27560-after|souls 27560-after 1 4200 all|3000||
+s-27565|27565-after|souls 27565-after 1 4200 all|3000||
+s-27570|27570-after|souls 27570-after 1 4200 all|3000||

@@ -132,7 +132,7 @@ namespace TerraBot.Core
             if (FreeSlots(p) > 0) return;
             int worst = -1; long low = long.MaxValue;
             for (int i = 10; i < 50; i++)
-                if (Market.Spare(p, p.inventory[i], i) || !p.inventory[i].favorited && p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll && p.inventory[i].createTile != TileID.Anvils && !(Main.hardMode && p.inventory[i].createTile is TileID.Furnaces or TileID.MythrilAnvil or TileID.WorkBenches or TileID.Containers) && p.inventory[i].type is not (ItemID.WaterBucket or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian))
+                if (Market.Spare(p, p.inventory[i], i) || !Quest.Keep.Contains(p.inventory[i].type) && !p.inventory[i].favorited && p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll && p.inventory[i].createTile != TileID.Anvils && !(Main.hardMode && p.inventory[i].createTile is TileID.Furnaces or TileID.MythrilAnvil or TileID.WorkBenches or TileID.Containers) && p.inventory[i].type is not (ItemID.WaterBucket or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian))
                 { long v = (long)p.inventory[i].value * p.inventory[i].stack; if (v < low) { low = v; worst = i; } }
             if (worst < 0) for (int i = 49; i >= 10; i--) if (Pack.IsFiller(p.inventory[i]) && Pack.FillerCount(p) > 400) { worst = i; break; }
             if (worst < 0) { BotLog.Write("bag full and nothing to spare", true); return; }
@@ -186,7 +186,7 @@ namespace TerraBot.Core
         /// <summary>Bombs and dynamite. Carrying any brings the Demolitionist to town.</summary>
         public static bool Explosive(Item i) => !i.IsAir && ItemID.Sets.ItemsThatCountAsBombsForDemolitionistToSpawn[i.type];
 
-        static bool Keep(Item i) => Explosive(i) || Carpenter.Wants(i) ||
+        static bool Keep(Item i) => Quest.Keep.Contains(i.type) || Explosive(i) || Carpenter.Wants(i) ||
             i.damage > 0 || i.defense > 0 || i.accessory || i.healLife > 0 || i.buffType > 0 || i.ammo > 0 || i.potion
             || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is Village && (i.createWall > 0 || i.createTile is TileID.Platforms or TileID.Chairs)   // it only just made those
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
