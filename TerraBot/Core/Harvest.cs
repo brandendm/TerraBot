@@ -16,7 +16,7 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to hunt for souls";
-        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug; int ore; Point vein; readonly HashSet<Point> skip = new();
+        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; int prey = -1, chase; bool going; readonly HashSet<int> hopeless = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
 
         static int Count(Player p, params int[] t) => Pack.Count(p, i => Array.IndexOf(t, i.type) >= 0);
         public static int Night(Player p) => Count(p, ItemID.SoulofNight);
@@ -26,12 +26,16 @@ namespace TerraBot.Core
         public static string Bag(Player p) => $"{Night(p)} souls, {Meat(p)} chunks, {Metal(p)} iron";
         static bool Evil(Player p) => p.ZoneCorrupt || p.ZoneCrimson;
 
+        static bool Meaty(int t) => t is NPCID.EaterofSouls or NPCID.LittleEater or NPCID.BigEater or NPCID.Corruptor or NPCID.DevourerHead or NPCID.BloodCrawler or NPCID.BloodCrawlerWall or NPCID.FaceMonster or NPCID.Crimera or NPCID.LittleCrimera or NPCID.BigCrimera or NPCID.Herpling;
+        /// <summary>Worth a trip: drops something, not a chest with 3,500 life, not a fish.</summary>
+        static bool Prey(NPC n, Player p) => n.active && !n.friendly && n.damage > 0 && n.value > 0f && !n.dontTakeDamage && n.lifeMax < 1500 && !(n.wet && n.noGravity) && Math.Abs(n.Center.X - p.Center.X) < 950f && Math.Abs(n.Center.Y - p.Center.Y) < 560f && !Grid.Wet((int)(n.Center.X / 16), (int)(n.Center.Y / 16));
+
         void End(string why, Player p) { Finished = true; BotLog.Write($"harvest: {why}, {ticks / 60}s, {Bag(p)}, me at {Runner.Where(p)}", true); Legs.Forget(); }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             ticks++; since++; Legs.Stats = stats; Legs.Synchronous = sync; Spot here = Runner.Where(p); var io = new Inputs(); if (p.dead) { Legs.Forget(); there = false; return io; }
-            if (cooldown > 0) cooldown--; bool ground = p.velocity.Y == 0f; int deep = (int)Main.rockLayer + 40;
+            if (cooldown > 0) cooldown--; bool ground = p.velocity.Y == 0f; bool up = Night(p) >= Souls; int deep = up ? Grid.SurfaceY(there ? home : here.X) - 1 : (int)Main.rockLayer + 40; if (up != upper) { upper = up; there = false; sink = default; Legs.Forget(); }
             if (Has(p) && !craft) { End("has a Mechanical Worm", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
             if (Night(p) >= Souls && Meat(p) >= Parts && Metal(p) >= Iron || craft) return Make(p, here, stats, ground);
@@ -59,18 +63,36 @@ namespace TerraBot.Core
             }
             if (dir == 0) dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1;
             if (here.X < 420) { dir = 1; turns++; } else if (here.X > Main.maxTilesX - 420) { dir = -1; turns++; }
-            if (Evil(p) && here.Y > Main.rockLayer + 5)
+            if (Evil(p) && (up ? here.Y < Main.worldSurface : here.Y > Main.rockLayer + 5) && (!there || Math.Abs(here.X - home) < 60))
             {
-                if (!there) { there = true; home = here.X; BotLog.Write($"hunting ground at {here}, {ticks / 60}s", true); }
+                if (!there) { there = true; home = Math.Clamp(here.X + dir * 45, 380, Main.maxTilesX - 380); since = 0; BotLog.Write($"hunting ground at {here}, {ticks / 60}s", true); }
                 Doing = $"hunting for souls ({Bag(p)})";
+                since = 0; hunt++; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) { foes++; if (n.value > 0f && (Main.player[n.target < 0 || n.target > 254 ? 0 : n.target].Center - n.Center).Length() < 900f) close++; }
+                if (hunt % 3600 == 0) { int kills = 0; foreach (int k in NPC.killCount) kills += k; string who = ""; foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0) who += $" {n.TypeName}@{(int)(n.Center.X / 16) - here.X},{(int)(n.Center.Y / 16) - here.Y}"; BotLog.Write($"hunt minute {hunt / 3600}: {foes / 3600f:0.0} about, {close / 3600f:0.0} close, {kills - killed} killed, {Bag(p)}, zone {(p.ZoneCorrupt ? "corrupt" : p.ZoneCrimson ? "crimson" : "none")}:{who}", true); killed = kills; foes = close = 0; }
+                // They sit behind rock and fill up what may be alive at once, so nothing new comes either: dig to the nearest one that is worth it.
+                if (prey < 0 || !Prey(Main.npc[prey], p) || ++chase > 60 * 25) { if (prey >= 0 && chase > 60 * 25) hopeless.Add(prey); chase = 0; prey = -1; float bd = 900f; foreach (NPC n in Main.ActiveNPCs) if (Prey(n, p) && !hopeless.Contains(n.whoAmI)) { float d = Vector2.Distance(n.Center, p.Center) - (Meat(p) < Parts && Meaty(n.type) ? 500f : 0f); if (d < bd) { bd = d; prey = n.whoAmI; } } if (hunt % 7200 == 0) hopeless.Clear(); }
+                if (prey >= 0)
+                {
+                    NPC n = Main.npc[prey]; int nx = (int)(n.Center.X / 16), ny = (int)(n.Bottom.Y / 16) - 1; if (Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && Vector2.Distance(n.Center, p.Center) < 480f) { Legs.Forget(); going = false; return io; }
+                    if (!going || Legs.Finished || Legs.Want is not SpotGoal pg || Math.Abs(pg.Target.X - nx) + Math.Abs(pg.Target.Y - ny) > 12) { going = true; Legs.Begin(new SpotGoal(nx, up ? Math.Max(ny, 60) : ny, 6)); }
+                    return Legs.Tick(p);
+                }
                 // To and fro over some forty blocks, with solid ground to shoot from.
                 if (Legs.Want is not CaveGoal || Legs.Finished) { dug = !dug; Legs.Begin(new CaveGoal(Math.Clamp(home + (dug ? 20 : -20), 380, Main.maxTilesX - 380), here.Y)); }
                 return Legs.Tick(p);
             }
-            if (there && Math.Abs(here.X - home) < 90) { if (Legs.Want is not SpotGoal s0 || s0.Target.X != home || Legs.Finished) Legs.Begin(new SpotGoal(home, deep, 8)); if (since++ < 60 * 200) return Legs.Tick(p); there = false; }
-            Doing = Evil(p) ? "down into the corrupted caves" : "looking for corrupted caves"; if (turns > 3) { End("no corrupted caves", p); return io; }
-            if (Evil(p)) { if (Legs.Want is not SpotGoal || Legs.Finished) Legs.Begin(new SpotGoal(here.X + dir * 5, deep, 6)); }
-            else if (Legs.Want is not CaveGoal c || Legs.Finished || Math.Sign(c.X - here.X) != dir) Legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380), Math.Max(here.Y, (int)Main.worldSurface)));
+            if (there && Math.Abs(here.X - home) < 200) { if (Legs.Want is not SpotGoal s0 || s0.Target.X != home || Legs.Finished) Legs.Begin(new SpotGoal(home, deep, 8)); if (since < 60 * 100) return Legs.Tick(p); there = false; Legs.Forget(); }
+            if (turns > 3) { End("no corrupted caves", p); return io; }
+            // Down in one go, whatever the edge of it says on the way.
+            if (sink == default && Evil(p) && Math.Abs(here.X - tried) > 50) { sink = new Point(Math.Clamp(here.X + dir * 30, 380, Main.maxTilesX - 380), deep); since = 0; BotLog.Write($"corruption at {here}, going to {sink}", true); }
+            if (sink != default)
+            {
+                Doing = "down into the corrupted caves"; if (Math.Abs(here.Y - deep) <= 8 && Math.Abs(here.X - sink.X) <= 8 || since > 60 * 120) { tried = here.X; sink = default; Legs.Forget(); return io; }
+                if (Legs.Want is not SpotGoal sg || sg.Target.X != sink.X || Legs.Finished) Legs.Begin(new SpotGoal(sink.X, sink.Y, 6));
+                return Legs.Tick(p);
+            }
+            Doing = "looking for corrupted caves";
+            if (Legs.Want is not CaveGoal c || Legs.Finished || Math.Sign(c.X - here.X) != dir) Legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380), Math.Max(here.Y, (int)Main.worldSurface)));
             return Legs.Tick(p);
         }
 

@@ -332,3 +332,11 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
   - The use key has to be let go between sticks, or only one is thrown.
   - Wyverns killed it in nearly every lost fight. Above the village 19 of 24 against 16 of 30 elsewhere; may be luck, no townspeople were counted near the box.
   - **Building the box itself (36 seconds) and fighting: 7 of 10 on ten worlds.** 40 to 57 seconds of fight, 60 to 83 sticks. The three losses: two Wyverns, one Probe.
+
+- **The rig had no biomes** (since the very first version): `UpdateBiomes` was switched off, so corruption, crimson, jungle, snow and dungeon never sent their own monsters and no soul could drop. Counted now like the client does (`Tune.Biomes`, rig only). Whole games with against without on 120 worlds (52742883830): 111 won against 113, 2.60 deaths against 2.18, -1.1 +-2.6 minutes. Within luck, so older results still hold, but compare new runs only with new runs.
+- **Water on the lava in the crater** (`Molten`, `Phase.Quench`): 1 to 1.5 obsidian a bucket, not 3, since the lava there is shallow. Obsidian before the Wall is being built separately (`Pail`, `Glass`).
+- **Altars** (`Hardrock`, drill `altars SNAP N SECS`; made-up start at home: molten armor, pickaxe and bow, Pwnhammer, 300 life): in the corruption nearly all of them lie 5 to 30 rows below the surface line, 15 to 30 apart. A tunnel sideways 22 rows below it.
+  - After the Wall there are new stripes of corruption without altars: no altar within a few seconds of tunnel, on it goes.
+  - It stood still for minutes between "deeper" and "sideways" at one depth: fixed.
+  - **4 of 6 have the mythril or orichalcum anvil after 9 to 14 minutes**, a fifth has the pickaxe.
+- **Parts for the Mechanical Worm** (`Harvest`, drill `souls`): waiting in a tunnel 0 to 3 souls in 15 minutes, since 13 to 17 monsters sit behind rock and nothing new spawns. Digging to them: 28 souls instead of 10 in six worlds. With 21 minutes: 6 souls in 3 of 6, but at most 4 of the 6 chunks. **No worm yet.** On the surface at night Werewolves kill it again and again. Better: take chunks along while breaking altars.

@@ -37,7 +37,11 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
+<<<<<<< HEAD
 Used seeds: up to 27440. Take new ones above that, but not the gym's 26001 to 26100.
+=======
+Used seeds: up to 27340. Take new ones above that, but not the gym's 26001 to 26100.
+>>>>>>> 3d483e7 (Harvest: digs to its prey, souls in half the worlds, chunks still missing; notes: biomes in the rig, altars, ore, anvil)
 
 ## Where it stands (29 December 2026, 0.25.3)
 
@@ -62,7 +66,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
 1. Step 1 is half built (`Molten=2`, off; METHODS "Hellstone"): 3 of 10 get the pickaxe. Missing: obsidian (7 water buckets on lava), a real bed near the bridge (`Bed`), an anvil kept in the bag; then armor and bow with the new pickaxe.
-2. The Destroyer is roughly built (`Bombard`, 7 of 10 from a made-up start; Wyverns are the problem). Next: altars, cobalt, mythril, anvil; then Prime and the Twins from made-up starts.
+2. From made-up starts: the Destroyer (`Bombard`, 7 of 10; Wyverns are the problem), altars to mythril anvil (`Hardrock`, 4 of 6), souls (`Harvest`, chunks are missing: take them along while breaking altars). None of it is in real runs yet. Then: join the steps, Prime and the Twins. Obsidian and buckets are being built in another session (`Pail`, `Glass`): look at the last commits first.
 3. Then the other steps of ROUTE.md.
 4. `Sink=160` and `Refill=450` are on since 30 December, both in 0.25.7.
 5. The studio's "Every round".

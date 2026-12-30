@@ -17,10 +17,10 @@ For Terraria 1.4.4.9, classic, random world, ranger, no glitches. Recipes, healt
 | 0 | Pwnhammer from the Wall's box | Wall dead | Built (`Spoils`), 4 of 6 |
 | 1 | Molten Pickaxe, Molten Armor (25 defense), Molten Fury | 240 hellstone, 80 obsidian, Hellforge, anvil | Still in hell, with dynamite. The pickaxe alone is a quarter of that. Without the armor nobody survives the caves: 0 of 20. Roughly built (`Molten`, off): 3 of 10 in 10 minutes, with obsidian and a bed as gifts. Missing: obsidian by water buckets (7), a bed near the bridge |
 | 1b | Home | | By Recall Potion or mirror, else by dying: half the coins, no walk |
-| 2 | Break 3 or more altars | Pwnhammer | Each one brings ore, in turns: cobalt/palladium, mythril/orichalcum, adamantite/titanium. Wraiths come |
-| 3 | Cobalt or Palladium Pickaxe | 45 or 54 ore | Pick 110 or 130, needed for mythril or orichalcum. Repeater from 30 or 36 more ore |
-| 4 | Mythril or Orichalcum Anvil | 40 or 48 ore | |
-| 5 | Souls of Night, chunks or vertebrae, 5 iron or lead bars | caves under the corruption or crimson | 6 + 6 + 5 for a Mechanical Worm. 9 of each soul in all; Lens x3, Bone x30 for the other two |
+| 2 | Break 3 or more altars (**roughly built**, `Hardrock`) | Pwnhammer | Each one brings ore, in turns: cobalt/palladium, mythril/orichalcum, adamantite/titanium. Wraiths come |
+| 3 | Cobalt or Palladium Pickaxe (**roughly built**: 5 of 6) | 45 or 54 ore | Pick 110 or 130, needed for mythril or orichalcum. Repeater from 30 or 36 more ore |
+| 4 | Mythril or Orichalcum Anvil (**roughly built**: 4 of 6 in 9 to 14 minutes) | 40 or 48 ore | |
+| 5 | (half built, `Harvest`: souls yes, chunks not enough) Souls of Night, chunks or vertebrae, 5 iron or lead bars | caves under the corruption or crimson | 6 + 6 + 5 for a Mechanical Worm. 9 of each soul in all; Lens x3, Bone x30 for the other two |
 | 6 | The Destroyer, by night | Worm, about 85 dynamite, 3 chests, 105 blocks | **Roughly built** (`Bombard`): 7 of 10 from a made-up start, box included |
 | 7 | Hallowed Repeater, ichor or holy arrows | 12 bars, Ichor x1 per 150 arrows | |
 | 8 | Skeletron, Skeletron Prime, the Twins | Old Man; Skull; Eye | Same or next night. Prime 28,000, the Twins 20,000 and 23,000 |
