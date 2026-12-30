@@ -317,3 +317,10 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
   - Half the ore ends up in lava in the crater. It doesn't burn: blocks into the lava, dig them out, pick it up (23 to 60 in one go).
   - Last count, 10 minutes each: **3 of 10 have the Molten Pickaxe** (390 to 511 seconds), one more had the bars but no anvil. Still off.
   - Its own dynamite: it rolls and falls after whoever goes down, so away means sideways. Still the cause of some deaths.
+
+## Blocks in hell (30 December, nightly run)
+
+- **`Refill=450`**: with too few blocks for a bridge it digs up ash, down there, until it has 600. Before, it quarried only on the way down. After a failed bridge it began the next with whatever was left, often none: in 11 of 100 games, 67 bridges, up to twenty in one game. Usually only dying and coming down again with new blocks ended it.
+- Run 52731129956, 100 new worlds: **-4.1 +-1.5 minutes** with all games counted, 98 won against 97, deaths 1.87 against 1.95. The 84 games in which it never came up are the same to the tick; the other 16 are 25.8 +-7.1 minutes faster (13 faster, 3 slower). No start with under 200 blocks left. **On.**
+- It gets about 110 blocks a minute. What didn't work: a strip along the ground it stands on (4 to 14 blocks in a minute). That is often a ledge one block thick; the thick banks are next to it.
+- Open: 6 bridges still ended out of blocks, and in three of the 16 games it was slower (27173: 90 to 127 minutes, the others by 4 or less). Not looked into. A bridge that only ran out of blocks could be carried on instead of starting another; not tried.

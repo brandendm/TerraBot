@@ -37,11 +37,12 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 27120. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 27220. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
+- **0.25.7 (30 Dec, nightly run, built, not installed; sha256 95632f28):** `Refill=450`, digs up ash in hell when it is short of blocks for a bridge: -4.1 +-1.5 minutes on 100 worlds, 98 won against 97, 1.87 deaths, typical win 45.5 minutes. Also has `Sink=160`, `Blocks=650` and what 0.25.6 had. Goal times from this run.
 - **0.25.5 (built, not installed; sha256 0be06f54):** `Yank=30` and `Poise=1` on, neither proven faster, nothing worse. The two together are first played in the run on worlds 26221 to 26340 (`b` new, `o` 0.25.4, `s` `Supply=1`, `c` `Bed=1`).
 - **0.25.4 (installed 29 Dec):** `Ember`, the hook lets go when it cannot place its block, `Lode` (finish the vein, then smith), `Settled=0.5` (the Guide at home: 20 sticks will do). `Route` (hook moves in the planner), `Pool`, `Low`, `Errand`: no gain, off. See METHODS, "Routes with the hook".
 - 0.25.3 also knows a pyramid's tunnel from the caves (`Under`, `Tomb.Below`): 17 of 18 chests in the drill. In a later repeat of two, one start took over 100 seconds where it had taken 27, so look at that once.
@@ -63,5 +64,5 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 1. Step 1 is half built (`Molten=2`, off; METHODS "Hellstone"): 3 of 10 get the pickaxe. Missing: obsidian (7 water buckets on lava), a real bed near the bridge (`Bed`), an anvil kept in the bag; then armor and bow with the new pickaxe.
 2. Altars, cobalt, mythril, anvil. The Destroyer with dynamite, from a made-up start.
 3. Then the other steps of ROUTE.md.
-4. `Sink=160` is on since 30 December, not yet in a version for him.
+4. `Sink=160` and `Refill=450` are on since 30 December, both in 0.25.7.
 5. The studio's "Every round".

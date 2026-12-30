@@ -2,7 +2,7 @@
 
 For the Claude session that does it. One problem a night, proven or dropped. Nobody is watching, so decide yourself and write down what you decided.
 
-1. **Read** `PROBLEMS.md` and `past/` on the `scout` branch, `docs/METHODS.md` (what was tried already: don't repeat it), and `night/LOG.md` (earlier nights). If the scout's list is older than a day, use it anyway and say so.
+1. **Read** `PROBLEMS.md` and `past/` on the `scout` branch, `docs/METHODS.md` (what was tried already: don't repeat it), and `night/LOG.md` (earlier nights). If there is no list from tonight, GitHub has dropped the schedule (29 and 30 Dec): start it with `gh api -X POST repos/brandendm/terrabot/actions/workflows/scout.yml/dispatches -f ref=main`, it takes about 13 minutes.
 2. **Pick one** problem: the most minutes a game that looks like a bug or a bad decision, not bad luck. Lost games count first. Something tried twice without gain is off the list.
 3. **Understand it.** Download the runs (`gh run list -w scout`, `gh run download ID -D DIR`) and read the logs of the worst worlds around the moment. Artifacts are kept 7 days.
 4. **Fix it** in `TerraBot/`, behind a setting in `TerraBot/Core/Tune.cs` so that old and new can be compared. Rules: `TerraBot/AGENTS.md`. Player inputs only, no cheats.
