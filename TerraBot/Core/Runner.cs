@@ -125,7 +125,9 @@ namespace TerraBot.Core
             if (Tune.Hold > 0f && skip == 0)
             {
                 // Already working out a way from right here: let it finish. Something behind a wall that made it flinch every few ticks threw each one away, and it stood there for 90 seconds.
-                if (Tune.Flinch > 0f && Steps.Count == 0 && planning != null && !planAppends) { Spot now = Where(Main.LocalPlayer); if (Math.Abs(planStart.X - now.X) <= 1 && Math.Abs(planStart.Y - now.Y) <= 1) return; }
+                if (Tune.Flinch > 0f && Steps.Count == 0 && planning != null && !planAppends) { Spot now = Where(Main.LocalPlayer); int near = Tune.Flinch > 1f ? 4 : 1; if (Math.Abs(planStart.X - now.X) <= Math.Min(near, 3) && Math.Abs(planStart.Y - now.Y) <= near) return; }   // hopping about on the spot is still that spot
+                // Hopping where the route goes on: it comes down again, and then the route is still good.
+                if (Tune.Flinch > 1f && Current is { } on && !Grounded(Main.LocalPlayer)) { Spot air = Where(Main.LocalPlayer); if (Math.Abs(on.From.X - air.X) <= 3 && on.From.Y - air.Y is >= 0 and <= 5) { stepTicks = idleTicks = offTicks = 0; return; } }
                 // Interrupted again before it was back on the path: what it was heading for is still the same.
                 if (Steps.Count == 0 && (oldTail ?? held) is { } keep) { bool r = oldReaches; Forget(); oldTail = held = keep; oldReaches = r; return; }
                 // Dodged, and still next to the path: just carry on from there.
@@ -152,6 +154,13 @@ namespace TerraBot.Core
 
         public readonly Zip zip = new();
         static bool Grounded(Player p) => p.velocity.Y == 0f;
+        int aloft;
+        /// <summary>The spot right below, if the ground is at most six rows down.</summary>
+        static Spot? Landing(Spot at)
+        {
+            for (int y = at.Y; y <= at.Y + 6; y++) if (Grid.Support(at.X, y + 1) || Grid.Support(at.X + 1, y + 1)) return new Spot(at.X, y);
+            return null;
+        }
 
         public void OnDeath(Player p, string cause, string doing)
         {
@@ -249,6 +258,8 @@ namespace TerraBot.Core
             if (Current == null)
             {
                 if (planning == null && (Grounded(p) || p.wet)) StartPlan(p, here, false);
+                // Hopping on the spot in a fight it may never be seen standing: think from where it comes down.
+                else if (planning == null && Tune.Flinch > 1f && ++aloft > 20 && Landing(here) is { } down) { aloft = 0; StartPlan(p, down, false); }
                 Doing = "planning";
 
                 return io;
