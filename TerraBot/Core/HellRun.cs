@@ -423,6 +423,15 @@ namespace TerraBot.Core
             { resting++; Doing = "catching its breath above hell"; return default; }
             if (InHell(p)) resting = 0;
 
+            // Short of blocks down here: more of them first. Without, the next bridge ends a few tiles out.
+            if (refill != null)
+            {
+                if (p.dead) { refill = null; legs.Forget(); return default; }
+                var more = refill.Tick(p, here, stats, legs, have); Doing = refill.Doing;
+                if (refill.Finished) { if (have < Tune.Refill) { bad.Add(new Point(here.X - 60, here.X + 60)); if (++refills >= 6) noRefill = int.MaxValue; } refill = null; legs.Forget(); }
+                return more;
+            }
+
             if (!InHell(p) && Bogged(p, here)) return Doing == "getting out of a trap" ? escape : legs.Tick(p);
             if (!InHell(p) || legs.Want is BankGoal && !legs.Finished || p.velocity.Y == 0f && !new BankGoal(here.X, bad).Done(here))
             {
@@ -434,6 +443,8 @@ namespace TerraBot.Core
 
             // Decide with both feet on the ground, or a jump off a failed bridge counts as arriving.
             if (p.velocity.Y != 0f) return default;
+
+            if (Tune.Refill > 0f && have < Tune.Refill && ticks > noRefill) { refill = new Refill(here, have, (int)Tune.Refill + 150); legs.Forget(); return default; }
 
             // Solid ground, enough blocks: build.
             Building = new Bosses.WallBridge();
@@ -483,6 +494,7 @@ namespace TerraBot.Core
                 static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
+        Refill refill; int noRefill, refills;
         int sinking, sinkFrom, sinkHad, sinkRow, sinkStuck, noSink;
         int paneless, panelessLast, through, throughLast;
         Market shop; bool shopped; int shopTicks, shopDeaths = -1;
