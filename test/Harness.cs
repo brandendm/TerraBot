@@ -84,7 +84,7 @@ namespace TerraBot
         static void Gym(string[] a)
         {
             BotLog.Quiet = true; string name = System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')), dir = Home + "/b/" + name, wp = Main.ActiveWorldFileData.Path; System.IO.Directory.CreateDirectory(dir);
-            string snap = Main.ActiveWorldFileData.SeedText + "-" + (a[1] == "course" ? "down" : a[1]); var arms = new List<string> { "" }; if (a.Length > 4) arms.AddRange(a[4].Split('/')); int reps = int.Parse(a[3]);
+            string snap = Main.ActiveWorldFileData.SeedText + "-" + (a[1] == "course" ? "down" : a[1] == "loot" ? "hunt" : a[1]); var arms = new List<string> { "" }; if (a.Length > 4) arms.AddRange(a[4].Split('/')); int reps = int.Parse(a[3]);
             var was = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral && !f.IsInitOnly).ToDictionary(f => f, f => f.GetValue(null));
             for (int r = 0; r < reps; r++) for (int k = 0; k < arms.Count; k++)
             {
@@ -118,7 +118,7 @@ namespace TerraBot
             return goals.ToArray();
         }
         /// <summary>Has this piece of the game been played? caves, down or hunt.</summary>
-        static bool Through(string stage, BotPlayer bp) => stage == "course" ? bp.Mode != BotMode.Running : stage == "caves" ? bp.Job is HellRun : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
+        static bool Through(string stage, BotPlayer bp) => stage == "course" ? bp.Mode != BotMode.Running : stage == "caves" ? bp.Job is HellRun : stage == "loot" ? Main.hardMode && bp.Mode != BotMode.Running : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
 
         static void Settings()
         {
@@ -355,6 +355,26 @@ namespace TerraBot
                 return;
             }
             if (a[0] == "eye") { EyeTest(int.Parse(a[1]), a.Contains("weak")); return; }
+            if (a[0] == "blast")
+            {
+                // blast: which tiles a stick of dynamite breaks before and in hardmode, by trying it.
+                Settings(); foreach (bool hard in new[] { false, true }) { Main.hardMode = hard; var say = new List<string>();
+                    foreach (string q in a[1].Split(',')) { int ty = TileID.Search.GetId(q), x = Main.spawnTileX, y = (int)Main.worldSurface + 60; for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++) { Main.tile[x + i, y + j].ClearEverything(); if (i * i + j * j > 1 && i * i + j * j < 20) WorldGen.PlaceTile(x + i, y + j, ty, true, true); }
+                        int had = 0; for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++) if (Main.tile[x + i, y + j].HasTile) had++; foreach (var it in Main.item) it.active = false;
+                        var z = Projectile.NewProjectileDirect(null, new Vector2(x * 16 + 8, y * 16 + 8), Vector2.Zero, ProjectileID.Dynamite, 250, 10f, 0); z.timeLeft = 4; p.position = new Vector2(x * 16 - 1200, y * 16); for (int k = 0; k < 10; k++) { p.statLife = p.statLifeMax; Tick(); }
+                        int left = 0; for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++) if (Main.tile[x + i, y + j].HasTile && Main.tile[x + i, y + j].TileType == ty) left++; say.Add($"{q} {had}->{left}, {Main.item.Where(i => i.active).Sum(i => i.stack)} items"); }
+                    Console.WriteLine($"RESULT blast hardmode {hard}: {string.Join(" | ", say)}"); } return;
+            }
+            if (a[0] == "facts")
+            {
+                // What the game says itself: recipes of an item, who drops it, and what a boss can take.
+                void Rec(int id) { for (int q = 0; q < Recipe.numRecipes; q++) if (Main.recipe[q].createItem.type == id) { var rc = Main.recipe[q]; Console.WriteLine($"RESULT recipe {rc.createItem.Name} x{rc.createItem.stack}: {string.Join(", ", rc.requiredItem.Select(z => z.Name + " x" + z.stack))} at {string.Join("/", rc.requiredTile.Select(z => TileID.Search.GetName(z)))}{(rc.Conditions.Count > 0 ? " if " + string.Join(",", rc.Conditions.Select(c => c.Description.Value)) : "")}"); } }
+                void Drop(int id) { var l = new List<string>(); for (int n = -65; n < NPCID.Count; n++) { try { foreach (var r in Main.ItemDropsDB.GetRulesForNPCID(n, false)) { var o = new List<Terraria.GameContent.ItemDropRules.DropRateInfo>(); r.ReportDroprates(o, new Terraria.GameContent.ItemDropRules.DropRateInfoChainFeed(1f)); foreach (var d in o) if (d.itemId == id) l.Add($"{Lang.GetNPCNameValue(n)} {d.dropRate:0.###} x{d.stackMin}-{d.stackMax}{(d.conditions is { Count: > 0 } ? " [" + string.Join(",", d.conditions.Select(c => c.GetType().Name)) + "]" : "")}"); } } catch { } } var it = new Item(id); Console.WriteLine($"RESULT item {it.Name}: dmg {it.damage} use {it.useTime} pick {it.pick} hammer {it.hammer} shoot {it.shootSpeed} value {it.value} | drops: {string.Join("; ", l.Distinct().Take(12))}"); }
+                foreach (string q in a[1].Split(',')) { int id = ItemID.Search.GetId(q); Drop(id); Rec(id); }
+                foreach (string q in a[2].Split(',')) { var n = new NPC(); n.SetDefaults(NPCID.Search.GetId(q)); Console.WriteLine($"RESULT npc {n.TypeName}: life {n.lifeMax} def {n.defense} dmg {n.damage}"); }
+                foreach (int pr in new[] { ProjectileID.Dynamite, ProjectileID.Bomb, ProjectileID.Grenade, ProjectileID.HolyArrow, ProjectileID.IchorArrow, ProjectileID.JestersArrow, ProjectileID.UnholyArrow, ProjectileID.HellfireArrow }) { var z = new Projectile(); z.SetDefaults(pr); Console.WriteLine($"RESULT shot {z.Name}: pierce {z.penetrate} static immunity {z.usesIDStaticNPCImmunity} local {z.usesLocalNPCImmunity} {z.localNPCHitCooldown}"); }
+                return;
+            }
             if (a[0] == "wallmath")
             {
                 var eye = new NPC(); eye.SetDefaults(NPCID.WallofFleshEye); var mouth = new NPC(); mouth.SetDefaults(NPCID.WallofFlesh);

@@ -91,6 +91,8 @@ namespace TerraBot.Core
         public static float Soft = 0f;
         /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
         public static float Anew = 1f;
+        /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
+        public static float Spoils = 1f;
         /// <summary>Blocks for the bridge by digging straight down wherever there is solid rock underfoot; a tunnel sideways only in the last so many rows above hell. 0: only the tunnel, right below the first stone.</summary>
         public static float Sink = 0f;
         /// <summary>Minute of the run from which it leaves the caves for hell with what it has, to have the bridge by the second night. 0: stays until it is strong and rich enough.</summary>
@@ -126,7 +128,7 @@ namespace TerraBot.Core
         /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
         public static float Pave = 1f, Rearm = 1, Trap = 35, Fresh = 1, Disarm = 1, Unweb = 0, Spiders = 0, Hearts = 1, Dawn = 0;
         /// <summary>Tiles of bridge, at most 520, and blocks in the bag before it goes down for it.</summary>
-        public static float Span = 520f, Blocks = 850f;
+        public static float Span = 520f, Blocks = 650f;
         /// <summary>Wood in the bag before it goes down into the caves. 0 is whatever the houses left over.</summary>
         public static float Timber = 60f;
         /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
