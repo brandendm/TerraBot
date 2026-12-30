@@ -324,3 +324,11 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
 - Run 52731129956, 100 new worlds: **-4.1 +-1.5 minutes** with all games counted, 98 won against 97, deaths 1.87 against 1.95. The 84 games in which it never came up are the same to the tick; the other 16 are 25.8 +-7.1 minutes faster (13 faster, 3 slower). No start with under 200 blocks left. **On.**
 - It gets about 110 blocks a minute. What didn't work: a strip along the ground it stands on (4 to 14 blocks in a minute). That is often a ledge one block thick; the thick banks are next to it.
 - Open: 6 bridges still ended out of blocks, and in three of the 16 games it was slower (27173: 90 to 127 minutes, the others by 4 or less). Not looked into. A bridge that only ran out of blocks could be carried on instead of starting another; not tried.
+
+- **The Destroyer with dynamite** (`Bombard`, `SkyBox`, bench `worm SNAP N SECS 120,51,molten,300,100 3 80 34 10 [make]`; made-up start: molten armor, 300 life, 100 sticks, no hardmode gear):
+  - From the open platform: sticks over the edge do almost nothing, lasers kill it.
+  - A closed box with a hole one block wide in the floor: hardly any damage. The worm hangs 15 to 35 rows below, so chests have to be there: on the ground 0 of 24, 34 rows below the box 3 of 3 and 7 of 10 in the first two tries.
+  - Under the chests blocks, not platforms: sticks fall through platforms. What a chest stands on doesn't break.
+  - The use key has to be let go between sticks, or only one is thrown.
+  - Wyverns killed it in nearly every lost fight. Above the village 19 of 24 against 16 of 30 elsewhere; may be luck, no townspeople were counted near the box.
+  - **Building the box itself (36 seconds) and fighting: 7 of 10 on ten worlds.** 40 to 57 seconds of fight, 60 to 83 sticks. The three losses: two Wyverns, one Probe.

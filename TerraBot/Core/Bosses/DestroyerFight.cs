@@ -113,6 +113,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>Health of the boss, or -1 while it isn't there.</summary>
         public int Life { get; private set; } = -1;
 
+        SkyBox box; int moving;
         internal Perch perch = new();
         int deaths = -1, walk = 1, tries, seen, ticks, startLife, lastLife, lastHp, arrows0, hurt, report;
         /// <summary>In a closed box high up, over a hole one block wide in its floor. Chests on the ground right below catch the sticks, dynamite doesn't break them.</summary>
@@ -149,6 +150,14 @@ namespace TerraBot.Core.Bosses
                 if (seen > 0) return End("it left");
                 if (used > 0) { Doing = "waiting for the Destroyer"; if (Main.GameUpdateCount - used > 900) return End("it never came"); return Stroll(p, stats); }
                 if (WormSlot(p) < 0) return End("no Mechanical Worm");
+                if (Tune.Bombard > 0f && !Boxed && (box != null || SkyBox.Affords(p)))
+                {
+                    Doing = "building a box in the sky"; box ??= new SkyBox();
+                    if (moving > 0) { if (--moving > 0 && !Legs.Finished) return Legs.Tick(p); moving = 0; Legs.Forget(); box = new SkyBox(); return default; }
+                    if (box.Failed) { if (++tries >= 5) return End("no box"); moving = 60 * 40; Legs.Begin(new ColumnGoal((int)(p.Center.X / 16f) + (tries % 2 == 1 ? 30 : -50) * tries)); return default; }
+                    if (!box.Ready) return box.Tick(p, stats);
+                    Boxed = true; perch = Perch.Made(box.Center, box.Row); return default;
+                }
                 if (!perch.Ready)
                 {
                     Doing = "building a platform up high";
@@ -181,6 +190,7 @@ namespace TerraBot.Core.Bosses
                 int have = Pack.Count(p, i => i.type == ItemID.Dynamite); if (have < left) thrown++; left = have;
                 bool below = false; foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI && Math.Abs(n.Center.X - p.Center.X) < 16 * 12) { below = true; break; }
                 if (Math.Abs(p.Center.X - to) < 2.5f && Math.Abs(p.velocity.X) < 0.3f && s0 >= 0 && below && Pack.Hold(p, s0)) { bx.Dir = 0; bx.Aim = p.Center + new Vector2(0f, 200f); bx.Use = p.itemAnimation == 0 && p.releaseUseItem; }
+                if (seen == 200) { int cx = (int)(p.Center.X / 16), cy = (int)(p.Center.Y / 16); BotLog.Map("the box", cx, cy + 17, 12, 24); foreach (Projectile q in Main.ActiveProjectiles) if (q.type == ProjectileID.Dynamite) BotLog.Write($"stick at {(q.Center - p.Center) / 16}, {q.timeLeft} left, v {q.velocity}"); }
                 if (seen % 300 == 0) { float dx = 1e9f, dy = 0; int cnt = 0; foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI || n == head) { cnt++; float q = Math.Abs(n.Center.X - p.Center.X); if (q < Math.Abs(dx)) { dx = n.Center.X - p.Center.X; dy = n.Center.Y - p.Center.Y; } } BotLog.Write($"box: off {p.Center.X - to:0.0} v {p.velocity}, {cnt} pieces, closest {dx / 16:0},{dy / 16:0}, head {(head.Center - p.Center) / 16}, thrown {thrown}, holding {p.HeldItem.Name}, anim {p.itemAnimation}, life {head.life}"); }
                 return bx;
             }

@@ -21,7 +21,7 @@ For Terraria 1.4.4.9, classic, random world, ranger, no glitches. Recipes, healt
 | 3 | Cobalt or Palladium Pickaxe | 45 or 54 ore | Pick 110 or 130, needed for mythril or orichalcum. Repeater from 30 or 36 more ore |
 | 4 | Mythril or Orichalcum Anvil | 40 or 48 ore | |
 | 5 | Souls of Night, chunks or vertebrae, 5 iron or lead bars | caves under the corruption or crimson | 6 + 6 + 5 for a Mechanical Worm. 9 of each soul in all; Lens x3, Bone x30 for the other two |
-| 6 | The Destroyer, by night | Worm, 30 or more dynamite | An old fight from a perch exists (`DestroyerFight`), not with dynamite |
+| 6 | The Destroyer, by night | Worm, about 85 dynamite, 3 chests, 105 blocks | **Roughly built** (`Bombard`): 7 of 10 from a made-up start, box included |
 | 7 | Hallowed Repeater, ichor or holy arrows | 12 bars, Ichor x1 per 150 arrows | |
 | 8 | Skeletron, Skeletron Prime, the Twins | Old Man; Skull; Eye | Same or next night. Prime 28,000, the Twins 20,000 and 23,000 |
 | 9 | Pickaxe Axe | 18 bars and one soul of each kind | Not needed for the temple; the bulb may need it, to be checked |

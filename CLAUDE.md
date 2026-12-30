@@ -62,7 +62,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
 1. Step 1 is half built (`Molten=2`, off; METHODS "Hellstone"): 3 of 10 get the pickaxe. Missing: obsidian (7 water buckets on lava), a real bed near the bridge (`Bed`), an anvil kept in the bag; then armor and bow with the new pickaxe.
-2. Altars, cobalt, mythril, anvil. The Destroyer with dynamite, from a made-up start.
+2. The Destroyer is roughly built (`Bombard`, 7 of 10 from a made-up start; Wyverns are the problem). Next: altars, cobalt, mythril, anvil; then Prime and the Twins from made-up starts.
 3. Then the other steps of ROUTE.md.
 4. `Sink=160` and `Refill=450` are on since 30 December, both in 0.25.7.
 5. The studio's "Every round".
