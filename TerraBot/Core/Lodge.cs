@@ -26,7 +26,7 @@ namespace TerraBot.Core
         {
             int dir = b.To > b.From ? 1 : -1; if (Find(b, b.From, dir)) return true;
             if (!all) return false;
-            if (Find(b, b.To, -dir)) return true; if (Tune.Rooms <= 0f && (Tune.Anew <= 0f || failed.Count == 0)) return false;
+            if (Find(b, b.To, -dir)) return true; if (Tune.Rooms <= 0f && Tune.Loose <= 0f && (Tune.Anew <= 0f || failed.Count == 0)) return false;
             // Nowhere perfect. A stick takes seven rows of rock along with the floor, and a step in the deck next to the room does no harm.
             level = roof = burns = 0; return Find(b, b.From, dir, true) || Find(b, b.To, -dir, true);
         }
