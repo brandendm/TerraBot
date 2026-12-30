@@ -1,201 +1,145 @@
-# wicks: b gets away from its own last sticks after the Wall, w as before; both with obsidian, buckets and hellstone
-b-27441|27441|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27442|27442|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27443|27443|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27444|27444|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27445|27445|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27446|27446|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27447|27447|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27448|27448|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27449|27449|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27450|27450|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27451|27451|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27452|27452|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27453|27453|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27454|27454|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27455|27455|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27456|27456|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27457|27457|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27458|27458|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27459|27459|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27460|27460|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27461|27461|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27462|27462|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27463|27463|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27464|27464|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27465|27465|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27466|27466|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27467|27467|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27468|27468|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27469|27469|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27470|27470|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27471|27471|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27472|27472|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27473|27473|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27474|27474|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27475|27475|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27476|27476|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27477|27477|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27478|27478|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27479|27479|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27480|27480|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27481|27481|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27482|27482|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27483|27483|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27484|27484|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27485|27485|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27486|27486|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27487|27487|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27488|27488|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27489|27489|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27490|27490|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27491|27491|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27492|27492|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27493|27493|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27494|27494|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27495|27495|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27496|27496|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27497|27497|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27498|27498|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27499|27499|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27500|27500|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27501|27501|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27502|27502|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27503|27503|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27504|27504|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27505|27505|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27506|27506|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27507|27507|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27508|27508|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27509|27509|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27510|27510|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27511|27511|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27512|27512|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27513|27513|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27514|27514|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27515|27515|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27516|27516|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27517|27517|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27518|27518|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27519|27519|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27520|27520|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27521|27521|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27522|27522|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27523|27523|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27524|27524|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27525|27525|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27526|27526|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27527|27527|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27528|27528|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27529|27529|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27530|27530|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27531|27531|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27532|27532|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27533|27533|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27534|27534|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27535|27535|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27536|27536|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27537|27537|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27538|27538|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27539|27539|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-b-27540|27540|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=1|
-w-27441|27441|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27442|27442|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27443|27443|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27444|27444|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27445|27445|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27446|27446|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27447|27447|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27448|27448|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27449|27449|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27450|27450|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27451|27451|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27452|27452|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27453|27453|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27454|27454|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27455|27455|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27456|27456|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27457|27457|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27458|27458|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27459|27459|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27460|27460|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27461|27461|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27462|27462|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27463|27463|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27464|27464|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27465|27465|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27466|27466|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27467|27467|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27468|27468|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27469|27469|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27470|27470|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27471|27471|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27472|27472|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27473|27473|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27474|27474|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27475|27475|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27476|27476|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27477|27477|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27478|27478|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27479|27479|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27480|27480|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27481|27481|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27482|27482|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27483|27483|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27484|27484|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27485|27485|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27486|27486|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27487|27487|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27488|27488|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27489|27489|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27490|27490|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27491|27491|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27492|27492|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27493|27493|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27494|27494|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27495|27495|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27496|27496|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27497|27497|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27498|27498|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27499|27499|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27500|27500|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27501|27501|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27502|27502|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27503|27503|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27504|27504|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27505|27505|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27506|27506|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27507|27507|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27508|27508|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27509|27509|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27510|27510|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27511|27511|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27512|27512|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27513|27513|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27514|27514|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27515|27515|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27516|27516|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27517|27517|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27518|27518|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27519|27519|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27520|27520|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27521|27521|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27522|27522|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27523|27523|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27524|27524|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27525|27525|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27526|27526|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27527|27527|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27528|27528|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27529|27529|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27530|27530|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27531|27531|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27532|27532|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27533|27533|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27534|27534|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27535|27535|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27536|27536|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27537|27537|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27538|27538|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27539|27539|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
-w-27540|27540|all 150|1900|Obsidian=24;Pails=14;Pour=1;Molten=2;Wicks=0|
+# how high over the ground does the box in the sky have to be? The Destroyer from a finished box, 50 to 80 rows, 90 sticks
+r50-26955|26955-after|worm 26955-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-26960|26960-after|worm 26960-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-26970|26970-after|worm 26970-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-26975|26975-after|worm 26975-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-26990|26990-after|worm 26990-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-26995|26995-after|worm 26995-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27005|27005-after|worm 27005-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27010|27010-after|worm 27010-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27015|27015-after|worm 27015-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27025|27025-after|worm 27025-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27030|27030-after|worm 27030-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27045|27045-after|worm 27045-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27050|27050-after|worm 27050-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27060|27060-after|worm 27060-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27065|27065-after|worm 27065-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27080|27080-after|worm 27080-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27085|27085-after|worm 27085-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27095|27095-after|worm 27095-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27100|27100-after|worm 27100-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27105|27105-after|worm 27105-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27115|27115-after|worm 27115-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27120|27120-after|worm 27120-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27125|27125-after|worm 27125-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27130|27130-after|worm 27130-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27135|27135-after|worm 27135-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27140|27140-after|worm 27140-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27145|27145-after|worm 27145-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27150|27150-after|worm 27150-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27155|27155-after|worm 27155-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27160|27160-after|worm 27160-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27165|27165-after|worm 27165-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27170|27170-after|worm 27170-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27175|27175-after|worm 27175-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27180|27180-after|worm 27180-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27185|27185-after|worm 27185-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r50-27190|27190-after|worm 27190-after 4 300 120,41,molten,400,90 3 50 34 10|1200||
+r58-26955|26955-after|worm 26955-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-26960|26960-after|worm 26960-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-26970|26970-after|worm 26970-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-26975|26975-after|worm 26975-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-26990|26990-after|worm 26990-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-26995|26995-after|worm 26995-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27005|27005-after|worm 27005-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27010|27010-after|worm 27010-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27015|27015-after|worm 27015-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27025|27025-after|worm 27025-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27030|27030-after|worm 27030-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27045|27045-after|worm 27045-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27050|27050-after|worm 27050-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27060|27060-after|worm 27060-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27065|27065-after|worm 27065-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27080|27080-after|worm 27080-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27085|27085-after|worm 27085-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27095|27095-after|worm 27095-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27100|27100-after|worm 27100-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27105|27105-after|worm 27105-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27115|27115-after|worm 27115-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27120|27120-after|worm 27120-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27125|27125-after|worm 27125-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27130|27130-after|worm 27130-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27135|27135-after|worm 27135-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27140|27140-after|worm 27140-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27145|27145-after|worm 27145-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27150|27150-after|worm 27150-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27155|27155-after|worm 27155-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27160|27160-after|worm 27160-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27165|27165-after|worm 27165-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27170|27170-after|worm 27170-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27175|27175-after|worm 27175-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27180|27180-after|worm 27180-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27185|27185-after|worm 27185-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r58-27190|27190-after|worm 27190-after 4 300 120,41,molten,400,90 3 58 34 10|1200||
+r66-26955|26955-after|worm 26955-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-26960|26960-after|worm 26960-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-26970|26970-after|worm 26970-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-26975|26975-after|worm 26975-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-26990|26990-after|worm 26990-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-26995|26995-after|worm 26995-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27005|27005-after|worm 27005-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27010|27010-after|worm 27010-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27015|27015-after|worm 27015-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27025|27025-after|worm 27025-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27030|27030-after|worm 27030-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27045|27045-after|worm 27045-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27050|27050-after|worm 27050-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27060|27060-after|worm 27060-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27065|27065-after|worm 27065-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27080|27080-after|worm 27080-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27085|27085-after|worm 27085-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27095|27095-after|worm 27095-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27100|27100-after|worm 27100-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27105|27105-after|worm 27105-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27115|27115-after|worm 27115-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27120|27120-after|worm 27120-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27125|27125-after|worm 27125-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27130|27130-after|worm 27130-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27135|27135-after|worm 27135-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27140|27140-after|worm 27140-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27145|27145-after|worm 27145-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27150|27150-after|worm 27150-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27155|27155-after|worm 27155-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27160|27160-after|worm 27160-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27165|27165-after|worm 27165-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27170|27170-after|worm 27170-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27175|27175-after|worm 27175-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27180|27180-after|worm 27180-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27185|27185-after|worm 27185-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r66-27190|27190-after|worm 27190-after 4 300 120,41,molten,400,90 3 66 34 10|1200||
+r80-26955|26955-after|worm 26955-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-26960|26960-after|worm 26960-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-26970|26970-after|worm 26970-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-26975|26975-after|worm 26975-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-26990|26990-after|worm 26990-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-26995|26995-after|worm 26995-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27005|27005-after|worm 27005-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27010|27010-after|worm 27010-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27015|27015-after|worm 27015-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27025|27025-after|worm 27025-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27030|27030-after|worm 27030-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27045|27045-after|worm 27045-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27050|27050-after|worm 27050-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27060|27060-after|worm 27060-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27065|27065-after|worm 27065-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27080|27080-after|worm 27080-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27085|27085-after|worm 27085-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27095|27095-after|worm 27095-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27100|27100-after|worm 27100-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27105|27105-after|worm 27105-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27115|27115-after|worm 27115-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27120|27120-after|worm 27120-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27125|27125-after|worm 27125-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27130|27130-after|worm 27130-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27135|27135-after|worm 27135-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27140|27140-after|worm 27140-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27145|27145-after|worm 27145-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27150|27150-after|worm 27150-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27155|27155-after|worm 27155-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27160|27160-after|worm 27160-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27165|27165-after|worm 27165-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27170|27170-after|worm 27170-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27175|27175-after|worm 27175-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27180|27180-after|worm 27180-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27185|27185-after|worm 27185-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
+r80-27190|27190-after|worm 27190-after 4 300 120,41,molten,400,90 3 80 34 10|1200||
