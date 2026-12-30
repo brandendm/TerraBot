@@ -49,6 +49,8 @@ namespace TerraBot.Core
         public Runner Legs => legs;
         public bool Finished { get; private set; }
         public bool Worked { get; private set; }
+        /// <summary>For hardmode ore: the pickaxe, then the anvil, then armor.</summary>
+        public bool Hard;
         public string Doing = "";
 
         static bool Station(Item i, int tile) => i.createTile == tile;
@@ -134,6 +136,7 @@ namespace TerraBot.Core
                     bool any = false;
                     foreach (var k in Ore.All) if (Gear.Make(p, r => r.createItem.type == k.Bar, true)) { any = true; stuck = 0; break; }
                     if (!any && Ore.EvilBow(p) > Gear.Shot(p)) foreach (var k in Ore.Evil) if (Gear.Make(p, r => r.createItem.type == k.Bar, true)) { any = true; stuck = 0; break; }
+                    if (!any && Hard) foreach (var k in Ore.Hard) if (Gear.Make(p, r => r.createItem.type == k.Bar, true)) { any = true; stuck = 0; break; }
                     if (!any) Go(Phase.Anvil);
                     break;
                 case Phase.Anvil:
@@ -146,6 +149,8 @@ namespace TerraBot.Core
                     Doing = "forging armor";
                     if (cooldown > 0) break;
                     if (Carpenter.Mill(p)) { cooldown = 12; stuck = 0; break; }
+                    if (Hard && (Core.Pack.BestPick(p) is int bp && bp >= 0 && p.inventory[bp].pick < 110 && Gear.Make(p, r => r.createItem.type is ItemID.CobaltPickaxe or ItemID.PalladiumPickaxe)
+                        || !Hardrock.HasAnvil(p) && Gear.Make(p, r => r.createItem.type is ItemID.MythrilAnvil or ItemID.OrichalcumAnvil))) { cooldown = 12; stuck = 0; Worked = true; break; }
                     if (Gear.CraftNext(p)) { cooldown = 12; stuck = 0; Worked = true; }
                     else if (stuck > 25) Go(Phase.Pack);
                     break;

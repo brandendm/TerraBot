@@ -192,7 +192,7 @@ namespace TerraBot.Core
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
                 or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope
             || i.type is ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.CopperCoin or ItemID.SilverCoin or ItemID.GoldCoin
-            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket
+            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket or ItemID.Pwnhammer or ItemID.MythrilAnvil or ItemID.OrichalcumAnvil
             || Ore.IsOreOrBar(i.type) || i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils;
 
         /// <summary>How many building blocks are worth carrying. The bridge through hell needs far more than a cave trip.</summary>
@@ -236,6 +236,15 @@ namespace TerraBot.Core
             new(TileID.Platinum, ItemID.PlatinumOre, ItemID.PlatinumBar, 4, 0, 3),
         };
 
+        /// <summary>What broken altars bring.</summary>
+        public static readonly Kind[] Hard =
+        {
+            new(TileID.Cobalt, ItemID.CobaltOre, ItemID.CobaltBar, 3, 100, 5),
+            new(TileID.Palladium, ItemID.PalladiumOre, ItemID.PalladiumBar, 3, 100, 5),
+            new(TileID.Mythril, ItemID.MythrilOre, ItemID.MythrilBar, 4, 110, 6),
+            new(TileID.Orichalcum, ItemID.OrichalcumOre, ItemID.OrichalcumBar, 4, 110, 6),
+        };
+
         /// <summary>What the Eye drops. Good for a bow; its armor needs parts of the next boss.</summary>
         public static readonly Kind[] Evil =
         {
@@ -250,7 +259,7 @@ namespace TerraBot.Core
         }
 
         public static bool IsTile(int type) { foreach (var k in All) if (k.Tile == type) return true; return false; }
-        public static bool IsOreOrBar(int item) { foreach (var k in All) if (k.Item == item || k.Bar == item) return true; foreach (var k in Evil) if (k.Item == item || k.Bar == item) return true; return false; }
+        public static bool IsOreOrBar(int item) { foreach (var k in All) if (k.Item == item || k.Bar == item) return true; foreach (var k in Evil) if (k.Item == item || k.Bar == item) return true; foreach (var k in Hard) if (k.Item == item || k.Bar == item) return true; return false; }
 
         /// <summary>Bars it has, counting ore as the bars it would become.</summary>
         public static int Bars(Player p, in Kind k)

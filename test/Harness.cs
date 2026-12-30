@@ -370,6 +370,27 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
             }
+            if (a[0] == "altars")
+            {
+                // altars snapshot trials seconds: at home after the Wall, with molten armor, pickaxe and bow and the Pwnhammer. Altars, cobalt, mythril, anvil.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
+                    Restore(p, a[1]); p.dead = false; Main.hardMode = true; Main.dayTime = true; Main.time = 3600; Main.bloodMoon = false; WorldGen.altarCount = 0;
+                    int[] set = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
+                    foreach (int gift in new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+                    if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
+                    p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; var job = new Hardrock(); bp.Job = job;
+                    int k = 0, falls = 0; string how = "", marks = ""; int had = 0; bool pick = false; for (; k < int.Parse(a[3]) * 60 && !job.Finished; k++)
+                    {
+                        bool was = p.dead; Tick(); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
+                        if (job.Altars > had) { had = job.Altars; marks += $" altar{had}@{k / 60}"; } if (!pick && (p.HasItem(ItemID.CobaltPickaxe) || p.HasItem(ItemID.PalladiumPickaxe))) { pick = true; marks += $" pick@{k / 60}"; }
+                    }
+                    if (Hardrock.HasAnvil(p)) ok++; Console.WriteLine($"RESULT altars {(Hardrock.HasAnvil(p) ? "anvil" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, ore {string.Join("/", Ore.Hard.Select(h => Ore.Bars(p, h)))} bars, at {Runner.Where(p)}, {job.Doing} | {BotLog.Recent.LastOrDefault(l => l.Contains("hardrock:"))}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
+                }
+                Console.WriteLine($"RESULT altars {ok} of {a[2]}"); return;
+            }
             if (a[0] == "worm")
             {
                 // worm snapshot trials seconds bow,arrow,armor,life,sticks depth rise: the Destroyer against a finished platform in the sky, and with depth > 0 a row of chests that far below its edge.
@@ -428,6 +449,7 @@ namespace TerraBot
                 Restore(p, a[1]); var me = Runner.Where(p); 
                 foreach (string q in a[2].Split(',')) { int ty = TileID.Search.GetId(q); var d = new List<int>(); int hell = 0; for (int x = 45; x < Main.maxTilesX - 45; x++) for (int y = 60; y < Main.maxTilesY - 40; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) { d.Add(Math.Abs(x - me.X) + Math.Abs(y - me.Y)); if (y > Main.UnderworldLayer) hell++; } d.Sort();
                     Console.WriteLine($"RESULT scan {q}: {d.Count}, {hell} in hell, nearest {(d.Count > 0 ? d[0] : -1)}, to its way down {(ty == TileID.Obsidian && WorldNotes.Way.Count > 0 ? string.Join("/", new[] { 25, 50, 80, 120 }.Select(z => Near(ty, z).ToString())) : "")} of {WorldNotes.Way.Count}, within 100 {d.Count(z => z < 100)}, 200 {d.Count(z => z < 200)}, 400 {d.Count(z => z < 400)}, 800 {d.Count(z => z < 800)}"); }
+                if (a[2].StartsWith("DemonAltar")) { var L = new List<string>(); for (int x = 45; x < Main.maxTilesX - 45; x++) for (int y = 60; y < Main.maxTilesY - 40; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.DemonAltar && Main.tile[x, y].TileFrameX % 54 == 0 && Main.tile[x, y].TileFrameY == 0) { int ev = 0; for (int i = -15; i <= 15; i++) for (int j = -15; j <= 15; j++) if (Grid.InBounds(x + i, y + j) && Main.tile[x + i, y + j].TileType is TileID.Ebonstone or TileID.Crimstone) ev++; L.Add($"{x - Main.spawnTileX}/{y - (int)Main.worldSurface}{(ev > 60 ? "e" : "")}"); } Console.WriteLine($"RESULT scan altars rock layer at +{Main.rockLayer - Main.worldSurface:0}, dungeon {Main.dungeonX - Main.spawnTileX}: {string.Join(" ", L)}"); }
                 if (System.IO.File.Exists("/tmp/pts/" + a[1])) { var P = System.IO.File.ReadAllLines("/tmp/pts/" + a[1]).Select(l => l.Split(' ').Select(int.Parse).ToArray()).ToArray(); foreach (int ty in new[] { (int)TileID.Obsidian, TileID.DemonAltar }) { var seen = new HashSet<Point>(); int dry = 0, first = -1, best = 0; foreach (var w in P) { int here = 0; for (int x = w[1] - 60; x <= w[1] + 60; x++) for (int y = w[2] - 33; y <= w[2] + 33; y++) if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) { here++; if (seen.Add(new Point(x, y)) && !Grid.Lava(x, y - 1) && !Grid.Lava(x - 1, y) && !Grid.Lava(x + 1, y)) dry++; } if (here > best) best = here; if (here >= 20 && first < 0) first = w[0] / 3600; }
                     Console.WriteLine($"RESULT route {TileID.Search.GetName(ty)}: on screen {seen.Count}, {dry} not next to lava, {best} at once, first 20 at minute {first}"); } }
                 int Near(int ty, int r) { var seen = new HashSet<Point>(); foreach (var w in WorldNotes.Way) for (int x = w.X - r; x <= w.X + r; x++) for (int y = w.Y - Math.Min(r, 35); y <= w.Y + Math.Min(r, 35); y++) if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) seen.Add(new Point(x, y)); return seen.Count; }
