@@ -42,6 +42,7 @@ Used seeds: up to 27780. Take new ones above that, but not the gym's 26001 to 26
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
+- **0.25.8 (built, not installed):** `Flinch=2`, the freeze fix. 117 of 120 won, median 44.8, 1.94 deaths.
 - **0.25.7 (30 Dec, installed 30 Dec 8:30 AM, built again from 72e4571, sha256 d7d01650; 0.25.4 kept in `_to_delete/TerraBot 0.25.4` on his PC):** `Refill=450`, digs up ash in hell when it is short of blocks for a bridge: -4.1 +-1.5 minutes on 100 worlds, 98 won against 97, 1.87 deaths, typical win 45.5 minutes. Also has `Sink=160`, `Blocks=650` and what 0.25.6 had. Goal times from this run.
 - **0.25.5 (built, not installed; sha256 0be06f54):** `Yank=30` and `Poise=1` on, neither proven faster, nothing worse. The two together are first played in the run on worlds 26221 to 26340 (`b` new, `o` 0.25.4, `s` `Supply=1`, `c` `Bed=1`).
 - **0.25.4 (was installed 29 to 30 Dec):** `Ember`, the hook lets go when it cannot place its block, `Lode` (finish the vein, then smith), `Settled=0.5` (the Guide at home: 20 sticks will do). `Route` (hook moves in the planner), `Pool`, `Low`, `Errand`: no gain, off. See METHODS, "Routes with the hook".
@@ -61,6 +62,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
+0. **The planner** (`Quest`, `Blueprint`, `Book`; drills `quest`, `book`): replaces hand-written steps between the bosses. Compared with them on 72 worlds, branch `after` (jobs.txt of 30 Dec, `q` planner, `s` hand-written). See METHODS.
 1. Step 1 (`Molten=2;Obsidian=24;Pails=7;Pour=1`, all off): 5 of 400 whole games now get the Molten Pickaxe with nothing given. METHODS, "Obsidian, and the first Molten Pickaxe". Next: silk for a bed in hell in every game (`Bed`, `Camp`), then find out why 43 of 91 never begin; then armor and bow with the new pickaxe.
 2. From made-up starts: the Destroyer (`Bombard`, 7 of 10; Wyverns are the problem), altars to mythril anvil (`Hardrock`, 6 of 6) and repeater (5 of 6), souls (`Harvest`, too slow, no worm yet), chunks before the Wall (`Butcher`, 8 of 9). None of it is in real runs yet. Then: join the steps, Prime and the Twins.
 3. Then the other steps of ROUTE.md.

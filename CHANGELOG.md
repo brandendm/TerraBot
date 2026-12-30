@@ -24,20 +24,21 @@ Whole games from nothing on random small worlds, Classic difficulty, played by t
 | 0.25.5 | 29 Dec | 240 | 98% | 51.4 | 22.4 | 18% | 1.32 |
 | 0.25.6 | 30 Dec | 300 | 97% | 50.7 | 22.8 | 30% | 1.93 |
 | 0.25.7 | 30 Dec | 100 | **98%** | **45.5** | 29.5 | **37%** | 1.87 |
+| 0.25.8 | 30 Dec | 120 | 98% | 44.8 | 30.1 | 35% | 1.94 |
 
 ```mermaid
 xychart-beta
     title "Typical minutes to beat the Wall of Flesh"
-    x-axis ["0.15.7", "0.16.0", "0.17.0", "0.22.2", "0.24.1", "0.24.3", "0.25.2", "0.25.3", "0.25.5", "0.25.6", "0.25.7"]
+    x-axis ["0.15.7", "0.16.0", "0.17.0", "0.22.2", "0.24.1", "0.24.3", "0.25.2", "0.25.3", "0.25.5", "0.25.6", "0.25.7", "0.25.8"]
     y-axis "minutes" 0 --> 80
-    line [78, 75, 67, 54.5, 54.4, 52.1, 52.1, 50.2, 51.4, 50.7, 45.5]
+    line [78, 75, 67, 54.5, 54.4, 52.1, 52.1, 50.2, 51.4, 50.7, 45.5, 44.8]
 ```
 
 How to read this:
 
 - **Neighbouring rows are not a fair race.** Each version played its own worlds, and two sets of the *same* version easily differ by 4 wins and 4 minutes. What counts as proof is old against new on the same worlds; those numbers are in METHODS.
 - 0.25.0 was the fastest at its best but lost too many games, so its short bridge was taken back in 0.25.1.
-- Deaths went up again in 0.25.6 and 0.25.7. Nobody has looked into why yet.
+- Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
 ## Not released yet: past the Wall
@@ -58,6 +59,7 @@ Next: all of these in one go, then the other mechanical bosses. The whole way to
 
 ## 0.25: faster and safer (29 and 30 December)
 
+- **0.25.8** Fixed: 90 seconds of hopping on one spot without a route while a monster sat behind a wall (seen by Branden). Same number of wins as without the fix on 120 worlds, speed within luck.
 - **0.25.7** Digs up ash in hell when it is short of blocks for a bridge: 4.1 ±1.5 minutes faster on the same 100 worlds. In rock it digs straight down for blocks: about 3 minutes, probably real.
 - **0.25.6** 650 blocks for the bridge instead of 850: 6.1 ±2.4 minutes faster. The Guide's room is rebuilt after it was blown up. Fetches the Pwnhammer.
 - **0.25.5** Pulls itself along with the hook. Keeps building the bridge under fire.
