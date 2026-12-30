@@ -370,6 +370,47 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
             }
+            if (a[0] == "molten")
+            {
+                // molten snapshot trials seconds obsidian: the Wall has just fallen, with this much obsidian in the bag (the only gift). Does it get the Molten Pickaxe, and what else?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0; Tune.Molten = 1f;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
+                    Restore(p, a[1]); p.dead = false; p.statLife = p.statLifeMax2; if (Stash.FreeSlots(p) < 2) Stash.TossOne(p); p.GetItem(0, new Item(ItemID.Obsidian, int.Parse(a[4])), GetItemSettings.NPCEntityToPlayerInventorySettings);
+                    // Older saves don't know what it saw while building the bridge.
+                    if (WorldNotes.Bridge is { } br) for (int c = Math.Min(br.From, br.To); c <= Math.Max(br.From, br.To); c += 40) { var was = p.position; p.position = new Vector2(c * 16, br.DeckAt(c) * 16 - p.height); Molten.Look(p); p.position = was; }
+                    int d0 = bp.Runner.Deaths, k = 0, falls = 0; string how = ""; var bed = p.position; var job = new Molten(); bool worth = Molten.Worth(p); bp.Gear = null; bp.Runner.Forget(); bp.Later.Clear(); bp.Job = job; bp.Mode = BotMode.Running;
+                    for (; k < int.Parse(a[3]) * 60 && !job.Finished; k++) { bool was = p.dead; Tick(); if (p.dead && !was) { falls++; if (a.Length < 6) break; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(new[] { "while " }, 2, StringSplitOptions.None).Last().Split(' ', 2)[0] + ">" + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(' ')[0]; } if (was && !p.dead) { p.position = bed; p.velocity = Vector2.Zero; p.fallStart = (int)(bed.Y / 16); } }
+                    bool got = p.HasItem(ItemID.MoltenPickaxe); if (got) ok++;
+                    Console.WriteLine($"RESULT molten {(got ? "pickaxe" : p.dead ? "died" : "no")} {k / 60}s worth {worth}, forges {Molten.Forges.Count}, {Pack.Count(p, i => i.type == ItemID.Hellstone)} ore, {Pack.Count(p, i => i.type == ItemID.HellstoneBar)} bars, {p.statDefense} defense, bow {Gear.Shot(p)}, {Pack.Count(p, Stash.Explosive)} explosives, {falls} deaths{how} | {(p.dead ? BotLog.Recent.LastOrDefault(l => l.Contains("died at")) : BotLog.Recent.LastOrDefault(l => l.Contains("molten:")))}"); p.dead = false; p.respawnTimer = 0;
+                }
+                Console.WriteLine($"RESULT molten {ok} of {a[2]}"); return;
+            }
+            if (a[0] == "pour")
+            {
+                // pour: a bucket of water emptied over a pool of lava, from different heights, in hell and in the caves. How much obsidian comes of it?
+                Mobs = false; foreach (bool hell in new[] { false, true }) foreach (int h in new[] { 1, 2, 4, 7, 12 }) foreach (int wide in new[] { 6, 14, 30 })
+                {
+                    int x0 = Main.spawnTileX + 200, y0 = hell ? Main.UnderworldLayer + 60 : (int)Main.rockLayer + 100; for (int x = x0 - 20; x <= x0 + 20; x++) for (int y = y0 - 18; y <= y0 + 8; y++) { var tl = Main.tile[x, y]; tl.ClearEverything(); if (y > y0 + 2 || Math.Abs(x - x0) > wide / 2) { tl.HasTile = true; tl.TileType = TileID.Stone; } else if (y >= y0) { tl.LiquidAmount = 255; tl.LiquidType = LiquidID.Lava; } }
+                    p.position = new Vector2(x0 * 16, (y0 - 40) * 16); for (int k = 0; k < 30; k++) { p.velocity = Vector2.Zero; p.statLife = 100; Tick(); }
+                    int c = 0; for (int b = 0; b < 4; b++) { var wt = Main.tile[x0 + (b % 2 == 0 ? 0 : wide / 4), y0 - h]; wt.LiquidType = LiquidID.Water; wt.LiquidAmount = 255; Liquid.AddWater(x0 + (b % 2 == 0 ? 0 : wide / 4), y0 - h); for (int k = 0; k < 420; k++) { p.position = new Vector2(x0 * 16, (y0 - 40) * 16); p.velocity = Vector2.Zero; p.statLife = 100; Tick(); } if (b == 0) for (int x = x0 - 20; x <= x0 + 20; x++) for (int y = y0 - 18; y <= y0 + 8; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Obsidian) c++; }
+                    int n = 0; for (int x = x0 - 20; x <= x0 + 20; x++) for (int y = y0 - 18; y <= y0 + 8; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Obsidian) n++;
+                    Console.WriteLine($"RESULT pour {(hell ? "hell" : "caves")} from {h} over {wide} wide: {c} from one, {n} from four");
+                }
+                return;
+            }
+            if (a[0] == "scan")
+            {
+                // scan snapshot: what lies around in this world, and how far from where it stands.
+                Restore(p, a[1]); var me = Runner.Where(p); 
+                foreach (string q in a[2].Split(',')) { int ty = TileID.Search.GetId(q); var d = new List<int>(); int hell = 0; for (int x = 45; x < Main.maxTilesX - 45; x++) for (int y = 60; y < Main.maxTilesY - 40; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) { d.Add(Math.Abs(x - me.X) + Math.Abs(y - me.Y)); if (y > Main.UnderworldLayer) hell++; } d.Sort();
+                    Console.WriteLine($"RESULT scan {q}: {d.Count}, {hell} in hell, nearest {(d.Count > 0 ? d[0] : -1)}, to its way down {(ty == TileID.Obsidian && WorldNotes.Way.Count > 0 ? string.Join("/", new[] { 25, 50, 80, 120 }.Select(z => Near(ty, z).ToString())) : "")} of {WorldNotes.Way.Count}, within 100 {d.Count(z => z < 100)}, 200 {d.Count(z => z < 200)}, 400 {d.Count(z => z < 400)}, 800 {d.Count(z => z < 800)}"); }
+                if (System.IO.File.Exists("/tmp/pts/" + a[1])) { var P = System.IO.File.ReadAllLines("/tmp/pts/" + a[1]).Select(l => l.Split(' ').Select(int.Parse).ToArray()).ToArray(); foreach (int ty in new[] { (int)TileID.Obsidian, TileID.DemonAltar }) { var seen = new HashSet<Point>(); int dry = 0, first = -1, best = 0; foreach (var w in P) { int here = 0; for (int x = w[1] - 60; x <= w[1] + 60; x++) for (int y = w[2] - 33; y <= w[2] + 33; y++) if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) { here++; if (seen.Add(new Point(x, y)) && !Grid.Lava(x, y - 1) && !Grid.Lava(x - 1, y) && !Grid.Lava(x + 1, y)) dry++; } if (here > best) best = here; if (here >= 20 && first < 0) first = w[0] / 3600; }
+                    Console.WriteLine($"RESULT route {TileID.Search.GetName(ty)}: on screen {seen.Count}, {dry} not next to lava, {best} at once, first 20 at minute {first}"); } }
+                int Near(int ty, int r) { var seen = new HashSet<Point>(); foreach (var w in WorldNotes.Way) for (int x = w.X - r; x <= w.X + r; x++) for (int y = w.Y - Math.Min(r, 35); y <= w.Y + Math.Min(r, 35); y++) if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ty) seen.Add(new Point(x, y)); return seen.Count; }
+                return;
+            }
             if (a[0] == "blast")
             {
                 // blast: which tiles a stick of dynamite breaks before and in hardmode, by trying it.

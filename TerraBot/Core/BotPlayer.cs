@@ -700,6 +700,7 @@ namespace TerraBot.Core
                 Main.mouseY = (int)(a.Y - Main.screenPosition.Y);
             }
 
+            if (Tune.Molten > 0f && Main.GameUpdateCount % 60 == 0) Molten.Look(Player);
             if (Runner.Finished && Gear == null && Job == null)
             {
                 if (Later.Count > 0) { Job = Later.Dequeue(); return; }

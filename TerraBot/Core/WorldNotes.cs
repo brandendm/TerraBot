@@ -23,7 +23,7 @@ namespace TerraBot.Core
 
         public override void ClearWorld()
         {
-            Bridge = null; Way = new(); Camped = false;
+            Bridge = null; Way = new(); Camped = false; Molten.Forges.Clear();
             Village.Site = default; Village.Standing = false; Village.Rooms = Village.Want;
         }
 
@@ -31,6 +31,7 @@ namespace TerraBot.Core
         {
             if (Village.Standing) tag["village"] = new[] { Village.Site.X, Village.Site.Y, Village.Rooms };
             if (Bridge is { Length: > 30 } b) { tag["bridge"] = b.Notes(); tag["camped"] = Camped; }
+            if (Molten.Forges.Count > 0) tag["forges"] = Molten.Forges.SelectMany(q => new[] { q.X, q.Y }).ToArray();
             if (Way.Count > 0) tag["way"] = Way.SelectMany(q => new[] { q.X, q.Y }).ToArray();
         }
 
@@ -40,6 +41,7 @@ namespace TerraBot.Core
             if (v.Length == 3) { Village.Site = new Point(v[0], v[1]); Village.Rooms = v[2]; Village.Standing = true; }
             var b = tag.GetIntArray("bridge");
             if (b.Length > 33) { Bridge = Bosses.WallBridge.Unpack(b); Camped = tag.GetBool("camped"); }
+            var f = tag.GetIntArray("forges"); for (int i = 0; i + 1 < f.Length; i += 2) Molten.Forges.Add(new Point(f[i], f[i + 1]));
             var w = tag.GetIntArray("way");
             for (int i = 0; i + 1 < w.Length; i += 2) Way.Add(new Point(w[i], w[i + 1]));
         }

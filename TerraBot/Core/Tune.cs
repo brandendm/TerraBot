@@ -97,6 +97,8 @@ namespace TerraBot.Core
         public static float Mole = 0f;
         /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
         public static float Spoils = 1f;
+        /// <summary>1: with obsidian in the bag it blasts hellstone after the Wall and makes the Molten Pickaxe, then molten armor.</summary>
+        public static float Molten = 0f;
         /// <summary>Blocks for the bridge by digging straight down wherever there is solid rock underfoot; a tunnel sideways only in the last so many rows above hell. 0: only the tunnel, right below the first stone.</summary>
         public static float Sink = 0f;
         /// <summary>Minute of the run from which it leaves the caves for hell with what it has, to have the bridge by the second night. 0: stays until it is strong and rich enough.</summary>
