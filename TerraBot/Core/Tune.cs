@@ -91,6 +91,8 @@ namespace TerraBot.Core
         public static float Soft = 0f;
         /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
         public static float Anew = 1f;
+        /// <summary>Blocks for the bridge by digging straight down wherever there is solid rock underfoot; a tunnel sideways only in the last so many rows above hell. 0: only the tunnel, right below the first stone.</summary>
+        public static float Sink = 0f;
         /// <summary>Minute of the run from which it leaves the caves for hell with what it has, to have the bridge by the second night. 0: stays until it is strong and rich enough.</summary>
         public static float Curfew = 0f;
         /// <summary>1: on its way along the bridge it goes through a crater to the other side, instead of back up where it came from, for good.</summary>

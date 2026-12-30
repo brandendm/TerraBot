@@ -369,9 +369,34 @@ namespace TerraBot.Core
             if (shaft is { Finished: false }) { var dive = shaft.Tick(p, stats, legs, column); Doing = shaft.Doing; if (shaft.Finished) { legs.Forget(); if (shaft.Column > 0) column = shaft.Column; } return dive; }
 
             int have = Pack.FillerCount(p);
+            // Straight down through solid rock: two blocks a row, and every row is a row closer to hell. A tunnel sideways gives the same and gets nowhere.
+            if (Tune.Sink > 0f && !InHell(p) && have < BlocksWanted && here.Y > Main.worldSurface + 20 && here.Y < Main.UnderworldLayer - 70 && p.velocity.Y == 0f && !p.wet && !p.dead && ticks > noSink)
+            {
+                bool Rock(int rows)
+                {
+                    for (int x = here.X - 1; x <= here.X + 2; x++) for (int y = here.Y; y <= here.Y + rows + 2; y++)
+                    {
+                        if (Grid.Damp(x, y)) return false; if (y == here.Y || y > here.Y + rows || x < here.X || x > here.X + 1) continue;
+                        if (Grid.Blocks(x, y) && Grid.DigTicks(x, y, p.inventory[Pack.BestPick(p)].pick, 10) < 0) return false; if (y > here.Y + 1 && !Grid.Blocks(x, y)) return false;
+                    }
+                    return Grid.Blocks(here.X, here.Y + 1) || Grid.Blocks(here.X + 1, here.Y + 1);
+                }
+                if (Pack.BestPick(p) >= 0 && Rock(sinking > 0 ? 5 : 12))
+                {
+                    if (sinking == 0) { sinkFrom = here.Y; sinkHad = have; legs.Forget(); tunnel = 0; } if (here.Y != sinkRow) { sinkRow = here.Y; sinkStuck = 0; } sinking = 90;
+                    if (++sinkStuck > 60 * 6) { noSink = ticks + 60 * 20; sinking = 0; }
+                    else
+                    {
+                        Doing = $"digging straight down ({have}/{BlocksWanted})"; int x = Grid.Blocks(here.X, here.Y + 1) ? here.X : here.X + 1; var down = new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow) };
+                        if (Pack.Hold(p, Pack.BestPick(p))) { down.Aim = new Vector2(x * 16 + 8, here.Y * 16 + 24); down.Use = true; }
+                        return down;
+                    }
+                }
+            }
+            if (sinking > 0) { if (--sinking > 60 && p.velocity.Y != 0f) { Doing = $"digging straight down ({have}/{BlocksWanted})"; return new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow) }; } if (sinking <= 60) { if (here.Y - sinkFrom > 8) BotLog.Write($"dug straight down from {sinkFrom} to {here.Y}, {have - sinkHad} blocks"); sinking = 0; legs.Forget(); } }
             // Blocks come from the caves above; there is plenty of lava and little else further down.
             if (InHell(p) || have >= BlocksWanted || quarry > 60 * 60 * 14 || here.Y < (Tune.Soft > 0f ? Main.worldSurface + 5 : Main.rockLayer - 40)) tunnel = 0;
-            else if (tunnel == 0 && ticks > noQuarry && have < BlocksWanted - 40 && here.Y > (Tune.Soft > 0f ? Main.worldSurface + 20 : Main.rockLayer + 15) && here.Y < Main.UnderworldLayer - 60)
+            else if (tunnel == 0 && ticks > noQuarry && (Tune.Sink <= 0f || here.Y > Main.UnderworldLayer - 60 - Tune.Sink) && have < BlocksWanted - 40 && here.Y > (Tune.Soft > 0f ? Main.worldSurface + 20 : Main.rockLayer + 15) && here.Y < Main.UnderworldLayer - 60)
             {
                 int side = here.X < Main.maxTilesX / 2 ? 1 : -1;
                 if (Tune.Soft <= 0f) { tunnel = side; quarryHad = have; quarryGain = ticks; }
@@ -458,6 +483,7 @@ namespace TerraBot.Core
                 static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
+        int sinking, sinkFrom, sinkHad, sinkRow, sinkStuck, noSink;
         int paneless, panelessLast, through, throughLast;
         Market shop; bool shopped; int shopTicks, shopDeaths = -1;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
