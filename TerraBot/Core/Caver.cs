@@ -54,6 +54,8 @@ namespace TerraBot.Core
         public string Doing { get; private set; } = "heading down";
         public bool Finished { get; private set; }
         public int Chests, Crystals, Pots, OreMined;
+        /// <summary>After something, or at the anvil: not to be called away.</summary>
+        public bool Busy => hasTarget || smith != null || fetching > 0 || Main.LocalPlayer.chest >= 0;
 
         readonly HashSet<Point> done = new();
         readonly Dictionary<Point, int> tries = new(), later = new();

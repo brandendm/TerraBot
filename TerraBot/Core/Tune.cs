@@ -105,6 +105,8 @@ namespace TerraBot.Core
         public static float Sink = 160f;
         /// <summary>In hell with fewer blocks than this it digs up ash until it has 150 more than that, before it starts a bridge. 0: starts with what it has, even with none.</summary>
         public static float Refill = 450f;
+        /// <summary>Obsidian it wants in the bag: what is in sight on its way through the caves is taken along, with the pickaxe or a bomb. A hellstone bar takes one, the Molten Pickaxe twenty. 0: walks past it.</summary>
+        public static float Obsidian = 0f;
         /// <summary>Minute of the run from which it leaves the caves for hell with what it has, to have the bridge by the second night. 0: stays until it is strong and rich enough.</summary>
         public static float Curfew = 0f;
         /// <summary>1: on its way along the bridge it goes through a crater to the other side, instead of back up where it came from, for good.</summary>

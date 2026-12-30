@@ -37,7 +37,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 27220. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 27320. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 

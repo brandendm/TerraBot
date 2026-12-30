@@ -101,8 +101,9 @@ namespace TerraBot.Core
         /// <summary>Whichever job is doing the walking right now.</summary>
         /// <summary>Whatever it is doing: a life crystal close by is taken along.</summary>
         readonly Snatch snatch = new();
+        readonly Glass glass = new();
         readonly Tomb tomb = new();
-        public Runner Legs => tomb.Busy ? tomb.Legs : snatch.Busy ? snatch.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
+        public Runner Legs => tomb.Busy ? tomb.Legs : snatch.Busy ? snatch.Legs : glass.Busy ? glass.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
         bool wasInterrupted;
 
         /// <summary>
@@ -538,6 +539,16 @@ namespace TerraBot.Core
             return has;
         }
 
+        /// <summary>Obsidian on the way, once it is underground. Not in the middle of a bridge or a fight.</summary>
+        bool Shiny(ref Inputs io)
+        {
+            if (Tune.Obsidian <= 0f) return false;
+            bool may = Gear == null && Job is Caver { Busy: false } or HellRun { Building: null } or Walk && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer && !tomb.Busy && !snatch.Busy;
+            bool was = glass.Busy, has = may && glass.Tick(Player, seen, Runner.Synchronous, ref io);
+            if (!may) glass.Stop(); if (was && !glass.Busy) Legs.Rejoin(); if (!has) io = new Inputs();
+            return has;
+        }
+
         public static int swings;
         int webSide; uint webAt;
         /// <summary>
@@ -634,6 +645,7 @@ namespace TerraBot.Core
                 else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
                 else if (Tombs(ref io)) Doing = tomb.Doing;
                 else if (Grab(ref io)) Doing = snatch.Doing;
+                else if (Shiny(ref io)) Doing = glass.Doing;
                 else if (Gear != null)
                 {
                     io = Gear.Tick(Player, seen, Runner.Synchronous);
