@@ -7,13 +7,15 @@ namespace TerraBot.Core
     {
         public static readonly Dictionary<string, float> Known = new()
         {
-            ["Hunt 521 Evil Cavern"] = 58f,
-            ["Hunt 1330 Evil Cavern"] = 700f,
-            ["Hunt 68 Evil Surface"] = 58f,
-            ["Mine 365 Any Cavern"] = 7.4f,
-            ["Mine 1105 Any Cavern"] = 7.7f,
-            ["Mine 364 Any Cavern"] = 8.1f,
-            ["Mine 1104 Any Cavern"] = 7.1f,
+            ["Hunt 1330 Evil Cavern"] = 700.0f,
+            ["Hunt 1330 Evil Surface"] = 182.1f,
+            ["Hunt 521 Evil Cavern"] = 61.9f,
+            ["Hunt 68 Evil Surface"] = 75.0f,
+            ["Mine 11 Any Under"] = 12.5f,
+            ["Mine 1104 Any Cavern"] = 4.0f,
+            ["Mine 1105 Any Cavern"] = 8.2f,
+            ["Mine 364 Any Cavern"] = 6.5f,
+            ["Mine 365 Any Cavern"] = 7.2f,
         };
     }
 }
