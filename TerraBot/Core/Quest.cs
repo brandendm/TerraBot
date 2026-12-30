@@ -21,17 +21,18 @@ namespace TerraBot.Core
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "planning";
         public Blueprint Plan { get; private set; }
-        public int Altars { get; private set; }
+        public int Altars { get; set; }
         public static int Ticks;   // how long planning took, for the rig
 
         int ticks, bag, seen, since, dir, turns, home, pace, got, picked, idle; bool there; Errand now; Point vein; readonly Hunter hunter = new(); readonly Quiver quiver = new();
         readonly HashSet<Point> skip = new(); readonly Dictionary<string, (int fails, int until)> aside = new();
-        bool craft; int floor, row, cooldown, stuck; readonly HashSet<Point> mine = new();
+        bool craft; int floor, row, cooldown, stuck, fetch; readonly HashSet<Point> mine = new();
 
         public Quest(int goal, int count = 1) { this.goal = goal; this.count = count; }
 
         void End(string why, Player p) { Finished = true; Keep.Clear(); legs.Forget(); BotLog.Write($"quest: {why}, {ticks / 60}s, me at {Runner.Where(p)}", true); }
         static string Name(Errand e) => $"{e.Way.How} {e.Name} {e.Way.At.B} {e.Way.At.L}";
+        static string Key(Errand e) => $"{e.Way.How} {e.Way.Item} {e.Way.At.B} {e.Way.At.L}";
         static bool In(Player p, Biome b) => b switch { Biome.Any => true, Biome.Evil => p.ZoneCorrupt || p.ZoneCrimson, Biome.Jungle => p.ZoneJungle, Biome.Snow => p.ZoneSnow, Biome.Desert => p.ZoneDesert || p.ZoneUndergroundDesert, Biome.Hallow => p.ZoneHallow, Biome.Ocean => p.ZoneBeach, _ => p.ZoneDungeon };
         static bool In(int y, Layer l) => l switch { Layer.Surface => y < Main.worldSurface, Layer.Under => y > Main.worldSurface && y < Main.maxTilesY - 220, Layer.Cavern => y > Main.rockLayer + 5 && y < Main.maxTilesY - 220, _ => y > Main.maxTilesY - 190 };
         static int Row(Way w, int x) => w.At.L switch { Layer.Surface => Grid.SurfaceY(x) - 1, Layer.Under => (int)Main.worldSurface + 10 + w.Deep / 2, Layer.Cavern => Math.Min((int)Main.rockLayer + (w.How == How.Hunt ? 40 : w.Deep), Main.maxTilesY - 260), _ => Main.maxTilesY - 170 };
@@ -40,7 +41,7 @@ namespace TerraBot.Core
         public readonly Dictionary<string, (int All, int There, int Got)> Spent = new(); int had = -1; string hadOf = "";
         void Tally(Player p)
         {
-            if (now == null) return; string n = Name(now); int c = now.Way.How == How.Altar ? Altars : Pack.Count(p, i => i.type == now.Way.Item || now.Way.Tiles.Length > 1 && now.Way.Tiles.Contains(i.createTile));
+            if (now == null) return; string n = Key(now); int c = now.Way.How == How.Altar ? Altars : Pack.Count(p, i => i.type == now.Way.Item || now.Way.Tiles.Length > 1 && now.Way.Tiles.Contains(i.createTile));
             var v = Spent.GetValueOrDefault(n); v.All++; if (there) v.There++; if (hadOf == n && c > had) v.Got += c - had; had = c; hadOf = n; Spent[n] = v;
         }
 
@@ -51,7 +52,7 @@ namespace TerraBot.Core
             if (p.dead) { legs.Forget(); there = false; craft = false; return io; }
             if (cooldown > 0) cooldown--;
             if (dir == 0) dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1;
-            if (ticks % 20 == 0) atlas.Note(p, here);
+            if (ticks % 20 == 0) { atlas.Note(p, here); int e0 = Book.Side; Book.Saw(p); if (Book.Side != e0) seen = -9999; }
             if (!craft && mine.Count == 0 && Pack.Count(p, i => i.type == goal) >= count) { End($"got {Lang.GetItemNameValue(goal)}", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
 
@@ -210,7 +211,7 @@ namespace TerraBot.Core
         /// <summary>The next thing on the list for which everything is in the bag, stations too.</summary>
         Recipe Next(Player p)
         {
-            if (Plan == null) return null;
+            if (Plan == null) return null; p.AdjTiles();
             foreach (var (r, times) in Plan.Craft)
             {
                 bool all = true; foreach (var need in r.requiredItem) if (Pack.Count(p, i => Book.Alike(r, need.type).Contains(i.type)) < need.stack * Math.Max(1, times)) { all = false; break; }
@@ -235,14 +236,25 @@ namespace TerraBot.Core
             {
                 // Everything it put down comes along again.
                 Doing = "packing up"; Point near = default; float nd = 1e9f; foreach (var q in mine) if (Main.tile[q.X, q.Y].HasTile && Array.IndexOf(Shop, (int)Main.tile[q.X, q.Y].TileType) >= 0) { float d = Math.Abs(q.X - here.X) + Math.Abs(q.Y - here.Y); if (d < nd) { nd = d; near = q; } }
-                if (near == default || ++idle > 60 * 100) { if (near == default && idle < 50) { idle++; return io; } mine.Clear(); idle = 0; seen = -9999; legs.Forget(); return io; }
+                if (near == default || ++idle > 60 * (Main.tile[near.X, near.Y].TileType == TileID.MythrilAnvil ? 300 : 60)) { if (near == default && idle < 50) { idle++; return io; } mine.Clear(); idle = 0; seen = -9999; legs.Forget(); return io; }
                 if (ground && new ReachGoal(near).Done(here)) { legs.Forget(); if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(near.X * 16 + 8, near.Y * 16 + 8); io.Use = true; } return io; }
                 if (legs.Want is not ReachGoal rg || rg.At != near || legs.Finished) legs.Begin(new ReachGoal(near)); return legs.Tick(p);
             }
             Doing = "making " + r.createItem.Name; since = 0; p.AdjTiles(); Mark(); int need = -1; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t]) { need = t; break; }
             if (need < 0) { if (cooldown > 0) return io; cooldown = 6; int type = r.createItem.type; if (Gear.Make(p, q => q == r)) { idle = 0; seen = -9999; } return io; }
-            // It stands already, only out of reach.
-            foreach (var q in mine) if (Main.tile[q.X, q.Y].HasTile && Book.Same(need).Contains(Main.tile[q.X, q.Y].TileType) && Math.Abs(q.X - here.X) + Math.Abs(q.Y - here.Y) < 120) { if (legs.Want is not ReachGoal wg || wg.At != q || legs.Finished) legs.Begin(new ReachGoal(q)); return legs.Tick(p); }
+            // It stands already, only out of reach. A rare one is worth any walk, a furnace is not.
+            Point stood = default; float sd = 1e9f; foreach (var q in mine.ToList()) if (Main.tile[q.X, q.Y].HasTile && Book.Same(need).Contains(Main.tile[q.X, q.Y].TileType))
+            {
+                float d = Math.Abs(q.X - here.X) + Math.Abs(q.Y - here.Y); if (d > 120 && need != TileID.MythrilAnvil && need != TileID.AdamantiteForge && need != TileID.Hellforge) { mine.Remove(q); continue; }
+                if (d < sd) { sd = d; stood = q; }
+            }
+            if (stood != default)
+            {
+                if (++fetch > 60 * 300) { fetch = 0; BotLog.Write($"can't get back to my {need} at {stood}", true); mine.RemoveWhere(q => Math.Abs(q.X - stood.X) < 5); seen = -9999; return io; }
+                Doing = "back to where I left " + Lang.GetItemNameValue(Book.Makers(Main.tile[stood.X, stood.Y].TileType).FirstOrDefault()); idle = 0;
+                if (legs.Want is not ReachGoal wg || wg.At != stood || legs.Finished) legs.Begin(new ReachGoal(stood)); return legs.Tick(p);
+            }
+            fetch = 0;
             if (!ground || FlatGoal.Start(here) is not int s) { if (legs.Want is not FlatGoal || legs.Finished) legs.Begin(new FlatGoal()); return legs.Tick(p); }
             floor = s; row = here.Y; legs.Forget(); int slot = -1, put = need; foreach (int e in Book.Same(need)) { slot = Pack.Slot(p, i => i.createTile == e); if (slot >= 0) { put = e; break; } }
             if (slot < 0) { if (mine.Count > 0) { idle += 60; } return io; }

@@ -23,6 +23,8 @@ namespace TerraBot.Core
         public float Each;
         /// <summary>Rows below the top of its layer where most of it lies.</summary>
         public int Deep;
+        /// <summary>1 only in the corruption, 2 only in the crimson.</summary>
+        public int Side;
     }
 
     /// <summary>
@@ -67,6 +69,8 @@ namespace TerraBot.Core
             Add(new Way { How = How.Hunt, Item = ItemID.SoulofLight, At = new(Biome.Hallow, Layer.Cavern), Each = Kill / 0.2f, Hard = true });
             Drops();
 
+            foreach (var l in Ways.Values) foreach (var w in l) if (Prices.Known.TryGetValue($"{w.How} {w.Item} {w.At.B} {w.At.L}", out float real)) w.Each = real;
+
             for (int i = 0; i < Recipe.numRecipes; i++)
             {
                 Recipe r = Main.recipe[i]; if (r.Disabled || r.createItem.IsAir || r.Conditions.Count > 0 || r.requiredItem.Count == 0) continue;
@@ -94,8 +98,10 @@ namespace TerraBot.Core
                     foreach (var h in at) { var k = (d.itemId, h); if (!sum.TryGetValue(k, out var v)) v = (0f, new()); v.rate += d.dropRate * (d.stackMin + d.stackMax) / 2f; v.who.Add(n); sum[k] = v; }
                 }
             }
-            foreach (var ((item, at), (rate, who)) in sum) Add(new Way { How = How.Hunt, Item = item, At = at, Prey = who, Each = Kill * Math.Max(1f, lives[at] / rate * 0.5f) });
+            foreach (var ((item, at), (rate, who)) in sum) Add(new Way { Side = at.B != Biome.Evil ? 0 : who.All(z => Evils(z) == 1) ? 1 : who.All(z => Evils(z) == 2) ? 2 : 0, How = How.Hunt, Item = item, At = at, Prey = who, Each = Kill * Math.Max(1f, lives[at] / rate * 0.5f) });
         }
+
+        static int Evils(int type) { int s = 0; foreach (var i in Main.BestiaryDB.FindEntryByNPCID(type).Info) if (i is SpawnConditionBestiaryInfoElement e) { string k = e.GetDisplayNameKey(); if (k.Contains("Corrupt")) s |= 1; if (k.Contains("Crimson")) s |= 2; } return s; }
 
         /// <summary>Where the bestiary says it lives. Nothing for guests of an event.</summary>
         static List<Place> Homes(int type)
@@ -127,11 +133,14 @@ namespace TerraBot.Core
             yield return type; foreach (int g in r.acceptedGroups) if (RecipeGroup.recipeGroups.TryGetValue(g, out var rg) && rg.ContainsItem(type)) foreach (int v in rg.ValidItems) if (v != type) yield return v;
         }
 
-        public static bool Open(Way w) => (!w.Hard || Main.hardMode);
+        /// <summary>Which of the two evils this world has, once it has been there: 1 corruption, 2 crimson.</summary>
+        public static int Side => world == Main.worldID ? side : 0; static int side, world;
+        public static void Saw(Player p) { if (Side == 0 && p.ZoneCorrupt != p.ZoneCrimson) { side = p.ZoneCorrupt ? 1 : 2; world = Main.worldID; } }
+        public static bool Open(Way w) => (!w.Hard || Main.hardMode) && (w.Side == 0 || Side == 0 || w.Side == Side);
         /// <summary>Seconds for one of each item from an empty bag, as the world stands. Worked out again when the world changes.</summary>
         public static void Refresh()
         {
-            Read(); string k = $"{Main.hardMode}"; if (k == key) return; key = k;
+            Read(); string k = $"{Main.hardMode} {Side}"; if (k == key) return; key = k;
             var c = new float[ItemLoader.ItemCount]; Array.Fill(c, Never);
             foreach (var (i, l) in Ways) foreach (var w in l) if (Open(w)) c[i] = Math.Min(c[i], w.Each);
             // Stones in the way of a stone: again until nothing gets cheaper.

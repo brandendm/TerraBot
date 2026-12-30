@@ -14,7 +14,7 @@ namespace TerraBot.Core
         int ticks, cooldown; Point bench; bool made;
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Chest);
         /// <summary>What a Destroyer trip takes, one after the other, from wherever it stands.</summary>
-        public static IJob[] Destroyer() => new IJob[] { Trips.WalkHome(), new Chop(45), new Coffers(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
+        public static IJob[] Destroyer() => new IJob[] { new Quest(ItemID.Chest, 3), new Fund(75), Trips.WalkHome(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             var io = new Inputs(); Legs.Stats = stats; Legs.Synchronous = sync; Spot here = Runner.Where(p); if (p.dead) return io;
@@ -30,6 +30,27 @@ namespace TerraBot.Core
                 bench = new Point(s + 4, here.Y); if (Pack.Hold(p, w)) { io.Aim = new Vector2(bench.X * 16 + 8, bench.Y * 16 + 8); io.Use = true; } return io;
             }
             cooldown = 8; if (!Gear.Make(p, r => r.createItem.type == ItemID.Chest)) made = true; return io;
+        }
+    }
+
+    /// <summary>Digs up ore to sell until there is money for this many sticks: the Destroyer takes 60 to 80.</summary>
+    public class Fund : IJob
+    {
+        readonly int sticks; Quest dig; bool asked; readonly Runner idle = new();
+        public Fund(int sticks) => this.sticks = sticks;
+        public Runner Legs => dig?.Legs ?? idle; public bool Finished { get; private set; }
+        public string Doing => dig == null ? "counting money" : "ore to sell for dynamite: " + dig.Doing;
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            if (p.dead && dig == null) return default;
+            if (!asked)
+            {
+                asked = true; int have = Pack.Count(p, i => i.type == ItemID.Dynamite); int ore = WorldGen.SavedOreTiers.Mythril == TileID.Orichalcum ? ItemID.OrichalcumOre : ItemID.MythrilOre;
+                long lack = (long)(sticks - have) * 2300 - Market.Worth(p); int n = (int)Math.Ceiling(lack / (new Item(ore).value / 5.0)); BotLog.Write($"{have} sticks, worth {Market.Worth(p) / 10000f:0.0} gold: {Math.Max(0, n)} more ore to sell", true);
+                if (n > 0) dig = new Quest(ore, Pack.Count(p, i => i.type == ore) + Math.Min(n, 120)) { Altars = 3 };
+            }
+            if (dig == null || dig.Finished) { Finished = true; return default; }
+            return dig.Tick(p, stats, sync);
         }
     }
 }

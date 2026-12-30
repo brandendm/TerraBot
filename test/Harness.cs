@@ -458,21 +458,24 @@ namespace TerraBot
             }
             if (a[0] == "quest")
             {
-                // quest snapshot seconds item: from right after the Wall, with the same gifts as "souls ... all": does the planner get it by itself?
-                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
-                for (; k < int.Parse(a[2]) * 60 && !job.Finished; k++)
+                // quest snapshot seconds item [boss]: with boss it goes on to the Destroyer.
+                //  from right after the Wall, with the same gifts as "souls ... all": does the planner get it by itself?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; if (a.Length > 4) Tune.Bombard = 1f; bool queued = false; Core.Bosses.DestroyerFight kill = null; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
+                for (; k < int.Parse(a[2]) * 60 && (a.Length > 4 ? !(kill != null && kill.Finished) && !(job.Finished && !queued && !p.HasItem(id)) : !job.Finished); k++)
                 {
+                    if (a.Length > 4 && job.Finished && !queued) { queued = true; marks += $" WORM@{k / 60}"; foreach (var nx in Coffers.Destroyer()) { bp.Later.Enqueue(nx); if (nx is Core.Bosses.DestroyerFight df) kill = df; } }
+                    if (queued && bp.Job is Core.Bosses.DestroyerFight && !marks.Contains("box")) marks += $" box@{k / 60} with {Pack.Count(p, i => i.type == ItemID.Dynamite)} sticks, {Pack.Count(p, i => i.type == ItemID.Chest)} chests, {Pack.FillerCount(p)} blocks, {Market.Purse(p) / 10000f:0.0} gold";
                     bool was = p.dead; int al = job.Altars; Tick(); worst = Math.Max(worst, Core.Quest.Ticks); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
                     if (job.Altars > al) marks += $" altar{job.Altars}@{k / 60}"; if (k % 60 == 0) foreach (var it in p.inventory) if (!it.IsAir && job.Plan != null && Core.Quest.Keep.Contains(it.type) && had.Add(it.type)) marks += $" {it.Name.Replace(" ", "")}@{k / 60}";
                     if (k % 1800 == 0 && job.Doing != lastly) { lastly = job.Doing; Console.WriteLine($"RESULT   {k / 60}s {lastly} at {Runner.Where(p)}"); }
                 }
-                Console.WriteLine($"RESULT quest {(p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing}, planning at most {worst}ms | {job.Plan}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
+                Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
             }
             if (a[0] == "book")
             {
                 // book snapshot items: how would the planner get these, from what is in the bag?
                 After(p, bp, a[1]); var watch = Stopwatch.StartNew(); Core.Book.Refresh(); Console.WriteLine($"RESULT read in {watch.ElapsedMilliseconds}ms, {Core.Book.Ways.Count} items from the world, {Core.Book.Cost.Count(c => c < Core.Book.Never)} reachable");
-                foreach (string q in a[2].Split(',')) { int id = ItemID.Search.GetId(q); watch.Restart(); var b = Core.Blueprint.For(p, id, 1, 0); Console.WriteLine($"RESULT {q} in {watch.Elapsed.TotalMilliseconds:0}ms, alone {Core.Book.Cost[id]:0}s | {b}"); if (Core.Book.Ways.TryGetValue(id, out var ws)) foreach (var w in ws) Console.WriteLine($"RESULT   {w.How} {w.At} {w.Each:0}s prey {(w.Prey == null ? "" : string.Join("/", w.Prey.Select(z => NPCID.Search.GetName(z))))}"); }
+                foreach (string q in a[2].Split(',')) { int id = ItemID.Search.GetId(q); watch.Restart(); var b = Core.Blueprint.For(p, id, 1, 0); Console.WriteLine($"RESULT {q} #{id} in {watch.Elapsed.TotalMilliseconds:0}ms, alone {Core.Book.Cost[id]:0}s | {b}"); if (Core.Book.Ways.TryGetValue(id, out var ws)) foreach (var w in ws) Console.WriteLine($"RESULT   {w.How} {w.At} {w.Each:0}s prey {(w.Prey == null ? "" : string.Join("/", w.Prey.Select(z => NPCID.Search.GetName(z))))}"); }
                 return;
             }
             if (a[0] == "low")
