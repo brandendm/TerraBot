@@ -72,6 +72,10 @@ namespace TerraBot.Core.Bosses
             io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = Pack.Hold(p, slot); return false;
         }
 
+        /// <summary>Where the pillar begins, once it knows; and whether it has begun.</summary>
+        public Spot Foot => new(Pillar, top - 1); public bool Begun { get; private set; }
+        public bool Near(Player p) { bool near = Math.Abs(p.Center.X / 16f - Pillar - 0.5f) <= 3f && Math.Abs(p.Bottom.Y / 16f - top) <= 2f; if (near) Begun = true; return near; }
+
         public Inputs Tick(Player p, in MoveStats stats)
         {
             var io = new Inputs(); Elapsed++; int x = (int)(p.Center.X / 16), feet = (int)Math.Round(p.Bottom.Y / 16);

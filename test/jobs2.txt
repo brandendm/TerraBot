@@ -1,289 +1,217 @@
-# the Destroyer with a box it builds itself: 75 or 62 rows up, with or without looking for low ground first (350 blocks)
-b-26955|26955-after|worm 26955-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-26960|26960-after|worm 26960-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-26970|26970-after|worm 26970-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-26975|26975-after|worm 26975-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-26990|26990-after|worm 26990-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-26995|26995-after|worm 26995-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27005|27005-after|worm 27005-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27010|27010-after|worm 27010-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27015|27015-after|worm 27015-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27025|27025-after|worm 27025-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27030|27030-after|worm 27030-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27045|27045-after|worm 27045-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27050|27050-after|worm 27050-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27060|27060-after|worm 27060-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27065|27065-after|worm 27065-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27080|27080-after|worm 27080-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27085|27085-after|worm 27085-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27095|27095-after|worm 27095-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27100|27100-after|worm 27100-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27105|27105-after|worm 27105-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27115|27115-after|worm 27115-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27120|27120-after|worm 27120-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27125|27125-after|worm 27125-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27130|27130-after|worm 27130-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27135|27135-after|worm 27135-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27140|27140-after|worm 27140-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27145|27145-after|worm 27145-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27150|27150-after|worm 27150-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27155|27155-after|worm 27155-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27160|27160-after|worm 27160-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27165|27165-after|worm 27165-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27170|27170-after|worm 27170-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27175|27175-after|worm 27175-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27180|27180-after|worm 27180-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27185|27185-after|worm 27185-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27190|27190-after|worm 27190-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27195|27195-after|worm 27195-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27200|27200-after|worm 27200-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27205|27205-after|worm 27205-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27210|27210-after|worm 27210-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27215|27215-after|worm 27215-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27220|27220-after|worm 27220-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27225|27225-after|worm 27225-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27230|27230-after|worm 27230-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27235|27235-after|worm 27235-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27240|27240-after|worm 27240-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27245|27245-after|worm 27245-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27250|27250-after|worm 27250-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27255|27255-after|worm 27255-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27260|27260-after|worm 27260-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27265|27265-after|worm 27265-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27270|27270-after|worm 27270-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27275|27275-after|worm 27275-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27280|27280-after|worm 27280-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27285|27285-after|worm 27285-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27290|27290-after|worm 27290-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27295|27295-after|worm 27295-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27300|27300-after|worm 27300-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27305|27305-after|worm 27305-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27310|27310-after|worm 27310-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27315|27315-after|worm 27315-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27320|27320-after|worm 27320-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27325|27325-after|worm 27325-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27330|27330-after|worm 27330-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27335|27335-after|worm 27335-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27340|27340-after|worm 27340-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27545|27545-after|worm 27545-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27550|27550-after|worm 27550-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27555|27555-after|worm 27555-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27560|27560-after|worm 27560-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27565|27565-after|worm 27565-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-b-27570|27570-after|worm 27570-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=0|
-s-26955|26955-after|worm 26955-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-26960|26960-after|worm 26960-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-26970|26970-after|worm 26970-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-26975|26975-after|worm 26975-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-26990|26990-after|worm 26990-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-26995|26995-after|worm 26995-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27005|27005-after|worm 27005-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27010|27010-after|worm 27010-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27015|27015-after|worm 27015-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27025|27025-after|worm 27025-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27030|27030-after|worm 27030-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27045|27045-after|worm 27045-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27050|27050-after|worm 27050-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27060|27060-after|worm 27060-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27065|27065-after|worm 27065-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27080|27080-after|worm 27080-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27085|27085-after|worm 27085-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27095|27095-after|worm 27095-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27100|27100-after|worm 27100-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27105|27105-after|worm 27105-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27115|27115-after|worm 27115-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27120|27120-after|worm 27120-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27125|27125-after|worm 27125-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27130|27130-after|worm 27130-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27135|27135-after|worm 27135-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27140|27140-after|worm 27140-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27145|27145-after|worm 27145-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27150|27150-after|worm 27150-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27155|27155-after|worm 27155-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27160|27160-after|worm 27160-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27165|27165-after|worm 27165-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27170|27170-after|worm 27170-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27175|27175-after|worm 27175-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27180|27180-after|worm 27180-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27185|27185-after|worm 27185-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27190|27190-after|worm 27190-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27195|27195-after|worm 27195-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27200|27200-after|worm 27200-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27205|27205-after|worm 27205-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27210|27210-after|worm 27210-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27215|27215-after|worm 27215-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27220|27220-after|worm 27220-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27225|27225-after|worm 27225-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27230|27230-after|worm 27230-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27235|27235-after|worm 27235-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27240|27240-after|worm 27240-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27245|27245-after|worm 27245-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27250|27250-after|worm 27250-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27255|27255-after|worm 27255-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27260|27260-after|worm 27260-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27265|27265-after|worm 27265-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27270|27270-after|worm 27270-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27275|27275-after|worm 27275-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27280|27280-after|worm 27280-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27285|27285-after|worm 27285-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27290|27290-after|worm 27290-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27295|27295-after|worm 27295-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27300|27300-after|worm 27300-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27305|27305-after|worm 27305-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27310|27310-after|worm 27310-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27315|27315-after|worm 27315-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27320|27320-after|worm 27320-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27325|27325-after|worm 27325-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27330|27330-after|worm 27330-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27335|27335-after|worm 27335-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27340|27340-after|worm 27340-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27545|27545-after|worm 27545-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27550|27550-after|worm 27550-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27555|27555-after|worm 27555-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27560|27560-after|worm 27560-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27565|27565-after|worm 27565-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-s-27570|27570-after|worm 27570-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=75;Scout=350|
-m-26955|26955-after|worm 26955-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-26960|26960-after|worm 26960-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-26970|26970-after|worm 26970-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-26975|26975-after|worm 26975-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-26990|26990-after|worm 26990-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-26995|26995-after|worm 26995-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27005|27005-after|worm 27005-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27010|27010-after|worm 27010-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27015|27015-after|worm 27015-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27025|27025-after|worm 27025-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27030|27030-after|worm 27030-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27045|27045-after|worm 27045-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27050|27050-after|worm 27050-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27060|27060-after|worm 27060-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27065|27065-after|worm 27065-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27080|27080-after|worm 27080-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27085|27085-after|worm 27085-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27095|27095-after|worm 27095-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27100|27100-after|worm 27100-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27105|27105-after|worm 27105-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27115|27115-after|worm 27115-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27120|27120-after|worm 27120-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27125|27125-after|worm 27125-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27130|27130-after|worm 27130-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27135|27135-after|worm 27135-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27140|27140-after|worm 27140-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27145|27145-after|worm 27145-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27150|27150-after|worm 27150-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27155|27155-after|worm 27155-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27160|27160-after|worm 27160-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27165|27165-after|worm 27165-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27170|27170-after|worm 27170-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27175|27175-after|worm 27175-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27180|27180-after|worm 27180-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27185|27185-after|worm 27185-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27190|27190-after|worm 27190-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27195|27195-after|worm 27195-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27200|27200-after|worm 27200-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27205|27205-after|worm 27205-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27210|27210-after|worm 27210-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27215|27215-after|worm 27215-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27220|27220-after|worm 27220-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27225|27225-after|worm 27225-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27230|27230-after|worm 27230-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27235|27235-after|worm 27235-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27240|27240-after|worm 27240-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27245|27245-after|worm 27245-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27250|27250-after|worm 27250-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27255|27255-after|worm 27255-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27260|27260-after|worm 27260-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27265|27265-after|worm 27265-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27270|27270-after|worm 27270-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27275|27275-after|worm 27275-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27280|27280-after|worm 27280-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27285|27285-after|worm 27285-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27290|27290-after|worm 27290-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27295|27295-after|worm 27295-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27300|27300-after|worm 27300-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27305|27305-after|worm 27305-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27310|27310-after|worm 27310-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27315|27315-after|worm 27315-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27320|27320-after|worm 27320-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27325|27325-after|worm 27325-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27330|27330-after|worm 27330-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27335|27335-after|worm 27335-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27340|27340-after|worm 27340-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27545|27545-after|worm 27545-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27550|27550-after|worm 27550-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27555|27555-after|worm 27555-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27560|27560-after|worm 27560-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27565|27565-after|worm 27565-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-m-27570|27570-after|worm 27570-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=350|
-n-26955|26955-after|worm 26955-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-26960|26960-after|worm 26960-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-26970|26970-after|worm 26970-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-26975|26975-after|worm 26975-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-26990|26990-after|worm 26990-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-26995|26995-after|worm 26995-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27005|27005-after|worm 27005-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27010|27010-after|worm 27010-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27015|27015-after|worm 27015-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27025|27025-after|worm 27025-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27030|27030-after|worm 27030-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27045|27045-after|worm 27045-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27050|27050-after|worm 27050-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27060|27060-after|worm 27060-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27065|27065-after|worm 27065-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27080|27080-after|worm 27080-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27085|27085-after|worm 27085-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27095|27095-after|worm 27095-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27100|27100-after|worm 27100-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27105|27105-after|worm 27105-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27115|27115-after|worm 27115-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27120|27120-after|worm 27120-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27125|27125-after|worm 27125-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27130|27130-after|worm 27130-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27135|27135-after|worm 27135-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27140|27140-after|worm 27140-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27145|27145-after|worm 27145-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27150|27150-after|worm 27150-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27155|27155-after|worm 27155-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27160|27160-after|worm 27160-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27165|27165-after|worm 27165-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27170|27170-after|worm 27170-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27175|27175-after|worm 27175-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27180|27180-after|worm 27180-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27185|27185-after|worm 27185-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27190|27190-after|worm 27190-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27195|27195-after|worm 27195-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27200|27200-after|worm 27200-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27205|27205-after|worm 27205-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27210|27210-after|worm 27210-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27215|27215-after|worm 27215-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27220|27220-after|worm 27220-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27225|27225-after|worm 27225-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27230|27230-after|worm 27230-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27235|27235-after|worm 27235-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27240|27240-after|worm 27240-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27245|27245-after|worm 27245-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27250|27250-after|worm 27250-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27255|27255-after|worm 27255-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27260|27260-after|worm 27260-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27265|27265-after|worm 27265-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27270|27270-after|worm 27270-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27275|27275-after|worm 27275-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27280|27280-after|worm 27280-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27285|27285-after|worm 27285-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27290|27290-after|worm 27290-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27295|27295-after|worm 27295-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27300|27300-after|worm 27300-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27305|27305-after|worm 27305-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27310|27310-after|worm 27310-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27315|27315-after|worm 27315-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27320|27320-after|worm 27320-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27325|27325-after|worm 27325-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27330|27330-after|worm 27330-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27335|27335-after|worm 27335-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27340|27340-after|worm 27340-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27545|27545-after|worm 27545-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27550|27550-after|worm 27550-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27555|27555-after|worm 27555-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27560|27560-after|worm 27560-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27565|27565-after|worm 27565-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
-n-27570|27570-after|worm 27570-after 1 700 120,41,molten,400,90 3 80 34 10 make|900|Rise=62;Scout=0|
+# right after the Wall to the Destroyer: b now, d looks for corrupted land in the caves, w routes keep away from what hits hard
+b-26955|26955-after|quest 26955-after 5400 MechanicalWorm boss|3600||
+b-26960|26960-after|quest 26960-after 5400 MechanicalWorm boss|3600||
+b-26970|26970-after|quest 26970-after 5400 MechanicalWorm boss|3600||
+b-26975|26975-after|quest 26975-after 5400 MechanicalWorm boss|3600||
+b-26990|26990-after|quest 26990-after 5400 MechanicalWorm boss|3600||
+b-26995|26995-after|quest 26995-after 5400 MechanicalWorm boss|3600||
+b-27005|27005-after|quest 27005-after 5400 MechanicalWorm boss|3600||
+b-27010|27010-after|quest 27010-after 5400 MechanicalWorm boss|3600||
+b-27015|27015-after|quest 27015-after 5400 MechanicalWorm boss|3600||
+b-27025|27025-after|quest 27025-after 5400 MechanicalWorm boss|3600||
+b-27030|27030-after|quest 27030-after 5400 MechanicalWorm boss|3600||
+b-27045|27045-after|quest 27045-after 5400 MechanicalWorm boss|3600||
+b-27050|27050-after|quest 27050-after 5400 MechanicalWorm boss|3600||
+b-27060|27060-after|quest 27060-after 5400 MechanicalWorm boss|3600||
+b-27065|27065-after|quest 27065-after 5400 MechanicalWorm boss|3600||
+b-27080|27080-after|quest 27080-after 5400 MechanicalWorm boss|3600||
+b-27085|27085-after|quest 27085-after 5400 MechanicalWorm boss|3600||
+b-27095|27095-after|quest 27095-after 5400 MechanicalWorm boss|3600||
+b-27100|27100-after|quest 27100-after 5400 MechanicalWorm boss|3600||
+b-27105|27105-after|quest 27105-after 5400 MechanicalWorm boss|3600||
+b-27115|27115-after|quest 27115-after 5400 MechanicalWorm boss|3600||
+b-27120|27120-after|quest 27120-after 5400 MechanicalWorm boss|3600||
+b-27125|27125-after|quest 27125-after 5400 MechanicalWorm boss|3600||
+b-27130|27130-after|quest 27130-after 5400 MechanicalWorm boss|3600||
+b-27135|27135-after|quest 27135-after 5400 MechanicalWorm boss|3600||
+b-27140|27140-after|quest 27140-after 5400 MechanicalWorm boss|3600||
+b-27145|27145-after|quest 27145-after 5400 MechanicalWorm boss|3600||
+b-27150|27150-after|quest 27150-after 5400 MechanicalWorm boss|3600||
+b-27155|27155-after|quest 27155-after 5400 MechanicalWorm boss|3600||
+b-27160|27160-after|quest 27160-after 5400 MechanicalWorm boss|3600||
+b-27165|27165-after|quest 27165-after 5400 MechanicalWorm boss|3600||
+b-27170|27170-after|quest 27170-after 5400 MechanicalWorm boss|3600||
+b-27175|27175-after|quest 27175-after 5400 MechanicalWorm boss|3600||
+b-27180|27180-after|quest 27180-after 5400 MechanicalWorm boss|3600||
+b-27185|27185-after|quest 27185-after 5400 MechanicalWorm boss|3600||
+b-27190|27190-after|quest 27190-after 5400 MechanicalWorm boss|3600||
+b-27195|27195-after|quest 27195-after 5400 MechanicalWorm boss|3600||
+b-27200|27200-after|quest 27200-after 5400 MechanicalWorm boss|3600||
+b-27205|27205-after|quest 27205-after 5400 MechanicalWorm boss|3600||
+b-27210|27210-after|quest 27210-after 5400 MechanicalWorm boss|3600||
+b-27215|27215-after|quest 27215-after 5400 MechanicalWorm boss|3600||
+b-27220|27220-after|quest 27220-after 5400 MechanicalWorm boss|3600||
+b-27225|27225-after|quest 27225-after 5400 MechanicalWorm boss|3600||
+b-27230|27230-after|quest 27230-after 5400 MechanicalWorm boss|3600||
+b-27235|27235-after|quest 27235-after 5400 MechanicalWorm boss|3600||
+b-27240|27240-after|quest 27240-after 5400 MechanicalWorm boss|3600||
+b-27245|27245-after|quest 27245-after 5400 MechanicalWorm boss|3600||
+b-27250|27250-after|quest 27250-after 5400 MechanicalWorm boss|3600||
+b-27255|27255-after|quest 27255-after 5400 MechanicalWorm boss|3600||
+b-27260|27260-after|quest 27260-after 5400 MechanicalWorm boss|3600||
+b-27265|27265-after|quest 27265-after 5400 MechanicalWorm boss|3600||
+b-27270|27270-after|quest 27270-after 5400 MechanicalWorm boss|3600||
+b-27275|27275-after|quest 27275-after 5400 MechanicalWorm boss|3600||
+b-27280|27280-after|quest 27280-after 5400 MechanicalWorm boss|3600||
+b-27285|27285-after|quest 27285-after 5400 MechanicalWorm boss|3600||
+b-27290|27290-after|quest 27290-after 5400 MechanicalWorm boss|3600||
+b-27295|27295-after|quest 27295-after 5400 MechanicalWorm boss|3600||
+b-27300|27300-after|quest 27300-after 5400 MechanicalWorm boss|3600||
+b-27305|27305-after|quest 27305-after 5400 MechanicalWorm boss|3600||
+b-27310|27310-after|quest 27310-after 5400 MechanicalWorm boss|3600||
+b-27315|27315-after|quest 27315-after 5400 MechanicalWorm boss|3600||
+b-27320|27320-after|quest 27320-after 5400 MechanicalWorm boss|3600||
+b-27325|27325-after|quest 27325-after 5400 MechanicalWorm boss|3600||
+b-27330|27330-after|quest 27330-after 5400 MechanicalWorm boss|3600||
+b-27335|27335-after|quest 27335-after 5400 MechanicalWorm boss|3600||
+b-27340|27340-after|quest 27340-after 5400 MechanicalWorm boss|3600||
+b-27545|27545-after|quest 27545-after 5400 MechanicalWorm boss|3600||
+b-27550|27550-after|quest 27550-after 5400 MechanicalWorm boss|3600||
+b-27555|27555-after|quest 27555-after 5400 MechanicalWorm boss|3600||
+b-27560|27560-after|quest 27560-after 5400 MechanicalWorm boss|3600||
+b-27565|27565-after|quest 27565-after 5400 MechanicalWorm boss|3600||
+b-27570|27570-after|quest 27570-after 5400 MechanicalWorm boss|3600||
+d-26955|26955-after|quest 26955-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-26960|26960-after|quest 26960-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-26970|26970-after|quest 26970-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-26975|26975-after|quest 26975-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-26990|26990-after|quest 26990-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-26995|26995-after|quest 26995-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27005|27005-after|quest 27005-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27010|27010-after|quest 27010-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27015|27015-after|quest 27015-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27025|27025-after|quest 27025-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27030|27030-after|quest 27030-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27045|27045-after|quest 27045-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27050|27050-after|quest 27050-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27060|27060-after|quest 27060-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27065|27065-after|quest 27065-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27080|27080-after|quest 27080-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27085|27085-after|quest 27085-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27095|27095-after|quest 27095-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27100|27100-after|quest 27100-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27105|27105-after|quest 27105-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27115|27115-after|quest 27115-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27120|27120-after|quest 27120-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27125|27125-after|quest 27125-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27130|27130-after|quest 27130-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27135|27135-after|quest 27135-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27140|27140-after|quest 27140-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27145|27145-after|quest 27145-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27150|27150-after|quest 27150-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27155|27155-after|quest 27155-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27160|27160-after|quest 27160-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27165|27165-after|quest 27165-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27170|27170-after|quest 27170-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27175|27175-after|quest 27175-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27180|27180-after|quest 27180-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27185|27185-after|quest 27185-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27190|27190-after|quest 27190-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27195|27195-after|quest 27195-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27200|27200-after|quest 27200-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27205|27205-after|quest 27205-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27210|27210-after|quest 27210-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27215|27215-after|quest 27215-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27220|27220-after|quest 27220-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27225|27225-after|quest 27225-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27230|27230-after|quest 27230-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27235|27235-after|quest 27235-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27240|27240-after|quest 27240-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27245|27245-after|quest 27245-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27250|27250-after|quest 27250-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27255|27255-after|quest 27255-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27260|27260-after|quest 27260-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27265|27265-after|quest 27265-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27270|27270-after|quest 27270-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27275|27275-after|quest 27275-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27280|27280-after|quest 27280-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27285|27285-after|quest 27285-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27290|27290-after|quest 27290-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27295|27295-after|quest 27295-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27300|27300-after|quest 27300-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27305|27305-after|quest 27305-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27310|27310-after|quest 27310-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27315|27315-after|quest 27315-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27320|27320-after|quest 27320-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27325|27325-after|quest 27325-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27330|27330-after|quest 27330-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27335|27335-after|quest 27335-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27340|27340-after|quest 27340-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27545|27545-after|quest 27545-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27550|27550-after|quest 27550-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27555|27555-after|quest 27555-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27560|27560-after|quest 27560-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27565|27565-after|quest 27565-after 5400 MechanicalWorm boss|3600|Deeper=1|
+d-27570|27570-after|quest 27570-after 5400 MechanicalWorm boss|3600|Deeper=1|
+w-26955|26955-after|quest 26955-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-26960|26960-after|quest 26960-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-26970|26970-after|quest 26970-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-26975|26975-after|quest 26975-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-26990|26990-after|quest 26990-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-26995|26995-after|quest 26995-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27005|27005-after|quest 27005-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27010|27010-after|quest 27010-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27015|27015-after|quest 27015-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27025|27025-after|quest 27025-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27030|27030-after|quest 27030-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27045|27045-after|quest 27045-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27050|27050-after|quest 27050-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27060|27060-after|quest 27060-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27065|27065-after|quest 27065-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27080|27080-after|quest 27080-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27085|27085-after|quest 27085-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27095|27095-after|quest 27095-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27100|27100-after|quest 27100-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27105|27105-after|quest 27105-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27115|27115-after|quest 27115-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27120|27120-after|quest 27120-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27125|27125-after|quest 27125-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27130|27130-after|quest 27130-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27135|27135-after|quest 27135-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27140|27140-after|quest 27140-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27145|27145-after|quest 27145-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27150|27150-after|quest 27150-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27155|27155-after|quest 27155-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27160|27160-after|quest 27160-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27165|27165-after|quest 27165-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27170|27170-after|quest 27170-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27175|27175-after|quest 27175-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27180|27180-after|quest 27180-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27185|27185-after|quest 27185-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27190|27190-after|quest 27190-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27195|27195-after|quest 27195-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27200|27200-after|quest 27200-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27205|27205-after|quest 27205-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27210|27210-after|quest 27210-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27215|27215-after|quest 27215-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27220|27220-after|quest 27220-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27225|27225-after|quest 27225-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27230|27230-after|quest 27230-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27235|27235-after|quest 27235-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27240|27240-after|quest 27240-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27245|27245-after|quest 27245-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27250|27250-after|quest 27250-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27255|27255-after|quest 27255-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27260|27260-after|quest 27260-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27265|27265-after|quest 27265-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27270|27270-after|quest 27270-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27275|27275-after|quest 27275-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27280|27280-after|quest 27280-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27285|27285-after|quest 27285-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27290|27290-after|quest 27290-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27295|27295-after|quest 27295-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27300|27300-after|quest 27300-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27305|27305-after|quest 27305-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27310|27310-after|quest 27310-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27315|27315-after|quest 27315-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27320|27320-after|quest 27320-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27325|27325-after|quest 27325-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27330|27330-after|quest 27330-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27335|27335-after|quest 27335-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27340|27340-after|quest 27340-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27545|27545-after|quest 27545-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27550|27550-after|quest 27550-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27555|27555-after|quest 27555-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27560|27560-after|quest 27560-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27565|27565-after|quest 27565-after 5400 MechanicalWorm boss|3600|Wary=0.12|
+w-27570|27570-after|quest 27570-after 5400 MechanicalWorm boss|3600|Wary=0.12|

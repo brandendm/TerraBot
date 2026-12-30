@@ -122,6 +122,9 @@ namespace TerraBot.Core
         public static float Loyal = 0.6f;
         public static float Patience = 240f;
         /// <summary>Seconds a block of way counts for; columns it paces to either side while hunting; rows below the caves' top where it hunts.</summary>
+        /// <summary>1: looks for corrupted land in the caves, where its stripes run through aslant, not just under the surface. Wary: routes keep away from what is on screen and takes this part of the life or more in one hit.</summary>
+        public static float Deeper = 0f;
+        public static float Wary = 0f;
         public static float WayCost = 0.12f;
         public static float Pace = 22f;
         public static float HuntDeep = 40f;

@@ -147,7 +147,7 @@ namespace TerraBot.Core
             Doing = "looking for " + at.B.ToString().ToLower() + " land"; int edge = atlas.Edge(here.X, ref dir); if (atlas.New) since = 0;
             if (edge < 0) { atlas.Forget(); return false; }
             int x = Math.Clamp(here.X + dir * 90, 380, Main.maxTilesX - 380); bool up = Main.dayTime && here.Y < Main.worldSurface;
-            if (up ? legs.Want is not ColumnGoal cc || legs.Finished || Math.Sign(cc.X - here.X) != dir : legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(up ? new ColumnGoal(x) : new CaveGoal(x, (int)Main.worldSurface + 25));
+            if (up ? legs.Want is not ColumnGoal cc || legs.Finished || Math.Sign(cc.X - here.X) != dir : legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(up ? new ColumnGoal(x) : new CaveGoal(x, Tune.Deeper > 0f && at.L == Layer.Cavern ? Row(w, x) : (int)Main.worldSurface + 25));
             io = legs.Tick(p); return false;
         }
         readonly Atlas atlas = new(); int off; Spot goingTo;

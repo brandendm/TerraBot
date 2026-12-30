@@ -156,7 +156,12 @@ namespace TerraBot.Core.Bosses
                     Doing = "building a box in the sky"; box ??= new SkyBox();
                     if (moving > 0) { if (--moving > 0 && !Legs.Finished) return Legs.Tick(p); moving = 0; Legs.Forget(); box = new SkyBox(); return default; }
                     if (box.Failed) { if (++tries >= 5) return End("no box"); moving = 60 * 40; Legs.Begin(new ColumnGoal((int)(p.Center.X / 16f) + (tries % 2 == 1 ? 30 : -50) * tries)); return default; }
-                    if (!box.Ready) return box.Tick(p, stats);
+                    if (!box.Ready)
+                    {
+                        // The way to its foot is a way like any other: steps, holes, trees.
+                        if (box.Row > 0 && !box.Begun && !box.Near(p) && walked++ < 60 * 30) { if (Legs.Want is not SpotGoal sg || !sg.Target.Equals(box.Foot) || Legs.Finished) Legs.Begin(new SpotGoal(box.Foot.X, box.Foot.Y, 1)); return Legs.Tick(p); }
+                        walked = 0; return box.Tick(p, stats);
+                    }
                     Boxed = true; perch = Perch.Made(box.Center, box.Row); return default;
                 }
                 if (!perch.Ready)
@@ -230,7 +235,7 @@ namespace TerraBot.Core.Bosses
             if (Math.Abs(here.X - to) <= 4 && ground || scout == 3 && ++back > 60 * 150) { if (scout == 3) { scouted = true; Legs.Forget(); BotLog.Write($"no low ground, box at row {lowRow}, {SkyBox.Calm} wanted, {looked / 60}s", true); return true; } scout++; Legs.Forget(); }
             if (Legs.Want is not ColumnGoal c || c.X != to || Legs.Finished) Legs.Begin(new ColumnGoal(to)); io = Legs.Tick(p); return false;
         }
-        int looked, back;
+        int looked, back, walked;
 
         /// <summary>Its lasers go for where we stand when they are fired, so never stand still.</summary>
         Inputs Stroll(Player p, in MoveStats stats)

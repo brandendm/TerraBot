@@ -341,7 +341,7 @@ namespace TerraBot.Core
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
-                Mole = Fighter.Meek(p) ? Tune.Mole : 0f, Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
+                Mole = Fighter.Meek(p) ? Tune.Mole : 0f, Unbreakable = new HashSet<Point>(unbreakable), Danger = Menace(p), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
                 Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
             };
             rejoin = null;
@@ -354,6 +354,18 @@ namespace TerraBot.Core
             planAppends = append; planStart = from; thought = 0;   // a new question is thought about from the start, as in the real game
             if (Synchronous) planning = Task.FromResult(new PathFinder(rq).Find());
             else planning = Task.Run(() => new PathFinder(rq).Find());
+        }
+
+        /// <summary>Where it has died before, and what stands about on the screen and hits hard.</summary>
+        static List<(Point, int)> Menace(Player p)
+        {
+            var l = Deathbed.Bad(); if (Tune.Wary <= 0f || !Main.hardMode) return l; l = new(l);
+            foreach (NPC n in Main.ActiveNPCs)
+            {
+                if (n.friendly || n.damage <= 0 || n.boss || Math.Abs(n.Center.X - p.Center.X) > 960f || Math.Abs(n.Center.Y - p.Center.Y) > 540f) continue;
+                if (n.damage - p.statDefense * 0.5f >= p.statLifeMax2 * Tune.Wary) l.Add((new Point((int)(n.Center.X / 16), (int)(n.Bottom.Y / 16) - 1), 3));
+            }
+            return l;
         }
 
         /// <summary>How often a plan has led back to where it came from since the last one that got somewhere.</summary>
