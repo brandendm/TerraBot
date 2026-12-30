@@ -1,4 +1,4 @@
-# the planner (q) against the hand-written steps (s): from right after the Wall to a Mechanical Worm, 70 minutes at most
+# the planner after its first fixes (stations, a map of what it has seen, night); compare with run 52789750078
 q-26955|26955-after|quest 26955-after 4200 MechanicalWorm|3000||
 q-26960|26960-after|quest 26960-after 4200 MechanicalWorm|3000||
 q-26970|26970-after|quest 26970-after 4200 MechanicalWorm|3000||
@@ -71,75 +71,3 @@ q-27555|27555-after|quest 27555-after 4200 MechanicalWorm|3000||
 q-27560|27560-after|quest 27560-after 4200 MechanicalWorm|3000||
 q-27565|27565-after|quest 27565-after 4200 MechanicalWorm|3000||
 q-27570|27570-after|quest 27570-after 4200 MechanicalWorm|3000||
-s-26955|26955-after|souls 26955-after 1 4200 all|3000||
-s-26960|26960-after|souls 26960-after 1 4200 all|3000||
-s-26970|26970-after|souls 26970-after 1 4200 all|3000||
-s-26975|26975-after|souls 26975-after 1 4200 all|3000||
-s-26990|26990-after|souls 26990-after 1 4200 all|3000||
-s-26995|26995-after|souls 26995-after 1 4200 all|3000||
-s-27005|27005-after|souls 27005-after 1 4200 all|3000||
-s-27010|27010-after|souls 27010-after 1 4200 all|3000||
-s-27015|27015-after|souls 27015-after 1 4200 all|3000||
-s-27025|27025-after|souls 27025-after 1 4200 all|3000||
-s-27030|27030-after|souls 27030-after 1 4200 all|3000||
-s-27045|27045-after|souls 27045-after 1 4200 all|3000||
-s-27050|27050-after|souls 27050-after 1 4200 all|3000||
-s-27060|27060-after|souls 27060-after 1 4200 all|3000||
-s-27065|27065-after|souls 27065-after 1 4200 all|3000||
-s-27080|27080-after|souls 27080-after 1 4200 all|3000||
-s-27085|27085-after|souls 27085-after 1 4200 all|3000||
-s-27095|27095-after|souls 27095-after 1 4200 all|3000||
-s-27100|27100-after|souls 27100-after 1 4200 all|3000||
-s-27105|27105-after|souls 27105-after 1 4200 all|3000||
-s-27115|27115-after|souls 27115-after 1 4200 all|3000||
-s-27120|27120-after|souls 27120-after 1 4200 all|3000||
-s-27125|27125-after|souls 27125-after 1 4200 all|3000||
-s-27130|27130-after|souls 27130-after 1 4200 all|3000||
-s-27135|27135-after|souls 27135-after 1 4200 all|3000||
-s-27140|27140-after|souls 27140-after 1 4200 all|3000||
-s-27145|27145-after|souls 27145-after 1 4200 all|3000||
-s-27150|27150-after|souls 27150-after 1 4200 all|3000||
-s-27155|27155-after|souls 27155-after 1 4200 all|3000||
-s-27160|27160-after|souls 27160-after 1 4200 all|3000||
-s-27165|27165-after|souls 27165-after 1 4200 all|3000||
-s-27170|27170-after|souls 27170-after 1 4200 all|3000||
-s-27175|27175-after|souls 27175-after 1 4200 all|3000||
-s-27180|27180-after|souls 27180-after 1 4200 all|3000||
-s-27185|27185-after|souls 27185-after 1 4200 all|3000||
-s-27190|27190-after|souls 27190-after 1 4200 all|3000||
-s-27195|27195-after|souls 27195-after 1 4200 all|3000||
-s-27200|27200-after|souls 27200-after 1 4200 all|3000||
-s-27205|27205-after|souls 27205-after 1 4200 all|3000||
-s-27210|27210-after|souls 27210-after 1 4200 all|3000||
-s-27215|27215-after|souls 27215-after 1 4200 all|3000||
-s-27220|27220-after|souls 27220-after 1 4200 all|3000||
-s-27225|27225-after|souls 27225-after 1 4200 all|3000||
-s-27230|27230-after|souls 27230-after 1 4200 all|3000||
-s-27235|27235-after|souls 27235-after 1 4200 all|3000||
-s-27240|27240-after|souls 27240-after 1 4200 all|3000||
-s-27245|27245-after|souls 27245-after 1 4200 all|3000||
-s-27250|27250-after|souls 27250-after 1 4200 all|3000||
-s-27255|27255-after|souls 27255-after 1 4200 all|3000||
-s-27260|27260-after|souls 27260-after 1 4200 all|3000||
-s-27265|27265-after|souls 27265-after 1 4200 all|3000||
-s-27270|27270-after|souls 27270-after 1 4200 all|3000||
-s-27275|27275-after|souls 27275-after 1 4200 all|3000||
-s-27280|27280-after|souls 27280-after 1 4200 all|3000||
-s-27285|27285-after|souls 27285-after 1 4200 all|3000||
-s-27290|27290-after|souls 27290-after 1 4200 all|3000||
-s-27295|27295-after|souls 27295-after 1 4200 all|3000||
-s-27300|27300-after|souls 27300-after 1 4200 all|3000||
-s-27305|27305-after|souls 27305-after 1 4200 all|3000||
-s-27310|27310-after|souls 27310-after 1 4200 all|3000||
-s-27315|27315-after|souls 27315-after 1 4200 all|3000||
-s-27320|27320-after|souls 27320-after 1 4200 all|3000||
-s-27325|27325-after|souls 27325-after 1 4200 all|3000||
-s-27330|27330-after|souls 27330-after 1 4200 all|3000||
-s-27335|27335-after|souls 27335-after 1 4200 all|3000||
-s-27340|27340-after|souls 27340-after 1 4200 all|3000||
-s-27545|27545-after|souls 27545-after 1 4200 all|3000||
-s-27550|27550-after|souls 27550-after 1 4200 all|3000||
-s-27555|27555-after|souls 27555-after 1 4200 all|3000||
-s-27560|27560-after|souls 27560-after 1 4200 all|3000||
-s-27565|27565-after|souls 27565-after 1 4200 all|3000||
-s-27570|27570-after|souls 27570-after 1 4200 all|3000||

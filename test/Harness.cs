@@ -31,6 +31,7 @@ namespace TerraBot
                 if (k == TileID.Meteorite) meteor++; if (Main.tileDungeon[k]) dungeon++;
             }
             int h = Math.Max(0, holy - evil - crim), e = Math.Max(0, evil - holy), c = Math.Max(0, crim - holy);
+            { var sm = Main.SceneMetrics; sm.EvilTileCount = e; sm.BloodTileCount = c; sm.HolyTileCount = h; sm.JungleTileCount = jungle; sm.SnowTileCount = snow; sm.SandTileCount = sand; }
             p.ZoneCorrupt = e >= Terraria.SceneMetrics.CorruptionTileThreshold; p.ZoneCrimson = c >= Terraria.SceneMetrics.CrimsonTileThreshold; p.ZoneHallow = h >= Terraria.SceneMetrics.HallowTileThreshold; p.ZoneJungle = jungle >= Terraria.SceneMetrics.JungleTileThreshold && cy < Main.maxTilesY - 200;
             p.ZoneSnow = snow >= Terraria.SceneMetrics.SnowTileThreshold; p.ZoneDesert = sand >= Terraria.SceneMetrics.DesertTileThreshold; p.ZoneGlowshroom = shroom >= Terraria.SceneMetrics.MushroomTileThreshold; p.ZoneMeteor = meteor >= Terraria.SceneMetrics.MeteorTileThreshold;
             p.ZoneDungeon = dungeon >= 250 && cy > Main.worldSurface && Main.wallDungeon[Main.tile[cx, cy].WallType]; int wall = Main.tile[cx, cy].WallType;
@@ -465,7 +466,7 @@ namespace TerraBot
                     if (job.Altars > al) marks += $" altar{job.Altars}@{k / 60}"; if (k % 60 == 0) foreach (var it in p.inventory) if (!it.IsAir && job.Plan != null && Core.Quest.Keep.Contains(it.type) && had.Add(it.type)) marks += $" {it.Name.Replace(" ", "")}@{k / 60}";
                     if (k % 1800 == 0 && job.Doing != lastly) { lastly = job.Doing; Console.WriteLine($"RESULT   {k / 60}s {lastly} at {Runner.Where(p)}"); }
                 }
-                Console.WriteLine($"RESULT quest {(p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing}, planning at most {worst}ms | {job.Plan}"); return;
+                Console.WriteLine($"RESULT quest {(p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing}, planning at most {worst}ms | {job.Plan}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
             }
             if (a[0] == "book")
             {
