@@ -29,3 +29,7 @@ In 22 of 100 games of 0.24.7 (scout run 52505577207) it stood in town doing noth
 ## The studio comes first (added 29 Dec)
 
 Branden flags problems and hands in ideas in the Terraria studio. Read `studio/README.md` and do its "Every round" before picking a problem from the scout's list: open flags, then waiting ideas, then the scout. Write the outcome back into each one, and keep `status/now` up to date.
+
+## Version history (added 30 Dec)
+
+Every new version gets a line in `CHANGELOG.md`, in plain words. Once it has played at least 100 whole games it gets a row in the table and a point in the chart, and `README.md` gets the newest numbers.

@@ -1,0 +1,110 @@
+# Version history
+
+How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
+
+## Progress at a glance
+
+Whole games from nothing on random small worlds, Classic difficulty, played by the bot alone in the test rig. "Typical" is the middle one of the winning times, in minutes of game time.
+
+| Version | Date | Games | Beat the Wall | Typical | Fastest | Under 40 min | Deaths a game |
+|---|---|---|---|---|---|---|---|
+| 0.9.2 | 25 Dec | – | never | – | – | – | – |
+| 0.15.7 | 27 Dec | 144 | 90% | about 78 | 41 | – | – |
+| 0.16.0 | 27 Dec | 100 | 91% | about 75 | 42 | none | 2.3 |
+| 0.17.0 | 28 Dec | 400 | 95% | about 67 | 38 | – | 1.4 |
+| 0.22.2 | 28 Dec | 100 | 97% | 54.5 | 31.8 | 9% | 1.42 |
+| 0.24.1 | 28 Dec | 100 | 98% | 54.4 | 34.1 | 19% | 1.74 |
+| 0.24.3 | 29 Dec | 120 | 98% | 52.1 | 35.3 | 19% | 1.18 |
+| 0.24.4 | 29 Dec | 120 | 97% | 51.9 | 29.1 | 18% | 1.31 |
+| 0.25.0 | 29 Dec | 150 | 91% | 47.0 | **19.7** | 27% | 1.45 |
+| 0.25.1 | 29 Dec | 120 | 95% | 53.1 | 29.1 | 18% | 1.52 |
+| 0.25.2 | 29 Dec | 120 | 94% | 52.1 | 34.2 | 23% | 1.57 |
+| 0.25.3 | 29 Dec | 120 | 98% | 50.2 | 29.1 | 24% | **0.90** |
+| 0.25.4 | 29 Dec | 240 | 97% | 49.7 | 32.4 | 18% | 1.25 |
+| 0.25.5 | 29 Dec | 240 | 98% | 51.4 | 22.4 | 18% | 1.32 |
+| 0.25.6 | 30 Dec | 300 | 97% | 50.7 | 22.8 | 30% | 1.93 |
+| 0.25.7 | 30 Dec | 100 | **98%** | **45.5** | 29.5 | **37%** | 1.87 |
+
+```mermaid
+xychart-beta
+    title "Typical minutes to beat the Wall of Flesh"
+    x-axis ["0.15.7", "0.16.0", "0.17.0", "0.22.2", "0.24.1", "0.24.3", "0.25.2", "0.25.3", "0.25.5", "0.25.6", "0.25.7"]
+    y-axis "minutes" 0 --> 80
+    line [78, 75, 67, 54.5, 54.4, 52.1, 52.1, 50.2, 51.4, 50.7, 45.5]
+```
+
+How to read this:
+
+- **Neighbouring rows are not a fair race.** Each version played its own worlds, and two sets of the *same* version easily differ by 4 wins and 4 minutes. What counts as proof is old against new on the same worlds; those numbers are in METHODS.
+- 0.25.0 was the fastest at its best but lost too many games, so its short bridge was taken back in 0.25.1.
+- Deaths went up again in 0.25.6 and 0.25.7. Nobody has looked into why yet.
+- **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
+
+## Not released yet: past the Wall
+
+Everything here is built and switched off. The numbers are from practice starts with gear handed out, not from whole games.
+
+| Step | Result | Given |
+|---|---|---|
+| Fetch the Pwnhammer from the Wall's box | 4 of 6 (on since 0.25.6) | nothing |
+| Molten Pickaxe | 3 of 10 | obsidian, and it comes back in hell after dying |
+| Molten Pickaxe in whole games | 5 of 400 | nothing |
+| Altars, cobalt or palladium pickaxe, hardmode anvil | 6 of 6, in 10 to 29 minutes | molten gear |
+| Chunks or vertebrae for the Mechanical Worm, before the Wall | 8 of 9 | – |
+| Mechanical Worm | 2 of the first 4 worlds, after 26 and 50 minutes | molten gear, chunks |
+| The Destroyer, with dynamite, from a box in the sky it builds itself | 7 of 10 | molten armor, 300 life, 100 dynamite, chests, the worm |
+
+Next: all of these in one go, then the other mechanical bosses. The whole way to Moon Lord is planned in [docs/ROUTE.md](docs/ROUTE.md).
+
+## 0.25: faster and safer (29 and 30 December)
+
+- **0.25.7** Digs up ash in hell when it is short of blocks for a bridge: 4.1 ±1.5 minutes faster on the same 100 worlds. In rock it digs straight down for blocks: about 3 minutes, probably real.
+- **0.25.6** 650 blocks for the bridge instead of 850: 6.1 ±2.4 minutes faster. The Guide's room is rebuilt after it was blown up. Fetches the Pwnhammer.
+- **0.25.5** Pulls itself along with the hook. Keeps building the bridge under fire.
+- **0.25.4** The hook lets go when it can't place its block. Finishes a vein of ore before it smiths.
+- **0.25.3** Stays in the caves until it has 5 gold, enough for the dynamite: 119 won against 113. Recognises a pyramid from below. The Terraria studio.
+- **0.25.2** No lifeline in cobwebs or on planned jumps. Keeps away from Nymphs.
+- **0.25.1** The long bridge again.
+- **0.25.0** Short bridge, wood kept for the Guide's room, first life crystal saved for the right moment.
+
+## 0.24: dying less (28 and 29 December)
+
+- **0.24.7** Lands safely in puddles, no longer trusts thin ice. One world had cost it 309 deaths down the same hole.
+- **0.24.6**, **0.24.5** Experiments with the first day and with spider nests, switched off.
+- **0.24.4** Mines pressure plates from a distance and steps out of the way of boulders: 2 such deaths in 100 games instead of 16.
+- **0.24.3**, **0.24.2** The hook as a lifeline over lava and in deadly falls. Off hot floors in one go. Deaths in 100 games: 322 without all that, then 187, then 118.
+- **0.24.1**, **0.24.0** From the caves straight on to hell when nobody sells dynamite yet.
+
+## 0.18 to 0.23: tricks from the speedrunners (28 December)
+
+- **0.23.0 to 0.23.3** Dynamite through a window under the Guide's floor. 36 sticks before anything else is bought: 7.4 ±2.7 minutes faster.
+- **0.22.0 to 0.22.2** Pyramids and the Flying Carpet. Leaves alone what it can outrun. The bomb shaft no longer hangs on its rope for ever.
+- **0.21.0 to 0.21.2** Bombs its way down on a rope. Knows real water. Closes narrow holes above itself.
+- **0.20.1** Grappling hooks.
+- **0.19.0** Speed potions, bottled jumps for soft landings.
+- **0.18.0** The Guide's room stands over the lava, and its floor goes: that wakes the Wall without waiting for a rare doll. Quicker houses.
+
+## 0.16 and 0.17: reliable (27 and 28 December)
+
+- **0.17.1 to 0.17.3** Countdown and version in the menu. No more up and down the same shaft, which Branden spotted by watching.
+- **0.17.0** Goes for Voodoo Demons as soon as it sees one, breaks out when it paces.
+- **0.16.0** Finds another way when stuck, keeps off traps, brakes at ledges.
+
+## 0.11 to 0.15: learning to fight (26 and 27 December)
+
+- **0.15.2 to 0.15.7** Remembers its bridge, village and way down. Hot floors in its routes. No more jumping in place.
+- **0.14.0**, **0.15.0** Plays 36 plans ahead on a copy of the fight rules and takes the best. That beat the neural network, which got stuck at 86% of practice fights.
+- **0.12.0**, **0.13.0**, **0.13.1** Looks further ahead, first long runs of whole games.
+- **0.11.0 to 0.11.2** Looks over the land before a long trip, knows when its head is under water.
+
+## 0.10: the whole way by itself (26 December)
+
+- **0.10.4 to 0.10.9** Says what it is working towards. Quicker villages. Takes the way down it already dug.
+- **0.10.0 to 0.10.3** Longer bridges, mended while it fights. New Wall fight.
+
+## 0.9: the beginning (25 and 26 December)
+
+- **0.9.6 to 0.9.9** Shops for potions, arrows and more dynamite. ChatGPT's Wall fight. Digs itself out of its own houses.
+- **0.9.5** Builds houses and buys its own dynamite.
+- **0.9.4** The Wall fight joins the trip.
+- **0.9.2** First version here. It could gear up, beat the Eye of Cthulhu, dig to hell and build a bridge there. It had not beaten the Wall of Flesh yet and died a lot.
