@@ -42,7 +42,7 @@ How to read this:
 
 ## Not released yet: past the Wall
 
-Everything here is built and switched off. The numbers are from practice starts with gear handed out, not from whole games.
+Built, but switched off unless it says so. Except for the row with whole games, the numbers are from practice starts with the listed things handed out.
 
 | Step | Result | Given |
 |---|---|---|
