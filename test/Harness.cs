@@ -370,6 +370,28 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
             }
+            if (a[0] == "worm")
+            {
+                // worm snapshot trials seconds bow,arrow,armor,life,sticks depth rise: the Destroyer against a finished platform in the sky, and with depth > 0 a row of chests that far below its edge.
+                Settings(); Mobs = true; var g = a[4].Split(','); int depth = int.Parse(a[5]), rise = int.Parse(a[6]), won = 0;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
+                    p.ghost = false; if (p.dead) { p.dead = false; p.respawnTimer = 0; for (int w = 0; w < 5; w++) Tick(); } Restore(p, a[1]); p.dead = false; Main.hardMode = true; Main.dayTime = false; Main.time = 600; Main.raining = false; Main.bloodMoon = false; NPC.downedMechBoss1 = false;
+                    foreach (var it2 in p.inventory) it2.TurnToAir(); int[] set = g[2] == "molten" ? new[] { (int)ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves } : new[] { (int)ItemID.MythrilHat, ItemID.MythrilChainmail, ItemID.MythrilGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
+                    (int, int)[] bag = { (int.Parse(g[0]), 1), (ItemID.MoltenPickaxe, 1), (ItemID.DirtBlock, 400), (ItemID.MechanicalWorm, 1), (ItemID.GreaterHealingPotion, 6), (ItemID.Dynamite, Math.Max(1, int.Parse(g[4]))) }; for (int i = 0; i < bag.Length; i++) { p.inventory[i].SetDefaults(bag[i].Item1); p.inventory[i].stack = bag[i].Item2; }
+                    p.inventory[54].SetDefaults(int.Parse(g[1])); p.inventory[54].stack = 1000; p.statLifeMax = int.Parse(g[3]); p.statLife = p.statLifeMax; p.ConsumedLifeCrystals = (p.statLifeMax - 100) / 20;
+                    int c = a.Length > 8 ? (Village.Standing ? Village.Site.X : Main.spawnTileX) + int.Parse(a[8]) : Main.spawnTileX + 120 + 90 * tr, half = Core.Bosses.Perch.Half, high = Main.maxTilesY; for (int x = c - 60; x <= c + 60; x++) high = Math.Min(high, Grid.SurfaceY(x)); int rw = high - rise;
+                    int chests = 0, wide = depth, low = a.Length > 7 ? rw + int.Parse(a[7]) : high; for (int x = c - 6; x <= c + 6; x++) for (int y = rw - 8; y < rw + 4; y++) Main.tile[x, y].ClearEverything();
+                    for (int x = c - 3; x <= c + 3; x++) for (int y = rw - 4; y <= rw; y++) if ((y == rw || y == rw - 4 || Math.Abs(x - c) == 3) && !(x == c && y == rw)) { var bt = Main.tile[x, y]; bt.HasTile = true; bt.TileType = TileID.Stone; }
+                    for (int x = c - wide; x < c + wide; x++) { for (int y = low - 6; y < low; y++) Main.tile[x, y].ClearEverything(); var bt = Main.tile[x, low]; bt.ClearEverything(); bt.HasTile = true; bt.TileType = TileID.Stone; } for (int x = c - wide; x < c + wide; x += 2) if (WorldGen.PlaceChest(x, low - 1) >= 0) chests++;
+                    p.position = new Vector2(c * 16 - 2, rw * 16 - 42); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); int d0 = bp.Runner.Deaths, k = 0; bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
+                    var f = new Core.Bosses.DestroyerFight { perch = Core.Bosses.Perch.Made(c, rw), Boxed = true }; bp.Job = f; for (; k < int.Parse(a[3]) * 60 && !f.Finished && bp.Runner.Deaths == d0; k++) { bp.Gear = null; Tick(); }
+                    if (f.Won) won++; int left = 0; for (int x = c - wide; x < c + wide; x++) if (Main.tile[x, low - 1].HasTile && Main.tile[x, low - 1].TileType == TileID.Containers) left++;
+                    Console.WriteLine($"RESULT worm {(f.Won ? "won" : bp.Runner.Deaths > d0 ? "died" : "no")} {k / 60}s, chests {chests} (left {left / 2}), its life {f.Life}, mine {p.statLife}, sticks left {Pack.Count(p, i => i.type == ItemID.Dynamite)}, town {Main.npc.Count(n => n.active && n.townNPC)} near {p.townNPCs:0} row {rw} of {Main.worldSurface:0}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)} | {BotLog.Recent.LastOrDefault(l => l.Contains("hurt by") || l.Contains("died at"))}"); p.dead = false; p.respawnTimer = 0;
+                }
+                Console.WriteLine($"RESULT worm {won} of {a[2]}"); return;
+            }
             if (a[0] == "molten")
             {
                 // molten snapshot trials seconds obsidian: the Wall has just fallen, with this much obsidian in the bag (the only gift). Does it get the Molten Pickaxe, and what else?
@@ -723,9 +745,9 @@ namespace TerraBot
                 Restore(p, a[2]); bp.Job = null; var g = (a[3].Contains(':') ? a[3][5..] : Environment.GetEnvironmentVariable("TB_WORM") ?? "436,51,mythril,200").Split(',');
                 Main.hardMode = true; Main.dayTime = true; Main.time = 45000; Main.raining = false;
                 foreach (var i in p.inventory) i.TurnToAir(); foreach (var i in p.armor) if (i.headSlot >= 0 || i.bodySlot >= 0 || i.legSlot >= 0) i.TurnToAir();
-                int[] set = g[2] == "mythril" ? new[] { (int)ItemID.MythrilHat, ItemID.MythrilChainmail, ItemID.MythrilGreaves } : new[] { (int)ItemID.OrichalcumHelmet, ItemID.OrichalcumBreastplate, ItemID.OrichalcumLeggings };
+                int[] set = g[2] == "molten" ? new[] { (int)ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves } : g[2] == "mythril" ? new[] { (int)ItemID.MythrilHat, ItemID.MythrilChainmail, ItemID.MythrilGreaves } : new[] { (int)ItemID.OrichalcumHelmet, ItemID.OrichalcumBreastplate, ItemID.OrichalcumLeggings };
                 for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
-                (int, int)[] bag = { (int.Parse(g[0]), 1), (ItemID.MoltenPickaxe, 1), (ItemID.DirtBlock, 400), (ItemID.Wood, 60), (ItemID.MechanicalWorm, 1), (ItemID.GreaterHealingPotion, 6) };
+                (int, int)[] bag = { (int.Parse(g[0]), 1), (ItemID.MoltenPickaxe, 1), (ItemID.DirtBlock, 400), (ItemID.Wood, 60), (ItemID.MechanicalWorm, 1), (ItemID.GreaterHealingPotion, 6), (g.Length > 4 ? ItemID.Dynamite : ItemID.Torch, g.Length > 4 ? int.Parse(g[4]) : 1) };
                 for (int i = 0; i < bag.Length; i++) { p.inventory[i].SetDefaults(bag[i].Item1); p.inventory[i].stack = bag[i].Item2; }
                 p.inventory[54].SetDefaults(int.Parse(g[1])); p.inventory[54].stack = 1000;
                 p.statLifeMax = int.Parse(g[3]); p.statLife = p.statLifeMax; p.ConsumedLifeCrystals = (p.statLifeMax - 100) / 20;

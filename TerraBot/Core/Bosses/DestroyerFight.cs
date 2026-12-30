@@ -17,6 +17,8 @@ namespace TerraBot.Core.Bosses
         /// <summary>Half the width of the platform, and how far it is from the pillar: the pillar is something to climb.</summary>
         public static int Half => (int)Tune.PerchHalf;
         int foot, row, top, edge, stalled, side = 1;
+        /// <summary>For the bench: one that stands already.</summary>
+        internal static Perch Made(int center, int row) => new() { Center = center, row = row, Ready = true };
         public int Elapsed { get; private set; }
         public bool Ready { get; private set; }
         public bool Failed { get; private set; }
@@ -111,9 +113,13 @@ namespace TerraBot.Core.Bosses
         /// <summary>Health of the boss, or -1 while it isn't there.</summary>
         public int Life { get; private set; } = -1;
 
-        Perch perch = new();
+        internal Perch perch = new();
         int deaths = -1, walk = 1, tries, seen, ticks, startLife, lastLife, lastHp, arrows0, hurt, report;
-        uint used;
+        /// <summary>In a closed box high up, over a hole one block wide in its floor. Chests on the ground right below catch the sticks, dynamite doesn't break them.</summary>
+        public bool Boxed;
+        /// <summary>Side of the platform with chests hanging below it, for the sticks to land on: dynamite doesn't break those. 0: none.</summary>
+        internal int Shelf; internal (int Center, int Row, bool Ready) Deck => (perch.Center, perch.Row, perch.Ready);
+        uint used; int thrown, left; bool swinging;
         Vector2 aim; int aimed, best;
 
         static int WormSlot(Player p) => Pack.Slot(p, i => i.type == ItemID.MechanicalWorm);
@@ -122,7 +128,7 @@ namespace TerraBot.Core.Bosses
         {
             Finished = true; Doing = "Destroyer: " + why; Legs.Forget();
             Player p = Main.LocalPlayer;
-            BotLog.Write($"{Doing}, after {seen / 60}s, boss life {Math.Max(0, Life)}, damage taken {hurt}, arrows used {arrows0 - Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, life {p.statLife}/{p.statLifeMax2}", true);
+            BotLog.Write($"{Doing}, after {seen / 60}s, boss life {Math.Max(0, Life)}, damage taken {hurt}, sticks {thrown}, arrows used {arrows0 - Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, life {p.statLife}/{p.statLifeMax2}", true);
             string by = ""; foreach (var kv in DestroyerHurt.From) by += $" {kv.Key} {kv.Value.n}x={kv.Value.sum}"; BotLog.Write("hurt by:" + by);
             return default;
         }
@@ -169,7 +175,31 @@ namespace TerraBot.Core.Bosses
                 BotLog.Write($"destroyer {seen / 60}s life {head.life}, dps {(lastLife - head.life) * 60f / (seen - report):0}, player {p.statLife}, taken {hurt}, probes {probes}, best line {best}, head {(head.Center.Y - p.Center.Y) / 16f:0} below, at {(int)(p.Center.X / 16) - perch.Center},{(int)(p.Bottom.Y / 16) - perch.Row}");
                 report = seen; lastLife = head.life;
             }
+            if (Boxed)
+            {
+                float to = perch.Center * 16 + 8; int s0 = Pack.Slot(p, i => i.type == ItemID.Dynamite); var bx = new Inputs { Dir = Steer.To(p.Center.X, p.velocity.X, to, stats.Slow) };
+                int have = Pack.Count(p, i => i.type == ItemID.Dynamite); if (have < left) thrown++; left = have;
+                bool below = false; foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI && Math.Abs(n.Center.X - p.Center.X) < 16 * 12) { below = true; break; }
+                if (Math.Abs(p.Center.X - to) < 2.5f && Math.Abs(p.velocity.X) < 0.3f && s0 >= 0 && below && Pack.Hold(p, s0)) { bx.Dir = 0; bx.Aim = p.Center + new Vector2(0f, 200f); bx.Use = p.itemAnimation == 0 && p.releaseUseItem; }
+                if (seen % 300 == 0) { float dx = 1e9f, dy = 0; int cnt = 0; foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI || n == head) { cnt++; float q = Math.Abs(n.Center.X - p.Center.X); if (q < Math.Abs(dx)) { dx = n.Center.X - p.Center.X; dy = n.Center.Y - p.Center.Y; } } BotLog.Write($"box: off {p.Center.X - to:0.0} v {p.velocity}, {cnt} pieces, closest {dx / 16:0},{dy / 16:0}, head {(head.Center - p.Center) / 16}, thrown {thrown}, holding {p.HeldItem.Name}, anim {p.itemAnimation}, life {head.life}"); }
+                return bx;
+            }
             Inputs io = Stroll(p, stats);
+            if (Tune.Bombard > 0f && Pack.Slot(p, i => i.type == ItemID.Dynamite) is int stick && stick >= 0)
+            {
+                // Every piece of it takes the full blast and they share one life. Over the edge, never onto the platform: that is where they would stay lying.
+                float off = p.Center.X / 16f - perch.Center - 0.5f; int s = off >= 0 ? 1 : -1; bool under = false;
+                foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI && Math.Abs(n.Center.X - p.Center.X) < 16 * 25) { under = true; break; }
+                if (under || swinging)
+                {
+                    if (Shelf != 0) s = Shelf; float to = perch.Center + 0.5f + s * (Perch.Half + (Shelf != 0 ? 0.9f : -1f)); io.Dir = Steer.To(p.Center.X, p.velocity.X, to * 16, stats.Slow);
+                    if (Math.Abs(p.Center.X - to * 16) < (Shelf != 0 ? 5f : 14f) && p.velocity.Y == 0f && Math.Abs(p.velocity.X) < 1f)
+                    {
+                        int now = Pack.Count(p, i => i.type == ItemID.Dynamite); if (now < left) thrown++; left = now; swinging = p.itemAnimation > 0;
+                        if (Pack.Hold(p, stick)) { io.Aim = p.Center + (Shelf != 0 ? new Vector2(s * 40f, 200f) : new Vector2(s * 90f, 130f)); io.Use = true; } return io;
+                    }
+                }
+            }
             if (Shoot(p, out Vector2 at)) { io.Aim = at; io.Use = Pack.Hold(p, Pack.BowSlot(p)); }
             return io;
         }
@@ -177,6 +207,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>Its lasers go for where we stand when they are fired, so never stand still.</summary>
         Inputs Stroll(Player p, in MoveStats stats)
         {
+            if (Boxed) return new Inputs { Dir = Steer.To(p.Center.X, p.velocity.X, perch.Center * 16 + 8, stats.Slow) };
             float dx = p.Center.X / 16f - perch.Center - 0.5f;
             if (dx > Perch.Half - 6) walk = -1; else if (dx < 6 - Perch.Half) walk = 1;
             return new Inputs { Dir = walk };
