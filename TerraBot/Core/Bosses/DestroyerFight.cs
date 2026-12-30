@@ -152,6 +152,7 @@ namespace TerraBot.Core.Bosses
                 if (WormSlot(p) < 0) return End("no Mechanical Worm");
                 if (Tune.Bombard > 0f && !Boxed && (box != null || SkyBox.Affords(p)))
                 {
+                    if (Tune.Scout > 0f && box == null && !Scouted(p, stats, out Inputs step)) return step;
                     Doing = "building a box in the sky"; box ??= new SkyBox();
                     if (moving > 0) { if (--moving > 0 && !Legs.Finished) return Legs.Tick(p); moving = 0; Legs.Forget(); box = new SkyBox(); return default; }
                     if (box.Failed) { if (++tries >= 5) return End("no box"); moving = 60 * 40; Legs.Begin(new ColumnGoal((int)(p.Center.X / 16f) + (tries % 2 == 1 ? 30 : -50) * tries)); return default; }
@@ -213,6 +214,23 @@ namespace TerraBot.Core.Bosses
             if (Shoot(p, out Vector2 at)) { io.Aim = at; io.Use = Pack.Hold(p, Pack.BowSlot(p)); }
             return io;
         }
+
+        int scout, from, lowAt, lowRow; bool scouted;
+        /// <summary>Walks up to some 350 blocks each way until there is ground so low that Wyverns stay away from the box; else back to the lowest it saw.</summary>
+        bool Scouted(Player p, in MoveStats stats, out Inputs io)
+        {
+            io = default; if (scouted) return true; Spot here = Runner.Where(p); bool ground = p.velocity.Y == 0f; Doing = "looking for low ground"; int far = (int)Tune.Scout;
+            if (scout == 0) { from = here.X; scout = 1; Legs.Forget(); }
+            if (ground && ++looked % 20 == 0 && scout < 3 && SkyBox.Find(here.X, here.Y, 45, out int a, out _, out int r))
+            {
+                if (r > lowRow) { lowRow = r; lowAt = a; } if (r >= SkyBox.Calm) { scouted = true; Legs.Forget(); BotLog.Write($"low ground at {a}, box at row {r}, Wyverns stay above {SkyBox.Calm}, {looked / 60}s", true); return true; }
+            }
+            if (scout < 3 && (!Main.dayTime && Main.time > 60 * 60 || looked > 60 * 240)) { scout = 3; Legs.Forget(); }
+            int to = scout == 3 ? (lowRow > 0 ? lowAt : from) : Math.Clamp(from + (scout == 1 ? far : -far), 400, Main.maxTilesX - 400);
+            if (Math.Abs(here.X - to) <= 4 && ground || scout == 3 && ++back > 60 * 150) { if (scout == 3) { scouted = true; Legs.Forget(); BotLog.Write($"no low ground, box at row {lowRow}, {SkyBox.Calm} wanted, {looked / 60}s", true); return true; } scout++; Legs.Forget(); }
+            if (Legs.Want is not ColumnGoal c || c.X != to || Legs.Finished) Legs.Begin(new ColumnGoal(to)); io = Legs.Tick(p); return false;
+        }
+        int looked, back;
 
         /// <summary>Its lasers go for where we stand when they are fired, so never stand still.</summary>
         Inputs Stroll(Player p, in MoveStats stats)

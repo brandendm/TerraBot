@@ -12,7 +12,9 @@ namespace TerraBot.Core.Bosses
     /// </summary>
     internal sealed class SkyBox
     {
-        public const int Rise = 75, Hang = 34, Side = 4;
+        public const int Hang = 34, Side = 4; public static int Rise => (int)Tune.Rise;
+        /// <summary>A box below this row gets no Wyverns: of 60 fights down there 57 were won, of the ones higher up about half.</summary>
+        public static int Calm => (int)(Main.worldSurface * 0.45) + 48;
         enum Do { Plank, Chest, Block, Dig }
         readonly record struct Op(Do What, int X, int Y, int Stand);
         int center, row, top, shelf, stalled, at, wait, tried; List<Op> ops; bool hung;
@@ -24,25 +26,31 @@ namespace TerraBot.Core.Bosses
         int Pillar => center + Side;
 
         /// <summary>What it takes: blocks for pillar and box, three chests.</summary>
-        public static bool Affords(Player p) => Pack.FillerCount(p) >= Rise + 30 && Pack.Count(p, i => i.createTile == TileID.Containers) >= 3;
+        public static bool Affords(Player p) => Pack.FillerCount(p) >= Rise + 30 && Pack.Count(p, i => i.createTile == TileID.Containers) >= 1;
 
         void Stop(string why, bool good) { Ready = good; Failed = !good; var h = Runner.Where(Main.LocalPlayer); if (!good) BotLog.Map("sky box: " + why, h.X, h.Y, 14, 9); BotLog.Write($"sky box: {why}, around {center}, row {row}, chests at {shelf}, {Elapsed / 60}s", true); }
         static bool Taken(int x, int y) => Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType];
         static int Ground(int x) { int y = 50; while (y < Main.worldSurface + 60 && !Grid.Solid(x, y)) y++; return y; }
 
-        bool Plan(int x, int feet)
+        /// <summary>The nearest place low enough, or else the lowest one around here.</summary>
+        public static bool Find(int x, int feet, int reach, out int foot, out int ground, out int box)
         {
-            for (int k = 0; k <= 160; k++)
+            foot = ground = box = 0; x = Math.Clamp(x, 200, Main.maxTilesX - 200); float best = -1e9f;
+            for (int k = 0; k <= reach * 2; k++)
             {
                 int a = x + (k % 2 == 0 ? k / 2 : -(k + 1) / 2), g = Ground(a), c = a - Side, high = g;
                 if (Math.Abs(g - feet) > 14 || !Grid.InBounds(c - 60, 60) || !Grid.InBounds(c + 60, 60) || Grid.Wet(a, g - 1)) continue;
-                for (int q = -30; q <= 30; q++) high = Math.Min(high, Ground(c + q));
-                int r = high - Rise; bool open = r > 60;
+                for (int q = -60; q <= 60; q += 2) high = Math.Min(high, Ground(c + q));
+                int r = high - Rise; bool open = r > 60; float worth = Math.Min(r, Calm + 2) - k * 0.1f; if (worth <= best) continue;
                 for (int y = g - 1; y >= r - 5 && open; y--) for (int w = y > r + Hang + 1 ? -1 : -8; w <= 1; w++) if (Taken(a + w, y)) { open = false; break; }
-                if (!open) continue;
-                center = c; top = g; row = r; shelf = r + Hang; return true;
+                if (!open) continue; best = worth; foot = a; ground = g; box = r; if (r >= Calm) break;
             }
-            return false;
+            return best > -1e8f;
+        }
+        bool Plan(int x, int feet)
+        {
+            if (!Find(x, feet, 45, out int a, out int g, out int r)) return false;
+            center = a - Side; top = g; row = r; shelf = r + Hang; return true;
         }
 
         bool Met(Op o)
@@ -98,7 +106,7 @@ namespace TerraBot.Core.Bosses
             if (!hung)
             {
                 for (int k = 3; k >= -2; k--) ops.Add(new(Do.Block, C + k, shelf, C + k + 1));   // blocks: sticks fall through platforms, and what a chest stands on doesn't break
-                foreach (int k in new[] { -2, 0, 2 }) ops.Add(new(Do.Chest, C + k, shelf - 1, C + 1));
+                int own = Pack.Count(p, i => i.createTile == TileID.Containers), put = 0; foreach (int k in new[] { 0, -2, 2 }) if (put++ < own) ops.Add(new(Do.Chest, C + k, shelf - 1, C + 1));
                 return io;
             }
             for (int k = 3; k >= -3; k--) ops.Add(new(Do.Block, C + k, row, C + k + 1));

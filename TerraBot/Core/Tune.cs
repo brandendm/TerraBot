@@ -110,6 +110,8 @@ namespace TerraBot.Core
         /// <summary>1: a route that is being worked out is not thrown away by the next flinch at the same place. 2: nor when it hops about there.</summary>
         public static float Flinch = 2f;
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
+        /// <summary>The box over the Destroyer: this many rows over the ground, and how far to look for low ground.</summary>
+        public static float Rise = 50f, Scout = 350f;
         public static float Bombard = 0f;
         /// <summary>1: with obsidian in the bag it blasts hellstone after the Wall and makes the Molten Pickaxe, then molten armor.</summary>
         public static float Molten = 0f;
