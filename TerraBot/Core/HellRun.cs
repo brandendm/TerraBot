@@ -370,9 +370,20 @@ namespace TerraBot.Core
 
             int have = Pack.FillerCount(p);
             // Blocks come from the caves above; there is plenty of lava and little else further down.
-            if (InHell(p) || have >= BlocksWanted || quarry > 60 * 60 * 14 || here.Y < Main.rockLayer - 40) tunnel = 0;
-            else if (tunnel == 0 && ticks > noQuarry && have < BlocksWanted - 40 && here.Y > Main.rockLayer + 15 && here.Y < Main.UnderworldLayer - 60)
-            { tunnel = here.X < Main.maxTilesX / 2 ? 1 : -1; quarryHad = have; quarryGain = ticks; }
+            if (InHell(p) || have >= BlocksWanted || quarry > 60 * 60 * 14 || here.Y < (Tune.Soft > 0f ? Main.worldSurface + 5 : Main.rockLayer - 40)) tunnel = 0;
+            else if (tunnel == 0 && ticks > noQuarry && have < BlocksWanted - 40 && here.Y > (Tune.Soft > 0f ? Main.worldSurface + 20 : Main.rockLayer + 15) && here.Y < Main.UnderworldLayer - 60)
+            {
+                int side = here.X < Main.maxTilesX / 2 ? 1 : -1;
+                if (Tune.Soft <= 0f) { tunnel = side; quarryHad = have; quarryGain = ticks; }
+                else if (ticks % 10 == 0 && p.velocity.Y == 0f)
+                {
+                    // Dirt and mud take one blow where stone takes two or three. There is some of that along almost every way down; stone only when hell is near.
+                    float l = Hardness(p, here, -1), r = Hardness(p, here, 1), best = Math.Min(l, r); bool last = here.Y > Main.UnderworldLayer - 60 - Tune.Soft;
+                    if (last || best < 1.45f) { tunnel = last && Math.Abs(l - r) < 0.4f ? side : l < r ? -1 : 1; quarryHad = have; quarryGain = ticks; BotLog.Write($"quarry at {here}, {best:0.0} blows a block going {(tunnel > 0 ? "right" : "left")}, {have} blocks{(last ? ", last chance" : "")}"); }
+                }
+            }
+            else if (tunnel != 0 && Tune.Soft > 0f && ticks % 60 == 0 && here.Y < Main.UnderworldLayer - 60 - Tune.Soft && Hardness(p, here, tunnel, 12) > 1.9f)
+            { BotLog.Write($"it gets hard at {here}, further down, {have} blocks"); tunnel = 0; noQuarry = ticks + 60 * 6; legs.Forget(); }
             if (tunnel != 0)
             {
                 quarry++;
@@ -1001,6 +1012,18 @@ namespace TerraBot.Core
             io.Aim = new Vector2(next * 16 + 8, deck * 16 + 8);
             io.Use = Pack.Hold(p, Grid.Blocks(next, deck) ? Pack.BestPick(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms));
             return true;
+        }
+
+        /// <summary>Blows it takes for a block in the tunnel ahead, on average. A stretch that is mostly air counts as hard.</summary>
+        static float Hardness(Player p, Spot here, int way, int far = 30)
+        {
+            int pick = Pack.BestPick(p); if (pick < 0) return 99f; int n = 0; float sum = 0f;
+            for (int k = 1; k <= far; k++) for (int h = 0; h <= 4; h++)
+            {
+                int x = here.X + way * k + (way > 0 ? 1 : 0), y = here.Y - h; if (!Grid.InBounds(x, y) || x < 380 || x > Main.maxTilesX - 380 || Grid.Lava(x, y)) return 99f;
+                if (!Grid.Blocks(x, y) || Main.tile[x, y].TileType == TileID.Platforms) continue; int d = Grid.DigTicks(x, y, p.inventory[pick].pick, 10); if (d < 0) { sum += 6f; continue; } n++; sum += d / 10f;
+            }
+            return n < far * 5 * 0.6f ? 99f : sum / n;
         }
 
         /// <summary>A tunnel five tiles high: everything falls to the floor and is picked up on the way through.</summary>
