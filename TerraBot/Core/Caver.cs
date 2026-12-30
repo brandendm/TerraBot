@@ -126,7 +126,7 @@ namespace TerraBot.Core
             }
             if (ticks > nextSmith && ground && ticks % 60 == 0 && !hasTarget && Smith.Ready(p) && (Tune.Lode <= 0f || !MoreHere(p, here))) { smith = new Smith(); BotLog.Write("enough ore for better armor, setting up to smith", true); return io; }
 
-            if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p) && !Poor(p)) || ticks > MaxTicks)
+            if ((Bombs ? Pack.Count(p, Stash.Explosive) > 0 : Coins > 0 ? Market.Purse(p) >= Coins : Enough(p) && !Poor(p) || Late(p)) || ticks > MaxTicks)
             {
                 Finished = true; Gear.ArmorFirst = false;
                 BotLog.Write($"caving done after {ticks / 3600} min: {Chests} chests, {Crystals} crystals, {Pots} pots, {OreMined} ore, life {p.statLifeMax2}, defense {p.statDefense}, bow {(Pack.BowSlot(p) < 0 ? 0 : p.inventory[Pack.BowSlot(p)].damage)}, arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, worth {Market.Worth(p) / 10000f:0.0} gold, {poor / 3600f:0.0} min for the money", true);
@@ -209,6 +209,16 @@ namespace TerraBot.Core
         /// Strong enough, but not rich enough for 24 sticks: one game in three came home without the money, and took a quarter of an hour longer for it. A few minutes more down here cost nothing: what everything waits for is the night.
         /// </summary>
         bool Poor(Player p) => Tune.Cash > 0f && Strong && !Main.hardMode && !Market.Stocked() && Market.Worth(p) < Tune.Cash && ++poor < 60 * 60 * 8;
+        /// <summary>
+        /// The second night is the one to catch: the Guide moves in over the lava, and the Wall falls at minute 40 instead of 72. The bridge takes some 18 minutes from here. So from a certain minute on it goes with what it has: half the money will do, and four minutes later none.
+        /// </summary>
+        bool Late(Player p)
+        {
+            if (Tune.Curfew <= 0f || !Strong || Main.hardMode || WorldNotes.Bridge != null || Pack.BowSlot(p) < 0) return false;
+            var bot = p.GetModPlayer<BotPlayer>(); if (!bot.FullRun) return false; int t = 0; foreach (int g in bot.GoalTicks) t += g; float min = t / 3600f;
+            if (min < Tune.Curfew || min > 30f || p.statLifeMax < 120 && min < Tune.Curfew + 4f || Market.Worth(p) < Tune.Cash * 0.5f && min < Tune.Curfew + 4f) return false;
+            BotLog.Write($"late: minute {min:0.0}, off to hell with life {p.statLifeMax}, defense {p.statDefense}, worth {Market.Worth(p) / 10000f:0.0} gold", true); return true;
+        }
         bool Enough(Player p)
         {
             if (Strong) return (p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense || Tune.Sturdy > 0f && p.statLifeMax >= 140 && p.statDefense >= 4 && p.statLifeMax + 15f * p.statDefense >= Tune.Sturdy) && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);
