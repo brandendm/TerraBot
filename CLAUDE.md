@@ -37,7 +37,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 26340. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 26940. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
@@ -58,10 +58,10 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 ## Next
 
-1. Quicker still: each whole game loses roughly 50 seconds on GitHub to starting up (an estimate: loading the mod, compiling). Several games in one process, like the gym does, would save most of it; first show with `TB_PRINT` that the games stay the same.
-2. The studio's "Every round": open flags, ideas, his recorded fights.
-3. Mini Terraria: life grows back and hot tiles are exact now. 202 of 1,542 fights still end differently; measure how much of that is only luck.
-4. The slowest pieces: dynamite, quarrying, digging down, ore. In 0.25.1, 35 of 120 games had an unusually long demon hunt.
-5. The gym plays every line to the end; it could stop early on what clearly loses.
-6. Navigation (asked by Branden, from record runs): plan routes around the hook and the carpet, not only shortcuts on a walking route. Today (120 games of 0.25.3): 84 got a hook, typically at minute 16, and by the bot's own estimate it saves a typical 33 seconds a game. Games with and without one took equally long.
-7. Carpet and shaft to hell more often, getting stuck, then everything after the Wall.
+**Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
+
+1. Hellstone by dynamite, Hellforge, Molten Pickaxe, Armor and Fury (step 1).
+2. Altars, cobalt, mythril, anvil. The Destroyer with dynamite, from a made-up start.
+3. Then the other steps of ROUTE.md.
+4. In between: read the test `Sink` (tests, seeds 26821 to 26940).
+5. The studio's "Every round".

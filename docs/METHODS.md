@@ -290,3 +290,21 @@ https://www.youtube.com/watch?v=bb0EeXFcPos, random seed, Terraria 1.4.5.8 (we p
 - After the Wall (for later): hardmode ore by dynamite, shimmer at about 24:00, mechanical bosses together, pillars, Moon Lord dead at 45:27.
 
 For us, in this order: the bed (`Bed` exists and is off, no numbers written down), one trip with everything instead of coming home after the bridge, dynamite shaft earlier.
+
+
+## 30 December, night
+
+- **The gym was unfair: whoever played later in the same process played worse.** The same settings three times: 89, 78 and 77 of 98 hunts. Every play now has its own process, and equal settings give equal games to the tick. Judged again: `Sure` (1 and 0.5), `Settled=2`, `Widow`, `Bed`, `Route`, `Pool`, `Onward`: no gain proven either way. `Poise` off: +1.2 +-0.7, so it stays on.
+- **`Bed`** (run 52585540878): -5.2 +-2.6 minutes; on 120 new worlds (52693455676) -0.4 +-2.6. Luck. Off. The same run: `Yank` and `Poise` against without: 0.0 +-2.8.
+- **`Blocks=650`** instead of 850 (run 52705923603): -6.1 +-2.4 minutes, 115 won, typical win 44.3. Gym: -1.3 +-0.9. **On.**
+- **The Guide's room after it was blown up** (`Anew`, `Stony`, `Logs`): the floor was laid in mid-air and it never had a room again. Drill `reroom`: 0 of 3 before, 32 of 33 after. Saved hunts: 94 of 98 done against 89, 3.4 +-1.5 minutes. Whole games (52697020096): +0.9 +-1.0, no gain. On, the bug is gone.
+- A mistake in counting on the way: "taking too long" is also a line of the route planner. It made the room look like the culprit in 139 games; it was about 0.7 minutes a game in one run, 0.05 to 0.2 in the others.
+- `Through` (craters in the bridge): one game went back and forth for 50 minutes. Whole games: -0.4 +-1.4. On. `Shun` (leaves a demon under solid rock): -0.6 +-0.4, off. `Loose`: no gain, off.
+- `Soft` (quarry in dirt first): no gain, more deaths. **`Sink` (straight down through rock for the blocks)**: gym -0.7 +-0.9, with `Blocks=720` -2.1 +-0.8. Whole games decide.
+- **The second night.** 48% of games win in night 2, at minute 40 on average; the rest at about 72. The bridge missing at minute 42 is the main reason (36% of games). Leaving the caves early goes along with winning early, but **making it leave early (`Curfew` 19, 21, 23; run 52706477152) gained nothing**: +1.0 +-1.8, +1.9 +-1.9, +2.3 +-1.6. The early leavers were the easy worlds.
+
+## Past the Wall: first steps
+
+- Route and facts: docs/ROUTE.md.
+- **Pwnhammer** (`Spoils`): nobody had ever picked it up. First try 0 of 4, killed by its own last sticks. Waiting for those: 4 of 6, within 16 seconds.
+- **Home from hell on foot in hardmode** (drill `home`, save points from real games, mirrors taken away): 0 of 20 make it, whatever it does. `Meek` 1 (swings along, no risks) and 2 (heals earlier), `Mole` 15 and 50 (digs its own way) all the same. One save starts at home and has to be left out of the count. So: gear first, from hellstone, while still in hell; and home by dying or by potion.

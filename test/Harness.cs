@@ -355,6 +355,21 @@ namespace TerraBot
                 return;
             }
             if (a[0] == "eye") { EyeTest(int.Parse(a[1]), a.Contains("weak")); return; }
+            if (a[0] == "home")
+            {
+                // home snapshot trials seconds: hardmode has just begun, it stands in hell with what it had when the Wall fell. Does it get home alive, on foot?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0, dead = 0; double sum = 0;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; Deathbed.Clear();
+                    Restore(p, a[1]); p.dead = false; p.statLife = p.statLifeMax2; foreach (var it in p.inventory) if (it.type is ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion or ItemID.PotionOfReturn) it.TurnToAir();
+                    Trips.Home(); bp.Gear = null; int d0 = bp.Runner.Deaths, k = 0; string by = ""; var to = new Spot(Main.spawnTileX, Main.spawnTileY - 1);
+                    for (; k < int.Parse(a[3]) * 60; k++) { bp.Gear = null; Tick(); if (p.dead || bp.Runner.Deaths > d0) { by = BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? ""; break; } var h = Runner.Where(p); if (Math.Abs(h.X - to.X) < 40 && h.Y < Main.worldSurface + 10) break; }
+                    bool died = p.dead || bp.Runner.Deaths > d0; bool home = !died && k < int.Parse(a[3]) * 60; if (home) { ok++; sum += k / 60.0; } if (died) dead++; int at = (int)(p.Center.Y / 16);
+                    Console.WriteLine($"RESULT home {(home ? "home" : died ? "died" : "not yet")} {k / 60}s row {at} {by[(by.IndexOf(" while ") + 1)..]}"); p.dead = false; p.respawnTimer = 0;
+                }
+                Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
+            }
             if (a[0] == "blast")
             {
                 // blast: which tiles a stick of dynamite breaks before and in hardmode, by trying it.

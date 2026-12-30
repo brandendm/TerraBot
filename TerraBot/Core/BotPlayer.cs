@@ -618,7 +618,7 @@ namespace TerraBot.Core
             if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
             if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
 
-            if (Tune.Evade > 0f && Wall == null && Bridge == null && Player.position.Y / 16f < Main.UnderworldLayer - 30 && (Fighter.Dodging || wasInterrupted && Doing.StartsWith("dodging")) && !tomb.Busy && !snatch.Busy)
+            if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Wall == null && Bridge == null && Player.position.Y / 16f < Main.UnderworldLayer - 30 && (Fighter.Dodging || wasInterrupted && Doing.StartsWith("dodging")) && !tomb.Busy && !snatch.Busy)
             {
                 var away = new Inputs();
                 if (Legs.Away(Player, ref away)) { Doing = "swinging away"; swings++; if (!away.Hook) Fighter.Attack(Player, ref away, false); wasInterrupted = false; return away; }
@@ -646,7 +646,7 @@ namespace TerraBot.Core
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
-                if (Tune.Evade > 0f && Legs.zip.Busy) return io;   // nothing breaks into a swing
+                if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Legs.zip.Busy) return io;   // nothing breaks into a swing
                 if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;

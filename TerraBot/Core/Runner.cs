@@ -184,7 +184,7 @@ namespace TerraBot.Core
         uint lidAt; int lidTicks;
 
         /// <summary>In the middle of a dodge: off on the hook, further along the route, if there is a throw that comes down on it.</summary>
-        public bool Away(Player p, ref Inputs io) => Tune.Evade > 0f && Steps.Count > Index && Goal is not AirGoal && !p.wet && Swing(p, ref io);
+        public bool Away(Player p, ref Inputs io) => (Tune.Evade > 0f || Fighter.Meek(p)) && Steps.Count > Index && Goal is not AirGoal && !p.wet && Swing(p, ref io);
         /// <summary>The hook's turn. True when it did the steering, or just came down somewhere.</summary>
         bool Swing(Player p, ref Inputs io)
         {
@@ -328,7 +328,7 @@ namespace TerraBot.Core
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
-                Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
+                Mole = Fighter.Meek(p) ? Tune.Mole : 0f, Unbreakable = new HashSet<Point>(unbreakable), Danger = Deathbed.Bad(), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
                 Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
             };
             rejoin = null;

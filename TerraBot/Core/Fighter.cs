@@ -128,8 +128,8 @@ namespace TerraBot.Core
             nerve = Math.Max(0f, nerve - Tune.Calm);
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
-            if (boss) nerve = 0f;   // no getting used to a boss
-            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
+            if (boss || Meek(p)) nerve = 0f;   // no getting used to a boss, nor to anything in hardmode with a gold bow
+            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge * (Meek(p) ? 0.5f : 1f) + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
                 : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
 
             if (Tune.Pilot == 1f && !boss && Pilot.Ready && Pilot.Knows(p, 1000f)) { flying = 0; return Fly(p, stats, ref io, heading, (int)Tune.Commit); }
@@ -176,6 +176,9 @@ namespace TerraBot.Core
             return true;
         }
 
+        /// <summary>A weapon and armor for hardmode: a cobalt repeater does 35 a shot, and below 20 defense a Skeleton Archer needs three arrows.</summary>
+        public static bool Worthy(Player p) => Gear.Shot(p) >= 33f && p.statDefense >= 20;
+        public static bool Meek(Player p) => Tune.Meek > 0f && Main.hardMode && Main.wofNPCIndex < 0 && !Worthy(p);
         /// <summary>The one it is hunting is in reach: then it is about shooting, not about getting away.</summary>
         static bool Prey(Player p) { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon && Vector2.Distance(n.Center, p.Center) < 900f) return true; return false; }
         /// <summary>What it last thought carrying on would cost, and when it thought so.</summary>

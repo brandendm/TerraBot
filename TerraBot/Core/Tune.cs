@@ -91,6 +91,10 @@ namespace TerraBot.Core
         public static float Soft = 0f;
         /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
         public static float Anew = 1f;
+        /// <summary>Hardmode, and still the bow and armor from before: nothing out there is worth a fight. 1: swings away along its route, takes no risk in passing. 2: also walls itself in and heals much earlier. 0: as ever.</summary>
+        public static float Meek = 0f;
+        /// <summary>While meek: what a tile of open cave costs the planner, in ticks, so that it digs its own way through the rock instead, where nothing can get at it.</summary>
+        public static float Mole = 0f;
         /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
         public static float Spoils = 1f;
         /// <summary>Blocks for the bridge by digging straight down wherever there is solid rock underfoot; a tunnel sideways only in the last so many rows above hell. 0: only the tunnel, right below the first stone.</summary>

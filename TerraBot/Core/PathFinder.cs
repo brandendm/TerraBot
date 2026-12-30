@@ -160,6 +160,8 @@ namespace TerraBot.Core
         public float Outside;
         /// <summary>Places it has died at more than once lately. Not forbidden, just expensive.</summary>
         public List<(Point At, int Times)> Danger = new();
+        /// <summary>Extra ticks for a tile out in the open: hardmode, and nothing to fight back with.</summary>
+        public float Mole;
         /// <summary>Where a fall killed it. No deep drops onto those again, whatever it has on.</summary>
         public List<Point> Falls = new();
     }
@@ -643,6 +645,13 @@ namespace TerraBot.Core
         public static float Toast(Player p) => Tune.Toast * (p.statLife < 120 ? 2f : 1f);
         public static bool Toasts(int x, int y) { Tile t = Main.tile[x, y]; return t.HasTile && t.TileType == Terraria.ID.TileID.HellstoneBrick && !t.IsActuated; }
 
+        /// <summary>Room for something to fly or shoot: not a tunnel of its own size.</summary>
+        static bool OpenAir(int x, int y)
+        {
+            if (x < 12 || x > Main.maxTilesX - 12 || y < 12) return false; int n = 0;
+            if (!Main.tile[x - 4, y - 1].HasTile) n++; if (!Main.tile[x + 5, y - 1].HasTile) n++; if (!Main.tile[x, y - 6].HasTile) n++; if (!Main.tile[x - 4, y - 5].HasTile) n++; if (!Main.tile[x + 5, y - 5].HasTile) n++;
+            return n >= 3;
+        }
         void Add(Node from, Spot to, Move kind, float cost, Point? place = null, int hold = 0)
         {
             // Water runs after whoever digs down or sideways out of it. Up to the height it stands at, and only what is open and dry already stays dry.
@@ -666,6 +675,7 @@ namespace TerraBot.Core
             // Hellstone Brick, the floor of every house down there, burns 30 life a second: around it, or over it on a few blocks.
             if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Main.LocalPlayer.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Main.LocalPlayer);
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
+            if (rq.Mole > 0f && to.Y > Main.worldSurface && OpenAir(to.X, to.Y)) cost += rq.Mole * Math.Max(1, Math.Max(Math.Abs(to.X - from.Spot.X), Math.Abs(to.Y - from.Spot.Y)));
             if (rq.Danger.Count > 0)
                 foreach (var d in rq.Danger) { int often = Math.Min(d.Times, 8) - 1; if (Math.Abs(d.At.X - to.X) < 7 + 4 * (often - 1) && Math.Abs(d.At.Y - to.Y) < 9 + 2 * (often - 1)) { cost += 45f * often; break; } }
             float g = from.G + cost;
