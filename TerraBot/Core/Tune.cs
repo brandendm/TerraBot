@@ -114,6 +114,8 @@ namespace TerraBot.Core
         public static float Rise = 62f, Scout = 0f;
         /// <summary>Seconds for twenty pieces of obsidian on the way down to hell (needs Obsidian, Pails, Pour). 0 is off.</summary>
         public static float Glaze = 0f;
+        /// <summary>After the Wall in a whole run: the planner goes on, Molten Pickaxe, Mechanical Worm, Destroyer.</summary>
+        public static float Beyond = 0f;
         // The planner (Quest). tools/evolve.py changes these by itself: one per line, so that it can.
         /// <summary>Seconds by which altars, chunks and souls are liked better than their price says: what to do first.</summary>
         public static float AltarFirst = 200f;

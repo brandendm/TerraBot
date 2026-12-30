@@ -230,9 +230,10 @@ namespace TerraBot.Core
         /// <summary>Home with the mirror. Without one, dynamite: that opens a way, or has it wake up at home.</summary>
         bool Breakout(ref Inputs io)
         {
-            if (breakout <= 0 || Player.dead) { if (Player.dead) breakout = 0; return false; }
+            if (breakout <= 0 || Player.dead) { if (Player.dead) { breakout = 0; penned = 0; } return false; }
             breakout--; Doing = "breaking out"; int mirror = Pack.Slot(Player, i => i.type is Terraria.ID.ItemID.MagicMirror or Terraria.ID.ItemID.IceMirror or Terraria.ID.ItemID.RecallPotion), it = mirror;
-            if (it < 0) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Dynamite); if (it < 0) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Bomb);
+            bool athome = Math.Abs(Runner.Where(Player).X - Main.spawnTileX) < 90 && Runner.Where(Player).Y < Main.rockLayer;   // it would only wake up here again: one game did that 17 times
+            if (it < 0 && !athome) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Dynamite); if (it < 0 && !athome) it = Pack.Slot(Player, i => i.type == Terraria.ID.ItemID.Bomb);
             if (it < 0 || breakout == 0 || Math.Abs(Runner.Where(Player).X - pen.X) > 60 || Math.Abs(Runner.Where(Player).Y - pen.Y) > 60) { breakout = 0; penned = 0; if (it < 0) shake = 60 * 6; (Job as Caver)?.GiveUp(); (Job as HellRun)?.GiveUp(); Legs.Forget(); return false; }
             io = default;
             if ((mirror >= 0 ? breakout > 60 * 30 : breakout % 420 > 380) && Pack.Hold(Player, it)) { io.Aim = Player.Bottom + new Vector2(0, 8); io.Use = Player.itemAnimation == 0 && Player.releaseUseItem; }

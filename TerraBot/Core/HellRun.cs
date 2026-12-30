@@ -350,7 +350,7 @@ namespace TerraBot.Core
                 Doing = Fight.Doing;
                 if (!Fight.Finished) return io;
                 BotLog.Write($"Wall of Flesh {(Fight.Won ? "defeated" : "not beaten: " + Fight.Doing)} after {ticks / 3600} min, fight {fights}, dynamite left {Dynamite(p)}, life {p.statLife}", true);
-                if (Fight.Won) { Finished = true; if (Tune.Spoils > 0f && Main.hardMode && !p.dead) p.GetModPlayer<BotPlayer>().Later.Enqueue(new Spoils()); if (Tune.Molten > 0f && Main.hardMode && !p.dead && Molten.Worth(p)) p.GetModPlayer<BotPlayer>().Later.Enqueue(new Molten()); }
+                if (Fight.Won) { Finished = true; if (Tune.Spoils > 0f && Main.hardMode && !p.dead) p.GetModPlayer<BotPlayer>().Later.Enqueue(new Spoils()); if (Tune.Beyond > 0f && Main.hardMode) { var on = p.GetModPlayer<BotPlayer>().Later; foreach (var j in Coffers.Onward()) on.Enqueue(j); } else if (Tune.Molten > 0f && Main.hardMode && !p.dead && Molten.Worth(p)) p.GetModPlayer<BotPlayer>().Later.Enqueue(new Molten()); }
                 else if (!Fight.Dropped && HasDoll(p) && launchFails < (Tune.Lips > 0f ? 30 : 6)) { launchFails++; fights--; if (Tune.Lips > 0f && Fight.Aim != 0 && Fight.Doing != "off the bridge") lips.Add(Fight.Aim); }   // never got going, so try from the other end
                 Fight = null; legs.Forget();
                 return default;

@@ -12,7 +12,7 @@ namespace TerraBot.Core
     public enum Biome { Any, Evil, Jungle, Snow, Desert, Hallow, Ocean, Dungeon }
     public enum Layer { Surface, Under, Cavern, Hell }
     public readonly record struct Place(Biome B, Layer L);
-    public enum How { Mine, Hunt, Altar }
+    public enum How { Mine, Hunt, Altar, Sticks }
 
     /// <summary>One way to get an item out of the world.</summary>
     public class Way

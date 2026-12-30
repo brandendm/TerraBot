@@ -17,7 +17,7 @@ namespace TerraBot.Core
         /// <summary>What the running plan needs: not for the trash and not for sale.</summary>
         public static readonly HashSet<int> Keep = new();
 
-        readonly int goal, count; readonly Runner legs = new(); Hardrock altar; public Runner Legs => altar?.Legs ?? legs;
+        readonly int goal, count; readonly Runner legs = new(); Hardrock altar; readonly Queue<IJob> shopping = new(); int shopped; public Runner Legs => shopping.Count > 0 ? shopping.Peek().Legs : altar?.Legs ?? legs;
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "planning";
         public Blueprint Plan { get; private set; }
@@ -72,12 +72,18 @@ namespace TerraBot.Core
             { string d = Doing; if (quiver.Tick(p, here, legs, ref io, ref d)) { Doing = d; return io; } }
 
             // What lies about and is wanted, then what is in sight, then the errand itself.
-            if (fuse <= ticks && Collect(p, ref io)) return io;
-            if (Dig(p, here, ground, ref io)) return io;
+            if (shopping.Count == 0 && fuse <= ticks && Collect(p, ref io)) return io;
+            if (shopping.Count == 0 && Dig(p, here, ground, ref io)) return io;
             Choose(p, here); if (now == null) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
             if (since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
 
+            if (now.Way.How == How.Sticks || shopping.Count > 0)
+            {
+                if (shopping.Count == 0) { shopping.Enqueue(Trips.WalkHome()); shopping.Enqueue(new Market(12)); }
+                var job = shopping.Peek(); io = job.Tick(p, stats, sync); Doing = "shopping: " + job.Doing; since = Math.Min(since, 60 * 60); if (!job.Finished && ++shopped < 60 * 500) return io;
+                shopping.Dequeue(); if (shopping.Count == 0 || shopped >= 60 * 500) { shopping.Clear(); shopped = 0; bool any = Bang(p) >= 0; if (!any) aside[Name(now)] = (1, ticks + 60 * 600); now = null; Plan = null; } return new Inputs();
+            }
             if (now.Way.How == How.Altar)
             {
                 altar ??= new Hardrock { Only = now.Missing, Map = atlas }; int a0 = altar.Altars; if (hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
@@ -106,14 +112,14 @@ namespace TerraBot.Core
         bool Can(Player p, Way w) { return (w.Pick <= Power(p) || Book.Blasts(w) && Bang(p) >= 0) && w.Altars <= Altars; }
         void Choose(Player p, Spot here)
         {
-            if (now != null && ticks % 600 != 0 || Plan == null) return;
+            if (now != null && ticks % 600 != 0 || Plan == null || shopping.Count > 0) return;
             Errand best = null; float low = 1e9f;
             foreach (var f in Plan.Fetch)
             {
                 if (!Can(p, f.Way)) continue; if (aside.TryGetValue(Name(f), out var a) && ticks < a.until) continue;
                 float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * Tune.WayCost : 120f; if (!In(here.Y, f.Way.At.L, here.X)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * Tune.WayCost;
                 // Altars bring the ore that everything after them waits for.
-                if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
+                if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.How == How.Sticks) t -= Main.player[Main.myPlayer].position.Y > Main.UnderworldLayer * 16 ? 0f : 300f; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
             }
             if (best == null) { if (aside.Count > 0) { foreach (var k in aside.Keys.ToList()) aside[k] = (aside[k].fails, 0); } return; }
             if (now == null || Name(now) != Name(best)) { BotLog.Write($"now: {Name(best)}, {best.Missing} to go", true); there = false; since = 0; legs.Forget(); altar = null; }
