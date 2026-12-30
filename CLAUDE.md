@@ -61,8 +61,8 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
-1. Step 1 is half built (`Molten=2`, off; METHODS "Hellstone"): 3 of 10 get the pickaxe. Missing: obsidian (7 water buckets on lava), a real bed near the bridge (`Bed`), an anvil kept in the bag; then armor and bow with the new pickaxe.
-2. From made-up starts: the Destroyer (`Bombard`, 7 of 10; Wyverns are the problem), altars to mythril anvil (`Hardrock`, 4 of 6), souls (`Harvest`, chunks are missing: take them along while breaking altars). None of it is in real runs yet. Then: join the steps, Prime and the Twins. Obsidian and buckets are being built in another session (`Pail`, `Glass`): look at the last commits first.
+1. Step 1 (`Molten=2;Obsidian=24;Pails=7;Pour=1`, all off): 5 of 400 whole games now get the Molten Pickaxe with nothing given. METHODS, "Obsidian, and the first Molten Pickaxe". Next: silk for a bed in hell in every game (`Bed`, `Camp`), then find out why 43 of 91 never begin; then armor and bow with the new pickaxe.
+2. From made-up starts: the Destroyer (`Bombard`, 7 of 10; Wyverns are the problem), altars to mythril anvil (`Hardrock`, 4 of 6), souls (`Harvest`, chunks are missing: take them along while breaking altars). None of it is in real runs yet. Then: join the steps, Prime and the Twins.
 3. Then the other steps of ROUTE.md.
 4. `Sink=160` and `Refill=450` are on since 30 December, both in 0.25.7.
 5. The studio's "Every round".

@@ -340,3 +340,14 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
   - It stood still for minutes between "deeper" and "sideways" at one depth: fixed.
   - **4 of 6 have the mythril or orichalcum anvil after 9 to 14 minutes**, a fifth has the pickaxe.
 - **Parts for the Mechanical Worm** (`Harvest`, drill `souls`): waiting in a tunnel 0 to 3 souls in 15 minutes, since 13 to 17 monsters sit behind rock and nothing new spawns. Digging to them: 28 souls instead of 10 in six worlds. With 21 minutes: 6 souls in 3 of 6, but at most 4 of the 6 chunks. **No worm yet.** On the surface at night Werewolves kill it again and again. Better: take chunks along while breaking altars.
+
+## Obsidian, and the first Molten Pickaxe in a whole game (30 December, morning)
+
+- **`Obsidian=24`** (`Core/Glass.cs`): takes along what is on screen in the caves. With a pickaxe of 55 or more, which only 44 of 100 games have by the Wall; else with a bomb, which breaks it too. Before, any obsidian in the bag was sold. 100 worlds (52741619579): 23 have 20 or more at the Wall, 56 none; about 18 seconds a game; 97 won against 94, -1.0 +-2.5 minutes. Costs nothing measurable.
+  - Most of it lies under water: it gave up the moment its head was under. Now it uses 60% of a breath.
+- **`Pails`, `Pour`** (`Core/Pail.cs`, drill `pail TRIES BUCKETS BOMBS SECS`): buckets from spare iron or lead once defense is enough, filled at a pool on the way. `Pour=1` empties them over lava in the caves, 0 carries them to hell for `Molten`. 100 worlds (52745451240): `Pails=7;Pour=1` 29 with 20 or more obsidian (against 23 without buckets on other worlds, may be luck); `Pails=14` carried along: 24, and 23 arrive with 7 or more full buckets. Only about 3 buckets a game get made. 91 and 93 won against 95, within luck.
+- **End to end, nothing given, `Molten=2`: 5 of 400 whole games have the Molten Pickaxe** (27388, 27486, 27525 and, with `Wicks=0`, 27482, 27505). The first times ever, and far from reliable.
+- What stops the rest, of 91 that beat the Wall: 43 never begin (not enough obsidian or water, no anvil or no stick, or the game was over; not told apart yet), 25 die before the Pwnhammer is in the bag, 23 begin in hell and live 20 seconds to 5 minutes there. After dying it wakes up at home, and with 5 defense the hardmode caves can't be crossed.
+- **`Wicks`**: the Wall falls, and it healed or crafted next to its own last sticks. 100 worlds (52750513338): killed by them within 15 seconds 1 against 7. **But no more Pwnhammers for it: 70 against 71**, something else gets it soon after. On, since the bug is gone and nothing is worse.
+- Next: a bed in hell in every game. The room is built (`Camp`), silk is missing: 1 of 6 local games with `Bed=1` had one ready, one had 21 of the 35 cobwebs. So cobwebs on the way, like the obsidian.
+- Two games in 52750513338 were played twice by different machines. Count worlds, not files.
