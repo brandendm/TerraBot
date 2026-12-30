@@ -227,7 +227,7 @@ namespace TerraBot.Core
         public static bool ArmorFirst;
         public static bool Armored(Player p) => ArmorFirst ? p.statDefense >= Caver.StrongDefense : p.armor[0].defense >= 2 && p.armor[1].defense >= 3 && p.armor[2].defense >= 2;
 
-        public const int ArrowsWanted = 400;
+        public static int ArrowsWanted => Main.hardMode && Tune.Fletch > 0f ? (int)Tune.Fletch : 400;
 
         public static bool CraftNext(Player p)
         {

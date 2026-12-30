@@ -15,7 +15,7 @@ namespace TerraBot.Core
     {
         const int SightX = 58, SightY = 32, Below = 22;
         enum Phase { Seek, Down, Sweep, Ore, Smith }
-        Phase phase; readonly Hunter hunter = new(); int meat, anvilAt; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
+        Phase phase; readonly Hunter hunter = new(); readonly Quiver quiver = new(); int meat, anvilAt; bool low; int ticks, since, dir, turns, idle, from; bool target; Point at; readonly HashSet<Point> skip = new(); Smith smith;
         public Runner Legs => smith?.Legs ?? legs; readonly Runner legs = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to the altars";
@@ -58,6 +58,7 @@ namespace TerraBot.Core
             ticks++; since++; legs.Stats = stats; legs.Synchronous = sync; Spot here = Runner.Where(p); var io = new Inputs();
             if (p.dead) return io;
             if (ticks % 120 == 0) Stash.MakeRoom(p);
+            { string d = Doing; if (smith == null && quiver.Tick(p, here, Legs, ref io, ref d)) { Doing = d; return io; } }
             if (smith != null)
             {
                 io = smith.Tick(p, stats, sync); Doing = smith.Doing;

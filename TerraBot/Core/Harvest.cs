@@ -53,7 +53,7 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to hunt for souls";
-        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; readonly Hunter hunter = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
+        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; readonly Hunter hunter = new(); readonly Quiver quiver = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
 
         static int Count(Player p, params int[] t) => Pack.Count(p, i => Array.IndexOf(t, i.type) >= 0);
         public static int Night(Player p) => Count(p, ItemID.SoulofNight);
@@ -71,6 +71,7 @@ namespace TerraBot.Core
             if (cooldown > 0) cooldown--; bool ground = p.velocity.Y == 0f; bool up = Night(p) >= Souls; int deep = up ? Grid.SurfaceY(there ? home : here.X) - 1 : (int)Main.rockLayer + 40; if (up != upper) { upper = up; there = false; sink = default; Legs.Forget(); }
             if (Has(p) && !craft) { End("has a Mechanical Worm", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
+            { string d = Doing; if (!craft && quiver.Tick(p, here, Legs, ref io, ref d)) { Doing = d; return io; } }
             if (Night(p) >= Souls && Meat(p) >= Parts && Metal(p) >= Iron || craft) return Make(p, here, stats, ground);
 
             // What lies there and is worth picking up.

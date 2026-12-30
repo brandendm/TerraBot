@@ -101,6 +101,8 @@ namespace TerraBot.Core
         public static float Spoils = 1f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>
         public static float Biomes = 1f;
+        /// <summary>Arrows for a hardmode trip. With what was left after the Wall it was out of them after a few minutes and stood there with a bow for a club.</summary>
+        public static float Fletch = 1200f;
         /// <summary>Seconds it hunts for chunks while breaking altars. In hardmode hardly any drop: 0, they are fetched before the Wall.</summary>
         public static float Chunks = 0f;
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
