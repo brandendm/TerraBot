@@ -53,6 +53,8 @@ namespace TerraBot.Core
         public bool Hard;
         public string Doing = "";
 
+        static readonly int[] Stations = { TileID.MythrilAnvil, TileID.Anvils, TileID.Furnaces, TileID.WorkBenches };
+        readonly HashSet<Point> mine = new(); int done;
         static bool Station(Item i, int tile) => i.createTile == tile;
 
         /// <summary>Is there enough in the bag for at least one better piece, anvil and all?</summary>
@@ -108,6 +110,17 @@ namespace TerraBot.Core
                 return legs.Tick(p);
             }
 
+            if (Hard) foreach (int t in Stations) if (Find(t) is Point f) mine.Add(f);
+            if (Hard && phase == Phase.Pack)
+            {
+                // Everything it put down comes along again, also what it was chased away from. Without a furnace there is no more smelting.
+                Doing = "packing up the smithy"; Point near = default; float nd = 1e9f;
+                foreach (Point q in mine) if (Main.tile[q.X, q.Y].HasTile && Array.IndexOf(Stations, (int)Main.tile[q.X, q.Y].TileType) >= 0) { float d = Math.Abs(q.X - here.X) + Math.Abs(q.Y - here.Y); if (d < nd) { nd = d; near = q; } }
+                if (near == default || stuck > 60 * 40) { if (++done > 40) Finished = true; return io; }
+                if (p.velocity.Y == 0f && new ReachGoal(near).Done(here)) { legs.Forget(); if (Core.Pack.Hold(p, Core.Pack.BestPick(p))) { io.Aim = new Vector2(near.X * 16 + 8, near.Y * 16 + 8); io.Use = true; } return io; }
+                if (legs.Want is not ReachGoal rg || rg.At != near || legs.Finished) legs.Begin(new ReachGoal(near));
+                return legs.Tick(p);
+            }
             // Stay in the middle, where everything is in reach.
             if (here.Y != row || Math.Abs(here.X - floor - 2) > 3) { phase = Phase.Find; legs.Forget(); return io; }
             io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(floor + 2), stats.Slow);
@@ -144,7 +157,8 @@ namespace TerraBot.Core
                     break;
                 case Phase.Anvil:
                     Doing = "setting up the anvil";
-                    if (Standing(TileID.Anvils)) { Go(Phase.Make); break; }
+                    if (Hard && Core.Pack.Slot(p, i => Station(i, TileID.MythrilAnvil)) >= 0) { Put(p, TileID.MythrilAnvil, new Point(floor + 5, row), ref io); break; }
+                    if (Standing(TileID.Anvils) || Standing(TileID.MythrilAnvil)) { Go(Phase.Make); break; }
                     if (Core.Pack.Slot(p, i => Station(i, TileID.Anvils)) < 0) { if (!Gear.Make(p, r => Station(r.createItem, TileID.Anvils))) Go(Phase.Pack); break; }
                     Put(p, TileID.Anvils, new Point(floor + 5, row), ref io);
                     break;
@@ -160,7 +174,7 @@ namespace TerraBot.Core
                     break;
                 case Phase.Pack:
                     Doing = "packing up the smithy";
-                    foreach (int t in new int[] { TileID.Anvils, TileID.Furnaces, TileID.WorkBenches })
+                    foreach (int t in new int[] { TileID.MythrilAnvil, TileID.Anvils, TileID.Furnaces, TileID.WorkBenches })
                         if (Find(t) is Point at)
                         {
                             if (Core.Pack.Hold(p, Core.Pack.BestPick(p))) { io.Aim = new Vector2(at.X * 16 + 8, at.Y * 16 + 8); io.Use = true; }

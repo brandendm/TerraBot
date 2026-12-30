@@ -351,3 +351,9 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
 - **`Wicks`**: the Wall falls, and it healed or crafted next to its own last sticks. 100 worlds (52750513338): killed by them within 15 seconds 1 against 7. **But no more Pwnhammers for it: 70 against 71**, something else gets it soon after. On, since the bug is gone and nothing is worse.
 - Next: a bed in hell in every game. The room is built (`Camp`), silk is missing: 1 of 6 local games with `Bed=1` had one ready, one had 21 of the 35 cobwebs. So cobwebs on the way, like the obsidian.
 - Two games in 52750513338 were played twice by different machines. Count worlds, not files.
+
+- **Altars to souls in one go** (drill `souls SNAP 1 2400 all`, 40 minutes, real biomes, molten gear and six chunks given; six worlds):
+  - First: 7 to 19 deaths each, no worm. Fixed: smithing without a furnace for ever (it was left standing where something had chased it away: `Smith.Hard` fetches its stations), the new anvil is used, no workbench needed, no digging into the dungeon before Skeletron is dead (13 deaths by the Guardian in one world), 6 altars instead of 3.
+  - Now: **6 of 6 have the anvil (10 to 29 minutes), 5 of 6 a cobalt or palladium repeater, 2 to 8 deaths.** Hardmode armor: none within ten minutes of digging for it. Souls: 0 to 7. No worm yet: hunting starts after 20 to 25 minutes and gets one soul every 2 to 3 minutes.
+- **Chunks in hardmode**: about two monsters in five minutes that drop any. **Before the Wall** (`Butcher`, drill `meat`): 8 of 9 have six after 3 to 13 minutes, 7 of them without dying. Not joined to the real run yet.
+- **Wyverns** come only if the box is above row 0.45 of the surface line plus 48. With low ground within 500 blocks that works in 5 of 10 worlds (drill `low`). Not built yet.
