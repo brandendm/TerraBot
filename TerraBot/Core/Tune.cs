@@ -95,6 +95,8 @@ namespace TerraBot.Core
         public static float Meek = 0f;
         /// <summary>While meek: what a tile of open cave costs the planner, in ticks, so that it digs its own way through the rock instead, where nothing can get at it.</summary>
         public static float Mole = 0f;
+        /// <summary>1: after the Wall it gets away from its own last sticks before it heals, crafts or goes for the loot.</summary>
+        public static float Wicks = 1f;
         /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
         public static float Spoils = 1f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>

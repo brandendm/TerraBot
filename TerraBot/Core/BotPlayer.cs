@@ -594,6 +594,33 @@ namespace TerraBot.Core
             return io;
         }
 
+        /// <summary>
+        /// The Wall falls, and the last sticks it threw are still burning. It used to wall itself in to heal or set up a workbench right next to them: one game in nine ended its trip there.
+        /// Which way is out of reach of all of them by the time they go off, with floor to run on?
+        /// </summary>
+        bool Wicks(ref Inputs io)
+        {
+            if (Tune.Wicks <= 0f || !Main.hardMode || Job is not Spoils || Wall != null || Player.dead) return false;
+            const float reach = 16f * 11f; Player p = Player; int n = 0; bool close = false; System.Span<float> cost = stackalloc float[3];
+            foreach (Projectile q in Main.ActiveProjectiles)
+            {
+                if (q.owner != p.whoAmI || q.type is not (Terraria.ID.ProjectileID.Dynamite or Terraria.ID.ProjectileID.StickyDynamite or Terraria.ID.ProjectileID.BouncyDynamite)) continue;
+                n++; int t = System.Math.Clamp(q.timeLeft, 1, 300); if (Vector2.Distance(q.Center, p.Center) < 16f * 16f) close = true;
+                float qx = q.Center.X + q.velocity.X * System.Math.Min(t, 25);
+                for (int d = -1; d <= 1; d++) { float x = p.Center.X + d * 2.6f * System.Math.Max(0, t - 8), off = System.Math.Max(System.Math.Abs(x - qx), System.Math.Abs(p.Center.Y - q.Center.Y) * 0.8f); if (off < reach) cost[d + 1] += (reach - off) * (off < 16f * 8f ? 3f : 1f) + 40f; }
+            }
+            if (n == 0 || !close) return false;
+            Spot s = Runner.Where(p);
+            for (int d = -1; d <= 1; d += 2)
+            {
+                int gap = 0; for (int k = 1; k <= 6; k++) { bool floor = false; for (int y = s.Y - 2; y <= s.Y + 5 && !floor; y++) { if (Grid.BadLiquid(s.X + d * k, y)) break; floor = Grid.Support(s.X + d * k, y); } if (!floor) gap++; }
+                if (gap > 0) cost[d + 1] += 60f + 150f * gap;
+            }
+            cost[1] += 1f; int best = cost[0] < cost[1] ? cost[0] < cost[2] ? 0 : 2 : cost[2] < cost[1] ? 2 : 1;
+            io = new Inputs { Dir = best - 1 }; if (io.Dir != 0 && System.Math.Abs(p.velocity.X) < 0.3f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+            Fighter.Attack(p, ref io, false); return true;
+        }
+
         /// <summary>Order of business: don't die, get equipped, then travel.</summary>
         Inputs Think()
         {
@@ -627,6 +654,7 @@ namespace TerraBot.Core
             Watchdog();
             if (Breakout(ref io)) { wasInterrupted = true; return io; }
             if (Shake(ref io)) { wasInterrupted = true; return io; }
+            if (Wicks(ref io)) { Doing = "away from its own dynamite"; wasInterrupted = true; return io; }
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
             if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
