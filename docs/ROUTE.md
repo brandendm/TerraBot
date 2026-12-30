@@ -15,7 +15,7 @@ For Terraria 1.4.4.9, classic, random world, ranger, no glitches. Recipes, healt
 | # | Step | Needs | Notes |
 |---|---|---|---|
 | 0 | Pwnhammer from the Wall's box | Wall dead | Built (`Spoils`), 4 of 6 |
-| 1 | Molten Pickaxe, Molten Armor (25 defense), Molten Fury | 240 hellstone, 80 obsidian, Hellforge, anvil | Still in hell, with dynamite. The pickaxe alone is a quarter of that. Without the armor nobody survives the caves: 0 of 20 |
+| 1 | Molten Pickaxe, Molten Armor (25 defense), Molten Fury | 240 hellstone, 80 obsidian, Hellforge, anvil | Still in hell, with dynamite. The pickaxe alone is a quarter of that. Without the armor nobody survives the caves: 0 of 20. Roughly built (`Molten`, off): 3 of 10 in 10 minutes, with obsidian and a bed as gifts. Missing: obsidian by water buckets (7), a bed near the bridge |
 | 1b | Home | | By Recall Potion or mirror, else by dying: half the coins, no walk |
 | 2 | Break 3 or more altars | Pwnhammer | Each one brings ore, in turns: cobalt/palladium, mythril/orichalcum, adamantite/titanium. Wraiths come |
 | 3 | Cobalt or Palladium Pickaxe | 45 or 54 ore | Pick 110 or 130, needed for mythril or orichalcum. Repeater from 30 or 36 more ore |

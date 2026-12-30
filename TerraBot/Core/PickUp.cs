@@ -14,7 +14,7 @@ namespace TerraBot.Core
         int ticks, target = -1, chasing, nothing, full;
         readonly HashSet<int> skip = new();
 
-        static bool Good(Item i) => i.active && !i.IsAir && (Ore.IsOreOrBar(i.type) || i.type is Terraria.ID.ItemID.Hellstone or Terraria.ID.ItemID.Obsidian or Terraria.ID.ItemID.Hellforge || i.accessory || i.defense > 0 || i.damage > 0 || i.healLife > 0 || i.type == Terraria.ID.ItemID.GuideVoodooDoll || i.IsACoin);
+        static bool Good(Item i) => i.active && !i.IsAir && !(Tune.Molten >= 2f && i.lavaWet) && (Ore.IsOreOrBar(i.type) || i.type is Terraria.ID.ItemID.Hellstone or Terraria.ID.ItemID.Obsidian or Terraria.ID.ItemID.Hellforge || i.accessory || i.defense > 0 || i.damage > 0 || i.healLife > 0 || i.type == Terraria.ID.ItemID.GuideVoodooDoll || i.IsACoin);
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {

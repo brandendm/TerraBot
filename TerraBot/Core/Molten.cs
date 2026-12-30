@@ -25,8 +25,8 @@ namespace TerraBot.Core
     public class Molten : IJob
     {
         const int SightX = 58, SightY = 32, PickBars = 20, Far = 12;
-        enum Phase { Ore, Away, Fuse, Gather, Forge, Bars, Anvil, Make, Pack }
-        Phase phase; int ticks, since, had, tries, cooldown, floor, row, walk; Point aim; bool died, going;
+        enum Phase { Ore, Away, Fuse, Gather, Drain, Forge, Bars, Anvil, Make, Pack }
+        Phase phase; int ticks, since, had, tries, cooldown, floor, row, walk; Point aim; bool died, going; int before, drained, stuck; Spot blew; Point lava; readonly HashSet<Point> wont = new();
         PickUp rest; readonly HashSet<Point> skip = new();
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
@@ -43,12 +43,13 @@ namespace TerraBot.Core
                 if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Hellforge && Main.tile[x, y].TileFrameX % 54 == 18 && Main.tile[x, y].TileFrameY % 36 == 18) Forges.Add(new Point(x, y));
         }
 
+        static int Rock(Spot s) { int n = 0; for (int x = s.X - 8; x <= s.X + 8; x++) for (int y = s.Y - 8; y <= s.Y + 8; y++) if (Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Hellstone) n++; return n; }
         static int Ore(Player p) => Pack.Count(p, i => i.type == ItemID.Hellstone);
         static int Bars(Player p) => Pack.Count(p, i => i.type == ItemID.HellstoneBar);
         static int Obsidian(Player p) => Pack.Count(p, i => i.type == ItemID.Obsidian);
         static bool Has(Player p) => Pack.Slot(p, i => i.type == ItemID.MoltenPickaxe) >= 0;
         static int Stick(Player p) { int d = Pack.Slot(p, i => i.type == ItemID.Dynamite); return d >= 0 ? d : Pack.Slot(p, i => i.type == ItemID.Bomb); }
-        static bool Enough(Player p) => Ore(p) / 3 + Bars(p) >= Math.Min(80, Math.Max(PickBars, Obsidian(p) + Bars(p)));
+        static bool Enough(Player p) => Ore(p) / 3 + Bars(p) >= PickBars;
         /// <summary>Is there any point in starting?</summary>
         public static bool Worth(Player p) => !Has(p) && Obsidian(p) + Bars(p) >= PickBars && (Stick(p) >= 0 || Enough(p)) && Pack.Slot(p, i => i.createTile == TileID.Anvils) >= 0;
 
@@ -60,6 +61,33 @@ namespace TerraBot.Core
             if (!Grid.InBounds(x, y) || !Grid.Support(x, y + 1) && !Grid.Support(x + 1, y + 1)) return false;
             for (int i = 0; i < 2; i++) for (int h = 0; h < 3; h++) if (Grid.Blocks(x + i, y - h) || Main.tile[x + i, y - h].LiquidAmount > 0) return false;
             return true;
+        }
+
+        static bool Molt(int x, int y) => Grid.InBounds(x, y) && Main.tile[x, y].LiquidAmount > 0 && Main.tile[x, y].LiquidType == LiquidID.Lava && !Grid.Blocks(x, y);
+        /// <summary>The next bit of lava to fill: near ore that lies in it, with something to put the block against, the closest first.</summary>
+        Point Pool(Player p)
+        {
+            var c = new HashSet<Point>(); foreach (Item q in Main.ActiveItems) if (q.type == ItemID.Hellstone && q.lavaWet && Math.Abs(q.Center.X / 16 - blew.X) < 14 && Math.Abs(q.Center.Y / 16 - blew.Y) < 16)
+                for (int i = -2; i <= 2; i++) for (int j = -3; j <= 1; j++) if (Molt((int)(q.Center.X / 16) + i, (int)(q.Center.Y / 16) + j)) c.Add(new Point((int)(q.Center.X / 16) + i, (int)(q.Center.Y / 16) + j));
+            Point best = default; float near = 1e9f;
+            foreach (Point t in c)
+            {
+                if (wont.Contains(t)) continue;
+                if (!Grid.Blocks(t.X - 1, t.Y) && !Grid.Blocks(t.X + 1, t.Y) && !Grid.Blocks(t.X, t.Y + 1) && !Grid.Blocks(t.X, t.Y - 1)) continue;
+                float d = Vector2.Distance(p.Center, new Vector2(t.X * 16 + 8, t.Y * 16 + 8)); if (d < near) { near = d; best = t; }
+            }
+            return best;
+        }
+
+        /// <summary>Or a place to dig to: ash and stone, nothing burning next to it, and rock underfoot so that a stick stays.</summary>
+        static bool Digs(int x, int y)
+        {
+            for (int i = -1; i <= 2; i++) for (int h = -1; h <= 3; h++)
+            {
+                if (!Grid.InBounds(x + i, y - h)) return false; Tile t = Main.tile[x + i, y - h]; if (t.LiquidAmount > 0) return false;
+                if (i is 0 or 1 && h is >= 0 and < 3 && Grid.Blocks(x + i, y - h) && t.TileType is not (TileID.Ash or TileID.Stone or TileID.Dirt)) return false;
+            }
+            return Grid.Support(x, y + 1) && Grid.Support(x + 1, y + 1);
         }
 
         /// <summary>A way out from here that is just walking and small jumps. In a house with a hole in the floor a stick comes along down.</summary>
@@ -87,9 +115,9 @@ namespace TerraBot.Core
             for (int x = 0; x < w; x++) for (int y = 0; y < t; y++)
             {
                 int l = Math.Max(0, x - reach + 1), r = Math.Min(w, x + reach), a = Math.Max(0, y - reach + 1), b = Math.Min(t, y + reach), n = sum[r, b] - sum[l, b] - sum[r, a] + sum[l, a];
-                if (n < 5 || skip.Contains(new Point((x0 + x) / 4, (y0 + y) / 4)) || !Stands(x0 + x, y0 + y)) continue;
+                if (n < 5 || skip.Contains(new Point((x0 + x) / 4, (y0 + y) / 4)) || Tune.Molten < 2f && !Stands(x0 + x, y0 + y) || Tune.Molten >= 2f && !Digs(x0 + x, y0 + y)) continue;
                 float s = Math.Min(n, 45) - (Math.Abs(x0 + x - h.X) + Math.Abs(y0 + y - h.Y) * 1.5f) * 0.3f + 40f;
-                if (s > best && Flee(x0 + x, y0 + y)) { best = s; at = new Point(x0 + x, y0 + y); }
+                if (s > best && (!Stands(x0 + x, y0 + y) || Flee(x0 + x, y0 + y))) { best = s; at = new Point(x0 + x, y0 + y); }
             }
             return at;
         }
@@ -118,7 +146,7 @@ namespace TerraBot.Core
                         if (Math.Abs(here.X - aim.X) <= 1 && Math.Abs(here.Y - aim.Y) <= 1 && p.velocity.Y == 0f)
                         {
                             int now = Pack.Count(p, Stash.Explosive);
-                            if (had > 0 && now < had) { had = 0; aim = new Point(here.X, here.Y); BotLog.Write($"a stick for the hellstone at {here}, {now} left"); Go(Phase.Away); Legs.Begin(new ClearGoal(here.X, here.Y, Far)); break; }
+                            if (had > 0 && now < had) { had = 0; aim = new Point(here.X, here.Y); before = Rock(here); BotLog.Write($"a stick for the hellstone at {here}, {now} left, {before} around"); blew = here; Go(Phase.Away); Legs.Begin(new ClearGoal(here.X, here.Y, Far)); break; }
                             had = now; if (p.itemAnimation == 0 && Pack.Hold(p, stick)) { io.Aim = p.Bottom + new Vector2(0f, 24f); io.Use = true; } if (since > 60 * 60) { skip.Add(new Point(aim.X / 4, aim.Y / 4)); going = false; Legs.Forget(); } return io;
                         }
                         if (Legs.Finished || since > 60 * 75) { skip.Add(new Point(aim.X / 4, aim.Y / 4)); going = false; Legs.Forget(); BotLog.Write($"can't get to {aim}, {since / 60}s"); if (++tries > 12) End("can't get to any hellstone", p); break; }
@@ -138,8 +166,19 @@ namespace TerraBot.Core
                     return Legs.Tick(p);
                 case Phase.Gather:
                     Doing = "picking up hellstone"; rest ??= new PickUp(); io = rest.Tick(p, stats, sync);
-                    if (rest.Finished || since > 60 * 50) { BotLog.Write($"now {Ore(p)} hellstone"); rest = null; Go(Phase.Ore); }
+                    if (rest.Finished || since > 60 * 50) { int lie = 0, wet = 0; string where = ""; foreach (Item q in Main.ActiveItems) if (q.type == ItemID.Hellstone && Math.Abs(q.Center.X / 16 - blew.X) < 30 && Math.Abs(q.Center.Y / 16 - blew.Y) < 45) { lie += q.stack; if (q.lavaWet) wet += q.stack; where = $"{(int)(q.Center.X / 16) - blew.X},{(int)(q.Center.Y / 16) - blew.Y}"; } BotLog.Map($"now {Ore(p)} hellstone in {since / 60}s; {before} were around, {Rock(blew)} are, {lie} lie there still, {wet} in lava, one at {where}", blew.X, blew.Y, 14, 9); rest = null; bool again = wet >= 4 && drained < 3 && Pool(p) != default && Tune.Molten >= 2f && Pack.FillerCount(p) >= 30; if (!again) drained = 0; Go(again ? Phase.Drain : Phase.Ore); }
                     return io;
+                case Phase.Drain:
+                    // Hellstone doesn't burn, it lies at the bottom. A block put into lava takes its place, and dug out again it leaves nothing.
+                    Doing = "filling up the lava over the hellstone";
+                    if (lava == default || !Molt(lava.X, lava.Y))
+                    {
+                        if (lava != default) stuck = 0; lava = Pool(p); if (lava == default) { drained++; BotLog.Write($"no lava left over the ore after {since / 60}s"); Go(Phase.Gather); break; }
+                    }
+                    if (since > 60 * 75 || stuck > 60 * 4) { drained = 9; BotLog.Map($"leaving the ore in the lava: aim was {lava}, me {here}, reach {new ReachGoal(lava).Done(here)}, legs {Legs.Finished} {Legs.Steps.Count}, since {since}, blocks {Pack.FillerCount(p)}, holding {p.HeldItem.Name}, stuck {stuck}", here.X, here.Y, 14, 10); lava = default; stuck = 0; Go(Phase.Gather); break; }
+                    if (new ReachGoal(lava).Done(here) && p.velocity.Y == 0f) { Legs.Forget(); going = false; if (++stuck > 75) { stuck = 0; wont.Add(lava); lava = default; return io; } int f = Pack.FillerSlot(p); if (f < 0) { stuck = 9999; break; } if (Pack.Hold(p, f)) { io.Aim = new Vector2(lava.X * 16 + 8, lava.Y * 16 + 8); io.Use = true; } return io; }
+                    if (!going || Legs.Finished || Legs.Want is not ReachGoal) { going = true; Legs.Begin(new ReachGoal(lava)); }
+                    return Legs.Tick(p);
                 case Phase.Forge:
                     Doing = "going to a Hellforge"; if (Bars(p) >= PickBars && Obsidian(p) == 0) { Go(Phase.Anvil); break; }
                     p.AdjTiles(); if (p.adjTile[TileID.Hellforge] && p.velocity.Y == 0f) { Go(Phase.Bars); break; }

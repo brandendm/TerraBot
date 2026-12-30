@@ -308,3 +308,12 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
 - Route and facts: docs/ROUTE.md.
 - **Pwnhammer** (`Spoils`): nobody had ever picked it up. First try 0 of 4, killed by its own last sticks. Waiting for those: 4 of 6, within 16 seconds.
 - **Home from hell on foot in hardmode** (drill `home`, save points from real games, mirrors taken away): 0 of 20 make it, whatever it does. `Meek` 1 (swings along, no risks) and 2 (heals earlier), `Mole` 15 and 50 (digs its own way) all the same. One save starts at home and has to be left out of the count. So: gear first, from hellstone, while still in hell; and home by dying or by potion.
+
+- **`Sink=160`** in whole games: -3.8 +-2.6 (52715298555, 118 won against 117) and -2.5 +-2.3 on 180 new worlds (52720552245, 175 against 175). Together about -3.1 +-1.7: just short of proven, but the gym pointed the same way and nothing is worse. **On.** With `Blocks=720`: -3.2 +-2.8, 115 won. No.
+- **Obsidian**: none in hell. On screen before the Wall in about two thirds of games, 20 or more in 11 of 30. Water on lava: one bucket gives about 3 (drill `pour`), four buckets 7 to 11, in hell too. So about 7 buckets of water for the pickaxe.
+- **Hellstone** (`Molten`, drill `molten SNAP N SECS OBSIDIAN bed`, real saves after the Wall; gifts: 80 obsidian, and with `bed` it comes back to where it started after dying):
+  - Without the bed 0 of 16: with 5 defense it lives about 100 seconds. The bag is kept on dying, so a bed in hell is what makes this step possible.
+  - 1 (throws only from open floor): 3 to 63 hellstone in 15 minutes. 2 (digs into the rock first): 58 to 109 for most.
+  - Half the ore ends up in lava in the crater. It doesn't burn: blocks into the lava, dig them out, pick it up (23 to 60 in one go).
+  - Last count, 10 minutes each: **3 of 10 have the Molten Pickaxe** (390 to 511 seconds), one more had the bars but no anvil. Still off.
+  - Its own dynamite: it rolls and falls after whoever goes down, so away means sideways. Still the cause of some deaths.

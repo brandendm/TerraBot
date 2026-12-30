@@ -373,7 +373,7 @@ namespace TerraBot
             if (a[0] == "molten")
             {
                 // molten snapshot trials seconds obsidian: the Wall has just fallen, with this much obsidian in the bag (the only gift). Does it get the Molten Pickaxe, and what else?
-                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0; Tune.Molten = 1f;
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0; if (Tune.Molten == 0f) Tune.Molten = 1f;
                 for (int tr = 0; tr < int.Parse(a[2]); tr++)
                 {
                     Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
