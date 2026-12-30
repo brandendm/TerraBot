@@ -88,7 +88,9 @@ namespace TerraBot
             var was = typeof(Tune).GetFields().Where(f => f.FieldType == typeof(float) && !f.IsLiteral && !f.IsInitOnly).ToDictionary(f => f, f => f.GetValue(null));
             for (int r = 0; r < reps; r++) for (int k = 0; k < arms.Count; k++)
             {
-                int arm = (k + r) % arms.Count;   // not always the same one first
+                int arm = (k + r) % arms.Count;
+                // Every play in a process of its own (test/run.sh sets these). In one process whoever came later played worse: the same settings three times gave 89, 78 and 77 of 98 hunts.
+                if (Environment.GetEnvironmentVariable("TB_ARM") is { Length: > 0 } only && only != $"{arm} {r}") continue;
                 Main.rand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13); _ = WorldGen.genRand; WorldGen._genRand = new Terraria.Utilities.UnifiedRandom(r * 7919 + 13);
                 System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true); System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                 Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false;

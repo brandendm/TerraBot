@@ -12,7 +12,9 @@ one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D
   cp $W/w.* $D/ || { echo "no world $w"; tail -5 $D/make.txt; }
   local dice=${w//[^0-9]/}; dice=${dice:-1}   # the same dice for every arm on a world
   local envargs=(); [ -z "$demons" ] || envargs+=("TB_DEMONS=$demons");
-  cd $TML; env "${envargs[@]}" TB_HOME=$OUT TB_FAST=1 TB_DICE=${TB_DICE:-$dice} TB_CMD="$c" TB_SET="$s" timeout -k 5 $((l+200)) dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 < /dev/null
+  # The gym: every play in a process of its own, or the ones after the first would play worse.
+  local plays=("") g; if [ "${c%% *}" = gym ]; then read -ra g <<< "$c"; plays=(); local sets=${g[4]//[^\/]/} k j; for ((j=0;j<g[3];j++)); do for ((k=0;k<=${#sets}+(${#g[4]}>0);k++)); do plays+=("$k $j"); done; done; fi
+  cd $TML; : > $D/o.txt; for play in "${plays[@]}"; do cp $W/w.* $D/; env "${envargs[@]}" TB_ARM="$play" TB_HOME=$OUT TB_FAST=1 TB_DICE=${TB_DICE:-$dice} TB_CMD="$c" TB_SET="$s" timeout -k 5 $((l+200)) dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) >> $D/o.txt 2>&1 < /dev/null; done
   grep -aE "MOMENT|EVO|^GYM|^PROF|RESULT|FAIL|ERR |TESTDONE|nhandled|^ [0-9]+min at" $D/o.txt | cut -c1-900 > $OUT/b/$n/$n.txt; tail -c 3000 $D/o.txt | grep -a "rror\|xception" | head -5 >> $OUT/b/$n/$n.txt
   [ "${c%% *}" = multi ] || [ "${c%% *}" = gym ] || cp $D/TerraBot-log.txt $OUT/b/$n/$n.log 2>/dev/null
   rm -rf $D; echo "$(date +%T) $n: $(grep -c . $OUT/b/$n/$n.txt) lines"; }
