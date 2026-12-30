@@ -42,7 +42,7 @@ namespace TerraBot.Core
             if (!Busy)
             {
                 if (full + empty == 0 || !ground || p.chest >= 0 || p.statLife < p.statLifeMax2 * 0.6f || Main.GameUpdateCount - looked < 45 || here.Y < Main.worldSurface) return false;
-                looked = Main.GameUpdateCount; bool enough = Glass.Has(p) >= Tune.Obsidian;
+                looked = Main.GameUpdateCount; bool enough = Glass.Has(p) >= Math.Min(20f, Tune.Obsidian);
                 // Pour once all of them are full, or the lava comes first and there is no water left to look for.
                 if (enough || !(Tune.Pour > 0f && full > 0 && Look(here, true) || empty > 0 && Look(here, false))) return false;
                 Busy = true; weighed = false; ticks = idle = noWay = 0; had = pouring ? full : empty; allowed = 60 * 25; Legs.Begin(new BankOfGoal(target));
