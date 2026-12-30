@@ -482,6 +482,26 @@ namespace TerraBot
                 }
                 return;
             }
+            if (a[0] == "pail")
+            {
+                // pail TRIES EMPTIES BOMBS SECONDS: a cave with a pool of water left and one of lava right of it. How much obsidian ends up in the bag?
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; if (Tune.Pails == 0f) Tune.Pails = 7f; if (Tune.Obsidian == 0f) Tune.Obsidian = 24f; Tune.Pour = 1f;
+                for (int tr = 0; tr < int.Parse(a[1]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); int x0 = Main.spawnTileX + (tr % 2 == 0 ? 1 : -1) * (250 + tr / 2 * 115), y0 = (int)Main.rockLayer + 90, low = tr % 4; for (int w = 0; w < 1200 && p.dead; w++) Tick(); foreach (var it in Main.item) it.active = false; foreach (var n in Main.npc) if (!n.townNPC) n.active = false;
+                    for (int x = x0 - 50; x <= x0 + 50; x++) for (int y = y0 - 20; y <= y0 + 14; y++)
+                    {
+                        var tl = Main.tile[x, y]; tl.ClearEverything(); bool wp = x > x0 - 30 && x < x0 - 14 && y > y0 && y < y0 + 6, lp = x > x0 + 12 && x < x0 + 30 && y > y0 && y < y0 + 9;
+                        if ((y > y0 || y < y0 - 14 || Math.Abs(x - x0) > 46) && !wp && !lp) { tl.HasTile = true; tl.TileType = TileID.Stone; } else if (wp) { tl.LiquidType = LiquidID.Water; tl.LiquidAmount = 255; } else if (lp && y > y0 + low) { tl.LiquidType = LiquidID.Lava; tl.LiquidAmount = 255; }
+                    }
+                    for (int i = 0; i < 58; i++) p.inventory[i].TurnToAir(); (int, int)[] bag = { (ItemID.SilverPickaxe, 1), (ItemID.WoodenBow, 1), (ItemID.WoodenArrow, 200), (ItemID.DirtBlock, 100), (ItemID.EmptyBucket, int.Parse(a[2])), (ItemID.Bomb, Math.Max(1, int.Parse(a[3]))) }; for (int i = 0; i < bag.Length; i++) p.inventory[i] = new Item(bag[i].Item1, bag[i].Item2);
+                    if (a[3] == "0") p.inventory[0] = new Item(ItemID.GoldPickaxe); p.dead = false; p.statLifeMax = 200; p.statLife = 200; p.position = new Vector2(x0 * 16, y0 * 16 - 26); p.velocity = default; p.fallStart = (int)(p.position.Y / 16);
+                    int d0 = bp.Runner.Deaths, k = 0, most = 0; bp.Gear = null; bp.Runner.Forget(); bp.Later.Clear(); bp.Start(new ColumnGoal(x0, 100000)); bp.Gear = null; bp.Job = new Walk(() => new SpotGoal(x0 + (k / 1200 % 2 == 0 ? 4 : -4), y0, 0), "waiting about");
+                    for (; k < int.Parse(a[4]) * 60 && bp.Runner.Deaths == d0 && Glass.Has(p) < 20; k++) { if (bp.Job == null) bp.Job = new Walk(() => new SpotGoal(x0 + (k / 1200 % 2 == 0 ? 4 : -4), y0, 0), "waiting about"); Tick(); int n = 0; if (k % 60 == 0) { for (int x = x0 + 5; x <= x0 + 35; x++) for (int y = y0; y <= y0 + 9; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Obsidian) n++; most = Math.Max(most, n + Glass.Has(p)); } }
+                    Console.WriteLine($"RESULT pail lava {low} lower: {Glass.Has(p)} obsidian in {k / 60}s, {most} made, {Pack.Count(p, i => i.type == ItemID.WaterBucket)} full, {Pack.Count(p, i => i.type == ItemID.EmptyBucket)} empty, deaths {bp.Runner.Deaths - d0}, {bp.Doing}");
+                }
+                return;
+            }
             if (a[0] == "scan")
             {
                 // scan snapshot: what lies around in this world, and how far from where it stands.

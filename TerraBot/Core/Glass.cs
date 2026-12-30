@@ -20,7 +20,7 @@ namespace TerraBot.Core
         /// <summary>How much is in the bag.</summary>
         public static int Has(Player p) => Pack.Count(p, i => i.type == ItemID.Obsidian);
         readonly Dictionary<Point, (int n, uint until)> not = new(); readonly HashSet<Point> no = new(), seen = new();
-        Phase phase; Point target; int ticks, allowed, since, start, bombs, digTicks, idle, noWay; bool weighed; uint looked; Point block;
+        Phase phase; Point target; bool mines; int ticks, allowed, since, start, bombs, digTicks, idle, noWay; bool weighed; uint looked; Point block;
 
         static int Bomb(Player p) => Pack.Slot(p, i => i.type == ItemID.Bomb);
         static bool Tile(int x, int y) => Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Obsidian;
@@ -31,11 +31,11 @@ namespace TerraBot.Core
         {
             if (Tune.Obsidian <= 0f || p.dead) { Stop(); return false; }
             Legs.Stats = stats; Legs.Synchronous = sync; Legs.AvoidNights = true;
-            Spot here = Runner.Where(p); bool ground = p.velocity.Y == 0f; int pick = Pack.BestPick(p); bool mines = pick >= 0 && p.inventory[pick].pick >= 55;
+            Spot here = Runner.Where(p); bool ground = p.velocity.Y == 0f; int pick = Pack.BestPick(p); bool able = pick >= 0 && p.inventory[pick].pick >= 55;
             if (!Busy)
             {
-                if (!ground || p.wet || p.chest >= 0 || p.statLife < p.statLifeMax2 * 0.5f || Main.GameUpdateCount - looked < 45 || here.Y < Main.worldSurface || Has(p) >= Tune.Obsidian || !mines && Bomb(p) < 0) return false;
-                looked = Main.GameUpdateCount; if (!Look(here, mines ? p.inventory[pick].pick : 0)) return false;
+                if (!ground || p.wet || p.chest >= 0 || p.statLife < p.statLifeMax2 * 0.5f || Main.GameUpdateCount - looked < 45 || here.Y < Main.worldSurface || Has(p) >= Tune.Obsidian || !able && Bomb(p) < 0) return false;
+                looked = Main.GameUpdateCount; mines = able && Look(here, p.inventory[pick].pick); if (!mines && (Bomb(p) < 0 || !Look(here, 0))) return false;
                 Busy = true; weighed = false; ticks = noWay = 0; start = Has(p); allowed = 60 * 25; no.Clear(); Go(Phase.Go); Begin(mines);
             }
             since++;
@@ -82,7 +82,7 @@ namespace TerraBot.Core
                     io = Legs.Tick(p); return true;
                 default:
                     Item best = null; float d = 60 * 16;
-                    foreach (Item it in Main.ActiveItems) if (it.type == ItemID.Obsidian && !it.lavaWet && Vector2.Distance(it.Center, p.Center) < d && !no.Contains(new Point(it.whoAmI, -1))) { best = it; d = Vector2.Distance(it.Center, p.Center); }
+                    foreach (Item it in Main.ActiveItems) if (it.type == ItemID.Obsidian && (!it.lavaWet || Tune.Pails > 0f) && Vector2.Distance(it.Center, p.Center) < d && !no.Contains(new Point(it.whoAmI, -1))) { best = it; d = Vector2.Distance(it.Center, p.Center); }
                     if (best == null || since > 60 * 25)
                     {
                         if (best == null && since < 40) return true;
@@ -91,6 +91,8 @@ namespace TerraBot.Core
                     if (d < 44f && ground && ++idle % 45 == 44) Stash.TossOne(p);
                     if (since % (60 * 7) == 0) { no.Add(new Point(best.whoAmI, -1)); return true; }
                     int ix = (int)(best.Center.X / 16f), iy = (int)(best.Center.Y / 16f);
+                    // In the lava it doesn't burn. From the edge it comes flying when it is close enough.
+                    if (best.lavaWet) { var q = new Point(ix, iy); if (new BankOfGoal(q, 2, 2, 2).Done(here) && ground) { Legs.Forget(); if (++idle > 60 * 3) { no.Add(new Point(best.whoAmI, -1)); idle = 0; } return true; } if (Legs.Want is not BankOfGoal w || Math.Abs(w.At.X - ix) + Math.Abs(w.At.Y - iy) > 1 || Legs.Finished) Legs.Begin(new BankOfGoal(q, 2, 2, 2)); io = Legs.Tick(p); return true; }
                     if (Legs.Want is not SpotGoal s || Math.Abs(s.Target.X - ix) > 1 || Math.Abs(s.Target.Y - iy) > 1 || Legs.Finished) Legs.Begin(new SpotGoal(ix, iy, 1));
                     io = Legs.Tick(p); return true;
             }
@@ -110,6 +112,8 @@ namespace TerraBot.Core
             for (int x = target.X - Near; x <= target.X + Near; x++) for (int y = target.Y - Near; y <= target.Y + Near; y++)
             {
                 int far = Math.Abs(x - here.X) + Math.Abs(y - here.Y) + (y > here.Y ? 6 : 0);
+                // Not what it stands on, with lava underneath.
+                if (y > here.Y && x >= here.X - 1 && x <= here.X + 2 && (Grid.Lava(x, y + 1) || Grid.Lava(x, y + 2) || Grid.Lava(x, y + 3))) continue;
                 if (far < d && Tile(x, y) && !no.Contains(new Point(x, y)) && Grid.DigTicks(x, y, pick, 10) > 0) { d = far; best = new Point(x, y); }
             }
             return best;

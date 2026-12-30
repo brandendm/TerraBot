@@ -166,6 +166,7 @@ namespace TerraBot.Core
             if (slot == Pack.BowSlot(p) || slot == Pack.BestPick(p) || i.axe > 0 && slot == Pack.Slot(p, k => k.axe > 0) || slot == Pack.MeleeSlot(p)) return false;
             if (p.GetModPlayer<BotPlayer>().Job is Village && (i.createWall > 0 || i.createTile is TileID.Platforms or TileID.Chairs)) return false;
             if (i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils) return false;
+            if (Tune.Pails > 0f && i.type is ItemID.EmptyBucket or ItemID.WaterBucket) return false;
             if (Tune.Obsidian > 0f && i.type is ItemID.Obsidian or ItemID.Hellstone or ItemID.HellstoneBar) return false;
             if (Ore.IsOreOrBar(i.type) && Ore.EvilBow(p) > Gear.Shot(p)) return false;
             return true;

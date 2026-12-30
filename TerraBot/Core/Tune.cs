@@ -109,6 +109,10 @@ namespace TerraBot.Core
         public static float Refill = 450f;
         /// <summary>Obsidian it wants in the bag: what is in sight on its way through the caves is taken along, with the pickaxe or a bomb. A hellstone bar takes one, the Molten Pickaxe twenty. 0: walks past it.</summary>
         public static float Obsidian = 0f;
+        /// <summary>Buckets it makes of spare iron or lead, at most, for water to pour on lava where it doesn't find enough of it. 0: none.</summary>
+        public static float Pails = 0f;
+        /// <summary>1: empties them over the first lava with firm ground next to it, in the caves. 0: carries them full to hell, for after the Wall.</summary>
+        public static float Pour = 0f;
         /// <summary>Minute of the run from which it leaves the caves for hell with what it has, to have the bridge by the second night. 0: stays until it is strong and rich enough.</summary>
         public static float Curfew = 0f;
         /// <summary>1: on its way along the bridge it goes through a crater to the other side, instead of back up where it came from, for good.</summary>

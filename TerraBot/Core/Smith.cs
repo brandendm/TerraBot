@@ -68,6 +68,7 @@ namespace TerraBot.Core
             if (Tune.Hook > 0f && !Zip.IsHook(p.miscEquips[4]) && Zip.Gems(p) >= 15) return true;
             float shot = Gear.Shot(p);
             if (Ore.EvilBow(p) > shot) return true;
+            if (Tune.Pails > 0f && anvil && Spare(p) && Pail.Wanted(p) >= 4 && soft >= 8) return true;
             bool armored = Gear.Armored(p);
             int pick = Core.Pack.BestPick(p), power = pick < 0 ? 0 : p.inventory[pick].pick;
             foreach (var k in Ore.All)
@@ -81,6 +82,8 @@ namespace TerraBot.Core
             return false;
         }
 
+        /// <summary>Armored well enough for hell: iron is free for other things.</summary>
+        static bool Spare(Player p) => p.statDefense >= Tune.Plated;
         static int Cost(int rank, int slot) => slot switch { 0 => rank == 1 ? 15 : rank == 2 ? 15 : 20, 1 => rank == 1 ? 25 : rank == 2 ? 25 : 30, _ => rank == 1 ? 20 : rank == 2 ? 20 : 25 };
         public static int Defense(in Ore.Kind k, int slot) => slot switch { 1 => k.Rank + 2, _ => k.Rank + 1 };
 
@@ -152,6 +155,7 @@ namespace TerraBot.Core
                     if (Hard && (Core.Pack.BestPick(p) is int bp && bp >= 0 && p.inventory[bp].pick < 110 && Gear.Make(p, r => r.createItem.type is ItemID.CobaltPickaxe or ItemID.PalladiumPickaxe)
                         || !Hardrock.HasAnvil(p) && Gear.Make(p, r => r.createItem.type is ItemID.MythrilAnvil or ItemID.OrichalcumAnvil))) { cooldown = 12; stuck = 0; Worked = true; break; }
                     if (Gear.CraftNext(p)) { cooldown = 12; stuck = 0; Worked = true; }
+                    else if (Spare(p) && Pail.Wanted(p) > 0 && Gear.Make(p, r => r.createItem.type == ItemID.EmptyBucket)) { cooldown = 12; stuck = 0; Worked = true; }
                     else if (stuck > 25) Go(Phase.Pack);
                     break;
                 case Phase.Pack:
