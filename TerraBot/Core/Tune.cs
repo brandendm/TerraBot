@@ -91,8 +91,12 @@ namespace TerraBot.Core
         public static float Soft = 0f;
         /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
         public static float Anew = 1f;
+        /// <summary>1: on its way along the bridge it goes through a crater to the other side, instead of back up where it came from, for good.</summary>
+        public static float Through = 1f;
+        /// <summary>A Voodoo Demon under solid rock, where no window can be opened: after so many seconds it is left behind, for the next one to be born. 0: walks up and down above it for as long as it lives.</summary>
+        public static float Shun = 0f;
         /// <summary>1: no perfect place for the Guide's room on the whole bridge, then one with a step next to it, or with rock under the floor that a stick will take along.</summary>
-        public static float Loose = 1f;
+        public static float Loose = 0f;
         /// <summary>1: walls and platforms of the Guide's room out of stone when wood is short. 16 wood will do instead of 34.</summary>
         public static float Stony = 1f;
         /// <summary>1: at home with too little wood for the Guide's room, some trees before going down again.</summary>

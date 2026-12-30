@@ -458,6 +458,7 @@ namespace TerraBot.Core
                 static bool OnDeck(Bosses.WallBridge b, Spot here) =>
             here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
 
+        int paneless, panelessLast, through, throughLast;
         Market shop; bool shopped; int shopTicks, shopDeaths = -1;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         bool under;
@@ -515,6 +516,14 @@ namespace TerraBot.Core
             { resting++; Doing = "catching its breath above hell"; return default; }
             if (InHell(p)) resting = 0;
             if (!InHell(p) && trail.Follow(legs, p, here)) return legs.Tick(p);
+            // A crater in the deck: the route along the bridge leads down through it. In there it is off the bridge, and going back to the nearest piece of deck means the side it came from.
+            // It went down and up again on that side for fifty minutes. A route to somewhere else on the bridge is a way back as good as any.
+            if (Tune.Through > 0f && InHell(p) && legs.Want is SpotGoal on2 && !legs.Finished && on2.Target.X >= Math.Min(b.From, b.To) && on2.Target.X <= Math.Max(b.From, b.To) && Math.Abs(on2.Target.Y + 1 - b.DeckAt(on2.Target.X)) <= 3
+                && here.X > lo && here.X < hi && Math.Abs(here.Y - b.DeckAt(here.X)) < 45)
+            {
+                if (ticks - throughLast > 60 * 5) through = 0; throughLast = ticks;
+                if (++through < 60 * 40) return legs.Tick(p);
+            }
             if (legs.Want is not SpotGoal g || legs.Finished || InHell(p) && Math.Abs(g.Target.X - x) > 60) legs.Begin(new SpotGoal(x, b.DeckAt(x) - 1, 1));
             return legs.Tick(p);
         }
@@ -990,7 +999,10 @@ namespace TerraBot.Core
                 Flood(below); bool Opens(int x) => air.Contains(new Point(x + 3, done.DeckAt(x) + 2)) && air.Contains(new Point(x + 1, done.DeckAt(x) + 2));
                 // Eight wide where there is room, five where there isn't.
                 foreach (int wide in new[] { 8, 5 }) { Pane = wide; for (int k = 0; k < 90 && windowAt == 0; k++) { if (Fits(over + k) && Opens(over + k)) windowAt = over + k; else if (Fits(over - k) && Opens(over - k)) windowAt = over - k; } if (windowAt != 0) break; }
-                if (windowAt == 0) { if (blind.Count > 0) Leave(); else { windowRest = 90; if (ticks - lastNoPane > 1200) { lastNoPane = ticks; int fit = 0, opens = 0; for (int q = here.X - 90; q < here.X + 90; q++) { if (Fits(q)) fit++; if (Opens(q)) opens++; } BotLog.Write($"no place for a window near {here}, Voodoo Demon at {(int)(below.Center.X / 16f)},{(int)(below.Center.Y / 16f)}, {fit} fit, {opens} open, air {air.Count}, blind {blind.Count}, over {over}"); } } return false; }
+                if (windowAt == 0)
+                {
+                    if (paneless == 0 || ticks - panelessLast > 60 * 20) paneless = ticks; panelessLast = ticks;   // nothing to open anywhere near, for so many seconds: this one stays down there, and keeps the bot walking above it
+                    if (blind.Count > 0 || Tune.Shun > 0f && ticks - paneless > 60 * Tune.Shun) { paneless = 0; Leave(); } else { windowRest = 90; if (ticks - lastNoPane > 1200) { lastNoPane = ticks; int fit = 0, opens = 0; for (int q = here.X - 90; q < here.X + 90; q++) { if (Fits(q)) fit++; if (Opens(q)) opens++; } BotLog.Write($"no place for a window near {here}, Voodoo Demon at {(int)(below.Center.X / 16f)},{(int)(below.Center.Y / 16f)}, {fit} fit, {opens} open, air {air.Count}, blind {blind.Count}, over {over}"); } } return false; }
                 foreach (int g in finished) if (Math.Abs(g - windowAt) < 35 && !blind.Exists(o => Math.Abs(o - g) < Pane) && Grid.Platform(g + 2, done.DeckAt(g)) && Opens(g - 1)) { windowAt = g - 1; break; }
                 BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
             }

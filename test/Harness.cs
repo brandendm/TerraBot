@@ -428,6 +428,27 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT hell2 {a[1]} trials {n} died {died} started a bridge {done} burning {burn / 60f / n:0.0}s each"); foreach (var kv in why.OrderByDescending(q => q.Value)) Console.WriteLine($"RESULT   {kv.Value} {kv.Key}"); return;
             }
+            if (a[0] == "crater")
+            {
+                // crater snapshot trials seconds mobs: a hole blown into the middle of a finished bridge, doll and dynamite in the bag. Does it get across to the end it wants to start from?
+                Runner.ThinkTicks = 1f / 2600f; Mobs = a[4] == "1"; Restore(p, a[1]); var rnd = new Random(9); int good = 0; double sum = 0; if (bp.Job is not HellRun h0) { Console.WriteLine("RESULT crater no bridge"); return; }
+                var br = (Core.Bosses.WallBridge)F(h0, "done").GetValue(h0); int L0 = Math.Min(br.From, br.To), R0 = Math.Max(br.From, br.To), goal = (L0 + R0) / 2 < Main.maxTilesX / 2 ? -1 : 1;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    int cx = L0 + 150 + rnd.Next(Math.Max(1, R0 - L0 - 300)), cy = br.DeckAt(cx) + 1, rad = 5 + rnd.Next(6);
+                    for (int x = cx - rad; x <= cx + rad; x++) for (int y = cy - rad; y <= cy + rad; y++) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < rad * rad) WorldGen.KillTile(x, y, noItem: true);
+                    for (int w = 0; w < 2; w++)
+                    {
+                        if ((w == 0 ? 1 : -1) != ((br.From + br.To) / 2 < Main.maxTilesX / 2 ? -1 : 1)) continue;
+                        // From either side, along the bridge with the planner, as before a fight and on patrol.
+                        int from = cx + (w == 0 ? -rad - 12 : rad + 12), to = cx + (w == 0 ? rad + 60 : -rad - 60), k = 0; p.dead = false; p.statLife = p.statLifeMax2; p.position = new Vector2(from * 16, br.DeckAt(from) * 16 - 42); p.velocity = Vector2.Zero; p.fallStart = (int)(p.position.Y / 16); p.RemoveAllGrapplingHooks();
+                        F(h0, "walk").SetValue(h0, w == 0 ? 1 : -1); F(h0, "stretch").SetValue(h0, w == 0 ? 1 : -1); F(h0, "launchFails").SetValue(h0, 0); bp.Legs.Forget(); bool over = false;
+                        for (; k < 60 * int.Parse(a[3]) && !p.dead && bp.Job == h0; k++) { p.inventory[37] = new Item(ItemID.Dynamite, 40); p.inventory[36] = new Item(ItemID.GuideVoodooDoll); bp.Gear = null; Tick(); int hx = Runner.Where(p).X; if (w == 0 ? hx >= cx + rad + 6 : hx <= cx - rad - 6) { over = true; break; } }
+                        if (over) { good++; sum += k / 60.0; } Console.WriteLine($"RESULT crater {rad} at {cx},{cy} {(w == 0 ? "to the right" : "to the left")}: {(over ? "over" : p.dead ? "died" : "not over")} {k / 60}s at {Runner.Where(p)}, {bp.Doing}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
+                    }
+                }
+                Console.WriteLine($"RESULT crater {good} of {a[2]}, {(good > 0 ? sum / good : 0):0}s"); return;
+            }
             if (a[0] == "reroom")
             {
                 // reroom snapshot trials seconds mobs: the Guide's room on a finished bridge, blown up by a stick somewhere in it, him gone. Is there a room again, and how soon?
