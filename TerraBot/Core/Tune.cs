@@ -112,6 +112,8 @@ namespace TerraBot.Core
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
         /// <summary>The box over the Destroyer: this many rows over the ground, and how far to look for low ground.</summary>
         public static float Rise = 62f, Scout = 0f;
+        /// <summary>Seconds for twenty pieces of obsidian on the way down to hell (needs Obsidian, Pails, Pour). 0 is off.</summary>
+        public static float Glaze = 0f;
         // The planner (Quest). tools/evolve.py changes these by itself: one per line, so that it can.
         /// <summary>Seconds by which altars, chunks and souls are liked better than their price says: what to do first.</summary>
         public static float AltarFirst = 200f;

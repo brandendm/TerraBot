@@ -25,6 +25,8 @@ namespace TerraBot.Core
         public int Deep;
         /// <summary>1 only in the corruption, 2 only in the crimson.</summary>
         public int Side;
+        /// <summary>Bombs and dynamite break it too.</summary>
+        public bool Blast;
     }
 
     /// <summary>
@@ -58,7 +60,9 @@ namespace TerraBot.Core
             foreach (var (t, i) in new[] { (TileID.Copper, ItemID.CopperOre), (TileID.Tin, ItemID.TinOre), (TileID.Iron, ItemID.IronOre), (TileID.Lead, ItemID.LeadOre) }) Dig(t, i, 0, Biome.Any, Layer.Under, 4f);
             foreach (var (t, i) in new[] { (TileID.Silver, ItemID.SilverOre), (TileID.Tungsten, ItemID.TungstenOre), (TileID.Gold, ItemID.GoldOre), (TileID.Platinum, ItemID.PlatinumOre) }) Dig(t, i, 0, Biome.Any, Layer.Cavern, 5f);
             Dig(TileID.Demonite, ItemID.DemoniteOre, 55, Biome.Any, Layer.Cavern, 30f); Dig(TileID.Crimtane, ItemID.CrimtaneOre, 55, Biome.Any, Layer.Cavern, 30f);
-            Dig(TileID.Hellstone, ItemID.Hellstone, 65, Biome.Any, Layer.Hell, 3f); Dig(TileID.Obsidian, ItemID.Obsidian, 55, Biome.Any, Layer.Hell, 20f); Dig(TileID.Hellforge, ItemID.Hellforge, 60, Biome.Any, Layer.Hell, 120f);
+            // Hellstone gives in to dynamite once the Wall is dead. Obsidian lies about in the lower caves, 150 to 500 pieces a world, a dozen or more in one place.
+            Dig(TileID.Hellstone, ItemID.Hellstone, 65, Biome.Any, Layer.Hell, 3f); Dig(TileID.Obsidian, ItemID.Obsidian, 55, Biome.Any, Layer.Cavern, 12f, 200); Dig(TileID.Hellforge, ItemID.Hellforge, 65, Biome.Any, Layer.Hell, 120f);
+            Ways[ItemID.Obsidian][0].Blast = true;
             Dig(TileID.Cobalt, ItemID.CobaltOre, 100, Biome.Any, Layer.Cavern, 6f, 60, 1); Dig(TileID.Palladium, ItemID.PalladiumOre, 100, Biome.Any, Layer.Cavern, 6f, 60, 1);
             Dig(TileID.Mythril, ItemID.MythrilOre, 110, Biome.Any, Layer.Cavern, 7f, 140, 2); Dig(TileID.Orichalcum, ItemID.OrichalcumOre, 110, Biome.Any, Layer.Cavern, 7f, 140, 2);
             Dig(TileID.Adamantite, ItemID.AdamantiteOre, 150, Biome.Any, Layer.Cavern, 9f, 220, 3); Dig(TileID.Titanium, ItemID.TitaniumOre, 150, Biome.Any, Layer.Cavern, 9f, 220, 3);
@@ -136,6 +140,7 @@ namespace TerraBot.Core
         /// <summary>Which of the two evils this world has, once it has been there: 1 corruption, 2 crimson.</summary>
         public static int Side => world == Main.worldID ? side : 0; static int side, world;
         public static void Saw(Player p) { if (Side == 0 && p.ZoneCorrupt != p.ZoneCrimson) { side = p.ZoneCorrupt ? 1 : 2; world = Main.worldID; } }
+        public static bool Blasts(Way w) => w.Blast || w.Item == ItemID.Hellstone && Main.hardMode;
         public static bool Open(Way w) => (!w.Hard || Main.hardMode) && (w.Side == 0 || Side == 0 || w.Side == Side);
         /// <summary>Seconds for one of each item from an empty bag, as the world stands. Worked out again when the world changes.</summary>
         public static void Refresh()

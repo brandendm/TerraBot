@@ -543,7 +543,7 @@ namespace TerraBot.Core
         string shiny; bool Shiny(ref Inputs io)
         {
             if (Tune.Obsidian <= 0f) return false;
-            bool may = Gear == null && Job is Caver { Busy: false } or HellRun { Building: null } or Walk && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer && !tomb.Busy && !snatch.Busy;
+            bool may = Gear == null && Job is Caver { Busy: false } or Glaze { Looking: true } or HellRun { Building: null } or Walk && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer && !tomb.Busy && !snatch.Busy;
             bool was = glass.Busy || pail.Busy, has = may && !pail.Busy && glass.Tick(Player, seen, Runner.Synchronous, ref io); shiny = glass.Doing;
             if (!has) { io = new Inputs(); if (may && !glass.Busy && pail.Tick(Player, seen, Runner.Synchronous, ref io)) { has = true; shiny = pail.Doing; } }
             if (!may) { glass.Stop(); pail.Stop(); } if (was && !glass.Busy && !pail.Busy) Legs.Rejoin(); if (!has) io = new Inputs();

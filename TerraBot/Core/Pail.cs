@@ -30,6 +30,8 @@ namespace TerraBot.Core
         public bool Busy { get; private set; }
         public string Doing => pouring ? "pouring water on lava" : "filling buckets";
         readonly Dictionary<Point, uint> not = new(); Point target; bool pouring, weighed; int ticks, allowed, had, idle, noWay; uint looked; public static int Poured;
+        /// <summary>Where it last filled one and where it last emptied one.</summary>
+        public static Point Pool, Lake;
         static int Empty(Player p) => Pack.Count(p, i => i.type == ItemID.EmptyBucket);
         static int Full(Player p) => Pack.Count(p, i => i.type == ItemID.WaterBucket);
         /// <summary>Buckets it still needs for what is missing.</summary>
@@ -51,7 +53,7 @@ namespace TerraBot.Core
             int left = pouring ? full : empty; if (left == 0) { End(p, "done"); return false; }
             if (ground && new BankOfGoal(target).Done(here))
             {
-                Legs.Forget(); if (left < had) { had = left; idle = 0; }
+                Legs.Forget(); if (left < had) { had = left; idle = 0; if (pouring) { Lake = new Point(here.X, here.Y); Poured++; } else Pool = new Point(here.X, here.Y); }
                 if (++idle > 90 || !(pouring ? Pourable(target.X, target.Y) : Fillable(target.X, target.Y))) { if (Another(here)) idle = 0; else { End(p, "nothing more in reach"); return false; } }
                 io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow); int want = pouring ? ItemID.WaterBucket : ItemID.EmptyBucket;
                 if (Pack.Hold(p, Pack.Slot(p, i => i.type == want))) { io.Aim = new Vector2(target.X * 16 + 8, target.Y * 16 + 8); io.Use = p.itemAnimation == 0; }

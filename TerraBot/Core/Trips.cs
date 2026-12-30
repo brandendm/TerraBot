@@ -70,6 +70,7 @@ namespace TerraBot.Core
             next.Enqueue(new Carpenter());
             next.Enqueue(new Market(12) { Unless = Market.Stocked });
             next.Enqueue(new Chop(60));   // arrows for the whole hunt
+            if (Tune.Glaze > 0f) next.Enqueue(new Glaze((int)Tune.Glaze));
             next.Enqueue(new HellRun());
         }
 

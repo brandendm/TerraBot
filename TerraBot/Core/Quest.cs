@@ -55,6 +55,7 @@ namespace TerraBot.Core
             if (ticks % 20 == 0) { atlas.Note(p, here); int e0 = Book.Side; Book.Saw(p); if (Book.Side != e0) seen = -9999; }
             if (!craft && mine.Count == 0 && Pack.Count(p, i => i.type == goal) >= count) { End($"got {Lang.GetItemNameValue(goal)}", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
+            if (ticks % 40 == 0 && here.Y > Main.UnderworldLayer - 40) { int f0 = Molten.Forges.Count; Molten.Look(p); if (f0 == 0 && Molten.Forges.Count > 0) { seen = -9999; BotLog.Write($"a Hellforge at {Molten.Forges.First()}", true); } }
 
             int sum = 17; for (int i = 0; i < 58; i++) { Item it = p.inventory[i]; if (!it.IsAir && !it.IsACoin && it.ammo <= 0) sum = sum * 31 + it.type * 1009 + it.stack; }
             if (Plan == null || sum != bag && ticks - seen > 60 || ticks - seen > 1800)
@@ -70,7 +71,7 @@ namespace TerraBot.Core
             { string d = Doing; if (quiver.Tick(p, here, legs, ref io, ref d)) { Doing = d; return io; } }
 
             // What lies about and is wanted, then what is in sight, then the errand itself.
-            if (Collect(p, ref io)) return io;
+            if (fuse <= ticks && Collect(p, ref io)) return io;
             if (Dig(p, here, ground, ref io)) return io;
             Choose(p, here); if (now == null) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
@@ -99,7 +100,9 @@ namespace TerraBot.Core
 
         // ---- which one ----
 
-        bool Can(Player p, Way w) { int k = Pack.BestPick(p); return w.Pick <= (k < 0 ? 0 : p.inventory[k].pick) && w.Altars <= Altars; }
+        static int Power(Player p) { int k = Pack.BestPick(p); return k < 0 ? 0 : p.inventory[k].pick; }
+        static int Bang(Player p) { int d = Pack.Slot(p, i => i.type == ItemID.Bomb); return d >= 0 ? d : Pack.Slot(p, i => i.type == ItemID.Dynamite); }
+        bool Can(Player p, Way w) { return (w.Pick <= Power(p) || Book.Blasts(w) && Bang(p) >= 0) && w.Altars <= Altars; }
         void Choose(Player p, Spot here)
         {
             if (now != null && ticks % 600 != 0 || Plan == null) return;
@@ -166,10 +169,28 @@ namespace TerraBot.Core
             io = legs.Tick(p); return true;
         }
 
+        int fuse; Point lit; bool swing; int before;
+        /// <summary>For what the pickaxe can't break: a stick next to it, and away.</summary>
+        bool Blow(Player p, Spot here, bool ground, ref Inputs io)
+        {
+            var way = Plan.Fetch.Find(f => f.Way.How == How.Mine && f.Way.Tiles.Contains(wantTile))?.Way;
+            if (fuse > ticks)
+            {
+                Doing = "away from the blast"; since = 0; dug = 0; if (new ClearGoal(lit.X, lit.Y, 13).Done(here)) { legs.Forget(); return true; }
+                if (legs.Want is not ClearGoal || legs.Finished) legs.Begin(new ClearGoal(lit.X, lit.Y, 13)); io = legs.Tick(p); return true;
+            }
+            if (way == null || way.Pick <= Power(p) || !Book.Blasts(way)) return false; int slot = Bang(p); if (slot < 0) { vein = default; seen = -9999; return true; }
+            Doing = "blasting " + Lang.GetItemNameValue(way.Item); int have = p.inventory[slot].stack;
+            if (swing) { if (p.inventory[slot].stack < before || Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite) < before) { swing = false; lit = vein; fuse = ticks + (p.inventory[slot].type == ItemID.Bomb ? 200 : 320); BotLog.Write($"lit one at {vein}, me {here}"); return true; } }
+            if (new ReachGoal(vein).Done(here) && ground) { legs.Forget(); if (Pack.Hold(p, slot)) { io.Aim = new Vector2(vein.X * 16 + 8, vein.Y * 16 + 8); io.Use = p.itemAnimation == 0 && p.releaseUseItem; swing = true; before = Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite); } return true; }
+            swing = false; if (legs.Want is not ReachGoal rg || rg.At != vein || legs.Finished) legs.Begin(new ReachGoal(vein)); io = legs.Tick(p); return true;
+        }
+
         int dug; int wantTile;
         bool Dig(Player p, Spot here, bool ground, ref Inputs io)
         {
             if (Plan == null) return false;
+            if (fuse > ticks) return Blow(p, here, ground, ref io);
             if (vein != default && (!Main.tile[vein.X, vein.Y].HasTile || Main.tile[vein.X, vein.Y].TileType != wantTile || !Wanted(p, wantTile) || ++dug > 60 * 40))
             {
                 if (dug > 60 * 40) for (int x = vein.X - 5; x <= vein.X + 5; x++) for (int y = vein.Y - 5; y <= vein.Y + 5; y++) skip.Add(new Point(x, y));
@@ -178,7 +199,7 @@ namespace TerraBot.Core
             if (vein == default && ground && ticks % 10 == 0)
             {
                 // On the way to something else only what is close.
-                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees).ToHashSet(); if (want.Count == 0) return false;
+                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees && !(t == TileID.Hellforge && Power(p) < 65)).ToHashSet(); if (want.Count == 0) return false;
                 for (int x = here.X - SightX; x < here.X + SightX; x++) for (int y = here.Y - SightY; y < here.Y + SightY; y++)
                 {
                     if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || !want.Contains(Main.tile[x, y].TileType) || skip.Contains(new Point(x, y)) || Grid.BadLiquid(x, y - 1)) continue;
@@ -187,6 +208,7 @@ namespace TerraBot.Core
                 dug = 0;
             }
             if (vein == default) return false;
+            if (Blow(p, here, ground, ref io)) return true;
             Doing = "digging up " + Lang.GetItemNameValue(Plan.Fetch.FirstOrDefault(f => f.Way.Tiles.Contains(wantTile))?.Way.Item ?? 0); since = 0;
             if (new ReachGoal(vein).Done(here) && ground) { legs.Forget(); if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(vein.X * 16 + 8, vein.Y * 16 + 8); io.Use = true; } return true; }
             if (legs.Want is not ReachGoal rg || rg.At != vein || legs.Finished) legs.Begin(new ReachGoal(vein)); io = legs.Tick(p); return true;
@@ -215,7 +237,7 @@ namespace TerraBot.Core
             foreach (var (r, times) in Plan.Craft)
             {
                 bool all = true; foreach (var need in r.requiredItem) if (Pack.Count(p, i => Book.Alike(r, need.type).Contains(i.type)) < need.stack * Math.Max(1, times)) { all = false; break; }
-                if (!all) continue; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t] && !Book.Same(t).Any(e => Standing(e) || Pack.Slot(p, i => i.createTile == e) >= 0)) { all = false; break; }
+                if (!all) continue; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t] && !Book.Same(t).Any(e => Standing(e) || e == TileID.Hellforge && Molten.Forges.Count > 0 || Pack.Slot(p, i => i.createTile == e) >= 0)) { all = false; break; }
                 if (all) return r;
             }
             return null;
@@ -242,6 +264,12 @@ namespace TerraBot.Core
             }
             Doing = "making " + r.createItem.Name; since = 0; p.AdjTiles(); Mark(); int need = -1; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t]) { need = t; break; }
             if (need < 0) { if (cooldown > 0) return io; cooldown = 6; int type = r.createItem.type; if (Gear.Make(p, q => q == r)) { idle = 0; seen = -9999; } return io; }
+            if (Book.Same(need).Contains(TileID.Hellforge) && need != TileID.Furnaces && Pack.Slot(p, i => Book.Same(need).Contains(i.createTile)) < 0 && Molten.Forges.Count > 0)
+            {
+                var f = Molten.Forges.OrderBy(q => Math.Abs(q.X - here.X) + Math.Abs(q.Y - here.Y)).First(); idle = 0; Doing = "to the Hellforge";
+                if (Math.Abs(f.X - here.X) < 55 && Math.Abs(f.Y - here.Y) < 30 && Main.tile[f.X, f.Y].TileType != TileID.Hellforge || ++fetch > 60 * 400) { fetch = 0; Molten.Forges.Remove(f); seen = -9999; return io; }
+                if (legs.Want is not SpotGoal wf || Math.Abs(wf.Target.X - f.X) > 2 || legs.Finished) legs.Begin(new SpotGoal(f.X, f.Y, 2)); return legs.Tick(p);
+            }
             // It stands already, only out of reach. A rare one is worth any walk, a furnace is not.
             Point stood = default; float sd = 1e9f; foreach (var q in mine.ToList()) if (Main.tile[q.X, q.Y].HasTile && Book.Same(need).Contains(Main.tile[q.X, q.Y].TileType))
             {

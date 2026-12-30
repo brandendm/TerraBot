@@ -14,12 +14,14 @@ namespace TerraBot.Core
     {
         public readonly List<Errand> Fetch = new(); public readonly List<(Recipe R, int Times)> Craft = new(); public readonly HashSet<int> Used = new(); public float Seconds;
         class State { public Dictionary<int, int> Bag; public List<Errand> Fetch = new(); public List<(Recipe, int)> Craft = new(); public HashSet<int> Stations = new(); public int Pick, Altars; public State Copy() => new() { Bag = new(Bag), Fetch = new(Fetch), Craft = new(Craft), Stations = new(Stations), Pick = Pick, Altars = Altars }; }
-        int budget = 6000; bool hammer;
+        int budget = 6000, sticks; bool hammer;
+        /// <summary>Looking for one to work at, not for one to take along.</summary>
+        static readonly Way Forge = new() { How = How.Mine, Item = ItemID.Hellforge, Tiles = new[] { (int)TileID.Hellforge }, At = new(Biome.Any, Layer.Hell), Each = 90f };
 
         public static Blueprint For(Player p, int item, int count, int altars, IEnumerable<int> standing = null)
         {
             Book.Refresh(); var b = new Blueprint(); var s = new State { Bag = new(), Altars = altars };
-            for (int i = 0; i < 58; i++) { Item it = p.inventory[i]; if (it.IsAir) continue; s.Bag[it.type] = s.Bag.GetValueOrDefault(it.type) + it.stack; s.Pick = Math.Max(s.Pick, it.pick); if (it.hammer >= 80) b.hammer = true; }
+            for (int i = 0; i < 58; i++) { Item it = p.inventory[i]; if (it.IsAir) continue; s.Bag[it.type] = s.Bag.GetValueOrDefault(it.type) + it.stack; s.Pick = Math.Max(s.Pick, it.pick); if (it.hammer >= 80) b.hammer = true; if (it.type is ItemID.Dynamite or ItemID.Bomb) b.sticks += it.stack; }
             if (standing != null) foreach (int t in standing) foreach (int m in Book.Makers(t).Take(1)) s.Bag[m] = s.Bag.GetValueOrDefault(m) + 1;   // put down, not gone
             b.Seconds = b.Want(ref s, item, count, new());
             foreach (var g in s.Fetch.GroupBy(f => (f.Way.How, f.Way.Item, f.Way.At))) b.Fetch.Add(new Errand { Way = g.First().Way, Missing = g.Sum(f => f.Missing) });
@@ -37,7 +39,7 @@ namespace TerraBot.Core
             {
                 State t = s.Copy(); float sec = 60f + w.Each * n;
                 if (w.Altars > t.Altars) { if (!hammer) continue; t.Fetch.Insert(0, new Errand { Way = new Way { How = How.Altar, At = new(Biome.Evil, Layer.Under) }, Missing = w.Altars - t.Altars }); sec += 90f * (w.Altars - t.Altars); t.Altars = w.Altars; }
-                if (w.Pick > t.Pick) sec += Better(ref t, w.Pick, path);
+                if (w.Pick > t.Pick && !(Book.Blasts(w) && sticks >= 2 + n / 12)) sec += Better(ref t, w.Pick, path);
                 t.Fetch.Add(new Errand { Way = w, Missing = n }); if (sec < best) { best = sec; won = t; }
             }
             if (Book.Recipes.TryGetValue(item, out var recipes)) foreach (var r in recipes.OrderBy(q => Rough(q, at)).Take(4))
@@ -45,6 +47,8 @@ namespace TerraBot.Core
                 State t = s.Copy(); int times = (n + r.createItem.stack - 1) / r.createItem.stack; float sec = 3f;
                 foreach (int st in r.requiredTile) if (st >= 0 && !t.Stations.Contains(st))
                 {
+                    // One that stands in hell will do, once it has seen it.
+                    if (st == TileID.Hellforge && !t.Bag.Keys.Any(m => t.Bag[m] > 0 && Book.Same(st).Any(e => Book.Makers(e).Contains(m)))) { if (Molten.Forges.Count == 0) { t.Fetch.Add(new Errand { Way = Forge, Missing = 1 }); sec += 150f; } t.Stations.Add(st); continue; }
                     // At hand, or first that.
                     if (!Book.Same(st).Any(e => Book.Makers(e).Any(m => t.Bag.GetValueOrDefault(m) > 0)))
                     {

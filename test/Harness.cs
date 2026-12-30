@@ -140,10 +140,11 @@ namespace TerraBot
         static bool Through(string stage, BotPlayer bp) => stage == "course" ? bp.Mode != BotMode.Running : stage == "caves" ? bp.Job is HellRun : stage == "loot" ? Main.hardMode && bp.Mode != BotMode.Running : stage == "down" ? bp.Job is HellRun h && F(h, "done").GetValue(h) != null : Main.hardMode;
 
         /// <summary>At home right after the Wall, with molten gear and the Pwnhammer as gifts.</summary>
-        static void After(Player p, BotPlayer bp, string snap)
+        static void After(Player p, BotPlayer bp, string snap, bool raw = false)
         {
             Main.rand = new Terraria.Utilities.UnifiedRandom(5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
             Restore(p, snap); p.dead = false; Main.hardMode = true; Main.dayTime = true; Main.time = 3600; Main.bloodMoon = false; WorldGen.altarCount = 0;
+            if (raw) { Molten.Forges.Clear(); p.statLife = p.statLifeMax2; bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; return; }   // as the Wall left it, in hell, nothing given
             int[] set = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
             foreach (int gift in new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
             if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
@@ -460,10 +461,10 @@ namespace TerraBot
             {
                 // quest snapshot seconds item [boss]: with boss it goes on to the Destroyer.
                 //  from right after the Wall, with the same gifts as "souls ... all": does the planner get it by itself?
-                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; var stood = p.position; int still = 0, idle = 0; var spots = new List<string>(); string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; if (a.Length > 4) Tune.Bombard = 1f; bool queued = false; Core.Bosses.DestroyerFight kill = null; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
-                for (; k < int.Parse(a[2]) * 60 && (a.Length > 4 ? !(kill != null && kill.Finished) && !(job.Finished && !queued && !p.HasItem(id)) : !job.Finished); k++)
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bool boss = a.Length > 4 && a[4] == "boss", raw = a.Length > 4 && a[4] == "raw"; After(p, bp, a[1], raw); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; var stood = p.position; int still = 0, idle = 0; var spots = new List<string>(); string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; if (boss) Tune.Bombard = 1f; bool queued = false; Core.Bosses.DestroyerFight kill = null; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
+                for (; k < int.Parse(a[2]) * 60 && (boss ? !(kill != null && kill.Finished) && !(job.Finished && !queued && !p.HasItem(id)) : !job.Finished); k++)
                 {
-                    if (a.Length > 4 && job.Finished && !queued) { queued = true; marks += $" WORM@{k / 60}"; foreach (var nx in Coffers.Destroyer()) { bp.Later.Enqueue(nx); if (nx is Core.Bosses.DestroyerFight df) kill = df; } }
+                    if (boss && job.Finished && !queued) { queued = true; marks += $" WORM@{k / 60}"; foreach (var nx in Coffers.Destroyer()) { bp.Later.Enqueue(nx); if (nx is Core.Bosses.DestroyerFight df) kill = df; } }
                     if (queued && bp.Job is Core.Bosses.DestroyerFight && !marks.Contains("box")) marks += $" box@{k / 60} with {Pack.Count(p, i => i.type == ItemID.Dynamite)} sticks, {Pack.Count(p, i => i.type == ItemID.Chest)} chests, {Pack.FillerCount(p)} blocks, {Market.Purse(p) / 10000f:0.0} gold";
                     if (Vector2.Distance(p.position, stood) > 48f || p.dead) { if (still > 60 * 20) spots.Add($"{still / 60}s {bp.Job?.Doing} at {Runner.Where(p)}@{k / 60}"); stood = p.position; still = 0; } else if (++still > 60 * 20) idle++;
                     bool was = p.dead; int al = job.Altars; Tick(); worst = Math.Max(worst, Core.Quest.Ticks); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
@@ -471,6 +472,21 @@ namespace TerraBot
                     if (k % 1800 == 0 && job.Doing != lastly) { lastly = job.Doing; Console.WriteLine($"RESULT   {k / 60}s {lastly} at {Runner.Where(p)}"); }
                 }
                 Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); Console.WriteLine($"RESULT stood {idle / 60}s: {string.Join(" | ", spots.Take(8))}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
+            }
+            if (a[0] == "glaze")
+            {
+                // glaze snapshot seconds: twenty pieces of obsidian on the way to hell, from the moment it goes down.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; if (Tune.Obsidian == 0f) Tune.Obsidian = 24f; if (Tune.Pails == 0f) Tune.Pails = 7f; Tune.Pour = 1f; Restore(p, a[1]); p.statLife = p.statLifeMax2; bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
+                var job = new Core.Glaze(int.Parse(a[2])); bp.Job = job; int d0 = bp.Runner.Deaths, had = Glass.Has(p), k = 0; string marks = ""; int most = had, pk = Pack.BestPick(p);
+                for (; k < int.Parse(a[2]) * 60 + 600 && !job.Finished; k++) { Tick(); if (Glass.Has(p) / 5 > most / 5) { most = Glass.Has(p); marks += $" {most}@{k / 60}"; } if (k % 1800 == 0) Console.WriteLine($"RESULT   {k / 60}s {job.Doing} at {Runner.Where(p)}, {Pack.Count(p, i => i.type == ItemID.EmptyBucket)}+{Pack.Count(p, i => i.type == ItemID.WaterBucket)} buckets"); }
+                Console.WriteLine($"RESULT glaze {(Glass.Has(p) >= 20 ? "GOT" : "no")} {k / 60}s, {had} to {Glass.Has(p)},{marks}, {bp.Runner.Deaths - d0} deaths, pick {(pk < 0 ? 0 : p.inventory[pk].pick)}, bombs {Pack.Count(p, i => i.type == ItemID.Bomb)} sticks {Pack.Count(p, i => i.type == ItemID.Dynamite)}, at {Runner.Where(p)} | {BotLog.Recent.LastOrDefault(l => l.Contains("glaze:"))}"); return;
+            }
+            if (a[0] == "glass")
+            {
+                // glass snapshot: how much obsidian lies in this world by itself, in pieces of how many, and how far from home; and where lava and water lie close together.
+                Restore(p, a[1]); var left = new HashSet<Point>(); for (int x = 300; x < Main.maxTilesX - 300; x++) for (int y = 100; y < Main.maxTilesY - 5; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Obsidian) left.Add(new Point(x, y));
+                int all = left.Count; var lumps = new List<(int n, Point at)>(); while (left.Count > 0) { var q = new Queue<Point>(); var f = left.First(); left.Remove(f); q.Enqueue(f); int n = 0; while (q.Count > 0) { var c = q.Dequeue(); n++; for (int dx = -3; dx <= 3; dx++) for (int dy = -3; dy <= 3; dy++) { var o = new Point(c.X + dx, c.Y + dy); if (left.Remove(o)) q.Enqueue(o); } } lumps.Add((n, f)); }
+                Console.WriteLine($"RESULT glass {all} tiles in {lumps.Count} places, 10 or more: {lumps.Count(l => l.n >= 10)}, 20 or more: {lumps.Count(l => l.n >= 20)}; nearest of 10+: {string.Join(" ", lumps.Where(l => l.n >= 10).OrderBy(l => Math.Abs(l.at.X - Main.spawnTileX) + Math.Abs(l.at.Y - Main.spawnTileY)).Take(5).Select(l => $"{l.n}@{l.at.X - Main.spawnTileX},{l.at.Y}"))}; rock {Main.rockLayer:0} hell {Main.UnderworldLayer}"); return;
             }
             if (a[0] == "book")
             {
