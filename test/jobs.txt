@@ -1,4 +1,4 @@
-# whole games from nothing, and on past the Wall by the planner
+# whole games from nothing, and on past the Wall by the planner; the same worlds as 52843241854, sticks now dropped next to the ore
 o-27881|27881|all 200|3600|Beyond=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27882|27882|all 200|3600|Beyond=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27883|27883|all 200|3600|Beyond=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|

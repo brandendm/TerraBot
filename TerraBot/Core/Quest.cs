@@ -187,21 +187,23 @@ namespace TerraBot.Core
             io = legs.Tick(p); return true;
         }
 
-        int fuse; Point lit; bool swing; int before;
+        int fuse, ledge, blew, have2; Point lastLit; Point lit; bool swing; int before;
         /// <summary>For what the pickaxe can't break: a stick next to it, and away.</summary>
         bool Blow(Player p, Spot here, bool ground, ref Inputs io)
         {
             var way = Plan.Fetch.Find(f => f.Way.How == How.Mine && f.Way.Tiles.Contains(wantTile))?.Way;
             if (fuse > ticks)
             {
+                if (fuse - ticks == 30) { string w = ""; foreach (Projectile q in Main.ActiveProjectiles) if (q.type is ProjectileID.Bomb or ProjectileID.Dynamite) w += $" {q.Center.X / 16:0},{q.Center.Y / 16:0} t{q.timeLeft}"; int n0 = 0; for (int i = -7; i <= 7; i++) for (int j = -7; j <= 7; j++) if (Main.tile[lit.X + i, lit.Y + j].HasTile && Main.tile[lit.X + i, lit.Y + j].TileType == wantTile) n0++; BotLog.Map($"blast for {lit}, {n0} there, sticks at{w}", lit.X, lit.Y, 12, 9); }
                 Doing = "away from the blast"; since = 0; dug = 0; if (new ClearGoal(lit.X, lit.Y, 13).Done(here)) { legs.Forget(); return true; }
                 if (legs.Want is not ClearGoal || legs.Finished) legs.Begin(new ClearGoal(lit.X, lit.Y, 13)); io = legs.Tick(p); return true;
             }
             if (way == null || way.Pick <= Power(p) || !Book.Blasts(way)) return false; int slot = Bang(p); if (slot < 0) { vein = default; seen = -9999; return true; }
             Doing = "blasting " + Lang.GetItemNameValue(way.Item); int have = p.inventory[slot].stack;
-            if (swing) { if (p.inventory[slot].stack < before || Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite) < before) { swing = false; lit = vein; fuse = ticks + (p.inventory[slot].type == ItemID.Bomb ? 200 : 320); BotLog.Write($"lit one at {vein}, me {here}"); return true; } }
-            if (new ReachGoal(vein).Done(here) && ground) { legs.Forget(); if (Pack.Hold(p, slot)) { io.Aim = new Vector2(vein.X * 16 + 8, vein.Y * 16 + 8); io.Use = p.itemAnimation == 0 && p.releaseUseItem; swing = true; before = Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite); } return true; }
-            swing = false; if (legs.Want is not ReachGoal rg || rg.At != vein || legs.Finished) legs.Begin(new ReachGoal(vein)); io = legs.Tick(p); return true;
+            if (swing) { if (Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite) < before) { swing = false; ledge = 0; blew++; if (vein == lastLit && have2 == Pack.Count(p, i => i.type == way.Item) && blew >= 2) { for (int x = vein.X - 3; x <= vein.X + 3; x++) for (int y = vein.Y - 3; y <= vein.Y + 3; y++) skip.Add(new Point(x, y)); blew = 0; } if (vein != lastLit) blew = 0; lastLit = vein; have2 = Pack.Count(p, i => i.type == way.Item); lit = vein; fuse = ticks + (p.inventory[slot].type == ItemID.Bomb ? 200 : 320); BotLog.Write($"lit one at {vein}, me {here}, {Pack.Count(p, i => i.type == way.Item)} so far"); return true; } }
+            // From firm ground next to it, dropped at its own feet. Thrown at the ore it rolled off or fell through platforms, 10 to 26 rows too far down.
+            if (new FirmGoal(vein).Done(here) && ground) { legs.Forget(); if (Pack.Hold(p, slot)) { io.Aim = p.Bottom + new Vector2(0f, 24f); io.Use = p.itemAnimation == 0 && p.releaseUseItem && Math.Abs(p.velocity.X) < 0.2f; swing = true; before = Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite); } return true; }
+            swing = false; if (legs.Want is not FirmGoal rg || rg.At != vein || legs.Finished) legs.Begin(new FirmGoal(vein)); if (legs.Pacing >= 2 || legs.Want is FirmGoal && legs.Current == null && ++ledge > 60 * 15) { ledge = 0; for (int x = vein.X - 4; x <= vein.X + 4; x++) for (int y = vein.Y - 4; y <= vein.Y + 4; y++) skip.Add(new Point(x, y)); vein = default; legs.Forget(); return true; } io = legs.Tick(p); return true;
         }
 
         int dug; int wantTile;
@@ -217,11 +219,14 @@ namespace TerraBot.Core
             if (vein == default && ground && ticks % 10 == 0)
             {
                 // On the way to something else only what is close.
-                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L, here.X) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees && !(t == TileID.Hellforge && Power(p) < 65)).ToHashSet(); if (want.Count == 0) return false;
+                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L, here.X) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees && !(t == TileID.Hellforge && Power(p) < 65)).ToHashSet(); if (want.Count == 0) return false; var weak = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Pick > Power(p)).SelectMany(f => f.Way.Tiles).ToHashSet(); if (bd < 1e8f && weak.Overlaps(want)) bd = 90f;
                 for (int x = here.X - SightX; x < here.X + SightX; x++) for (int y = here.Y - SightY; y < here.Y + SightY; y++)
                 {
                     if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || !want.Contains(Main.tile[x, y].TileType) || skip.Contains(new Point(x, y)) || Grid.BadLiquid(x, y - 1)) continue;
-                    float d = Math.Abs(x - here.X) + 1.6f * Math.Abs(y - here.Y); if (d < bd) { bd = d; vein = new Point(x, y); wantTile = Main.tile[x, y].TileType; }
+                    float d = Math.Abs(x - here.X) + 1.6f * Math.Abs(y - here.Y);
+                    // A stick clears seven tiles around it: where most of it is, and not where it falls into lava.
+                    if (Tune.Rich > 0f && weak.Contains(Main.tile[x, y].TileType)) { if ((x + y) % 2 != 0) continue; int much = 0, hot = 0; for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) if (i * i + j * j <= 30) { if (Main.tile[x + i, y + j].HasTile && Main.tile[x + i, y + j].TileType == Main.tile[x, y].TileType) much++; else if (j >= 0 && Grid.Lava(x + i, y + j)) hot++; } d += 60f * Math.Max(0f, 1f - much / 16f) * Tune.Rich + hot * 1.2f * Tune.Rich; if (d >= bd && bd < 1e8f) continue; }
+                    if (d < bd) { bd = d; vein = new Point(x, y); wantTile = Main.tile[x, y].TileType; }
                 }
                 dug = 0;
             }

@@ -22,6 +22,17 @@ namespace TerraBot.Core
         public override float Greed => 1.8f;
     }
 
+    /// <summary>On solid ground, not a platform, so close to this tile that a stick at the feet breaks it.</summary>
+    public class FirmGoal : Goal
+    {
+        public readonly Point At;
+        public FirmGoal(Point at) => At = at;
+        public override bool Done(Spot s) => At.X >= s.X - 4 && At.X <= s.X + 5 && At.Y >= s.Y - 5 && At.Y <= s.Y + 4 && Grid.Solid(s.X, s.Y + 1) && Grid.Solid(s.X + 1, s.Y + 1) && !Grid.Platform(s.X, s.Y + 1) && !Grid.Platform(s.X + 1, s.Y + 1);
+        public override float Estimate(Spot s) { int dy = At.Y - s.Y; return Math.Max(0, Math.Abs(At.X - s.X) - 4) * 5.4f + (dy > 0 ? Math.Max(0, dy - 4) * 4f : Math.Max(0, -dy - 4) * 7f); }
+        public override int Heading(Spot s) => Math.Sign(At.X - s.X);
+        public override float Greed => 1.8f;
+    }
+
     /// <summary>Travel sideways through the caves at about this depth.</summary>
     public class CaveGoal : Goal
     {

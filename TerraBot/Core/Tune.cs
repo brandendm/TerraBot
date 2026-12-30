@@ -116,6 +116,8 @@ namespace TerraBot.Core
         public static float Glaze = 0f;
         /// <summary>After the Wall in a whole run: the planner goes on, Molten Pickaxe, Mechanical Worm, Destroyer.</summary>
         public static float Beyond = 0f;
+        /// <summary>How much it minds a thin vein or lava below when it blasts for ore.</summary>
+        public static float Rich = 1f;
         // The planner (Quest). tools/evolve.py changes these by itself: one per line, so that it can.
         /// <summary>Seconds by which altars, chunks and souls are liked better than their price says: what to do first.</summary>
         public static float AltarFirst = 200f;
