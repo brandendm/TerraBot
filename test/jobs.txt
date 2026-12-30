@@ -1,73 +1,201 @@
-# the planner, third round (goes back for its anvil, learned prices), and on to the Destroyer. 90 minutes from right after the Wall
-q-26955|26955-after|quest 26955-after 5400 MechanicalWorm boss|3600||
-q-26960|26960-after|quest 26960-after 5400 MechanicalWorm boss|3600||
-q-26970|26970-after|quest 26970-after 5400 MechanicalWorm boss|3600||
-q-26975|26975-after|quest 26975-after 5400 MechanicalWorm boss|3600||
-q-26990|26990-after|quest 26990-after 5400 MechanicalWorm boss|3600||
-q-26995|26995-after|quest 26995-after 5400 MechanicalWorm boss|3600||
-q-27005|27005-after|quest 27005-after 5400 MechanicalWorm boss|3600||
-q-27010|27010-after|quest 27010-after 5400 MechanicalWorm boss|3600||
-q-27015|27015-after|quest 27015-after 5400 MechanicalWorm boss|3600||
-q-27025|27025-after|quest 27025-after 5400 MechanicalWorm boss|3600||
-q-27030|27030-after|quest 27030-after 5400 MechanicalWorm boss|3600||
-q-27045|27045-after|quest 27045-after 5400 MechanicalWorm boss|3600||
-q-27050|27050-after|quest 27050-after 5400 MechanicalWorm boss|3600||
-q-27060|27060-after|quest 27060-after 5400 MechanicalWorm boss|3600||
-q-27065|27065-after|quest 27065-after 5400 MechanicalWorm boss|3600||
-q-27080|27080-after|quest 27080-after 5400 MechanicalWorm boss|3600||
-q-27085|27085-after|quest 27085-after 5400 MechanicalWorm boss|3600||
-q-27095|27095-after|quest 27095-after 5400 MechanicalWorm boss|3600||
-q-27100|27100-after|quest 27100-after 5400 MechanicalWorm boss|3600||
-q-27105|27105-after|quest 27105-after 5400 MechanicalWorm boss|3600||
-q-27115|27115-after|quest 27115-after 5400 MechanicalWorm boss|3600||
-q-27120|27120-after|quest 27120-after 5400 MechanicalWorm boss|3600||
-q-27125|27125-after|quest 27125-after 5400 MechanicalWorm boss|3600||
-q-27130|27130-after|quest 27130-after 5400 MechanicalWorm boss|3600||
-q-27135|27135-after|quest 27135-after 5400 MechanicalWorm boss|3600||
-q-27140|27140-after|quest 27140-after 5400 MechanicalWorm boss|3600||
-q-27145|27145-after|quest 27145-after 5400 MechanicalWorm boss|3600||
-q-27150|27150-after|quest 27150-after 5400 MechanicalWorm boss|3600||
-q-27155|27155-after|quest 27155-after 5400 MechanicalWorm boss|3600||
-q-27160|27160-after|quest 27160-after 5400 MechanicalWorm boss|3600||
-q-27165|27165-after|quest 27165-after 5400 MechanicalWorm boss|3600||
-q-27170|27170-after|quest 27170-after 5400 MechanicalWorm boss|3600||
-q-27175|27175-after|quest 27175-after 5400 MechanicalWorm boss|3600||
-q-27180|27180-after|quest 27180-after 5400 MechanicalWorm boss|3600||
-q-27185|27185-after|quest 27185-after 5400 MechanicalWorm boss|3600||
-q-27190|27190-after|quest 27190-after 5400 MechanicalWorm boss|3600||
-q-27195|27195-after|quest 27195-after 5400 MechanicalWorm boss|3600||
-q-27200|27200-after|quest 27200-after 5400 MechanicalWorm boss|3600||
-q-27205|27205-after|quest 27205-after 5400 MechanicalWorm boss|3600||
-q-27210|27210-after|quest 27210-after 5400 MechanicalWorm boss|3600||
-q-27215|27215-after|quest 27215-after 5400 MechanicalWorm boss|3600||
-q-27220|27220-after|quest 27220-after 5400 MechanicalWorm boss|3600||
-q-27225|27225-after|quest 27225-after 5400 MechanicalWorm boss|3600||
-q-27230|27230-after|quest 27230-after 5400 MechanicalWorm boss|3600||
-q-27235|27235-after|quest 27235-after 5400 MechanicalWorm boss|3600||
-q-27240|27240-after|quest 27240-after 5400 MechanicalWorm boss|3600||
-q-27245|27245-after|quest 27245-after 5400 MechanicalWorm boss|3600||
-q-27250|27250-after|quest 27250-after 5400 MechanicalWorm boss|3600||
-q-27255|27255-after|quest 27255-after 5400 MechanicalWorm boss|3600||
-q-27260|27260-after|quest 27260-after 5400 MechanicalWorm boss|3600||
-q-27265|27265-after|quest 27265-after 5400 MechanicalWorm boss|3600||
-q-27270|27270-after|quest 27270-after 5400 MechanicalWorm boss|3600||
-q-27275|27275-after|quest 27275-after 5400 MechanicalWorm boss|3600||
-q-27280|27280-after|quest 27280-after 5400 MechanicalWorm boss|3600||
-q-27285|27285-after|quest 27285-after 5400 MechanicalWorm boss|3600||
-q-27290|27290-after|quest 27290-after 5400 MechanicalWorm boss|3600||
-q-27295|27295-after|quest 27295-after 5400 MechanicalWorm boss|3600||
-q-27300|27300-after|quest 27300-after 5400 MechanicalWorm boss|3600||
-q-27305|27305-after|quest 27305-after 5400 MechanicalWorm boss|3600||
-q-27310|27310-after|quest 27310-after 5400 MechanicalWorm boss|3600||
-q-27315|27315-after|quest 27315-after 5400 MechanicalWorm boss|3600||
-q-27320|27320-after|quest 27320-after 5400 MechanicalWorm boss|3600||
-q-27325|27325-after|quest 27325-after 5400 MechanicalWorm boss|3600||
-q-27330|27330-after|quest 27330-after 5400 MechanicalWorm boss|3600||
-q-27335|27335-after|quest 27335-after 5400 MechanicalWorm boss|3600||
-q-27340|27340-after|quest 27340-after 5400 MechanicalWorm boss|3600||
-q-27545|27545-after|quest 27545-after 5400 MechanicalWorm boss|3600||
-q-27550|27550-after|quest 27550-after 5400 MechanicalWorm boss|3600||
-q-27555|27555-after|quest 27555-after 5400 MechanicalWorm boss|3600||
-q-27560|27560-after|quest 27560-after 5400 MechanicalWorm boss|3600||
-q-27565|27565-after|quest 27565-after 5400 MechanicalWorm boss|3600||
-q-27570|27570-after|quest 27570-after 5400 MechanicalWorm boss|3600||
+# obsidian on the way down (g) against today (b): what does it cost up to the Wall, and how many have twenty pieces
+b-27781|27781|all 150|1900||
+b-27782|27782|all 150|1900||
+b-27783|27783|all 150|1900||
+b-27784|27784|all 150|1900||
+b-27785|27785|all 150|1900||
+b-27786|27786|all 150|1900||
+b-27787|27787|all 150|1900||
+b-27788|27788|all 150|1900||
+b-27789|27789|all 150|1900||
+b-27790|27790|all 150|1900||
+b-27791|27791|all 150|1900||
+b-27792|27792|all 150|1900||
+b-27793|27793|all 150|1900||
+b-27794|27794|all 150|1900||
+b-27795|27795|all 150|1900||
+b-27796|27796|all 150|1900||
+b-27797|27797|all 150|1900||
+b-27798|27798|all 150|1900||
+b-27799|27799|all 150|1900||
+b-27800|27800|all 150|1900||
+b-27801|27801|all 150|1900||
+b-27802|27802|all 150|1900||
+b-27803|27803|all 150|1900||
+b-27804|27804|all 150|1900||
+b-27805|27805|all 150|1900||
+b-27806|27806|all 150|1900||
+b-27807|27807|all 150|1900||
+b-27808|27808|all 150|1900||
+b-27809|27809|all 150|1900||
+b-27810|27810|all 150|1900||
+b-27811|27811|all 150|1900||
+b-27812|27812|all 150|1900||
+b-27813|27813|all 150|1900||
+b-27814|27814|all 150|1900||
+b-27815|27815|all 150|1900||
+b-27816|27816|all 150|1900||
+b-27817|27817|all 150|1900||
+b-27818|27818|all 150|1900||
+b-27819|27819|all 150|1900||
+b-27820|27820|all 150|1900||
+b-27821|27821|all 150|1900||
+b-27822|27822|all 150|1900||
+b-27823|27823|all 150|1900||
+b-27824|27824|all 150|1900||
+b-27825|27825|all 150|1900||
+b-27826|27826|all 150|1900||
+b-27827|27827|all 150|1900||
+b-27828|27828|all 150|1900||
+b-27829|27829|all 150|1900||
+b-27830|27830|all 150|1900||
+b-27831|27831|all 150|1900||
+b-27832|27832|all 150|1900||
+b-27833|27833|all 150|1900||
+b-27834|27834|all 150|1900||
+b-27835|27835|all 150|1900||
+b-27836|27836|all 150|1900||
+b-27837|27837|all 150|1900||
+b-27838|27838|all 150|1900||
+b-27839|27839|all 150|1900||
+b-27840|27840|all 150|1900||
+b-27841|27841|all 150|1900||
+b-27842|27842|all 150|1900||
+b-27843|27843|all 150|1900||
+b-27844|27844|all 150|1900||
+b-27845|27845|all 150|1900||
+b-27846|27846|all 150|1900||
+b-27847|27847|all 150|1900||
+b-27848|27848|all 150|1900||
+b-27849|27849|all 150|1900||
+b-27850|27850|all 150|1900||
+b-27851|27851|all 150|1900||
+b-27852|27852|all 150|1900||
+b-27853|27853|all 150|1900||
+b-27854|27854|all 150|1900||
+b-27855|27855|all 150|1900||
+b-27856|27856|all 150|1900||
+b-27857|27857|all 150|1900||
+b-27858|27858|all 150|1900||
+b-27859|27859|all 150|1900||
+b-27860|27860|all 150|1900||
+b-27861|27861|all 150|1900||
+b-27862|27862|all 150|1900||
+b-27863|27863|all 150|1900||
+b-27864|27864|all 150|1900||
+b-27865|27865|all 150|1900||
+b-27866|27866|all 150|1900||
+b-27867|27867|all 150|1900||
+b-27868|27868|all 150|1900||
+b-27869|27869|all 150|1900||
+b-27870|27870|all 150|1900||
+b-27871|27871|all 150|1900||
+b-27872|27872|all 150|1900||
+b-27873|27873|all 150|1900||
+b-27874|27874|all 150|1900||
+b-27875|27875|all 150|1900||
+b-27876|27876|all 150|1900||
+b-27877|27877|all 150|1900||
+b-27878|27878|all 150|1900||
+b-27879|27879|all 150|1900||
+b-27880|27880|all 150|1900||
+g-27781|27781|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27782|27782|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27783|27783|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27784|27784|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27785|27785|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27786|27786|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27787|27787|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27788|27788|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27789|27789|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27790|27790|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27791|27791|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27792|27792|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27793|27793|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27794|27794|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27795|27795|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27796|27796|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27797|27797|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27798|27798|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27799|27799|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27800|27800|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27801|27801|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27802|27802|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27803|27803|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27804|27804|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27805|27805|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27806|27806|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27807|27807|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27808|27808|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27809|27809|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27810|27810|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27811|27811|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27812|27812|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27813|27813|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27814|27814|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27815|27815|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27816|27816|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27817|27817|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27818|27818|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27819|27819|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27820|27820|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27821|27821|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27822|27822|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27823|27823|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27824|27824|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27825|27825|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27826|27826|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27827|27827|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27828|27828|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27829|27829|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27830|27830|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27831|27831|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27832|27832|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27833|27833|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27834|27834|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27835|27835|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27836|27836|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27837|27837|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27838|27838|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27839|27839|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27840|27840|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27841|27841|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27842|27842|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27843|27843|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27844|27844|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27845|27845|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27846|27846|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27847|27847|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27848|27848|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27849|27849|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27850|27850|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27851|27851|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27852|27852|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27853|27853|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27854|27854|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27855|27855|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27856|27856|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27857|27857|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27858|27858|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27859|27859|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27860|27860|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27861|27861|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27862|27862|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27863|27863|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27864|27864|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27865|27865|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27866|27866|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27867|27867|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27868|27868|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27869|27869|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27870|27870|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27871|27871|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27872|27872|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27873|27873|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27874|27874|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27875|27875|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27876|27876|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27877|27877|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27878|27878|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27879|27879|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
+g-27880|27880|all 150|1900|Glaze=420;Obsidian=24;Pails=7;Pour=1|
