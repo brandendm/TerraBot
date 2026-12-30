@@ -1,226 +1,226 @@
 # What costs the most, over 100 whole games
 
-2026-12-29, commit 6956f5a
+2026-12-30, commit 31c5081
 
 Written by night/scout.py. Everything in minutes a game; a lost game counts as an hour.
 
-Beat the Wall in 97 of 100, typically after 58 minutes, 1.72 deaths a game.
+Beat the Wall in 94 of 100, typically after 45 minutes, 2.14 deaths a game.
 
 | | minutes a game | times | what | worst in |
 |---|---|---|---|---|
-| 1 | 5.71 | 33 | Slow: hunting for a Voodoo Demon (Get the Guide Voodoo Doll) | g-181654 (49.2 min), g-181618 (45.8 min), g-181617 (39.8 min) |
-| 2 | 1.27 | 14 | Slow: going back to the bridge (Get the Guide Voodoo Doll) | g-181671 (23.8 min), g-181663 (12.5 min), g-181654 (10.5 min) |
-| 3 | 1.26 | 11 | Slow: digging down to hell (Build a bridge in hell) | g-181656 (28.7 min), g-181695 (16 min), g-181692 (15.7 min) |
-| 4 | 1.21 | 14 | Slow: quarrying blocks (Build a bridge in hell) | g-181635 (15 min), g-181611 (14.7 min), g-181656 (14.3 min) |
-| 5 | 1.13 | 9 | Slow: heading home (Buy dynamite) | g-181676 (27.7 min), g-181617 (22.7 min), g-181603 (16 min) |
-| 6 | 1.05 | 11 | Slow: waiting for the Demolitionist to move in (Buy dynamite) | g-181660 (17.7 min), g-181629 (13.3 min), g-181648 (11.3 min) |
-| 7 | 0.89 | 7 | Slow: looking for solid ground in hell (Build a bridge in hell) | g-181635 (25.7 min), g-181688 (18.7 min), g-181604 (13 min) |
-| 8 | 0.77 | 14 | Dies again and again in the same place | g-181671 (12 min), g-181671 (12 min), g-181671 (12 min) |
-| 9 | 0.71 | 8 | Slow: exploring the caves (Buy dynamite) | g-181676 (17.7 min), g-181665 (12 min), g-181644 (8.7 min) |
-| 10 | 0.62 | 5 | Slow: going back to the bridge (Beat the Wall of Flesh) | g-181671 (35 min), g-181639 (9 min), g-181672 (6.3 min) |
-| 11 | 0.60 | 1 | Lost: still at "Get the Guide Voodoo Doll", Bridge is done, going back down to it | g-181671 (60 min) |
-| 12 | 0.60 | 1 | Lost: still at "Build a bridge in hell",  | g-181656 (60 min) |
-| 13 | 0.60 | 1 | Lost: still at "Buy dynamite", Walking home | g-181676 (60 min) |
-| 14 | 0.52 | 7 | Slow: exploring the caves (Get stronger in the caves) | g-181677 (11.3 min), g-181689 (9.3 min), g-181664 (7.7 min) |
-| 15 | 0.45 | 7 | Death: Hellbat, while dodging (Beat the Wall of Flesh) | g-181671 (12 min), g-181671 (12 min), g-181671 (11.6 min) |
-| 16 | 0.41 | 6 | Death: Burning Sphere, while dodging (Build a bridge in hell) | g-181656 (12 min), g-181656 (12 min), g-181640 (6.2 min) |
-| 17 | 0.39 | 4 | Slow: healing (Build a bridge in hell) | g-181656 (12.3 min), g-181611 (12.3 min), g-181649 (8.7 min) |
-| 18 | 0.34 | 4 | Slow: dodging (Build a bridge in hell) | g-181656 (11.7 min), g-181692 (9 min), g-181635 (7 min) |
-| 19 | 0.34 | 5 | Death: fall, while looking for solid ground in hell (Build a bridge in hell) | g-181614 (9.3 min), g-181692 (9.2 min), g-181613 (8.6 min) |
-| 20 | 0.29 | 5 | Death: Hellbat, while dodging (Build a bridge in hell) | g-181656 (8.2 min), g-181649 (7.5 min), g-181692 (6.9 min) |
-| 21 | 0.27 | 8 | Death: The Hungry, while dodging (Beat the Wall of Flesh) | g-181671 (7.5 min), g-181672 (5.4 min), g-181677 (3.9 min) |
-| 22 | 0.27 | 4 | Slow: heading down to the caves (Get stronger in the caves) | g-181608 (8.3 min), g-181617 (7.3 min), g-181607 (5.7 min) |
-| 23 | 0.26 | 2 | Slow: waiting for the Guide to move back in (Beat the Wall of Flesh) | g-181676 (17 min), g-181689 (9 min) |
-| 24 | 0.26 | 3 | Death: Crawdad, while dodging (Beat the Wall of Flesh) | g-181671 (12 min), g-181671 (12 min), g-181671 (1.8 min) |
-| 25 | 0.24 | 8 | Death: Hellbat, while dodging (Get the Guide Voodoo Doll) | g-181671 (4.1 min), g-181671 (3.8 min), g-181677 (3.7 min) |
-| 26 | 0.21 | 2 | Death: lava, while dodging (Build a bridge in hell) | g-181692 (12 min), g-181695 (9.3 min) |
-| 27 | 0.21 | 3 | Slow: going for ore (Buy dynamite) | g-181676 (8.7 min), g-181692 (7 min), g-181603 (5.3 min) |
-| 28 | 0.20 | 3 | Death: lava, while getting out of lava (Build a bridge in hell) | g-181680 (10.2 min), g-181668 (5.3 min), g-181613 (5 min) |
-| 29 | 0.20 | 7 | Death: The Hungry, while dodging (Get the Guide Voodoo Doll) | g-181603 (4.8 min), g-181665 (3.2 min), g-181663 (2.8 min) |
-| 30 | 0.20 | 1 | Slow: dodging (Beat the Wall of Flesh) | g-181671 (20 min) |
-| 31 | 0.19 | 1 | Slow: on the lifeline (Build a bridge in hell) | g-181693 (19.3 min) |
-| 32 | 0.18 | 3 | Death: Bone Serpent, while dodging (Build a bridge in hell) | g-181695 (12 min), g-181692 (3.9 min), g-181618 (2.3 min) |
-| 33 | 0.17 | 4 | Death: Wall Creeper, while going for a life crystal (Get stronger in the caves) | g-181665 (8.6 min), g-181685 (4 min), g-181685 (2.6 min) |
-| 34 | 0.15 | 2 | Slow: building (Build a bridge in hell) | g-181656 (8 min), g-181635 (7.3 min) |
-| 35 | 0.15 | 2 | Slow: going for a life crystal (Get stronger in the caves) | g-181685 (7.7 min), g-181643 (7.3 min) |
-| 36 | 0.15 | 3 | Death: Wall Creeper, while dodging (Get stronger in the caves) | g-181608 (10.4 min), g-181641 (2.5 min), g-181685 (1.7 min) |
-| 37 | 0.14 | 2 | Death: Voodoo Demon, while dodging (Get the Guide Voodoo Doll) | g-181671 (10.1 min), g-181603 (3.8 min) |
-| 38 | 0.14 | 2 | Slow: going back to the bridge (Build a bridge in hell) | g-181692 (7.3 min), g-181656 (6.3 min) |
-| 39 | 0.12 | 1 | Death: Wall Creeper, while digging down to hell (Build a bridge in hell) | g-181600 (12 min) |
-| 40 | 0.12 | 1 | Death: Burning Sphere, while defending (Build a bridge in hell) | g-181611 (12 min) |
+| 1 | 4.36 | 26 | Slow: hunting for a Voodoo Demon (Get the Guide Voodoo Doll) | g-181798 (42.7 min), g-181799 (37.7 min), g-181725 (34.3 min) |
+| 2 | 2.45 | 10 | Slow: looking for solid ground in hell (Build a bridge in hell) | g-181711 (55.7 min), g-181755 (38.3 min), g-181738 (37 min) |
+| 3 | 1.51 | 12 | Slow: digging down to hell (Build a bridge in hell) | g-181700 (31.3 min), g-181757 (26.7 min), g-181770 (12.7 min) |
+| 4 | 1.20 | 2 | Lost: still at "Get the Guide Voodoo Doll", Waiting for the demon that carries it | g-181798 (60 min), g-181700 (60 min) |
+| 5 | 1.13 | 1 | Slow: recovering (Build a bridge in hell) | g-181776 (113.3 min) |
+| 6 | 0.85 | 9 | Slow: going back to the bridge (Get the Guide Voodoo Doll) | g-181798 (17.3 min), g-181725 (17.3 min), g-181733 (11 min) |
+| 7 | 0.62 | 6 | Slow: dodging (Build a bridge in hell) | g-181738 (20.7 min), g-181711 (12 min), g-181757 (9 min) |
+| 8 | 0.62 | 6 | Slow: quarrying blocks (Build a bridge in hell) | g-181700 (20.2 min), g-181736 (16.5 min), g-181760 (6.5 min) |
+| 9 | 0.60 | 1 | Lost: gave up | g-181755 (60 min) |
+| 10 | 0.60 | 1 | Lost: still at "Build a bridge in hell", Looking for a good spot | g-181757 (60 min) |
+| 11 | 0.60 | 1 | Lost: still at "Build a bridge in hell",  | g-181776 (60 min) |
+| 12 | 0.60 | 1 | Lost: still at "Get the Guide Voodoo Doll", Bridge is done, going back down to it | g-181725 (60 min) |
+| 13 | 0.58 | 8 | Slow: exploring the caves (Get stronger in the caves) | g-181704 (10.3 min), g-181711 (7.7 min), g-181757 (7.3 min) |
+| 14 | 0.55 | 4 | Slow: heading home (Buy dynamite) | g-181766 (27.3 min), g-181733 (16.7 min), g-181783 (5.7 min) |
+| 15 | 0.45 | 5 | Slow: waiting for the Demolitionist to move in (Buy dynamite) | g-181706 (13.7 min), g-181718 (9.3 min), g-181799 (8.3 min) |
+| 16 | 0.41 | 3 | Slow: heading down to the caves (Get stronger in the caves) | g-181722 (23.7 min), g-181789 (9.3 min), g-181757 (7.7 min) |
+| 17 | 0.36 | 5 | Slow: going back to the bridge (Beat the Wall of Flesh) | g-181762 (10.7 min), g-181798 (7 min), g-181725 (7 min) |
+| 18 | 0.33 | 5 | Death: Hellbat, while dodging (Build a bridge in hell) | g-181711 (11.3 min), g-181760 (10.5 min), g-181757 (4.5 min) |
+| 19 | 0.32 | 2 | Slow: dodging (Get the Guide Voodoo Doll) | g-181725 (26.3 min), g-181799 (6 min) |
+| 20 | 0.32 | 5 | Slow: building (Build a bridge in hell) | g-181700 (7.3 min), g-181738 (6.7 min), g-181766 (6.3 min) |
+| 21 | 0.30 | 4 | Death: poison or burning, while dodging (Build a bridge in hell) | g-181757 (12 min), g-181738 (12 min), g-181757 (3.4 min) |
+| 22 | 0.30 | 5 | Death: lava, while getting out of lava (Build a bridge in hell) | g-181700 (12 min), g-181700 (6.5 min), g-181700 (4.9 min) |
+| 23 | 0.29 | 4 | Death: poison or burning, while off the hot floor (Build a bridge in hell) | g-181747 (12 min), g-181751 (8.7 min), g-181705 (4.8 min) |
+| 24 | 0.28 | 1 | Slow: heading down to the caves (Buy dynamite) | g-181722 (28 min) |
+| 25 | 0.27 | 4 | Death: fall, while looking for solid ground in hell (Build a bridge in hell) | g-181722 (12 min), g-181752 (6.8 min), g-181752 (4.1 min) |
+| 26 | 0.25 | 2 | Slow: going back to the bridge (Build a bridge in hell) | g-181757 (14.3 min), g-181751 (10.7 min) |
+| 27 | 0.24 | 2 | Death: lava, while looking for solid ground in hell (Build a bridge in hell) | g-181704 (12 min), g-181700 (12 min) |
+| 28 | 0.24 | 2 | Death: fall, while going back to the bridge (Get the Guide Voodoo Doll) | g-181798 (12 min), g-181712 (12 min) |
+| 29 | 0.24 | 14 | Dies again and again in the same place | g-181700 (6.5 min), g-181757 (4.5 min), g-181725 (2.5 min) |
+| 30 | 0.23 | 3 | Death: Dynamite, while waiting for the last dynamite (waiting for the last dynamite) | g-181750 (9.8 min), g-181758 (6.7 min), g-181737 (6.4 min) |
+| 31 | 0.22 | 2 | Slow: waiting for the Guide to move back in (Beat the Wall of Flesh) | g-181733 (15 min), g-181702 (6.7 min) |
+| 32 | 0.21 | 2 | Death: Voodoo Demon, while dodging (Build a bridge in hell) | g-181700 (12 min), g-181793 (9.2 min) |
+| 33 | 0.20 | 3 | Death: Dynamite, while healing in shelter (healing in shelter) | g-181707 (7.5 min), g-181763 (7.4 min), g-181790 (5.6 min) |
+| 34 | 0.20 | 8 | Death: The Hungry, while dodging (Get the Guide Voodoo Doll) | g-181798 (3 min), g-181774 (2.9 min), g-181719 (2.7 min) |
+| 35 | 0.19 | 2 | Death: lava, while dodging (Build a bridge in hell) | g-181736 (12 min), g-181757 (7.2 min) |
+| 36 | 0.19 | 3 | Slow: exploring the caves (Buy dynamite) | g-181716 (7 min), g-181798 (6 min), g-181719 (5.7 min) |
+| 37 | 0.19 | 3 | Death: Wall Creeper, while dodging (Get stronger in the caves) | g-181789 (12 min), g-181791 (5.1 min), g-181750 (1.5 min) |
+| 38 | 0.18 | 3 | Slow: dodging (Get stronger in the caves) | g-181722 (6.3 min), g-181777 (6 min), g-181752 (6 min) |
+| 39 | 0.18 | 4 | Death: Dynamite, while healing in shelter (going for the Pwnhammer) | g-181753 (5.9 min), g-181711 (5.2 min), g-181717 (4.6 min) |
+| 40 | 0.15 | 3 | Death: Wall Creeper, while going for a chest (Get stronger in the caves) | g-181742 (7.9 min), g-181732 (4.1 min), g-181756 (2.9 min) |
 
 ## Just before
 
 ### Slow: hunting for a Voodoo Demon (Get the Guide Voodoo Doll)
 
 ```
-[456217] grenade at the Bone Serpent, 7 parts in reach
-[456998] the Guide: no room
-[458798] the Guide: no room
-[460401] drank a potion, 95 -> 195 hp
-[460598] the Guide: no room
-[462001] carrier born at dx 1056 dy -147 while hunting for a Voodoo Demon
-[462049] Voodoo Demon, over the bridge
-```
-
-### Slow: going back to the bridge (Get the Guide Voodoo Doll)
-
-```
-[539069] market: done shopping, town: Old Man, Merchant, Demolitionist, Nurse, Guide, rooms not livable/-1/-1/-1/70, 13 dynamite, 0.0 gold
-[539070] taking the known way down from (2177,221)
-[539510] soft landing after 58 tiles
-[539710] soft landing after 41 tiles
-[539910] soft landing after 19 tiles
-[540000] hands: 76149 ticks of work, 1850 of them spent shooting: [Black Slime, 361], [Yellow Slime, 335], [Cave Bat, 237], [Hellbat, 171], [Giant Shelly, 169], [Lava Slime, 134],
-[540120] countdown 8999s: goal 6 left -2203s, run 4:09, spent 0/106/119/269/74/1613/2729/3827 of 8740
-```
-
-### Slow: digging down to hell (Build a bridge in hell)
-
-```
-[153638] a lid on the hole at (2262,897)
-[155300] a lid on the hole at (2243,927)
-[156120] countdown 2599s: goal 5 left 54s, run 13:49, spent 0/63/307/818/415/975/0/0 of 2580
-[157108] supplies: 392 arrows, 70 wood, 1320 stone, 12 potions, 2542 blocks
-[157972] a lid on the hole at (2238,972)
-[160250] replan: no jump works from here; at (2139,995) pos=(34229.4,15894.0) vel=(1.52,0.00) step=Jump (2138,995)->(2141,989) ticks=37 hold=Tungsten Bow/24 aim=(2134,998) place= 
-[160754] replan: no jump works from here; at (2137,994) pos=(34197.4,15878.0) vel=(1.52,0.00) step=Jump (2136,994)->(2138,989) ticks=37 hold=Dirt Block/0 aim=(2077,959) place= dig
-```
-
-### Slow: quarrying blocks (Build a bridge in hell)
-
-```
-[325216] trashed Silt Block x5
-[325336] trashed Silt Block x3
-[325456] trashed Silt Block x5
-[325576] trashed Silt Block x5
-[325696] trashed Silt Block x3
-[325816] trashed Silt Block x2
-[325936] trashed Silt Block x1
-```
-
-### Slow: heading home (Buy dynamite)
-
-```
-```
-
-### Slow: waiting for the Demolitionist to move in (Buy dynamite)
-
-```
-[157006] gear: Done
-[162000] hands: 71347 ticks of work, 204 of them spent shooting: [Burning Sphere, 53], [Zombie, 40], [Slime, 29], [Demon Eye, 22], [Black Slime, 20], [Red Slime, 16], [Yellow Slim
-[168120] countdown 2799s: goal 4 left -90s, run 30:04, spent 0/71/321/379/588/1195/244/0 of 2800
-[168121] FIRST Merchant at 46.7 day
-[177481] FIRST Nurse at 49.3 day
-[180000] hands: 71347 ticks of work, 204 of them spent shooting: [Burning Sphere, 53], [Zombie, 40], [Slime, 29], [Demon Eye, 22], [Black Slime, 20], [Red Slime, 16], [Yellow Slim
-[180120] countdown 2999s: goal 4 left -290s, run 30:04, spent 0/71/321/379/788/1195/244/0 of 3000
+[500371] hook: 30->35 of 69, 52 ticks, saved 112, hoped 105; 315 thrown, 10 missed, 207s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168205 over 2; let go after 19 at 2346.0,8
+[500597] hook: 41->52 of 89, 106 ticks, saved 249, hoped 129; 316 thrown, 10 missed, 211s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168431 over 2; let go after 16 at 2368.8,
+[500688] hook: 56->59 of 89, 15 ticks, saved 36, hoped 31; 317 thrown, 10 missed, 212s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168522 over 2; let go after 5 at 2386.1,914.
+[500987] replan: taking too long; at (2376,924) pos=(38022.3,14758.0) vel=(0.00,0.00) step=Drop (2376,924)->(2376,931) ticks=215 hold=Stone Block/0 aim=(2317,889) place= dig=-
+[501440] the Guide: no Guide, 32 dynamite of 20, 132 silver
+[501635] remembering the way down: 437 points from {X:2100 Y:217} to {X:2372 Y:1011}
+[501883] soft landing after 20 tiles
 ```
 
 ### Slow: looking for solid ground in hell (Build a bridge in hell)
 
 ```
-[266664] map around 2083,1038: no progress for a while, healing 164, edge 2108,1036, rising False
-[266891] drank a potion, 90 -> 140 hp
-[269346] supplies: 520 arrows, 8 wood, 721 stone, 19 potions, 893 blocks
-[270000] hands: 129456 ticks of work, 1115 of them spent shooting: [Skeleton, 241], [Cave Bat, 193], [Demon, 104], [Yellow Slime, 99], [Wall Creeper, 69], [Lava Slime, 65], [Hellb
-[270490] drank a potion, 43 -> 93 hp
-[271665] Bridge 164 tiles, no way on from 2108,1036
-[271665] trying again around column 2400
+[307564] replan: off the path; at (2301,1069) pos=(36816.0,17078.0) vel=(0.00,0.00) step=Bridge (2299,1067)->(2300,1067) ticks=14 hold=Lead Pickaxe/0 aim=(2241,1034) place={X:2300
+[308538] found nothing to restock with
+[308771] replan: no jump works from here; at (2303,1062) pos=(36853.1,16966.0) vel=(1.25,0.00) step=Jump (2302,1062)->(2303,1058) ticks=40 hold=Ice Block/0 aim=(2243,1027) place= 
+[308782] replan: off the path; at (2304,1063) pos=(36864.4,16982.0) vel=(0.66,0.00) step=Walk (2303,1062)->(2302,1062) ticks=9 hold=Lead Pickaxe/9 aim=(2301,1062) place= dig=-
+[309376] no good spot around here, heading for column 2670
+[310302]   HOPPING: Jump (2316,1053)->(2318,1049) pos=(37068.0,16822.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Lead Bow foe=Fire Imp/71 next=Walk
+[310578] drank a potion, 76 -> 176 hp
 ```
 
-### Dies again and again in the same place
+### Slow: digging down to hell (Build a bridge in hell)
 
 ```
-[450408] supplies: 726 arrows, 52 wood, 100 stone, 8 potions, 270 blocks
-[450459] drank a potion, 109 -> 159 hp
-[450725] soft landing after 18 tiles
-[451092] replan: off the path; at (2092,472) pos=(33471.4,7526.0) vel=(-2.90,0.00) step=Walk (2096,473)->(2095,473) ticks=36 hold=Wooden Sword/6 aim=(2032,438) place= dig=-
-[451314] replan: off the path; at (2088,472) pos=(33410.3,7526.0) vel=(0.22,0.00) step=Fall (2091,472)->(2092,473) ticks=22 hold=Wooden Sword/7 aim=(2090,472) place= dig=-
-[451358] hurt (39 hp), walling in to heal
-[451592] died at (2085,473) while dodging Cochineal Beetle: Cochineal Beetle (day), 726 arrows, max 260
+[488958] out of breath at (1822,872), going straight up, 1 to go
+[489026] got its breath back
+[489660] low on air, heading up
+[489933] out of breath at (1824,876), going straight up, 1 to go
+[489980] got its breath back
+[490734] a lid on the hole at (1800,881)
+[492120] countdown 8199s: goal 5 left -5106s, run 12:55, spent 0/62/303/1294/22/6135/0/322 of 8140
 ```
 
-### Slow: exploring the caves (Buy dynamite)
+### Lost: still at "Get the Guide Voodoo Doll", Waiting for the demon that carries it
 
 ```
-[353483] ore at {X:1074 Y:494} would take 11 s, not worth it
-[353515] hook: still hanging, letting go
-[353568] replan: off the path; at (1066,528) pos=(17057.6,8430.0) vel=(-3.75,0.00) step=Walk (1087,518)->(1086,518) ticks=53 hold=Stone Block/0 aim=(1006,494) place= dig=-
-[353577] replan: off the path; at (1064,530) pos=(17025.9,8454.0) vel=(-3.24,0.00) step=Walk (1065,528)->(1066,528) ticks=7 hold=Stone Block/0 aim=(1004,495) place= dig=-
-[353618] ore at {X:1051 Y:550} would take 30 s, not worth it
-[353770] ore at {X:1000 Y:527} would take 39 s, not worth it
-[355313] ore at {X:999 Y:530} would take 12 s, not worth it
+[539253] no room for the Guide, 0 wood
+[539659] stopped short of lava at (1704,1082) while going back to the bridge
+[539684] died at (1705,1097) while off the hot floor: fall (day), 138 arrows, max 240
+[539684] FELL
+[539684] map around 1705,1052: fall top
+[539684] map around 1705,1087: fall end
+[540120] countdown 8999s: goal 6 left -4172s, run 4:09, spent 0/47/163/846/1017/1035/4698/1105 of 8912
 ```
 
-### Slow: going back to the bridge (Beat the Wall of Flesh)
+### Slow: recovering (Build a bridge in hell)
 
 ```
-[389390] replan: off the path; at (2054,929) pos=(32864.6,14838.0) vel=(0.26,0.00) step=Walk (2056,929)->(2057,929) ticks=73 hold=Wooden Sword/19 aim=(2055,928) place= dig={X:2058
-[389591] stopped short of lava at (2052,927) while dodging Skeleton
-[390870] the Guide: room 2528, his True, in True, he is at 2532,1043 home 2531,1045, me 2077, night, off False
-[391154] stopped short of lava at (2082,961) while going back to the bridge
-[391795] a lid on the hole at (2084,978)
-[392674] the Guide: room 2528, his True, in True, he is at 2532,1043 home 2531,1045, me 2085, night, off False
-[392675] supplies: 426 arrows, 52 wood, 84 stone, 0 potions, 256 blocks
+[516120] countdown 8599s: goal 5 left -5950s, run 12:55, spent 0/91/451/1078/0/6979/0/0 of 8600
+[520763] census: 110.0 min in hell, 96 births (0.9/min), load 10.1 of 10, born: Burning Sphere 63, Hellbat 5, Blue Fairy 5, Pink Fairy 4, Demon 3, Lava Slime 3, Fire Imp 2, Lavafl
+[522000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], 
+[528120] countdown 8799s: goal 5 left -6150s, run 12:55, spent 0/91/451/1078/0/7179/0/0 of 8800
+[531408] supplies: 264 arrows, 100 wood, 482 stone, 5 potions, 607 blocks
+[540000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], 
+[540120] countdown 8999s: goal 5 left -6350s, run 12:55, spent 0/91/451/1078/0/7379/0/0 of 9000
 ```
 
-### Lost: still at "Get the Guide Voodoo Doll", Bridge is done, going back down to it
+### Slow: going back to the bridge (Get the Guide Voodoo Doll)
 
 ```
-[539069] market: done shopping, town: Old Man, Merchant, Demolitionist, Nurse, Guide, rooms not livable/-1/-1/-1/70, 13 dynamite, 0.0 gold
-[539070] taking the known way down from (2177,221)
-[539510] soft landing after 58 tiles
-[539710] soft landing after 41 tiles
-[539910] soft landing after 19 tiles
-[540000] hands: 76149 ticks of work, 1850 of them spent shooting: [Black Slime, 361], [Yellow Slime, 335], [Cave Bat, 237], [Hellbat, 171], [Giant Shelly, 169], [Lava Slime, 134],
-[540120] countdown 8999s: goal 6 left -2203s, run 4:09, spent 0/106/119/269/74/1613/2729/3827 of 8740
+[532208] replan: taking too long; at (2286,763) pos=(36582.5,12182.0) vel=(0.00,0.00) step=Drop (2286,763)->(2286,781) ticks=268 hold=Stone Block/0 aim=(2227,728) place= dig=-
+[532269] hook: 0->4 of 40, 37 ticks, saved 37, hoped 33; 719 thrown, 26 missed, 499s saved so far, 0.005 ms a tick, worst 32.6, 1 of 226803 over 2; let go after 4 at 2286.5,776.2 
+[532606] hook: 15->20 of 40, 45 ticks, saved 92, hoped 91; 720 thrown, 26 missed, 501s saved so far, 0.005 ms a tick, worst 32.6, 1 of 227140 over 2; let go after 14 at 2317.9,831
+[532844] soft landing after 26 tiles
+[533057] soft landing after 28 tiles
+[533338] remembering the way down: 422 points from {X:2100 Y:243} to {X:2288 Y:1011}
+[533567] the Guide: room 1638, his False, in False, he is at 2248,237 home 2248,239, me 2261, day, off False, 28 dynamite of 20, 5 silver
+```
+
+### Slow: dodging (Build a bridge in hell)
+
+```
+[434167] crafted Wooden Arrow x25
+[434179] crafted Wooden Arrow x25
+[434191] crafted Wooden Arrow x25
+[434203] crafted Wooden Arrow x25
+[434234] gear: Pack
+[434307] gear: Done
+[434828] supplies: 394 arrows, 19 wood, 10 stone, 7 potions, 254 blocks
+```
+
+### Slow: quarrying blocks (Build a bridge in hell)
+
+```
+```
+
+### Lost: gave up
+
+```
+[310302]   HOPPING: Jump (2316,1053)->(2318,1049) pos=(37068.0,16822.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Lead Bow foe=Fire Imp/71 next=Walk
+[310578] drank a potion, 76 -> 176 hp
+[311840] building the bridge, try 20, 8 blocks, life 183/220
+[311841] Bridge start 2444,1057 direction -1 deck 1045
+[312023] Bridge 0 tiles, out of stone
+[312023] twenty bridges failed, giving up
+[312023] finished in 26:28, deaths 1, replans 0, stuck 0
+```
+
+### Lost: still at "Build a bridge in hell", Looking for a good spot
+
+```
+[537559] replan: off the path; at (1505,1035) pos=(24091.8,16534.0) vel=(-0.22,0.00) step=Bridge (1503,1035)->(1502,1035) ticks=49 hold=Wooden Bow/12 aim=(1503,1032) place={X:1503
+[538214] replan: off the path; at (1495,1068) pos=(23932.7,17062.0) vel=(0.22,0.00) step=Walk (1498,1068)->(1499,1068) ticks=26 hold=Wooden Bow/20 aim=(1436,1033) place= dig=-
+[538340] replan: no hole to drop into; at (1499,1067) pos=(23989.6,17046.0) vel=(0.00,0.00) step=Fall (1498,1067)->(1499,1068) ticks=69 hold=Wooden Bow/26 aim=(1439,1032) place= d
+[538696] drank a potion, 100 -> 115 hp
+[538917] replan: no hole to drop into; at (1531,1069) pos=(24501.6,17078.0) vel=(0.00,0.00) step=Fall (1530,1069)->(1531,1070) ticks=69 hold=Dirt Block/0 aim=(1471,1034) place= di
+[539629] stopped short of lava at (1570,1067) while looking for solid ground in hell
+[540120] countdown 8999s: goal 5 left -4903s, run 12:55, spent 0/104/109/2724/18/5932/0/0 of 8890
 ```
 
 ### Lost: still at "Build a bridge in hell", 
 
 ```
-[537798] crafted Wooden Arrow x25
-[537810] crafted Wooden Sword x1
-[537841] gear: Pack
-[537902] gear: Done
-[539463] Bridge 325 edge 2307,1039 hp 220
-[540000] hands: 157971 ticks of work, 3619 of them spent shooting: [Skeleton, 793], [Black Slime, 731], [Hellbat, 588], [Cave Bat, 298], [Demon, 242], [Giant Shelly, 223], [Granit
-[540120] countdown 8999s: goal 5 left -7212s, run 12:55, spent 0/47/308/314/8/8241/0/0 of 8920
+[516120] countdown 8599s: goal 5 left -5950s, run 12:55, spent 0/91/451/1078/0/6979/0/0 of 8600
+[520763] census: 110.0 min in hell, 96 births (0.9/min), load 10.1 of 10, born: Burning Sphere 63, Hellbat 5, Blue Fairy 5, Pink Fairy 4, Demon 3, Lava Slime 3, Fire Imp 2, Lavafl
+[522000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], 
+[528120] countdown 8799s: goal 5 left -6150s, run 12:55, spent 0/91/451/1078/0/7179/0/0 of 8800
+[531408] supplies: 264 arrows, 100 wood, 482 stone, 5 potions, 607 blocks
+[540000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], 
+[540120] countdown 8999s: goal 5 left -6350s, run 12:55, spent 0/91/451/1078/0/7379/0/0 of 9000
 ```
 
-### Lost: still at "Buy dynamite", Walking home
+### Lost: still at "Get the Guide Voodoo Doll", Bridge is done, going back down to it
 
 ```
-[538808] replan: the floor there is gone; at (2089,919) pos=(33423.1,14678.0) vel=(1.20,0.00) step=Ascend (2089,919)->(2088,918) ticks=1 hold=Platinum Pickaxe/1 aim=(2092,916) pla
-[539221] replan: the floor there is gone; at (2076,892) pos=(33215.8,14246.0) vel=(-0.16,0.00) step=Ascend (2076,892)->(2075,891) ticks=2 hold=Platinum Pickaxe/18 aim=(2076,889) p
-[539289] replan: the floor there is gone; at (2075,890) pos=(33205.4,14214.0) vel=(0.00,0.00) step=Walk (2075,890)->(2076,890) ticks=1 hold=Platinum Pickaxe/16 aim=(2078,889) plac
-[539487] replan: the floor there is gone; at (2079,885) pos=(33263.3,14134.0) vel=(1.72,0.00) step=Ascend (2079,885)->(2078,884) ticks=1 hold=Stone Block/7 aim=(2079,885) place= d
-[539666] replan: the floor there is gone; at (2077,881) pos=(33238.5,14070.0) vel=(0.00,0.00) step=Ascend (2077,881)->(2078,880) ticks=14 hold=Platinum Pickaxe/3 aim=(2079,880) pl
-[540000] hands: 188021 ticks of work, 1867 of them spent shooting: [Skeleton, 370], [Red Slime, 310], [Black Slime, 168], [Undead Viking, 168], [Chaos Ball, 161], [Baby Slime, 65]
-[540120] countdown 8999s: goal 4 left -3496s, run 30:04, spent 0/57/510/818/3994/584/1684/1300 of 8950
+[539532] soft landing after 34 tiles
+[539642] hook: 2->8 of 69, 47 ticks, saved 46, hoped 40; 422 thrown, 12 missed, 290s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193683 over 2; let go after 17 at 2308.8,857.4
+[539687] hook: 10->24 of 69, 43 ticks, saved 38, hoped 32; 423 thrown, 12 missed, 290s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193728 over 2; let go after 16 at 2324.8,857
+[539787] hook: 30->35 of 69, 52 ticks, saved 112, hoped 105; 424 thrown, 12 missed, 292s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193828 over 2; let go after 19 at 2346.0,8
+[540000] hands: 94068 ticks of work, 2278 of them spent shooting: [Hellbat, 624], [Burning Sphere, 294], [Slime, 248], [Fire Imp, 237], [Lava Slime, 235], [Baby Slime, 185], [Red 
+[540042] hook: 42->48 of 98, 45 ticks, saved 131, hoped 138; 425 thrown, 12 missed, 295s saved so far, 0.004 ms a tick, worst 7.2, 12 of 194083 over 2; let go after 13 at 2341.3,9
+[540120] countdown 8999s: goal 6 left -4640s, run 4:09, spent 0/95/341/1388/102/768/5166/1038 of 8900
 ```
 
 ### Slow: exploring the caves (Get stronger in the caves)
 
 ```
-[100168] a lid on the hole at (2431,483)
-[100653] a pot at {X:2440 Y:507} would take 12 s, not worth it
-[100736] replan: off the path; at (2428,513) pos=(38861.0,8195.0) vel=(0.18,0.00) step=Fall (2429,514)->(2430,516) ticks=7 hold=Gold Bow/21 aim=(2436,509) place= dig=-
-[100855] ore at {X:2471 Y:506} would take 43 s, not worth it
-[101902] replan: off the path; at (2460,544) pos=(39359.8,8678.0) vel=(3.13,0.00) step=Walk (2458,543)->(2457,543) ticks=7 hold=Copper Pickaxe/0 aim=(2400,509) place= dig=-
-[101911] replan: off the path; at (2461,545) pos=(39376.6,8694.0) vel=(0.77,0.00) step=Walk (2460,544)->(2459,544) ticks=7 hold=Copper Pickaxe/17 aim=(2458,544) place= dig=-
-[103141] FIRST Nurse at 28.6 day
+[132987] ore at {X:3043 Y:485} would take 22 s, not worth it
+[132991] ore at {X:3059 Y:472} would take 38 s, not worth it
+[132995] ore at {X:3051 Y:451} would take 35 s, not worth it
+[134378] ore at {X:3095 Y:461} would take 26 s, not worth it
+[134525] ore at {X:3060 Y:472} would take 11 s, not worth it
+[134699] hook: climbed to (3057,454), 46 ticks for 222 of the way, 18 climbs
+[135553] ore at {X:3043 Y:485} would take 23 s, not worth it
 ```
 
-### Death: Hellbat, while dodging (Beat the Wall of Flesh)
+### Slow: heading home (Buy dynamite)
 
 ```
-[315331] remembering the way down: 505 points from {X:2096 Y:224} to {X:2007 Y:1010}
-[315413] soft landing after 50 tiles
-[315837] the Guide: room 2528, his True, in True, he is at 2532,1043 home 2531,1045, me 2029, night, off False
-[316244] replan: off the path; at (2027,1053) pos=(32444.0,16822.0) vel=(0.00,0.00) step=Pillar (2028,1050)->(2028,1049) ticks=18 hold=Mud Block/0 aim=(1968,1018) place={X:2029 Y:
-[316720] drank a potion, 80 -> 130 hp
-[317637] the Guide: room 2528, his True, in True, he is at 2532,1043 home 2531,1045, me 2077, night, off False
-[318147] died at (2076,1050) while dodging Hellbat: Hellbat (night), 416 arrows, max 260
+[444359] hook: 64->off the path of 110, 78 ticks, saved -78, hoped 404; 947 thrown, 15 missed, 507s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290594 over 2; let go after 12
+[444527] hook: 1->off the path of 32, 102 ticks, saved -102, hoped 53; 948 thrown, 15 missed, 505s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290760 over 2; let go after 1 a
+[444651] hook: 2->8 of 38, 61 ticks, saved 48, hoped 48; 949 thrown, 15 missed, 506s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290882 over 2; let go after 3 at 2103.1,329.6
+[444742] replan: the floor there is gone; at (2096,322) pos=(33541.8,5126.0) vel=(0.00,0.00) step=Ascend (2096,322)->(2095,321) ticks=1 hold=Stone Block/0 aim=(2036,287) place= di
+[444803] hook: 1->8 of 26, 37 ticks, saved 163, hoped 162; 950 thrown, 15 missed, 509s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291032 over 2; let go after 2 at 2093.2,320
+[444850] hook: 10->off the path of 26, 41 ticks, saved -41, hoped 285; 951 thrown, 15 missed, 508s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291079 over 2; let go after 2 a
+[444969] hook: 12->off the path of 26, 58 ticks, saved -58, hoped 215; 952 thrown, 15 missed, 507s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291198 over 2; let go after 2 a
+```
+
+### Slow: waiting for the Demolitionist to move in (Buy dynamite)
+
+```
+[72000] hands: 48224 ticks of work, 37 of them spent shooting: [Green Slime, 25], [Black Slime, 7], [Yellow Slime, 4], [Slime, 1]
+[72120] countdown 1199s: goal 4 left 358s, run 36:02, spent 0/95/198/765/140/0/0/0 of 1200
+[84120] countdown 1399s: goal 4 left 158s, run 32:42, spent 0/95/198/765/340/0/0/0 of 1400
+[85081] FIRST Merchant at 23.6 day
+[90000] hands: 48224 ticks of work, 37 of them spent shooting: [Green Slime, 25], [Black Slime, 7], [Yellow Slime, 4], [Slime, 1]
+[96120] countdown 1599s: goal 4 left -42s, run 30:04, spent 0/95/198/765/540/0/0/0 of 1600
+[99781] FIRST Nurse at 27.7 day
 ```
 
