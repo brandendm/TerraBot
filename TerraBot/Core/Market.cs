@@ -126,7 +126,7 @@ namespace TerraBot.Core
     public class Market : IJob
     {
         /// <summary>Most lost fights ended with the Wall nearly dead and the dynamite gone.</summary>
-        public const int Sticks = 40;
+        public static int Sticks => Main.hardMode && Tune.Bombard > 0f ? 90 : 40;   // the Destroyer takes 60 to 85
         readonly int patience; int ticks, waited, near, late, walking, idle; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
@@ -165,7 +165,7 @@ namespace TerraBot.Core
             if ((i.type == ItemID.Hook || Zip.IsGem(i.type)) && !Zip.IsHook(p.miscEquips[4])) return false;
             if (slot == Pack.BowSlot(p) || slot == Pack.BestPick(p) || i.axe > 0 && slot == Pack.Slot(p, k => k.axe > 0) || slot == Pack.MeleeSlot(p)) return false;
             if (p.GetModPlayer<BotPlayer>().Job is Village && (i.createWall > 0 || i.createTile is TileID.Platforms or TileID.Chairs)) return false;
-            if (i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils) return false;
+            if (i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils or TileID.MythrilAnvil or TileID.Containers || i.type is ItemID.MechanicalWorm or ItemID.Pwnhammer or ItemID.SoulofNight or ItemID.SoulofLight or ItemID.RottenChunk or ItemID.Vertebrae) return false;
             if (Tune.Pails > 0f && i.type is ItemID.EmptyBucket or ItemID.WaterBucket) return false;
             if (Tune.Obsidian > 0f && i.type is ItemID.Obsidian or ItemID.Hellstone or ItemID.HellstoneBar) return false;
             if (Ore.IsOreOrBar(i.type) && Ore.EvilBow(p) > Gear.Shot(p)) return false;

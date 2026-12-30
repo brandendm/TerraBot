@@ -357,3 +357,6 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
   - Now: **6 of 6 have the anvil (10 to 29 minutes), 5 of 6 a cobalt or palladium repeater, 2 to 8 deaths.** Hardmode armor: none within ten minutes of digging for it. Souls: 0 to 7. No worm yet: hunting starts after 20 to 25 minutes and gets one soul every 2 to 3 minutes.
 - **Chunks in hardmode**: about two monsters in five minutes that drop any. **Before the Wall** (`Butcher`, drill `meat`): 8 of 9 have six after 3 to 13 minutes, 7 of them without dying. Not joined to the real run yet.
 - **Wyverns** come only if the box is above row 0.45 of the surface line plus 48. With low ground within 500 blocks that works in 5 of 10 worlds (drill `low`). Not built yet.
+
+- **Arrows** (`Quiver`, `Fletch=1200`): after the Wall it had wood for a few minutes of arrows, then none for half an hour. Now it cuts wood at home for 1,200 and goes home by potion when they run out. Deaths in the same six worlds in 40 minutes: 29 before, 16 after. No more digging for armor (`Mail=0`), it never made a full set.
+- **The first Mechanical Worm made by itself** (drill `souls SNAP 1 5400 all boss`, world 26475, minute 50; molten gear and six chunks given). Of the first three worlds done one worm, one lost its hardmode anvil before crafting, one found no corrupted caves.

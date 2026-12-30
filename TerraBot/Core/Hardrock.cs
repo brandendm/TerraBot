@@ -30,13 +30,13 @@ namespace TerraBot.Core
             if (Power(p) < 110) return Ore.Bars(p, Ore.Hard[0]) >= 15 || Ore.Bars(p, Ore.Hard[1]) >= 18;
             if (!HasAnvil(p)) return Ore.Bars(p, Ore.Hard[2]) >= 10 || Ore.Bars(p, Ore.Hard[3]) >= 12;
             // Repeater, then all of the armor in one go.
-            foreach (var k in Ore.Hard) { int b = Ore.Bars(p, k); if (Gear.Shot(p) < 32f ? b >= 12 : p.statDefense < Plate && b >= 54) return true; }
+            foreach (var k in Ore.Hard) { int b = Ore.Bars(p, k); if (Gear.Shot(p) < 32f ? b >= 12 : Tune.Mail > 0f && p.statDefense < Plate && b >= 54) return true; }
             return false;
         }
         const int Plate = 30;
         /// <summary>Fit for the corrupted caves. In molten armor it dies there every three minutes.</summary>
-        public static bool Armed(Player p) => Gear.Shot(p) >= 32f && p.statDefense >= Plate;
-        static bool Wants(Player p, int tile) => HasAnvil(p) ? tile is TileID.Cobalt or TileID.Palladium or TileID.Mythril or TileID.Orichalcum : Power(p) < 110 ? tile is TileID.Cobalt or TileID.Palladium : tile is TileID.Mythril or TileID.Orichalcum;
+        public static bool Armed(Player p) => Gear.Shot(p) >= 32f && (p.statDefense >= Plate || Tune.Mail <= 0f);
+        static bool Wants(Player p, int tile) => tile is TileID.Iron or TileID.Lead ? Harvest.Metal(p) < 11 : HasAnvil(p) ? tile is TileID.Cobalt or TileID.Palladium or TileID.Mythril or TileID.Orichalcum : Power(p) < 110 ? tile is TileID.Cobalt or TileID.Palladium : tile is TileID.Mythril or TileID.Orichalcum;
 
         void End(string why, Player p) { Finished = true; BotLog.Write($"hardrock: {why}, {ticks / 60}s, {Altars} altars, pick {Power(p)}, anvil {HasAnvil(p)}, me at {Runner.Where(p)}", true); legs.Forget(); }
         void Go(Phase f) { phase = f; since = 0; target = false; legs.Forget(); }
@@ -65,7 +65,7 @@ namespace TerraBot.Core
                 if (smith.Finished) { smith = null; since = 0; BotLog.Write($"now pick {Power(p)}, anvil {HasAnvil(p)}, defense {p.statDefense}, bow {Gear.Shot(p)}", true); if (HasAnvil(p) && anvilAt == 0) { anvilAt = ticks; BotLog.Write($"got the anvil after {ticks / 60}s", true); } if (HasAnvil(p) && Armed(p)) End("armed", p); }
                 return io;
             }
-            if (HasAnvil(p) && (Armed(p) || ticks - anvilAt > 60 * 600)) { End(Armed(p) ? "armed" : "anvil, but no armor", p); return io; }
+            if (HasAnvil(p) && (Armed(p) || ticks - anvilAt > 60 * (300 + Tune.Mail))) { End(Armed(p) ? "armed" : "anvil, but no armor", p); return io; }
             int hammer = Pack.Slot(p, i => i.type == ItemID.Pwnhammer);
             if (dir == 0) { dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1; if (hammer < 0) { End("no Pwnhammer", p); return io; } }
             int level = (int)Main.worldSurface + Below; bool ground = p.velocity.Y == 0f;

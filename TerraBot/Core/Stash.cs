@@ -132,7 +132,7 @@ namespace TerraBot.Core
             if (FreeSlots(p) > 0) return;
             int worst = -1; long low = long.MaxValue;
             for (int i = 10; i < 50; i++)
-                if (Market.Spare(p, p.inventory[i], i) || !p.inventory[i].favorited && p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll && p.inventory[i].createTile != TileID.Anvils && !(Main.hardMode && p.inventory[i].createTile is TileID.Furnaces or TileID.MythrilAnvil) && p.inventory[i].type is not (ItemID.WaterBucket or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian))
+                if (Market.Spare(p, p.inventory[i], i) || !p.inventory[i].favorited && p.inventory[i].createTile >= 0 && !Pack.IsFiller(p.inventory[i]) && p.inventory[i].type != ItemID.Torch && p.inventory[i].type != ItemID.GuideVoodooDoll && p.inventory[i].createTile != TileID.Anvils && !(Main.hardMode && p.inventory[i].createTile is TileID.Furnaces or TileID.MythrilAnvil or TileID.WorkBenches or TileID.Containers) && p.inventory[i].type is not (ItemID.WaterBucket or ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian))
                 { long v = (long)p.inventory[i].value * p.inventory[i].stack; if (v < low) { low = v; worst = i; } }
             if (worst < 0) for (int i = 49; i >= 10; i--) if (Pack.IsFiller(p.inventory[i]) && Pack.FillerCount(p) > 400) { worst = i; break; }
             if (worst < 0) { BotLog.Write("bag full and nothing to spare", true); return; }
@@ -192,7 +192,7 @@ namespace TerraBot.Core
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
                 or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope
             || i.type is ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.CopperCoin or ItemID.SilverCoin or ItemID.GoldCoin
-            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket or ItemID.EmptyBucket or ItemID.Pwnhammer or ItemID.MythrilAnvil or ItemID.OrichalcumAnvil or ItemID.SoulofNight or ItemID.SoulofLight or ItemID.RottenChunk or ItemID.Vertebrae or ItemID.MechanicalWorm
+            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket or ItemID.EmptyBucket or ItemID.Pwnhammer or ItemID.MythrilAnvil or ItemID.OrichalcumAnvil or ItemID.SoulofNight or ItemID.SoulofLight or ItemID.RottenChunk or ItemID.Vertebrae or ItemID.MechanicalWorm or ItemID.Chest
             || Ore.IsOreOrBar(i.type) || i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils;
 
         /// <summary>How many building blocks are worth carrying. The bridge through hell needs far more than a cave trip.</summary>

@@ -49,16 +49,16 @@ namespace TerraBot.Core
     /// </summary>
     public class Harvest : IJob
     {
-        public const int Souls = 6, Parts = 6; const int Iron = 5;
+        public const int Souls = 6, Parts = 6; const int Iron = 11;   // five for the worm, six for three chests
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to hunt for souls";
-        int ticks, since, dir, home, turns, floor, row, cooldown; bool there, craft, dug, upper; int ore; readonly Hunter hunter = new(); readonly Quiver quiver = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
+        int lacking, ticks, since, dir, home, turns, floor, row, cooldown; bool smelt, there, craft, dug, upper; int ore; readonly Hunter hunter = new(); readonly Quiver quiver = new(); int hunt, foes, close, killed; Point vein, sink; int tried; readonly HashSet<Point> skip = new();
 
         static int Count(Player p, params int[] t) => Pack.Count(p, i => Array.IndexOf(t, i.type) >= 0);
         public static int Night(Player p) => Count(p, ItemID.SoulofNight);
         public static int Meat(Player p) => Math.Max(Count(p, ItemID.RottenChunk), Count(p, ItemID.Vertebrae));
-        static int Metal(Player p) => Math.Max(Ore.Bars(p, Ore.All[0]), Ore.Bars(p, Ore.All[1]));
+        public static int Metal(Player p) => Math.Max(Ore.Bars(p, Ore.All[0]), Ore.Bars(p, Ore.All[1]));
         static bool Has(Player p) => Count(p, ItemID.MechanicalWorm) > 0;
         public static string Bag(Player p) => $"{Night(p)} souls, {Meat(p)} chunks, {Metal(p)} iron";
         static bool Evil(Player p) => p.ZoneCorrupt || p.ZoneCrimson;
@@ -128,14 +128,21 @@ namespace TerraBot.Core
             var io = new Inputs(); craft = true; Doing = "making a Mechanical Worm"; p.AdjTiles();
             if (Has(p))
             {
-                for (int x = floor - 1; x <= floor + 8; x++) for (int y = row - 1; y <= row; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType is TileID.MythrilAnvil or TileID.Furnaces) { if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } if (++turns > 900) break; return io; }
+                for (int x = floor - 1; x <= floor + 8; x++) for (int y = row - 1; y <= row; y++) if (Main.tile[x, y].HasTile && Main.tile[x, y].TileType is TileID.MythrilAnvil or TileID.Furnaces or TileID.WorkBenches) { if (Pack.Hold(p, Pack.BestPick(p))) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } if (++turns > 900) break; return io; }
                 craft = false; return io;
             }
             if (!ground || FlatGoal.Start(here) is not int s) { if (Legs.Want is not FlatGoal || Legs.Finished) Legs.Begin(new FlatGoal()); return Legs.Tick(p); }
-            floor = s; row = here.Y; Legs.Forget(); int bars = Math.Max(Count(p, ItemID.IronBar), Count(p, ItemID.LeadBar)); int want = bars < Iron ? TileID.Furnaces : TileID.MythrilAnvil;
+            floor = s; row = here.Y; Legs.Forget(); int bars = Math.Max(Count(p, ItemID.IronBar), Count(p, ItemID.LeadBar)); int want = bars < 5 || smelt && Metal(p) > bars ? TileID.Furnaces : TileID.MythrilAnvil; if (want == TileID.Furnaces) smelt = true; else smelt = false;
             if (!p.adjTile[want])
             {
-                int slot = Pack.Slot(p, i => i.createTile == want); if (slot < 0) { if (want == TileID.Furnaces) { End("no furnace", p); return io; } End("no anvil", p); return io; }
+                int slot = Pack.Slot(p, i => i.createTile == want); if (slot < 0) { if (want == TileID.Furnaces)
+                {
+                    // Lost on the way: another one, at a workbench.
+                    if (cooldown > 0) return io; cooldown = 10; if (Gear.Make(p, r => r.createItem.type == ItemID.Furnace)) return io;
+                    if (!p.adjTile[TileID.WorkBenches]) { int w = Pack.Slot(p, i => i.createTile == TileID.WorkBenches); if (w >= 0) { cooldown = 0; if (Pack.Hold(p, w)) { io.Aim = new Vector2((s + 3) * 16 + 8, here.Y * 16 + 8); io.Use = true; } return io; } if (Gear.Make(p, r => r.createItem.createTile == TileID.WorkBenches)) return io; }
+                    if (Count(p, ItemID.Torch) < 3 && Gear.Make(p, r => r.createItem.type == ItemID.Torch)) return io;
+                    if (++lacking > 30) { End($"no furnace, stone {Count(p, ItemID.StoneBlock)}, wood {Gear.Wood(p)}, torches {Count(p, ItemID.Torch)}", p); } return io;
+                } End("no anvil", p); return io; }
                 if (Pack.Hold(p, slot)) { io.Aim = new Vector2((s + (want == TileID.Furnaces ? 0 : 5)) * 16 + 24, here.Y * 16 + 8); io.Use = true; } return io;
             }
             if (cooldown > 0) return io; cooldown = 6;
