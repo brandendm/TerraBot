@@ -19,6 +19,24 @@ namespace TerraBot
         static System.Collections.Generic.Dictionary<string,int> tally = new(); static int errs; static System.Collections.Generic.HashSet<string> seenErr = new();
         public static bool Mobs = true, Slow;
 
+        /// <summary>What the client counts on screen to know which biome it is in. Until 30 December the rig left this out, and no corruption, crimson or jungle ever sent its own monsters.</summary>
+        internal static void Biomes(Player p)
+        {
+            if (Main.GameUpdateCount % 20 != 0 || p.whoAmI != 0) return;
+            int cx = (int)(p.Center.X / 16), cy = (int)(p.Center.Y / 16), evil = 0, crim = 0, holy = 0, jungle = 0, snow = 0, sand = 0, shroom = 0, meteor = 0, dungeon = 0;
+            for (int x = Math.Max(1, cx - 84); x < Math.Min(Main.maxTilesX - 1, cx + 85); x++) for (int y = Math.Max(1, cy - 61); y < Math.Min(Main.maxTilesY - 1, cy + 62); y++)
+            {
+                Tile t = Main.tile[x, y]; if (!t.HasTile) continue; int k = t.TileType;
+                evil += TileID.Sets.CorruptBiome[k]; crim += TileID.Sets.CrimsonBiome[k]; holy += TileID.Sets.HallowBiome[k]; jungle += TileID.Sets.JungleBiome[k]; snow += TileID.Sets.SnowBiome[k]; sand += TileID.Sets.SandBiome[k]; shroom += TileID.Sets.MushroomBiome[k];
+                if (k == TileID.Meteorite) meteor++; if (Main.tileDungeon[k]) dungeon++;
+            }
+            int h = Math.Max(0, holy - evil - crim), e = Math.Max(0, evil - holy), c = Math.Max(0, crim - holy);
+            p.ZoneCorrupt = e >= Terraria.SceneMetrics.CorruptionTileThreshold; p.ZoneCrimson = c >= Terraria.SceneMetrics.CrimsonTileThreshold; p.ZoneHallow = h >= Terraria.SceneMetrics.HallowTileThreshold; p.ZoneJungle = jungle >= Terraria.SceneMetrics.JungleTileThreshold && cy < Main.maxTilesY - 200;
+            p.ZoneSnow = snow >= Terraria.SceneMetrics.SnowTileThreshold; p.ZoneDesert = sand >= Terraria.SceneMetrics.DesertTileThreshold; p.ZoneGlowshroom = shroom >= Terraria.SceneMetrics.MushroomTileThreshold; p.ZoneMeteor = meteor >= Terraria.SceneMetrics.MeteorTileThreshold;
+            p.ZoneDungeon = dungeon >= 250 && cy > Main.worldSurface && Main.wallDungeon[Main.tile[cx, cy].WallType]; int wall = Main.tile[cx, cy].WallType;
+            p.ZoneUndergroundDesert = p.ZoneDesert && cy > Main.worldSurface && (WallID.Sets.Conversion.Sandstone[wall] || WallID.Sets.Conversion.HardenedSand[wall]);
+        }
+
         static void Tick()
         {
             if (Slow) System.Threading.Thread.Sleep(1);
@@ -369,6 +387,27 @@ namespace TerraBot
                     Console.WriteLine($"RESULT home {(home ? "home" : died ? "died" : "not yet")} {k / 60}s row {at} {by[(by.IndexOf(" while ") + 1)..]}"); p.dead = false; p.respawnTimer = 0;
                 }
                 Console.WriteLine($"RESULT home {ok} of {a[2]}, died {dead}, {(ok > 0 ? sum / ok : 0):0}s"); return;
+            }
+            if (a[0] == "souls")
+            {
+                // souls snapshot trials seconds: at home after the Wall, with molten armor, pickaxe and bow and the Pwnhammer, palladium pickaxe and orichalcum anvil. The parts for a Mechanical Worm.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int ok = 0;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var it in Main.item) it.active = false; Deathbed.Clear();
+                    Restore(p, a[1]); p.dead = false; Main.hardMode = true; Main.dayTime = true; Main.time = 3600; Main.bloodMoon = false; WorldGen.altarCount = 0;
+                    int[] set = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]);
+                    foreach (int gift in new[] { (int)ItemID.PalladiumPickaxe, ItemID.OrichalcumAnvil, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+                    if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
+                    p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null; var job = new Harvest(); bp.Job = job;
+                    int k = 0, falls = 0; string how = ""; for (; k < int.Parse(a[3]) * 60 && !job.Finished; k++)
+                    {
+                        bool was = p.dead; Tick(); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
+                        
+                    }
+                    bool got = p.HasItem(ItemID.MechanicalWorm); if (got) ok++; Console.WriteLine($"RESULT souls {(got ? "worm" : "no")} {k / 60}s, {Harvest.Bag(p)}, {falls} deaths{how}, at {Runner.Where(p)}, {job.Doing} | {BotLog.Recent.LastOrDefault(l => l.Contains("harvest:"))}"); if (p.dead) { p.dead = false; p.respawnTimer = 0; }
+                }
+                Console.WriteLine($"RESULT souls {ok} of {a[2]}"); return;
             }
             if (a[0] == "altars")
             {
@@ -1228,7 +1267,7 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
   Terraria.On_Lighting.GetColor_int_int += (o, a, b) => Microsoft.Xna.Framework.Color.White;
   Terraria.GameContent.Achievements.On_AchievementsHelper.HandleRunning += (o, s) => { };
   Terraria.On_Player.ItemCheck_PlayInstruments += (o, s, i) => { };
-  Terraria.On_Player.UpdateBiomes += (o, s) => { float y = s.position.Y / 16f; s.ZoneOverworldHeight = y < Main.worldSurface; s.ZoneDirtLayerHeight = y >= Main.worldSurface && y < Main.rockLayer; s.ZoneRockLayerHeight = y >= Main.rockLayer; };
+  Terraria.On_Player.UpdateBiomes += (o, s) => { float y = s.position.Y / 16f; s.ZoneOverworldHeight = y < Main.worldSurface; s.ZoneDirtLayerHeight = y >= Main.worldSurface && y < Main.rockLayer; s.ZoneRockLayerHeight = y >= Main.rockLayer && y < Main.maxTilesY - 200; s.ZoneUnderworldHeight = y >= Main.maxTilesY - 200; s.ZoneSkyHeight = y <= Main.worldSurface * 0.35; if (Core.Tune.Biomes > 0f) HarnessCommand.Biomes(s); };
   Terraria.On_Player.ForceUpdateBiomes += (o, s) => { };
   Terraria.On_Player.SetPlayerDataToOutOfClassFields += (o, s) => { };
   Terraria.On_Main.GetAreaToLight += (Terraria.On_Main.orig_GetAreaToLight o, out int a, out int b, out int c, out int d) => { a=0;b=0;c=0;d=0; };

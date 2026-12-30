@@ -192,7 +192,7 @@ namespace TerraBot.Core
             || i.type is ItemID.LifeCrystal or ItemID.Torch or ItemID.Gel or ItemID.MagicMirror or ItemID.IceMirror or ItemID.RecallPotion
                 or ItemID.StoneBlock or ItemID.Wood or ItemID.BorealWood or ItemID.RichMahogany or ItemID.Ebonwood or ItemID.Shadewood or ItemID.PalmWood or ItemID.Lens or ItemID.FallenStar or ItemID.Rope
             || i.type is ItemID.SuspiciousLookingEye or ItemID.GuideVoodooDoll or ItemID.CopperCoin or ItemID.SilverCoin or ItemID.GoldCoin
-            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket or ItemID.Pwnhammer or ItemID.MythrilAnvil or ItemID.OrichalcumAnvil
+            || i.type is ItemID.Hellstone or ItemID.HellstoneBar or ItemID.Obsidian or ItemID.WaterBucket or ItemID.Pwnhammer or ItemID.MythrilAnvil or ItemID.OrichalcumAnvil or ItemID.SoulofNight or ItemID.SoulofLight or ItemID.RottenChunk or ItemID.Vertebrae or ItemID.MechanicalWorm
             || Ore.IsOreOrBar(i.type) || i.createTile is TileID.WorkBenches or TileID.Furnaces or TileID.Anvils;
 
         /// <summary>How many building blocks are worth carrying. The bridge through hell needs far more than a cave trip.</summary>
