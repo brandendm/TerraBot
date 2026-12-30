@@ -460,16 +460,17 @@ namespace TerraBot
             {
                 // quest snapshot seconds item [boss]: with boss it goes on to the Destroyer.
                 //  from right after the Wall, with the same gifts as "souls ... all": does the planner get it by itself?
-                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; if (a.Length > 4) Tune.Bombard = 1f; bool queued = false; Core.Bosses.DestroyerFight kill = null; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; After(p, bp, a[1]); int id = ItemID.Search.GetId(a[3]), k = 0, falls = 0, worst = 0; var stood = p.position; int still = 0, idle = 0; var spots = new List<string>(); string how = "", marks = "", lastly = ""; var job = new Core.Quest(id); bp.Job = job; if (a.Length > 4) Tune.Bombard = 1f; bool queued = false; Core.Bosses.DestroyerFight kill = null; var had = new HashSet<int>(); foreach (var it in p.inventory) had.Add(it.type);
                 for (; k < int.Parse(a[2]) * 60 && (a.Length > 4 ? !(kill != null && kill.Finished) && !(job.Finished && !queued && !p.HasItem(id)) : !job.Finished); k++)
                 {
                     if (a.Length > 4 && job.Finished && !queued) { queued = true; marks += $" WORM@{k / 60}"; foreach (var nx in Coffers.Destroyer()) { bp.Later.Enqueue(nx); if (nx is Core.Bosses.DestroyerFight df) kill = df; } }
                     if (queued && bp.Job is Core.Bosses.DestroyerFight && !marks.Contains("box")) marks += $" box@{k / 60} with {Pack.Count(p, i => i.type == ItemID.Dynamite)} sticks, {Pack.Count(p, i => i.type == ItemID.Chest)} chests, {Pack.FillerCount(p)} blocks, {Market.Purse(p) / 10000f:0.0} gold";
+                    if (Vector2.Distance(p.position, stood) > 48f || p.dead) { if (still > 60 * 20) spots.Add($"{still / 60}s {bp.Job?.Doing} at {Runner.Where(p)}@{k / 60}"); stood = p.position; still = 0; } else if (++still > 60 * 20) idle++;
                     bool was = p.dead; int al = job.Altars; Tick(); worst = Math.Max(worst, Core.Quest.Ticks); if (p.dead && !was) { falls++; how += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(": ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; }
                     if (job.Altars > al) marks += $" altar{job.Altars}@{k / 60}"; if (k % 60 == 0) foreach (var it in p.inventory) if (!it.IsAir && job.Plan != null && Core.Quest.Keep.Contains(it.type) && had.Add(it.type)) marks += $" {it.Name.Replace(" ", "")}@{k / 60}";
                     if (k % 1800 == 0 && job.Doing != lastly) { lastly = job.Doing; Console.WriteLine($"RESULT   {k / 60}s {lastly} at {Runner.Where(p)}"); }
                 }
-                Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
+                Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); Console.WriteLine($"RESULT stood {idle / 60}s: {string.Join(" | ", spots.Take(8))}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
             }
             if (a[0] == "book")
             {

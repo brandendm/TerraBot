@@ -111,7 +111,21 @@ namespace TerraBot.Core
         public static float Flinch = 2f;
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
         /// <summary>The box over the Destroyer: this many rows over the ground, and how far to look for low ground.</summary>
-        public static float Rise = 50f, Scout = 350f;
+        public static float Rise = 62f, Scout = 0f;
+        // The planner (Quest). tools/evolve.py changes these by itself: one per line, so that it can.
+        /// <summary>Seconds by which altars, chunks and souls are liked better than their price says: what to do first.</summary>
+        public static float AltarFirst = 200f;
+        public static float MeatFirst = 0f;
+        public static float SoulFirst = 0f;
+        /// <summary>How far aside for ore on the way to something else; how much cheaper what it is at already looks; seconds without headway before it does something else.</summary>
+        public static float Aside = 45f;
+        public static float Loyal = 0.6f;
+        public static float Patience = 240f;
+        /// <summary>Seconds a block of way counts for; columns it paces to either side while hunting; rows below the caves' top where it hunts.</summary>
+        public static float WayCost = 0.12f;
+        public static float Pace = 22f;
+        public static float HuntDeep = 40f;
+
         public static float Bombard = 0f;
         /// <summary>1: with obsidian in the bag it blasts hellstone after the Wall and makes the Molten Pickaxe, then molten armor.</summary>
         public static float Molten = 0f;

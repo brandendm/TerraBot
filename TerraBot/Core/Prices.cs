@@ -10,6 +10,7 @@ namespace TerraBot.Core
             ["Hunt 1330 Evil Cavern"] = 700.0f,
             ["Hunt 1330 Evil Surface"] = 182.1f,
             ["Hunt 521 Evil Cavern"] = 61.9f,
+            ["Hunt 68 Evil Cavern"] = 500f,
             ["Hunt 68 Evil Surface"] = 75.0f,
             ["Mine 11 Any Under"] = 12.5f,
             ["Mine 1104 Any Cavern"] = 4.0f,

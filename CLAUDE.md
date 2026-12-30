@@ -25,6 +25,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 | `studio/` | The Terraria studio, a page he and Claude share |
 | `tuner/` | Evolution for the Wall fight. Found nothing better than today's numbers |
 | `tools/` | `game.sh` one game or drill here, `fetch.sh RUN` results of a GitHub test, `arms.py`, `deaths.py`, `why.py` |
+| `tools/evolve.py`, `tools/score.py` | The planner tunes its own numbers every night (workflow `evolve`), log `night/EVOLVE.md` |
 | `night/` | The nightly run: `scout.py` ranks problems, `ROUTINE.md`, `LOG.md` |
 
 ## How to work
@@ -62,7 +63,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
-0. **The planner** (`Quest`, `Blueprint`, `Book`; drills `quest`, `book`): replaces hand-written steps between the bosses. Compared with them on 72 worlds, branch `after` (jobs.txt of 30 Dec, `q` planner, `s` hand-written). See METHODS.
+0. **The planner** (`Quest`, `Blueprint`, `Book`; drills `quest`, `book`): replaces hand-written steps between the bosses. Compared with them on 72 worlds, branch `after` (jobs.txt of 30 Dec, `q` planner, `s` hand-written). Then the Destroyer behind it: 52 of 72 worms, 21 Destroyers within 90 minutes from right after the Wall, molten gear given (run 52802285804, score 54.6). Biggest wastes: 33 of 90 minutes on the way to corrupted land, 9 deaths a game.
 1. Step 1 (`Molten=2;Obsidian=24;Pails=7;Pour=1`, all off): 5 of 400 whole games now get the Molten Pickaxe with nothing given. METHODS, "Obsidian, and the first Molten Pickaxe". Next: silk for a bed in hell in every game (`Bed`, `Camp`), then find out why 43 of 91 never begin; then armor and bow with the new pickaxe.
 2. From made-up starts: the Destroyer (`Bombard`, 7 of 10; Wyverns are the problem), altars to mythril anvil (`Hardrock`, 6 of 6) and repeater (5 of 6), souls (`Harvest`, too slow, no worm yet), chunks before the Wall (`Butcher`, 8 of 9). None of it is in real runs yet. Then: join the steps, Prime and the Twins.
 3. Then the other steps of ROUTE.md.

@@ -35,7 +35,7 @@ namespace TerraBot.Core
         static string Key(Errand e) => $"{e.Way.How} {e.Way.Item} {e.Way.At.B} {e.Way.At.L}";
         static bool In(Player p, Biome b) => b switch { Biome.Any => true, Biome.Evil => p.ZoneCorrupt || p.ZoneCrimson, Biome.Jungle => p.ZoneJungle, Biome.Snow => p.ZoneSnow, Biome.Desert => p.ZoneDesert || p.ZoneUndergroundDesert, Biome.Hallow => p.ZoneHallow, Biome.Ocean => p.ZoneBeach, _ => p.ZoneDungeon };
         static bool In(int y, Layer l) => l switch { Layer.Surface => y < Main.worldSurface, Layer.Under => y > Main.worldSurface && y < Main.maxTilesY - 220, Layer.Cavern => y > Main.rockLayer + 5 && y < Main.maxTilesY - 220, _ => y > Main.maxTilesY - 190 };
-        static int Row(Way w, int x) => w.At.L switch { Layer.Surface => Grid.SurfaceY(x) - 1, Layer.Under => (int)Main.worldSurface + 10 + w.Deep / 2, Layer.Cavern => Math.Min((int)Main.rockLayer + (w.How == How.Hunt ? 40 : w.Deep), Main.maxTilesY - 260), _ => Main.maxTilesY - 170 };
+        static int Row(Way w, int x) => w.At.L switch { Layer.Surface => Grid.SurfaceY(x) - 1, Layer.Under => (int)Main.worldSurface + 10 + w.Deep / 2, Layer.Cavern => Math.Min((int)Main.rockLayer + (w.How == How.Hunt ? (int)Tune.HuntDeep : w.Deep), Main.maxTilesY - 260), _ => Main.maxTilesY - 170 };
 
         /// <summary>For every errand: ticks spent on it all in all, ticks at the place, how much came of it.</summary>
         public readonly Dictionary<string, (int All, int There, int Got)> Spent = new(); int had = -1; string hadOf = "";
@@ -74,7 +74,7 @@ namespace TerraBot.Core
             if (Dig(p, here, ground, ref io)) return io;
             Choose(p, here); if (now == null) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
-            if (since > 60 * 240) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
+            if (since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
 
             if (now.Way.How == How.Altar)
             {
@@ -86,7 +86,7 @@ namespace TerraBot.Core
             if (now.Way.How == How.Hunt)
             {
                 Doing = $"hunting for {now.Name} ({now.Missing} to go)"; if (hunter.Tick(p, here, legs, false, now.Way.Prey != null, now.Way.At.L == Layer.Surface, ref io)) return io;
-                if (legs.Want is not CaveGoal && legs.Want is not ColumnGoal || legs.Finished) { pace++; int x = Math.Clamp(home + (pace % 2 == 0 ? 22 : -22), 380, Main.maxTilesX - 380); legs.Begin(now.Way.At.L == Layer.Surface ? new ColumnGoal(x) : new CaveGoal(x, here.Y)); }
+                if (legs.Want is not CaveGoal && legs.Want is not ColumnGoal || legs.Finished) { pace++; int x = Math.Clamp(home + (pace % 2 == 0 ? (int)Tune.Pace : -(int)Tune.Pace), 380, Main.maxTilesX - 380); legs.Begin(now.Way.At.L == Layer.Surface ? new ColumnGoal(x) : new CaveGoal(x, here.Y)); }
                 return legs.Tick(p);
             }
             Doing = "looking for " + now.Name; Edge(here, now.Way.At.B == Biome.Any);
@@ -107,9 +107,9 @@ namespace TerraBot.Core
             foreach (var f in Plan.Fetch)
             {
                 if (!Can(p, f.Way)) continue; if (aside.TryGetValue(Name(f), out var a) && ticks < a.until) continue;
-                float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * 0.12f : 120f; if (!In(here.Y, f.Way.At.L)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * 0.12f;
+                float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * Tune.WayCost : 120f; if (!In(here.Y, f.Way.At.L)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * Tune.WayCost;
                 // Altars bring the ore that everything after them waits for.
-                if (f.Way.How == How.Altar) t -= 200f; if (now != null && Name(now) == Name(f)) t *= 0.6f; if (t < low) { low = t; best = f; }
+                if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
             }
             if (best == null) { if (aside.Count > 0) { foreach (var k in aside.Keys.ToList()) aside[k] = (aside[k].fails, 0); } return; }
             if (now == null || Name(now) != Name(best)) { BotLog.Write($"now: {Name(best)}, {best.Missing} to go", true); there = false; since = 0; legs.Forget(); altar = null; }
@@ -178,7 +178,7 @@ namespace TerraBot.Core
             if (vein == default && ground && ticks % 10 == 0)
             {
                 // On the way to something else only what is close.
-                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L) ? 1e9f : 45f; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees).ToHashSet(); if (want.Count == 0) return false;
+                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees).ToHashSet(); if (want.Count == 0) return false;
                 for (int x = here.X - SightX; x < here.X + SightX; x++) for (int y = here.Y - SightY; y < here.Y + SightY; y++)
                 {
                     if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || !want.Contains(Main.tile[x, y].TileType) || skip.Contains(new Point(x, y)) || Grid.BadLiquid(x, y - 1)) continue;

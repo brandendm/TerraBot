@@ -69,7 +69,7 @@ namespace TerraBot.Core
             Add(new Way { How = How.Hunt, Item = ItemID.SoulofLight, At = new(Biome.Hallow, Layer.Cavern), Each = Kill / 0.2f, Hard = true });
             Drops();
 
-            foreach (var l in Ways.Values) foreach (var w in l) if (Prices.Known.TryGetValue($"{w.How} {w.Item} {w.At.B} {w.At.L}", out float real)) w.Each = real;
+            foreach (var l in Ways.Values) foreach (var w in l) if (Prices.Known.TryGetValue($"{w.How} {w.Item} {w.At.B} {w.At.L}", out float real)) w.Each = real; else if (w.How == How.Hunt) w.Each *= 2.5f;   // hunts took that much longer than they look on paper
 
             for (int i = 0; i < Recipe.numRecipes; i++)
             {

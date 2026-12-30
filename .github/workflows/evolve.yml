@@ -1,0 +1,77 @@
+name: evolve
+# The planner tunes its own numbers, one round every night, without anybody. See tools/evolve.py; what came out is in night/EVOLVE.md.
+on:
+  schedule: [{ cron: "7 4 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: evolve
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          git fetch -q --depth 1 origin after; git show origin/after:list.txt > /tmp/list.txt; python3 tools/evolve.py plan test/evolve.txt /tmp/list.txt
+          mkdir -p ~/plan; cp test/evolve.txt night/evolve.json ~/plan/
+          n=$(grep -v '^#' test/evolve.txt | grep -c .); c=$(( (n + 3) / 4 )); [ $c -gt 18 ] && c=18
+          echo "count=$c" >> $GITHUB_OUTPUT; echo "shards=[$(seq -s, 0 $((c-1)))]" >> $GITHUB_OUTPUT; echo "$n tests on $c machines"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: plan, path: ~/plan, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - uses: actions/download-artifact@v4
+        with: { name: plan, path: /tmp/plan }
+      - run: cp /tmp/plan/evolve.txt test/evolve.txt
+      - name: worlds after the Wall
+        run: |
+          mkdir -p ~/tb; cp -r test/checkpoints ~/tb/checkpoints; W=$(grep -v '^#' test/evolve.txt | cut -d'|' -f2 | grep -e '-after$' | sort -u) || exit 0
+          git fetch -q --depth 1 origin after; for s in $W; do git show origin/after:$s.tar.xz | tar xJ -C ~/tb/checkpoints; done; ls ~/tb/checkpoints | wc -l
+      - run: |
+          git config user.name tests; git config user.email tests@users.noreply.github.com
+          CLAIMS=refs/claims/$GITHUB_RUN_ID bash test/run.sh test/evolve.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  collect:
+    needs: [build, run]
+    if: ${{ !cancelled() && needs.run.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git ls-remote origin "refs/claims/$GITHUB_RUN_ID/*" | cut -f2 | xargs -r -n 100 git push -q origin --delete || true
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: plan, path: /tmp/plan }
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          cp /tmp/plan/evolve.json night/evolve.json; python3 tools/evolve.py judge /tmp/all | tee -a $GITHUB_STEP_SUMMARY; python3 tools/prices.py /tmp/all
+          git add -A; git commit -qm "The planner tuned itself: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done

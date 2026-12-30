@@ -33,3 +33,7 @@ Branden flags problems and hands in ideas in the Terraria studio. Read `studio/R
 ## Version history (added 30 Dec)
 
 Every new version gets a line in `CHANGELOG.md`, in plain words. Once it has played at least 100 whole games it gets a row in the table and a point in the chart, and `README.md` gets the newest numbers.
+
+## The planner tunes itself (since 30 December 2026)
+
+The workflow `evolve` plays by itself every night at 10:07 PM Central, some 400 games, and changes `Tune.cs` when something won twice (see `tools/evolve.py`). The nightly run does not repeat that work. It reads the last round in `night/EVOLVE.md` and the logs of that run (`tools/fetch.sh RUN`, `tools/score.py`), then takes the worst **stopper** that no number can fix: a missing skill or a bug. `RESULT stood` lists where a game stood still for over 20 seconds and what it was doing: anything there that comes up in several games is a bug, even if nobody has seen it. Put both into the morning report in `night/LOG.md`, in five lines or fewer.
