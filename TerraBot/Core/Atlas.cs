@@ -37,7 +37,7 @@ namespace TerraBot.Core
         /// <summary>The nearest stretch it hasn't been to; -1 if there is none left.</summary>
         public int Edge(int x, ref int dir)
         {
-            int left = x / Wide, right = left, lo = 420 / Wide, hi = (Main.maxTilesX - 420) / Wide; while (left > lo && walked.Contains(left)) left--; while (right < hi && walked.Contains(right)) right++;
+            int left = x / Wide, right = left, lo = 440 / Wide, hi = (Main.maxTilesX - 440) / Wide; while (left > lo && walked.Contains(left)) left--; while (right < hi && walked.Contains(right)) right++;
             bool l = left > lo, r = right < hi; if (!l && !r) return -1;
             int dl = l ? x / Wide - left : 9999, dr = r ? right - x / Wide : 9999; if (Math.Abs(dl - dr) > 3 || dl == 9999 || dr == 9999) dir = dl < dr ? -1 : 1; return dir < 0 ? left * Wide : right * Wide;
         }

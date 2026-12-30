@@ -13,7 +13,7 @@ namespace TerraBot.Core
         public bool Tick(Player p, Spot here, Runner legs, ref Inputs io, ref string doing)
         {
             now++; if (Tune.Fletch <= 0f || p.dead) return false; var bot = p.GetModPlayer<BotPlayer>(); int n = Arrows(p);
-            if (now > next && here.Y < Main.worldSurface + 5 && n < Tune.Fletch * 0.4f && (Main.dayTime || n < 60) && bot.Gear == null)
+            if (now > next && here.Y < Main.worldSurface + 5 && here.Y < Grid.SurfaceY(here.X) + 12 && n < Tune.Fletch * 0.4f && (Main.dayTime || n < 60) && bot.Gear == null)
             {
                 int wood = (int)((Tune.Fletch - n) / 25f) + 12; next = now + 60 * 150; BotLog.Write($"only {n} arrows: wood for more, {Gear.Wood(p)} of {wood}", true);
                 bot.Gear = Gear.ForQuiver(wood); legs.Forget(); return true;

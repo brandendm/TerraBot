@@ -34,7 +34,8 @@ namespace TerraBot.Core
         static string Name(Errand e) => $"{e.Way.How} {e.Name} {e.Way.At.B} {e.Way.At.L}";
         static string Key(Errand e) => $"{e.Way.How} {e.Way.Item} {e.Way.At.B} {e.Way.At.L}";
         static bool In(Player p, Biome b) => b switch { Biome.Any => true, Biome.Evil => p.ZoneCorrupt || p.ZoneCrimson, Biome.Jungle => p.ZoneJungle, Biome.Snow => p.ZoneSnow, Biome.Desert => p.ZoneDesert || p.ZoneUndergroundDesert, Biome.Hallow => p.ZoneHallow, Biome.Ocean => p.ZoneBeach, _ => p.ZoneDungeon };
-        static bool In(int y, Layer l) => l switch { Layer.Surface => y < Main.worldSurface, Layer.Under => y > Main.worldSurface && y < Main.maxTilesY - 220, Layer.Cavern => y > Main.rockLayer + 5 && y < Main.maxTilesY - 220, _ => y > Main.maxTilesY - 190 };
+        /// <summary>The surface is where the sky is: the game's own line for it lies a hundred rows further down, in the caves.</summary>
+        static bool In(int y, Layer l, int x) => l switch { Layer.Surface => y < Main.worldSurface && y < Grid.SurfaceY(x) + 18, Layer.Under => y > Main.worldSurface && y < Main.maxTilesY - 220, Layer.Cavern => y > Main.rockLayer + 5 && y < Main.maxTilesY - 220, _ => y > Main.maxTilesY - 190 };
         static int Row(Way w, int x) => w.At.L switch { Layer.Surface => Grid.SurfaceY(x) - 1, Layer.Under => (int)Main.worldSurface + 10 + w.Deep / 2, Layer.Cavern => Math.Min((int)Main.rockLayer + (w.How == How.Hunt ? (int)Tune.HuntDeep : w.Deep), Main.maxTilesY - 260), _ => Main.maxTilesY - 170 };
 
         /// <summary>For every errand: ticks spent on it all in all, ticks at the place, how much came of it.</summary>
@@ -79,7 +80,7 @@ namespace TerraBot.Core
 
             if (now.Way.How == How.Altar)
             {
-                altar ??= new Hardrock { Only = now.Missing }; int a0 = altar.Altars; if (hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
+                altar ??= new Hardrock { Only = now.Missing, Map = atlas }; int a0 = altar.Altars; if (hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
                 io = altar.Tick(p, stats, sync); Doing = altar.Doing; if (altar.Altars > a0) { Altars++; since = 0; seen = -9999; }
                 if (altar.Finished) { altar = null; now = null; Plan = null; } return io;
             }
@@ -110,7 +111,7 @@ namespace TerraBot.Core
             foreach (var f in Plan.Fetch)
             {
                 if (!Can(p, f.Way)) continue; if (aside.TryGetValue(Name(f), out var a) && ticks < a.until) continue;
-                float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * Tune.WayCost : 120f; if (!In(here.Y, f.Way.At.L)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * Tune.WayCost;
+                float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * Tune.WayCost : 120f; if (!In(here.Y, f.Way.At.L, here.X)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * Tune.WayCost;
                 // Altars bring the ore that everything after them waits for.
                 if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
             }
@@ -124,16 +125,27 @@ namespace TerraBot.Core
         /// <summary>True once it is where this is found.</summary>
         bool Travel(Player p, Spot here, bool ground, Way w, ref Inputs io)
         {
-            var at = w.At; bool biome = In(p, at.B), layer = In(here.Y, at.L);
+            // Well inside before it counts as there, and well outside before it doesn't: on the line itself it went to and fro for minutes.
+            var at = w.At; bool biome = In(p, at.B), layer = there ? In(here.Y - 12, at.L, here.X) || In(here.Y + 12, at.L, here.X) || In(here.Y, at.L, here.X) : In(here.Y, at.L, here.X) && (at.L == Layer.Surface || at.L == Layer.Hell || In(here.Y - 14, at.L, here.X));
+            if (there && at.B != Biome.Any && w.How != How.Hunt && !biome && ++off < 60 * 10) biome = true;
             if (there && w.How == How.Hunt && at.B != Biome.Any && Math.Abs(here.X - home) < 70 && layer) { off = biome ? 0 : off + 1; if (off < 60 * 15) return true; atlas.Dry(at, home); there = false; off = 0; }
             if (biome && layer && (at.B == Biome.Any || !atlas.IsDry(at, here.X)))
             {
                 if (!there) { there = true; off = 0; home = at.B != Biome.Any && atlas.Best(at, here, out var q) && Math.Abs(q.X - here.X) < 90 ? q.X : here.X; BotLog.Write($"there: {at} at {here}, home {home}, {ticks / 60}s", true); }
                 return true;
             }
+            // Up from deep down: the mirror, not two hundred rows of climbing.
+            if (at.L == Layer.Surface && (rising > 0 || ground && here.Y > Grid.SurfaceY(here.X) + 60 && ticks > nextRise && Walk.Mirror(p) >= 0))
+            {
+                if (++rising > 60 * 6 || here.Y < Grid.SurfaceY(here.X) + 18) { if (rising > 60 * 6) nextRise = ticks + 60 * 60; rising = 0; legs.Forget(); return false; }
+                Doing = "home with the mirror"; legs.Forget(); int m = Walk.Mirror(p); if (m >= 0 && Pack.Hold(p, m)) io.Use = p.itemAnimation == 0 && p.releaseUseItem; return false;
+            }
+            if (legs.Pacing >= 3 && ticks - paced > 60 * 20) { paced = ticks; legs.Forget(); dir = -dir; detour = new Spot(Math.Clamp(here.X + dir * 70, 380, Main.maxTilesX - 380), here.Y); BotLog.Write($"no way on from {here}, round by {detour.X}"); }
+            if (detour.X != 0) { if (Math.Abs(here.X - detour.X) <= 4 || ticks - paced > 60 * 45) { detour = default; legs.Forget(); } else { Doing = "another way round"; if (legs.Want is not CaveGoal dg || dg.X != detour.X || legs.Finished) legs.Begin(new CaveGoal(detour.X, detour.Y)); io = legs.Tick(p); return false; } }
             there = false; Doing = $"off to the {at.B} {at.L}".ToLower();
             // Not over the surface by night: werewolves, wraiths.
-            if (!Main.dayTime && at.L != Layer.Surface && here.Y < Main.worldSurface - 3) { Doing = "underground for the night"; if (legs.Want is not SpotGoal ng || legs.Finished || ng.Target.Y < Main.worldSurface) legs.Begin(new SpotGoal(Math.Clamp(here.X + dir * 12, 380, Main.maxTilesX - 380), (int)Main.worldSurface + 14, 6)); io = legs.Tick(p); return false; }
+            if (Main.dayTime || here.Y > Main.worldSurface + 9) under = false; else if (here.Y < Main.worldSurface - 3) under = true;
+            if (under && at.L != Layer.Surface) { Doing = "underground for the night"; if (legs.Want is not SpotGoal ng || legs.Finished || ng.Target.Y != (int)Main.worldSurface + 14) legs.Begin(new SpotGoal(Math.Clamp(here.X + dir * 12, 380, Main.maxTilesX - 380), (int)Main.worldSurface + 14, 6)); io = legs.Tick(p); return false; }
             Spot to; bool look = false;
             if (at.B == Biome.Any) { to = new Spot(here.X + 4 * dir, Row(w, here.X)); if (!goingTo.Equals(default(Spot)) && Math.Abs(goingTo.X - here.X) < 90 && Math.Abs(goingTo.Y - to.Y) < 40) to = goingTo; }   // not a new one with every step
             else if (atlas.Best(at, here, out to)) { }
@@ -153,7 +165,7 @@ namespace TerraBot.Core
             if (up ? legs.Want is not ColumnGoal cc || legs.Finished || Math.Sign(cc.X - here.X) != dir : legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(up ? new ColumnGoal(x) : new CaveGoal(x, Tune.Deeper > 0f && at.L == Layer.Cavern ? Row(w, x) : (int)Main.worldSurface + 25));
             io = legs.Tick(p); return false;
         }
-        readonly Atlas atlas = new(); int off; Spot goingTo;
+        readonly Atlas atlas = new(); bool under; int paced, rising, nextRise; Spot detour; int off; Spot goingTo;
 
         // ---- taking things ----
 
@@ -199,7 +211,7 @@ namespace TerraBot.Core
             if (vein == default && ground && ticks % 10 == 0)
             {
                 // On the way to something else only what is close.
-                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees && !(t == TileID.Hellforge && Power(p) < 65)).ToHashSet(); if (want.Count == 0) return false;
+                float bd = now != null && now.Way.How == How.Mine && In(here.Y, now.Way.At.L, here.X) ? 1e9f : Tune.Aside; var want = Plan.Fetch.Where(f => f.Way.How == How.Mine && f.Way.Each > 1f && Can(p, f.Way) || f == now && f.Way.How == How.Mine).SelectMany(f => f.Way.Tiles).Where(t => t != TileID.Trees && !(t == TileID.Hellforge && Power(p) < 65)).ToHashSet(); if (want.Count == 0) return false;
                 for (int x = here.X - SightX; x < here.X + SightX; x++) for (int y = here.Y - SightY; y < here.Y + SightY; y++)
                 {
                     if (!Grid.InBounds(x, y) || !Main.tile[x, y].HasTile || !want.Contains(Main.tile[x, y].TileType) || skip.Contains(new Point(x, y)) || Grid.BadLiquid(x, y - 1)) continue;

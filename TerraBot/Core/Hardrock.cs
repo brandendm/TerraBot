@@ -20,7 +20,7 @@ namespace TerraBot.Core
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "off to the altars";
         public int Altars { get; private set; }
-        const int Wanted = 6; public int Only;   // just this many altars, nothing else
+        const int Wanted = 6; public Atlas Map; public int Only;   // just this many altars, nothing else
 
         static int Power(Player p) { int k = Pack.BestPick(p); return k < 0 ? 0 : p.inventory[k].pick; }
         public static bool HasAnvil(Player p) => Pack.Slot(p, i => i.type is ItemID.MythrilAnvil or ItemID.OrichalcumAnvil) >= 0;
@@ -98,7 +98,17 @@ namespace TerraBot.Core
                 case Phase.Seek:
                     Doing = "looking for corruption or crimson";
                     if (ground && ticks % 30 == 0 && Math.Abs(here.X - from) > 60 && EvilHere(here) >= 40) { BotLog.Write($"corrupted land at {here}, going down to row {level}", true); Go(Phase.Down); break; }
-                    if (here.X < 400 || here.X > Main.maxTilesX - 400) { int inward = here.X < 400 ? 1 : -1; if (inward != dir) turns++; dir = inward; if (turns > 3) { End("no corruption anywhere", p); break; } legs.Forget(); }
+                    if (Map == null && (here.X < 400 || here.X > Main.maxTilesX - 400)) { int inward = here.X < 400 ? 1 : -1; if (inward != dir) turns++; dir = inward; if (turns > 3) { End("no corruption anywhere", p); break; } legs.Forget(); }
+                    if (Map != null)
+                    {
+                        // Where it has seen any, else on where it hasn't been.
+                        if (Map.Best(new Place(Biome.Evil, Layer.Under), here, out var known) || Map.Above(new Place(Biome.Evil, Layer.Under), here, out known))
+                        {
+                            if (Math.Abs(known.X - here.X) <= 6) { if (EvilHere(here) >= 40 || Math.Abs(here.Y - level) > 30) { BotLog.Write($"known corrupted land at {here}, to row {level}", true); Go(Phase.Down); break; } Map.Dry(new Place(Biome.Evil, Layer.Under), known.X); break; }
+                            if (legs.Want is not CaveGoal kg || legs.Finished || kg.X != known.X) legs.Begin(new CaveGoal(known.X, Math.Min(here.Y, level))); return legs.Tick(p);
+                        }
+                        if (Map.Edge(here.X, ref dir) < 0) Map.Forget();
+                    }
                     if (legs.Want is not CaveGoal cg || legs.Finished || Math.Sign(cg.X - here.X) != dir) legs.Begin(new CaveGoal(Math.Clamp(here.X + dir * 120, 380, Main.maxTilesX - 380), Math.Min(here.Y, level)));
                     return legs.Tick(p);
                 case Phase.Down:
