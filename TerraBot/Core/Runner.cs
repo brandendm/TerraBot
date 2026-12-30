@@ -62,7 +62,7 @@ namespace TerraBot.Core
         public MoveStats Stats = MoveStats.Default;
         public bool Synchronous;
         public static float ThinkTicks;
-        int thought;
+        int thought, asked;
 
         // Counters for the log and the overlay.
         public int Plans, Replans, TilesDug, BlocksPlaced, Deaths, Stuck;
@@ -124,6 +124,8 @@ namespace TerraBot.Core
             if (Goal == null) { Forget(); return; }
             if (Tune.Hold > 0f && skip == 0)
             {
+                // Already working out a way from right here: let it finish. Something behind a wall that made it flinch every few ticks threw each one away, and it stood there for 90 seconds.
+                if (Tune.Flinch > 0f && Steps.Count == 0 && planning != null && !planAppends) { Spot now = Where(Main.LocalPlayer); if (Math.Abs(planStart.X - now.X) <= 1 && Math.Abs(planStart.Y - now.Y) <= 1) return; }
                 // Interrupted again before it was back on the path: what it was heading for is still the same.
                 if (Steps.Count == 0 && (oldTail ?? held) is { } keep) { bool r = oldReaches; Forget(); oldTail = held = keep; oldReaches = r; return; }
                 // Dodged, and still next to the path: just carry on from there.
@@ -338,7 +340,7 @@ namespace TerraBot.Core
                 for (int k = 0; k < Math.Min(oldTail.Count, 70); k++) rejoin.Steps[oldTail[k].To] = k;
                 rq.Goal = rejoin; rq.MaxNodes = 2500; rq.Greed = 1f;
             }
-            planAppends = append; planStart = from;
+            planAppends = append; planStart = from; thought = 0;   // a new question is thought about from the start, as in the real game
             if (Synchronous) planning = Task.FromResult(new PathFinder(rq).Find());
             else planning = Task.Run(() => new PathFinder(rq).Find());
         }
@@ -349,7 +351,9 @@ namespace TerraBot.Core
 
         void CollectPlan(Player p, Spot here)
         {
-            if (planning == null || !planning.IsCompleted) return;
+            if (planning == null) { asked = 0; return; }
+            if (!planning.IsCompleted) { if (Tune.Flinch > 0f && ++asked > 60 * 8) { asked = 0; planning = null; rejoin = null; oldTail = held = null; BotLog.Write("the planner has not answered for 8 seconds, asking again", true); } return; }
+            asked = 0;
             // Tests plan instantly; this makes them pay for thinking the way the real game does.
             if (ThinkTicks > 0f && Synchronous && ++thought < 1 + planning.Result.Expanded * ThinkTicks) return;
             thought = 0;

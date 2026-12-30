@@ -438,6 +438,13 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT altars {ok} of {a[2]}"); return;
             }
+            if (a[0] == "flinch")
+            {
+                // flinch snapshot every seconds: on its way down while something makes it flinch every so many ticks. How far does it get?
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 15f; Restore(p, a[1]); p.statLife = p.statLifeMax2; p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; bp.Later.Clear(); bp.Job = null; bp.Start(new SpotGoal(Main.spawnTileX + 60, (int)Main.rockLayer + 60, 3)); bp.Gear = null;
+                var from = Runner.Where(p); int every = int.Parse(a[2]), k = 0, still = 0, lost = 0; for (; k < int.Parse(a[3]) * 60 && bp.Mode == BotMode.Running; k++) { bp.Gear = null; if (k > 0 && k % 400 == 0) bp.Runner.Forget(); if (bp.Runner.Current == null && k > 300) lost++; if (every > 0 && k % every == 0 && bp.Runner.Current == null && k > 300) F(bp, "wasInterrupted").SetValue(bp, true); var w0 = p.position; Tick(); if (p.position == w0) still++; }
+                var at = Runner.Where(p); Console.WriteLine($"RESULT flinch every {a[2]}: down {at.Y - from.Y} rows in {k / 60}s, stood still {still / 60}s, without a route {lost / 60f:0.0}s, {bp.Doing}"); return;
+            }
             if (a[0] == "low")
             {
                 // low snapshot: how far down could the box over the Destroyer be, by how far it walks? Wyverns need the row to be above 0.45 of the surface line plus half a spawn screen.

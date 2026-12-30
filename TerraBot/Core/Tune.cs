@@ -107,6 +107,8 @@ namespace TerraBot.Core
         public static float Mail = 0f;
         /// <summary>Seconds it hunts for chunks while breaking altars. In hardmode hardly any drop: 0, they are fetched before the Wall.</summary>
         public static float Chunks = 0f;
+        /// <summary>1: a route that is being worked out is not thrown away by the next flinch at the same place.</summary>
+        public static float Flinch = 1f;
         /// <summary>1: dynamite over the edge of the platform at the Destroyer.</summary>
         public static float Bombard = 0f;
         /// <summary>1: with obsidian in the bag it blasts hellstone after the Wall and makes the Molten Pickaxe, then molten armor.</summary>
