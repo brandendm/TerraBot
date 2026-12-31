@@ -30,6 +30,9 @@ namespace TerraBot.Core
         readonly HashSet<Point> skip = new(); readonly Dictionary<string, (int fails, int until)> aside = new();
         bool craft; int floor, row, cooldown, stuck, fetch; readonly HashSet<Point> mine = new();
 
+        /// <summary>The first broken altar pays for a real bow: 30 to 48 ore. Without one it died 28 times an hour out there, with one 11 (31 December).</summary>
+        bool arming; int armed;
+        int Aim => arming ? WorldGen.SavedOreTiers.Cobalt == TileID.Palladium ? ItemID.PalladiumRepeater : ItemID.CobaltRepeater : goal;
         public Quest(int goal, int count = 1) { this.goal = goal; this.count = count; }
 
         void End(string why, Player p) { Finished = true; Keep.Clear(); legs.Forget(); BotLog.Write($"quest: {why}, {ticks / 60}s, me at {Runner.Where(p)}", true); }
@@ -57,6 +60,11 @@ namespace TerraBot.Core
             if (cooldown > 0) cooldown--;
             if (dir == 0) dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1;
             if (ticks % 20 == 0) { atlas.Note(p, here); int e0 = Book.Side; Book.Saw(p); if (Book.Side != e0) seen = -9999; }
+            if (Tune.Arm > 0f && goal == ItemID.MechanicalWorm)
+            {
+                bool want = Altars > 0 && Gear.Shot(p) < 30f && armed < Tune.Arm * 60; if (arming) armed++;
+                if (want != arming && !craft && mine.Count == 0) { arming = want; seen = -9999; BotLog.Write(want ? $"first a real bow: {Lang.GetItemNameValue(Aim)}" : $"bow of {Gear.Shot(p)} after {armed / 60}s, on to the rest", true); }
+            }
             if (!craft && mine.Count == 0 && Pack.Count(p, i => i.type == goal) >= count) { Got = true; End($"got {Lang.GetItemNameValue(goal)}", p); return io; }
             if (Limit > 0 && ticks > Limit * 60 && (!craft && mine.Count == 0 || ticks > Limit * 60 + 3600)) { End($"{Lang.GetItemNameValue(goal)} takes too long", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
@@ -65,7 +73,7 @@ namespace TerraBot.Core
             int sum = 17; for (int i = 0; i < 58; i++) { Item it = p.inventory[i]; if (!it.IsAir && !it.IsACoin && it.ammo <= 0) sum = sum * 31 + it.type * 1009 + it.stack; }
             if (Plan == null || sum != bag && ticks - seen > 60 || ticks - seen > 1800)
             {
-                bag = sum; seen = ticks; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); var next = Blueprint.For(p, goal, count, Altars, Shop.Where(Standing)); Ticks = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000 / System.Diagnostics.Stopwatch.Frequency);
+                bag = sum; seen = ticks; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); var next = Blueprint.For(p, Aim, arming ? 1 : count, Altars, Shop.Where(Standing)); Ticks = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000 / System.Diagnostics.Stopwatch.Frequency);
                 string was = Plan?.ToString()[(Plan.ToString().IndexOf(':') + 1)..], isNow = next.ToString(); if (Plan == null || ticks % 7 == 0 || was != isNow[(isNow.IndexOf(':') + 1)..] && next.Fetch.Count != Plan.Fetch.Count) BotLog.Write($"plan ({Ticks}ms): {isNow}");
                 Plan = next; Keep.Clear(); foreach (int u in next.Used) Keep.Add(u);
                 if (next.Seconds >= Book.Never) { if (++stuck > 5) { End("no way to get that", p); return io; } }
@@ -91,7 +99,7 @@ namespace TerraBot.Core
             if (now.Way.How == How.Altar)
             {
                 altar ??= new Hardrock { Only = now.Missing, Map = atlas }; int a0 = altar.Altars; if (hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
-                io = altar.Tick(p, stats, sync); Doing = altar.Doing; if (altar.Altars > a0) { Altars++; since = 0; seen = -9999; }
+                io = altar.Tick(p, stats, sync); Doing = altar.Doing; if (altar.Altars > a0) { Altars = WorldGen.altarCount > 0 ? WorldGen.altarCount : Altars + 1; since = 0; seen = -9999; }
                 if (altar.Finished) { altar = null; now = null; Plan = null; } return io;
             }
             if (!Travel(p, here, ground, now.Way, ref io)) return io;
@@ -252,7 +260,7 @@ namespace TerraBot.Core
             {
                 var b = new Dictionary<int, int>(bag); bool all = true; foreach (var need in r.requiredItem) { int left = need.stack * Math.Max(1, times); foreach (int a in Book.Alike(r, need.type)) { int h = Math.Min(left, b.GetValueOrDefault(a)); if (h > 0) { b[a] -= h; left -= h; } } if (left > 0) { all = false; break; } }
                 if (!all) continue; b[r.createItem.type] = b.GetValueOrDefault(r.createItem.type) + r.createItem.stack * Math.Max(1, times); bag = b;
-                if (r.createItem.type == goal || r.createItem.pick > 0 || Book.Cost[r.createItem.type] > 150f && r.createItem.createTile >= 0 && Array.IndexOf(Shop, r.createItem.createTile) >= 0) return true;
+                if (r.createItem.type == Aim || r.createItem.pick > 0 || Book.Cost[r.createItem.type] > 150f && r.createItem.createTile >= 0 && Array.IndexOf(Shop, r.createItem.createTile) >= 0) return true;
             }
             return false;
         }

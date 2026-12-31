@@ -103,6 +103,8 @@ namespace TerraBot.Core
         public static float Encore = 0f;
         /// <summary>1: wears the Ranger Emblem the Wall may drop (15% more arrow damage). It used to sell it.</summary>
         public static float Badge = 0f;
+        /// <summary>Seconds it may spend on a cobalt or palladium repeater, right after the first altar, before anything else for the worm.</summary>
+        public static float Arm = 0f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>
         public static float Biomes = 1f;
         /// <summary>Arrows for a hardmode trip. With what was left after the Wall it was out of them after a few minutes and stood there with a bow for a club.</summary>
