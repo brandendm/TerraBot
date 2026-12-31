@@ -713,7 +713,7 @@ namespace TerraBot.Core
         public override void SetControls()
         {
             if (Mode != BotMode.Running || Player.whoAmI != Main.myPlayer) return;
-            RunTicks++;
+            RunTicks++; Census.Tick(this);
             if (FullRun && RunTicks % 15 == 0) GoalTicks[Goals.Now(this).Step] += 15;
             Runner.Stats = seen;
             Inputs io = Hand ?? LavaGuard.Check(Player, seen, Unweb(Disarm(Think())));

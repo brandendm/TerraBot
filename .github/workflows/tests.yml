@@ -65,6 +65,12 @@ jobs:
       - run: git ls-remote origin "refs/claims/$GITHUB_RUN_ID/*" | cut -f2 | xargs -r -n 100 git push -q origin --delete || true
       - uses: actions/download-artifact@v4
         with: { pattern: out-*, path: /tmp/all, merge-multiple: true }
+      - name: averages of what the bot has at each step
+        continue-on-error: true
+        run: |
+          python3 tools/census.py /tmp/all; git add data docs/AVERAGES.md TerraBot/Core/Typical.cs; git diff --cached --quiet && exit 0
+          git config user.name "github-actions"; git config user.email "actions@github.com"; git commit -qm "averages from run $GITHUB_RUN_ID"
+          for i in 1 2 3 4 5; do git fetch -q origin main && git rebase -q FETCH_HEAD && git push -q origin HEAD:main && exit 0; git rebase --abort || true; sleep 5; done
       - run: |
           mkdir -p /tmp/res; python3 test/summary.py /tmp/all | tee /tmp/res/summary.md >> $GITHUB_STEP_SUMMARY
           echo "commit $GITHUB_SHA, run $GITHUB_RUN_ID, finished $(date -u)" >> /tmp/res/summary.md

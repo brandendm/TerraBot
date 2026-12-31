@@ -191,14 +191,14 @@ namespace TerraBot.UI
             if (menuOpen && jumping)
             {
                 int l = x + 10, my = y + 80;
-                Text("Practice. Gives the gear a run has by then.", l + 2, my, Color.Gold, 0.72f);
+                Text("Practice. Your bag is swapped for what a run has by then.", l + 2, my, Color.Gold, 0.72f);
                 Text("Changes this world and character for good: use new ones.", l + 2, my + 18, Color.Orange, 0.72f);
                 for (int i = 0; i < Practice.Points.Length; i++)
                 {
                     int k = i; bool sure = asked == i && Main.GameUpdateCount - askedAt < 240 * (uint)Math.Max(1, FastForward.Speed);
-                    Button(l, my + 42 + i * 24, 350, sure ? "Sure? Click again" : Practice.Points[i].Name, sure, () => { if (sure) { asked = -1; jumping = false; Go(Practice.Points[k].Jump); } else { asked = k; askedAt = Main.GameUpdateCount; } });
+                    Button(l, my + 40 + i * 24, 350, sure ? "Sure? Click again" : Practice.Points[i].Name, sure, () => { if (sure) { asked = -1; jumping = false; Go(Practice.Points[k].Jump); } else { asked = k; askedAt = Main.GameUpdateCount; } });
                 }
-                Button(l, my + 216, 350, "Back", false, () => jumping = false);
+                Button(l, my + 212, 350, "Back", false, () => jumping = false);
             }
             else if (menuOpen)
             {

@@ -108,7 +108,7 @@ namespace TerraBot.Core
         /// <summary>Minutes it may spend before hell on the six rotten chunks or vertebrae the Mechanical Worm needs: before the Wall falls that is easy, afterwards it takes 200 seconds apiece.</summary>
         public static float Meat = 0f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>
-        public static float Biomes = 1f;
+        public static float Biomes = 2f;
         /// <summary>Arrows for a hardmode trip. With what was left after the Wall it was out of them after a few minutes and stood there with a bow for a club.</summary>
         public static float Fletch = 1200f;
         /// <summary>Seconds it digs on for hardmode armor once it has the repeater. Ten minutes of it never gave a full set.</summary>

@@ -461,9 +461,14 @@ namespace TerraBot
                 var from = Runner.Where(p); int every = int.Parse(a[2]), k = 0, still = 0, lost = 0; for (; k < int.Parse(a[3]) * 60 && bp.Mode == BotMode.Running; k++) { bp.Gear = null; if (k > 0 && k % 400 == 0) bp.Runner.Forget(); if (bp.Runner.Current == null && k > 300) lost++; if (every > 0 && k % every == 0 && bp.Runner.Current == null && k > 300) F(bp, "wasInterrupted").SetValue(bp, true); if (a.Length > 4 && bp.Runner.Current == null && k > 300 && p.velocity.Y == 0f && k % 5 == 0) p.velocity.Y = -6f; var w0 = p.position; Tick(); if (p.position == w0) still++; }
                 var at = Runner.Where(p); Console.WriteLine($"RESULT flinch every {a[2]}: down {at.Y - from.Y} rows in {k / 60}s, stood still {still / 60}s, without a route {lost / 60f:0.0}s, {bp.Doing}"); return;
             }
+            if (a[0] == "names")
+            {
+                // names: every item with what matters about it, for tools/census.py
+                for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
+            }
             if (a[0] == "jump")
             {
-                // jump SNAP point seconds: the practice starts of the menu, 0 to 4.
+                // jump SNAP point seconds: the practice starts of the menu, 0 to 6.
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; Restore(p, a[1]); p.statLife = p.statLifeMax2; bp.Later.Clear(); Practice.Points[int.Parse(a[2])].Jump(); int k = 0; string was = "";
                 for (; k < int.Parse(a[3]) * 60; k++) { Tick(); if (k % 900 == 0 && bp.Doing != was) { was = bp.Doing; Console.WriteLine($"RESULT   {k / 60}s {was} at {Runner.Where(p)}, hardmode {Main.hardMode}"); } }
                 Console.WriteLine($"RESULT jump {Practice.Points[int.Parse(a[2])].Name}: {bp.Doing}, {bp.Runner.Deaths} deaths, Destroyer {NPC.downedMechBoss1}"); return;
@@ -1082,7 +1087,7 @@ namespace TerraBot
                 V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 150); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
                 bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14)); bp.Later.Enqueue(new HellRun());
             }
-            if (a[0] == "all") { if (a.Length > 2 && a[2] == "far") Trips.PastTheWall(); else Trips.Everything(); }
+            if (a[0] == "all") { Core.Census.On = true; Core.Census.Reset(); if (a.Length > 2 && a[2] == "far") Trips.PastTheWall(); else Trips.Everything(); }
             if (a[0] == "mend") { Trips.Everything(); bp.Later.Clear(); foreach (var j in new Core.IJob[] { new Core.Chop(150), new Core.DirtRun(260), new Core.Village(), new Smash(), new Core.AwaitGuide() }) bp.Later.Enqueue(j); }
             if (a[0] == "strong") Trips.Strong();
             if (a[0] == "act2") Trips.EyeAndOn();
