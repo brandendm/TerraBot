@@ -126,7 +126,7 @@ namespace TerraBot.Core
     public class Market : IJob
     {
         /// <summary>Most lost fights ended with the Wall nearly dead and the dynamite gone.</summary>
-        public static int Sticks => Main.hardMode && Tune.Bombard > 0f ? 90 : 40;   // the Destroyer takes 60 to 85
+        public static int Sticks => Main.hardMode && Tune.Bombard > 0f ? 90 : Tune.Beyond > 0f ? 75 : 40;   // the Destroyer takes 60 to 85
         readonly int patience; int ticks, waited, near, late, walking, idle; bool sticksDone;
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }

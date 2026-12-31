@@ -43,17 +43,18 @@ How to read this:
 
 ## Not released yet: past the Wall
 
-Built, but switched off unless it says so. Except for the row with whole games, the numbers are from practice starts with the listed things handed out.
+Built, but switched off. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.
 
-| Step | Result | Given |
+| Whole games, nothing given (72 worlds) | 30 Dec, morning | 30 Dec, evening |
 |---|---|---|
-| Fetch the Pwnhammer from the Wall's box | 4 of 6 (on since 0.25.6) | nothing |
-| Molten Pickaxe | 3 of 10 | obsidian, and it comes back in hell after dying |
-| Molten Pickaxe in whole games | 5 of 400 | nothing |
-| Altars, cobalt or palladium pickaxe, hardmode anvil | 6 of 6, in 10 to 29 minutes | molten gear |
-| Chunks or vertebrae for the Mechanical Worm, before the Wall | 8 of 9 | – |
-| Mechanical Worm | 2 of the first 4 worlds, after 26 and 50 minutes | molten gear, chunks |
-| The Destroyer, with dynamite, from a box in the sky it builds itself | 7 of 10 | molten armor, 300 life, 100 dynamite, chests, the worm |
+| Beat the Wall | 68 | 70 |
+| Molten Pickaxe | 0 | 17 (15 to 22 in three runs) |
+| Mechanical Worm | 0 | 0 to 1 |
+
+| From right after the Wall, molten gear and Pwnhammer given (72 worlds, 90 minutes) | Hand-written, 70 minutes | Planner |
+|---|---|---|
+| Mechanical Worm | 8 of 69 (chunks given) | 45 to 52 |
+| Destroyer beaten | – | 21 to 30 |
 
 Next: all of these in one go, then the other mechanical bosses. The whole way to Moon Lord is planned in [docs/ROUTE.md](docs/ROUTE.md).
 
