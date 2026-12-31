@@ -41,6 +41,17 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.12 (31 December): five arenas
+
+For the Twins and Prime, after the weapon. All are 600 blocks long with seven floors.
+- Platforms: bare floors.
+- Healing: heart statues on timers, campfires, heart lanterns, honey, Bast statues.
+- Railroad: two minecart lines from end to end, cart included.
+- Speedway: asphalt on the ground floor.
+- Everything: all of it in one.
+
+A boss that is outrun comes back into reach instead of flying off.
+
 ## 0.26.11 (31 December)
 
 - The arena for the Twins and Prime is 400 blocks wide instead of 190 and has seven floors instead of four. Holy arrows instead of unholy ones.

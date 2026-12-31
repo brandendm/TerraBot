@@ -18,7 +18,7 @@ namespace TerraBot.Core
         public enum Phase { Off, BotCount, BotPlays, Between, YouCount, YouPlay, Done }
         public sealed class Test { public string Key, Name, Rule; public int Limit; public Func<Setup> Make; }
         /// <summary>Where it begins, what is in the bag, what the bot does about it, and how far one has come.</summary>
-        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Fill, Start = () => { }, Bot; public Func<float> Part; public Func<bool> Won; }
+        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Fill, Start = () => { }, Bot, Each; public Func<float> Part; public Func<bool> Won; }
         public struct Score { public bool Won, Dead; public int Ticks, Taken; public float Part; }
 
         public static readonly Test[] Tests =
@@ -149,41 +149,74 @@ namespace TerraBot.Core
 
         static Setup Mech(bool twins)
         {
-            int c = Math.Clamp(Main.spawnTileX, 400, Main.maxTilesX - 400), high = (int)Main.worldSurface; for (int x = c - Half; x < c + Half; x++) { int y = 60; while (y < high && !Grid.Solid(x, y)) y++; high = Math.Min(high, y); }
+            int c = Math.Clamp(Main.spawnTileX, Half + 100, Main.maxTilesX - Half - 100), high = (int)Main.worldSurface; for (int x = c - Half; x < c + Half; x++) { int y = 60; while (y < high && !Grid.Solid(x, y)) y++; high = Math.Min(high, y); }
             int row = Math.Max(high - 30, (int)(Main.worldSurface * 0.45)), kind = twins ? NPCID.Spazmatism : NPCID.SkeletronPrime, all = 1;
-            int Left() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) n += q.life; return n; }
+            int last = 1; int Left() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) n += q.life; if (n > 0) last = n; return last; }
+            // Outrun by more than its sight it would give up and fly away: it comes back into reach instead.
+            void Keep() { var me = Buddy.Me.Center; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) { Vector2 d = q.Center - me; if (d.Length() > 3200f) q.Center = me + Vector2.Normalize(d) * 1800f; } }
             return new Setup
             {
                 Area = new Rectangle(c - Half - 30, Math.Max(10, row - 110), 2 * Half + 60, 150), At = Feet(c, row),
                 Bag = () =>
                 {
-                    Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook);
+                    Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook); if (Place is 2 or 4) p.miscEquips[2].SetDefaults(ItemID.Minecart);
                     foreach (var (t, n) in arms.Bag) Give(t, n); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
                 },
                 Start = () =>
                 {
-                    NPC.downedMechBoss2 = NPC.downedMechBoss3 = false; Main.dayTime = false; Main.time = 0; var p = Buddy.Me;
+                    Switch(); NPC.downedMechBoss2 = NPC.downedMechBoss3 = false; Main.dayTime = false; Main.time = 0; var p = Buddy.Me;
                     foreach (int k in twins ? new[] { (int)NPCID.Retinazer, NPCID.Spazmatism } : new[] { (int)NPCID.SkeletronPrime }) NPC.NewNPC(p.GetSource_Misc("TerraBot"), (int)p.Center.X + (k == NPCID.Retinazer ? -900 : 900), (int)p.Center.Y - 500, k, 0, 0f, 0f, 0f, 0f, p.whoAmI); all = Math.Max(1, Left());
                 },
                 Bot = () => { Buddy.Bot.Start(new ColumnGoal(c, 100000)); Buddy.Bot.Job = new Bosses.MechFight(twins) { Arena = c }; }, Part = () => 1f - Left() / (float)all, Won = () => twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3,
-                Fill = () => Arena(c, row)
+                Fill = () => Arena(c, row), Each = Keep
             };
         }
         /// <summary>Floors so close that a plain jump reaches the next one (it goes six and a half blocks).</summary>
-        public static int Floors = 7, Gap = 5; public const int Half = 200;
+        public static int Floors = 7, Gap = 5; public const int Half = 300;
+        /// <summary>Every one of them 600 blocks long, seven floors, closed off by nothing. What differs is what stands in it.</summary>
+        public static readonly (string Name, string What)[] Arenas =
+        {
+            ("Platforms", "seven bare floors"),
+            ("Healing", "heart statues on timers, campfires, heart lanterns, honey, Bast statues"),
+            ("Railroad", "two minecart lines from end to end, cart included (right click the rail)"),
+            ("Speedway", "asphalt on the ground floor: run twice as fast"),
+            ("Everything", "healing, railroad and speedway in one"),
+        };
+        public static int Place { get; private set; } static readonly List<Point> timers = new();
+        static bool Set(int x, int y, int type, int style = 0) { WorldGen.PlaceObject(x, y, type, true, style); return Main.tile[x, y].HasTile && Main.tile[x, y].TileType == type; }
         static void Arena(int c, int row)
         {
             // Room all round first: hills and trees that reach into it go, and come back afterwards.
-            int top = row - (Floors - 1) * Gap; for (int x = c - Half - 8; x <= c + Half + 8; x++) for (int y = Math.Max(20, top - 45); y <= row + 4; y++) Main.tile[x, y].ClearEverything();
-            for (int k = 0; k < Floors; k++) for (int x = c - Half; x <= c + Half; x++) { Tile t = Main.tile[x, row - k * Gap]; t.HasTile = true; t.TileType = TileID.Platforms; }
-            WorldGen.RangeFrame(c - Half - 10, top - 47, c + Half + 10, row + 6);
+            int top = row - (Floors - 1) * Gap, l = c - Half, r = c + Half; bool heal = Place is 1 or 4, rail = Place is 2 or 4, fast = Place is 3 or 4; timers.Clear();
+            for (int x = l - 8; x <= r + 8; x++) for (int y = Math.Max(20, top - 45); y <= row + 4; y++) Main.tile[x, y].ClearEverything();
+            for (int k = 0; k < Floors; k++) for (int x = l; x <= r; x++) { Tile t = Main.tile[x, row - k * Gap]; t.HasTile = true; t.TileType = k == 0 && fast ? TileID.Asphalt : TileID.Platforms; }
+            if (heal) for (int x = l + 20; x <= r - 20; x += 50)
+            {
+                // A basin of honey set into the ground floor: walk through it and the buff lasts half a minute.
+                for (int i = -4; i <= 4; i++) { Tile u = Main.tile[x + 25 + i, row + 1]; u.HasTile = true; u.TileType = TileID.HoneyBlock; if (Math.Abs(i) < 4) { Tile t = Main.tile[x + 25 + i, row]; t.ClearTile(); t.LiquidType = LiquidID.Honey; t.LiquidAmount = 255; } else { Tile t = Main.tile[x + 25 + i, row]; t.HasTile = true; t.TileType = TileID.HoneyBlock; } }
+            }
+            WorldGen.RangeFrame(l - 10, top - 47, r + 10, row + 6);
+            if (heal) for (int x = l + 20; x <= r - 20; x += 50) foreach (int k in new[] { 0, 3 })
+            {
+                int y = row - k * Gap - 1; if (Set(x, y, TileID.Statues, 37) && Set(x + 3, y, TileID.Timers, 2)) { for (int i = -1; i <= 3; i++) { Tile w = Main.tile[x + i, y]; w.RedWire = true; } timers.Add(new Point(x + 3, y)); }
+                Set(x + 10, y, TileID.Campfire); Set(x + 5, y - Gap + 2, TileID.HangingLanterns, 9); if (k == 3 && (x - l) % 200 == 20) Set(x + 14, y, TileID.CatBast);
+            }
+            if (rail) foreach (int k in new[] { 1, 4 })
+            {
+                int y = row - k * Gap - 1; for (int x = l + 1; x < r; x++) if (!Main.tile[x, y].HasTile) WorldGen.PlaceTile(x, y, TileID.MinecartTrack, true);
+                foreach (int x in new[] { l, r }) for (int h = 0; h < 4; h++) { Tile t = Main.tile[x, y - h]; t.ClearTile(); t.HasTile = true; t.TileType = TileID.StoneSlab; WorldGen.SquareTileFrame(x, y - h); }
+            }
         }
+        /// <summary>The statues work from the first second on.</summary>
+        static void Switch() { foreach (var t in timers) if (Main.tile[t.X, t.Y].TileType == TileID.Timers && Main.tile[t.X, t.Y].TileFrameY == 0) Wiring.HitSwitch(t.X, t.Y); }
+        internal static string Stock(Rectangle r) { var n = new SortedDictionary<int, int>(); for (int x = r.X; x < r.Right; x++) for (int y = r.Y; y < r.Bottom; y++) if (Main.tile[x, y].HasTile) { int t = Main.tile[x, y].TileType; n[t] = n.GetValueOrDefault(t) + 1; } return string.Join(" ", n.Select(q => TileID.Search.GetName(q.Key) + ":" + q.Value)) + $" timers {timers.Count}" + (timers.Count == 0 ? "" : $" frame {Main.tile[timers[0].X, timers[0].Y].TileFrameX},{Main.tile[timers[0].X, timers[0].Y].TileFrameY} statue {Main.tile[timers[0].X - 3, timers[0].Y].TileFrameX},{Main.tile[timers[0].X - 3, timers[0].Y].TileFrameY} wires {string.Join("", Enumerable.Range(-5, 7).Select(i => Main.tile[timers[0].X + i, timers[0].Y].RedWire ? 1 : 0))}"); }
+        internal static string Counted => setup == null ? "" : Stock(setup.Area);
 
         // ---- the course of it ----
-        public static void Begin(int k, int weapon = 0)
+        public static void Begin(int k, int weapon = 0, int place = 0)
         {
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
-            Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
+            Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; Place = place; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
             BotLog.Open(); land = new Land(setup.Area); setup.Fill?.Invoke();
             Trail.Clear(); Result = ""; Bots = Yours = default; Try = 0; Ready(false);
         }
@@ -212,7 +245,7 @@ namespace TerraBot.Core
                 if (Now == Phase.BotCount) { Now = Phase.BotPlays; Buddy.As(setup.Bot); } else Now = Phase.YouPlay; return;
             }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
-            Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
+            setup.Each?.Invoke(); Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
             if (flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
             bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
             var score = new Score { Won = won, Dead = b.dead, Ticks = Clock, Taken = taken, Part = won ? 1f : setup.Part() };
@@ -220,7 +253,7 @@ namespace TerraBot.Core
             else
             {
                 Yours = score; int w = Better(Yours, Bots); Result = w > 0 ? "YOU WIN" : w < 0 ? "THE BOT WINS" : "A TIE"; BotLog.Write($"duel {What.Key}: you {Say(score)}, {Result}", true); Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear();
-                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}|{(What.Key is "twins" or "prime" ? Weapons[Weapon].Name : "")}\n"); } catch (IOException) { } wins = null;
+                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}|{(What.Key is "twins" or "prime" ? Weapons[Weapon].Name + ", " + Arenas[Place].Name : "")}\n"); } catch (IOException) { } wins = null;
             }
         }
 
