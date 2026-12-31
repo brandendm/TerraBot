@@ -70,6 +70,7 @@ namespace TerraBot.Core
             next.Enqueue(new Carpenter());
             next.Enqueue(new Market(12) { Unless = Market.Stocked });
             next.Enqueue(new Chop(60));   // arrows for the whole hunt
+            if (Tune.Bunk > 0f) next.Enqueue(new Nest((int)Tune.Bunk));
             if (Tune.Glaze > 0f) next.Enqueue(new Glaze((int)Tune.Glaze));
             next.Enqueue(new HellRun());
         }
@@ -98,7 +99,7 @@ namespace TerraBot.Core
             Finished = true; var bot = p.GetModPlayer<BotPlayer>(); int arrows = Pack.Count(p, i => i.ammo == Terraria.ID.AmmoID.Arrow);
             bool go = Tune.Ahead > 0f && !Main.hardMode && !NPC.AnyNPCs(Terraria.ID.NPCID.Demolitionist) && !Market.Stocked() && Walk.Mirror(p) >= 0 && WorldNotes.Bridge == null && arrows + Gear.Wood(p) * 5 >= 150 && Runner.Where(p).Y > Main.worldSurface;
             BotLog.Write($"ahead: {(go ? "straight on to hell" : "home first")}, Demolitionist {NPC.AnyNPCs(Terraria.ID.NPCID.Demolitionist)}, mirror {Walk.Mirror(p) >= 0}, {arrows} arrows, {Gear.Wood(p)} wood", true);
-            if (go) { bot.Later.Clear(); if (Tune.Glaze > 0f) bot.Later.Enqueue(new Glaze((int)Tune.Glaze)); bot.Later.Enqueue(new HellRun { Scout = true }); }
+            if (go) { bot.Later.Clear(); if (Tune.Bunk > 0f) bot.Later.Enqueue(new Nest((int)Tune.Bunk)); if (Tune.Glaze > 0f) bot.Later.Enqueue(new Glaze((int)Tune.Glaze)); bot.Later.Enqueue(new HellRun { Scout = true }); }
             return default;
         }
     }

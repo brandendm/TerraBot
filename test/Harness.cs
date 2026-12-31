@@ -475,6 +475,14 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); Console.WriteLine($"RESULT stood {idle / 60}s: {string.Join(" | ", spots.Take(8))}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
             }
+            if (a[0] == "nest")
+            {
+                // nest snapshot seconds: a bed and forty walls, from the moment it goes down to hell.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; Tune.Bed = 1f; Restore(p, a[1]); p.statLife = p.statLifeMax2; bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
+                var job = new Core.Nest(int.Parse(a[2])); bp.Job = job; int d0 = bp.Runner.Deaths, k = 0, wood = Core.Gear.Wood(p), webs = Pack.Count(p, i => i.type == ItemID.Cobweb);
+                for (; k < int.Parse(a[2]) * 60 + 15000 && !job.Finished; k++) { Tick(); if (k % 1800 == 0) Console.WriteLine($"RESULT   {k / 60}s {job.Doing} at {Runner.Where(p)}"); }
+                Console.WriteLine($"RESULT nest {(Carpenter.HasBed(p) ? "BED" : "no")} {k / 60}s, walls {Pack.Count(p, i => i.createWall > 0)}, had wood {wood} webs {webs}, {bp.Runner.Deaths - d0} deaths, at {Runner.Where(p)} | {BotLog.Recent.LastOrDefault(l => l.Contains("plan (") || l.Contains("nest:"))}"); return;
+            }
             if (a[0] == "glaze")
             {
                 // glaze snapshot seconds: twenty pieces of obsidian on the way to hell, from the moment it goes down.

@@ -22,6 +22,8 @@ namespace TerraBot.Core
         public string Doing { get; private set; } = "planning";
         public Blueprint Plan { get; private set; }
         public int Altars { get; set; }
+        /// <summary>Seconds after which it lets it be. 0: never.</summary>
+        public int Limit; public bool Got { get; private set; }
         public static int Ticks;   // how long planning took, for the rig
 
         int ticks, bag, seen, since, dir, turns, home, pace, got, picked, idle; bool there; Errand now; Point vein; readonly Hunter hunter = new(); readonly Quiver quiver = new();
@@ -54,7 +56,8 @@ namespace TerraBot.Core
             if (cooldown > 0) cooldown--;
             if (dir == 0) dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1;
             if (ticks % 20 == 0) { atlas.Note(p, here); int e0 = Book.Side; Book.Saw(p); if (Book.Side != e0) seen = -9999; }
-            if (!craft && mine.Count == 0 && Pack.Count(p, i => i.type == goal) >= count) { End($"got {Lang.GetItemNameValue(goal)}", p); return io; }
+            if (!craft && mine.Count == 0 && Pack.Count(p, i => i.type == goal) >= count) { Got = true; End($"got {Lang.GetItemNameValue(goal)}", p); return io; }
+            if (Limit > 0 && ticks > Limit * 60 && (!craft && mine.Count == 0 || ticks > Limit * 60 + 3600)) { End($"{Lang.GetItemNameValue(goal)} takes too long", p); return io; }
             if (ticks % 120 == 0) Stash.MakeRoom(p);
             if (ticks % 40 == 0 && here.Y > Main.UnderworldLayer - 40) { int f0 = Molten.Forges.Count; Molten.Look(p); if (f0 == 0 && Molten.Forges.Count > 0) { seen = -9999; BotLog.Write($"a Hellforge at {Molten.Forges.First()}", true); } }
 
