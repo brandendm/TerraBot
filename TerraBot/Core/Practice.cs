@@ -14,10 +14,10 @@ namespace TerraBot.Core
     {
         public static readonly (string Name, Action Jump)[] Points =
         {
-            ("Caves done: houses and shopping", () => { Trips.PastTheWall(); var rest = Bot.Later.Where(j => j is not (Caver or Ahead or Bosses.EyeFight)).ToArray(); Become("caves"); Begin(rest); }),
-            ("Shopping done: bed, obsidian, down to hell", () => { Trips.Far(true); Become("shopped"); Begin(new Nest((int)Tune.Bunk), new Glaze((int)Tune.Glaze), new HellRun()); }),
+            ("Caves done: houses and shopping", () => { Trips.PastTheWall(); var rest = Bot.Later.Where(j => j is not (Caver or Ahead or Bosses.EyeFight)).ToArray(); Become("caves"); Home(); Begin(rest); }),
+            ("Shopping done: bed, obsidian, down to hell", () => { Trips.Far(true); Become("shopped"); Home(); Begin(new Nest((int)Tune.Bunk), new Glaze((int)Tune.Glaze), new HellRun()); }),
             ("Bridge built: demon hunt and the Wall", () => { Trips.Far(true); Become("bridge"); Bridge("bridge"); Begin(new HellRun()); }),
-            ("Wall dead, in hell: Molten Pickaxe", () => { Trips.Far(true); Become("won"); Bridge("fight"); Hardmode(); Carry(ItemID.Pwnhammer); Begin(Coffers.Onward().ToArray()); }),
+            ("Wall dead, in hell: Molten Pickaxe", () => { Trips.Far(true); Become("won"); Bridge("fight"); Hardmode(); Carry(ItemID.Pwnhammer); if (!Carpenter.HasBed(P)) { Carry(ItemID.Bed); Carry(ItemID.WoodWall, 60); } Begin(Coffers.Onward().ToArray()); }),
             ("Pickaxe made: altars and the worm", () => { Trips.Far(true); Become("pickaxe"); Hardmode(); Home(); Carry(ItemID.MoltenPickaxe); Carry(ItemID.Pwnhammer); Begin(new IJob[] { new Quest(ItemID.MechanicalWorm) }.Concat(Coffers.Destroyer()).ToArray()); }),
             ("Worm made: chests, dynamite, the Destroyer", () => { Trips.Far(true); Become("worm"); Hardmode(); Home(); Carry(ItemID.MechanicalWorm); Carry(ItemID.MoltenPickaxe); Begin(Coffers.Destroyer()); }),
             ("Everything ready: the Destroyer tonight", Tonight),

@@ -1,145 +1,73 @@
-# whole games past the Wall against arm r of 52924233939: m six chunks before hell, g with graveyards as in the real game
-m-27881|27881|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27881|27881|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27882|27882|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27882|27882|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27883|27883|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27883|27883|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27884|27884|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27884|27884|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27885|27885|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27885|27885|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27886|27886|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27886|27886|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27887|27887|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27887|27887|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27888|27888|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27888|27888|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27889|27889|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27889|27889|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27890|27890|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27890|27890|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27891|27891|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27891|27891|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27892|27892|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27892|27892|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27893|27893|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27893|27893|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27894|27894|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27894|27894|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27895|27895|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27895|27895|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27896|27896|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27896|27896|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27897|27897|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27897|27897|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27898|27898|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27898|27898|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27899|27899|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27899|27899|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27900|27900|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27900|27900|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27901|27901|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27901|27901|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27902|27902|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27902|27902|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27903|27903|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27903|27903|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27904|27904|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27904|27904|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27905|27905|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27905|27905|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27906|27906|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27906|27906|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27907|27907|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27907|27907|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27908|27908|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27908|27908|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27909|27909|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27909|27909|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27910|27910|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27910|27910|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27911|27911|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27911|27911|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27912|27912|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27912|27912|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27913|27913|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27913|27913|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27914|27914|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27914|27914|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27915|27915|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27915|27915|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27916|27916|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27916|27916|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27917|27917|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27917|27917|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27918|27918|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27918|27918|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27919|27919|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27919|27919|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27920|27920|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27920|27920|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27921|27921|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27921|27921|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27922|27922|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27922|27922|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27923|27923|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27923|27923|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27924|27924|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27924|27924|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27925|27925|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27925|27925|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27926|27926|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27926|27926|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27927|27927|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27927|27927|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27928|27928|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27928|27928|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27929|27929|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27929|27929|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27930|27930|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27930|27930|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27931|27931|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27931|27931|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27932|27932|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27932|27932|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27933|27933|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27933|27933|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27934|27934|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27934|27934|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27935|27935|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27935|27935|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27936|27936|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27936|27936|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27937|27937|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27937|27937|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27938|27938|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27938|27938|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27939|27939|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27939|27939|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27940|27940|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27940|27940|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27941|27941|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27941|27941|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27942|27942|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27942|27942|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27943|27943|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27943|27943|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27944|27944|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27944|27944|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27945|27945|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27945|27945|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27946|27946|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27946|27946|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27947|27947|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27947|27947|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27948|27948|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27948|27948|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27949|27949|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27949|27949|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27950|27950|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27950|27950|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27951|27951|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27951|27951|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
-m-27952|27952|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Meat=8|
-g-27952|27952|all 200|3600|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Biomes=2|
+# whole games past the Wall, today's version: fills the averages (tools/census.py)
+b-27881|27881|all 200 far|3600||
+b-27882|27882|all 200 far|3600||
+b-27883|27883|all 200 far|3600||
+b-27884|27884|all 200 far|3600||
+b-27885|27885|all 200 far|3600||
+b-27886|27886|all 200 far|3600||
+b-27887|27887|all 200 far|3600||
+b-27888|27888|all 200 far|3600||
+b-27889|27889|all 200 far|3600||
+b-27890|27890|all 200 far|3600||
+b-27891|27891|all 200 far|3600||
+b-27892|27892|all 200 far|3600||
+b-27893|27893|all 200 far|3600||
+b-27894|27894|all 200 far|3600||
+b-27895|27895|all 200 far|3600||
+b-27896|27896|all 200 far|3600||
+b-27897|27897|all 200 far|3600||
+b-27898|27898|all 200 far|3600||
+b-27899|27899|all 200 far|3600||
+b-27900|27900|all 200 far|3600||
+b-27901|27901|all 200 far|3600||
+b-27902|27902|all 200 far|3600||
+b-27903|27903|all 200 far|3600||
+b-27904|27904|all 200 far|3600||
+b-27905|27905|all 200 far|3600||
+b-27906|27906|all 200 far|3600||
+b-27907|27907|all 200 far|3600||
+b-27908|27908|all 200 far|3600||
+b-27909|27909|all 200 far|3600||
+b-27910|27910|all 200 far|3600||
+b-27911|27911|all 200 far|3600||
+b-27912|27912|all 200 far|3600||
+b-27913|27913|all 200 far|3600||
+b-27914|27914|all 200 far|3600||
+b-27915|27915|all 200 far|3600||
+b-27916|27916|all 200 far|3600||
+b-27917|27917|all 200 far|3600||
+b-27918|27918|all 200 far|3600||
+b-27919|27919|all 200 far|3600||
+b-27920|27920|all 200 far|3600||
+b-27921|27921|all 200 far|3600||
+b-27922|27922|all 200 far|3600||
+b-27923|27923|all 200 far|3600||
+b-27924|27924|all 200 far|3600||
+b-27925|27925|all 200 far|3600||
+b-27926|27926|all 200 far|3600||
+b-27927|27927|all 200 far|3600||
+b-27928|27928|all 200 far|3600||
+b-27929|27929|all 200 far|3600||
+b-27930|27930|all 200 far|3600||
+b-27931|27931|all 200 far|3600||
+b-27932|27932|all 200 far|3600||
+b-27933|27933|all 200 far|3600||
+b-27934|27934|all 200 far|3600||
+b-27935|27935|all 200 far|3600||
+b-27936|27936|all 200 far|3600||
+b-27937|27937|all 200 far|3600||
+b-27938|27938|all 200 far|3600||
+b-27939|27939|all 200 far|3600||
+b-27940|27940|all 200 far|3600||
+b-27941|27941|all 200 far|3600||
+b-27942|27942|all 200 far|3600||
+b-27943|27943|all 200 far|3600||
+b-27944|27944|all 200 far|3600||
+b-27945|27945|all 200 far|3600||
+b-27946|27946|all 200 far|3600||
+b-27947|27947|all 200 far|3600||
+b-27948|27948|all 200 far|3600||
+b-27949|27949|all 200 far|3600||
+b-27950|27950|all 200 far|3600||
+b-27951|27951|all 200 far|3600||
+b-27952|27952|all 200 far|3600||

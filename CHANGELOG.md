@@ -41,6 +41,10 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.1 (31 December): jumps that match real runs
+
+Every test game now writes down what the bot has at each step (life, bag, armor, money, where the bridge is), and [docs/AVERAGES.md](docs/AVERAGES.md) is renewed after every test. A jump swaps the bag for exactly that, and builds the bridge where it usually stands. Seven jump points instead of five.
+
 ## 0.26.0 (31 December): past the Wall
 
 A button in the menu, "New: on past the Wall, to the Destroyer". "Everything up to the Wall" plays as before. Rough: about 4 in 10 games get the Molten Pickaxe, 1 in 8 the Mechanical Worm, and the Destroyer has died in 4 of 144. It takes until minute 130 to 180. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.

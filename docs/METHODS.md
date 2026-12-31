@@ -424,4 +424,7 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 - `Encore` itself fetched the hammer in only 2 games; most still give up after ten minutes. All three are on now; they only matter past the Wall.
 - What the other 20 with a pickaxe lack: 8 have the hardmode anvil and miss only souls or chunks, 5 have no hammer, 7 never got two altars.
 - `Meat` (off): six chunks before hell (`Butcher`). Three local worlds: enough after 233 and 305 seconds, none in 480 in the third. In test with 27881 to 27952.
+- **Chunks before hell** (52932702517, `Meat=8`, 72 worlds): 10 worms and 4 Destroyers against 9 and 2, but the Wall falls at minute 72 instead of 60 and 3 fewer get the pickaxe. Within luck: off. Of those with the anvil 10 of 11 get the worm, 9 of 16 without, so chunks do matter; a cheaper way to them would pay.
+- **Graveyards** (same run): one came up in 35 of 72 games and did no harm: 68 beat the Wall, 7 worms and 2 lucky ones, 17.6 deaths an hour after the pickaxe against 18.7. The rig has them for good now (`Biomes=2`), as in the real game. Nothing to build.
+- **Averages** (`Census`, `tools/census.py`, an idea of Branden's): every test game writes down life, bag, armor, money, people and the bridge at 14 steps and every ten minutes. After each test on GitHub the medians of arm `b` go into `data/census.json`, `docs/AVERAGES.md` and `Typical.cs`, and the practice starts give out exactly that, with the bridge where it usually stands. So always name the unchanged arm `b`, and play far runs as `all 200 far`.
 

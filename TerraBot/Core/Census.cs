@@ -23,7 +23,7 @@ namespace TerraBot.Core
             IJob j = bot.Job; bool Bag(int t) => p.HasItem(t);
             if (j is Caver && bot.Gear == null) Once(bot, "geared");
             if (j is Market && had.Contains("geared")) Once(bot, "caves");
-            if (j is Nest or Glaze or HellRun or Butcher) Once(bot, "shopped");
+            if (had.Contains("caves") && (j is Nest or Glaze or Butcher or HellRun { Scout: false })) Once(bot, "shopped");
             if (WorldNotes.Bridge is { Complete: true } && !Main.hardMode) Once(bot, "bridge");
             if (Main.wofNPCIndex >= 0) Once(bot, "fight");
             if (Main.hardMode) Once(bot, "won");

@@ -25,6 +25,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 | `studio/` | The Terraria studio, a page he and Claude share |
 | `tuner/` | Evolution for the Wall fight. Found nothing better than today's numbers |
 | `tools/` | `game.sh` one game or drill here, `fetch.sh RUN` results of a GitHub test, `arms.py`, `deaths.py`, `why.py` |
+| `tools/census.py`, `docs/AVERAGES.md` | What the bot has at each step, medians over test games, renewed after every GitHub test from arm `b`. The practice starts (`Practice.cs`) use it through `Typical.cs` |
 | `tools/evolve.py`, `tools/score.py` | The planner tunes its own numbers every night (workflow `evolve`), log `night/EVOLVE.md` |
 | `night/` | The nightly run: `scout.py` ranks problems, `ROUTINE.md`, `LOG.md` |
 
