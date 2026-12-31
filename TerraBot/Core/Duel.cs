@@ -24,11 +24,11 @@ namespace TerraBot.Core
         public static readonly Test[] Tests =
         {
             new() { Key = "hell", Name = "Race down to hell", Rule = "From the spawn point to the Underworld. The faster one wins.", Limit = 480, Make = Down },
-            new() { Key = "caves", Name = "Cave race: five flags", Rule = "Touch the five flags in order. The gold box is the next one.", Limit = 240, Make = Flags },
+            new() { Key = "caves", Name = "Cave race: five flags", Rule = "Touch the five flags in order. The arrow points to the next one.", Limit = 240, Make = Flags },
             new() { Key = "cross", Name = "Through hell: 300 blocks", Rule = "300 blocks sideways through hell, lava and all. The arrow shows the way.", Limit = 240, Make = Cross },
             new() { Key = "twins", Name = "The Twins", Rule = "Kill them, or take more of their life than the other.", Limit = 300, Make = () => Mech(true) },
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
-            new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Get to the flag before the air runs out.", Limit = 240, Make = Water },
+            new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Follow the arrow to the flag before the air runs out.", Limit = 240, Make = Water },
         };
 
         /// <summary>What one can have once the Destroyer is dead, which is when these two come. Same: the bot can use it too; if not, it takes the repeater.</summary>
@@ -95,7 +95,9 @@ namespace TerraBot.Core
                 Part = () => flag / 5f, Won = () => flag >= 5
             };
         }
-        public static Point[] Flag { get; private set; } = Array.Empty<Point>(); public static Point? Next => Now == Phase.YouPlay && flag < Flag.Length ? Flag[flag] : null; public static int Got => flag;
+        public static Point[] Flag { get; private set; } = Array.Empty<Point>(); public static Point? Next => On && Now != Phase.Done && flag < Flag.Length ? Flag[flag] : null;
+        /// <summary>Where to go, for the arrow at the player: the flag, down, or sideways.</summary>
+        public static Vector2? Goal { get { if (!On || setup == null || Now == Phase.Done) return null; if (Next is Point f) return new Vector2(f.X * 16 + 16, f.Y * 16); var c = Buddy.Me.Center; return What.Key == "hell" ? new Vector2(c.X, Main.UnderworldLayer * 16f) : What.Key == "cross" ? new Vector2(setup.At.X + toward * 4800f, c.Y) : null; } } public static int Got => flag;
 
         /// <summary>Which way and how far it still is, for the tests that go to a place and not to a flag.</summary>
         public static string Ahead { get { if (!On || setup == null) return ""; Player b = Buddy.Me; if (What.Key == "hell") return $"{Math.Max(0, Main.UnderworldLayer - b.Bottom.Y / 16f):0} blocks to go down"; if (What.Key == "cross") return $"{Math.Max(0f, 300f * (1f - setup.Part())):0} blocks to the {(toward > 0 ? "right" : "left")}"; return ""; } }

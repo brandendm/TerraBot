@@ -69,6 +69,8 @@ namespace TerraBot.UI
             }
         }
 
+        static void Line(Vector2 from, float length, float thick, float turn, Color c) => Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, from, new Rectangle(0, 0, 1, 1), c, turn, new Vector2(0f, 0.5f), new Vector2(length, thick), SpriteEffects.None, 0f);
+
         static Rectangle Cell(Point t) => new((int)(t.X * 16 - Main.screenPosition.X) + 1, (int)(t.Y * 16 - Main.screenPosition.Y) + 1, 14, 14);
 
         static void Text(string s, float x, float y, Color c, float scale = 0.8f)
@@ -135,7 +137,22 @@ namespace TerraBot.UI
         /// <summary>The next flag, and the bot as it was at this moment of its own turn.</summary>
         static void DrawFlags()
         {
-            if (Duel.Next is Point f) Box(new Rectangle((int)(f.X * 16 - Main.screenPosition.X), (int)((f.Y - 2) * 16 - Main.screenPosition.Y), 32, 48), Color.Gold * 0.6f);
+if (Duel.Next is Point f)
+            {
+                // A pole with a cloth that waves, taller than a player, and a pillar of light over it.
+                int fx = (int)(f.X * 16 + 14 - Main.screenPosition.X), fy = (int)(f.Y * 16 + 16 - Main.screenPosition.Y); float glow = 0.55f + 0.25f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f);
+                Box(new Rectangle(fx - 14, fy - 900, 32, 900), Color.Gold * (0.18f * glow)); Box(new Rectangle(fx, fy - 84, 4, 84), Color.White); for (int i = 0; i < 10; i++) Box(new Rectangle(fx + 4 + i * 5, fy - 84 + (int)(3f * Math.Sin(Main.GlobalTimeWrappedHourly * 6f + i * 0.6f)), 5, 30), Color.Lerp(Color.Gold, Color.OrangeRed, i / 14f));
+                Text($"{Duel.Got + 1} of {Duel.Flag.Length}", fx + 8, fy - 78, Color.Black, 0.8f);
+            }
+            if (Duel.Goal is Vector2 to && (Duel.Hands || Duel.Now is Duel.Phase.BotPlays or Duel.Phase.BotCount or Duel.Phase.Between))
+            {
+                Vector2 c = Buddy.Me.Center, d = to - c; float far = d.Length(); if (far > 96f)
+                {
+                    d /= far; Vector2 tip = c + d * 130f - Main.screenPosition; float turn = (float)Math.Atan2(d.Y, d.X); Line(c + d * 60f - Main.screenPosition, 62f, 10f, turn, Color.Black * 0.6f); Line(c + d * 62f - Main.screenPosition, 58f, 6f, turn, Color.Gold);
+                    foreach (int s in new[] { -1, 1 }) { Line(tip, 34f, 10f, turn + s * 2.5f, Color.Black * 0.6f); Line(tip, 32f, 6f, turn + s * 2.5f, Color.Gold); }
+                    string many = $"{far / 16f:0} blocks"; Text(many, tip.X + d.X * 34f - 34f, tip.Y + d.Y * 26f - 10f, Color.Gold, 0.95f);
+                }
+            }
             if (Duel.Now == Duel.Phase.YouPlay && Duel.Clock < Duel.Trail.Count) { Vector2 g = Duel.Trail[Duel.Clock] - Main.screenPosition; Box(new Rectangle((int)g.X, (int)g.Y, 20, 42), Color.LimeGreen * 0.45f); }
         }
 
