@@ -140,9 +140,9 @@ namespace TerraBot.UI
         }
 
         /// <summary>Up in the middle: whose turn, the clock, the time to beat.</summary>
-        static void DrawDuel()
+        void DrawDuel()
         {
-            const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; int h = wait ? 150 : 92; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
+            const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; bool fast = Duel.Now is Duel.Phase.BotCount or Duel.Phase.BotPlays; int h = wait ? 150 : fast ? 118 : 92; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
             if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true;
             string head = Duel.Now switch { Duel.Phase.BotCount => $"THE BOT STARTS IN {Duel.Count / 60 + 1}", Duel.Phase.BotPlays => "THE BOT'S TURN", Duel.Phase.Between => "NOW YOU", Duel.Phase.YouCount => $"YOU START IN {Duel.Count / 60 + 1}", Duel.Phase.YouPlay => "YOUR TURN", _ => Duel.Result };
             Text(head, x + 14, y + 10, Duel.Now == Duel.Phase.Done ? Color.Gold : Duel.Hands ? Color.Orange : Color.LimeGreen, 1.1f); Text(Duel.What.Name, x + 14, y + 38, Color.White, 0.85f);
@@ -150,6 +150,7 @@ namespace TerraBot.UI
             if (Duel.Hands) Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LightGray, 0.75f); else if (!wait) Fit(Duel.What.Rule, x + 14, y + 62, w - 120, Color.LightGray, 0.75f);
             if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - Main.LocalPlayer.Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
             else if (!wait && Duel.Ahead != "") Text(Duel.Ahead, x + 270, y + 40, Color.Gold, 0.75f);
+            if (fast) Slider(x + 14, y + 90, w - 28);
             if (!wait) { Button(x + w - 104, y + 62, 94, "Give up (F7)", false, Duel.Quit); return; }
             Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LimeGreen, 0.8f); if (Duel.Now == Duel.Phase.Done) Text("You: " + Duel.Say(Duel.Yours), x + 14, y + 84, Color.Orange, 0.8f); else Fit(Duel.What.Rule, x + 14, y + 84, w - 28, Color.LightGray, 0.75f);
             Button(x + 14, y + 116, 200, Duel.Now == Duel.Phase.Done ? "Let me try again" : "Start my turn", true, Duel.YourTurn); Button(x + 226, y + 116, 200, "Back to my world (F7)", false, Duel.Quit);
