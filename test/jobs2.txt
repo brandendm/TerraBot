@@ -1,501 +1,271 @@
-# obsidian on the way down: three, five or seven buckets, 7 or 10 minutes
-b-26001|26001-down|glaze 26001-down 420|700|Buckets=3|
-b-26002|26002-down|glaze 26002-down 420|700|Buckets=3|
-b-26003|26003-down|glaze 26003-down 420|700|Buckets=3|
-b-26004|26004-down|glaze 26004-down 420|700|Buckets=3|
-b-26005|26005-down|glaze 26005-down 420|700|Buckets=3|
-b-26006|26006-down|glaze 26006-down 420|700|Buckets=3|
-b-26007|26007-down|glaze 26007-down 420|700|Buckets=3|
-b-26008|26008-down|glaze 26008-down 420|700|Buckets=3|
-b-26009|26009-down|glaze 26009-down 420|700|Buckets=3|
-b-26010|26010-down|glaze 26010-down 420|700|Buckets=3|
-b-26011|26011-down|glaze 26011-down 420|700|Buckets=3|
-b-26012|26012-down|glaze 26012-down 420|700|Buckets=3|
-b-26013|26013-down|glaze 26013-down 420|700|Buckets=3|
-b-26014|26014-down|glaze 26014-down 420|700|Buckets=3|
-b-26015|26015-down|glaze 26015-down 420|700|Buckets=3|
-b-26016|26016-down|glaze 26016-down 420|700|Buckets=3|
-b-26017|26017-down|glaze 26017-down 420|700|Buckets=3|
-b-26018|26018-down|glaze 26018-down 420|700|Buckets=3|
-b-26019|26019-down|glaze 26019-down 420|700|Buckets=3|
-b-26020|26020-down|glaze 26020-down 420|700|Buckets=3|
-b-26021|26021-down|glaze 26021-down 420|700|Buckets=3|
-b-26022|26022-down|glaze 26022-down 420|700|Buckets=3|
-b-26023|26023-down|glaze 26023-down 420|700|Buckets=3|
-b-26024|26024-down|glaze 26024-down 420|700|Buckets=3|
-b-26025|26025-down|glaze 26025-down 420|700|Buckets=3|
-b-26026|26026-down|glaze 26026-down 420|700|Buckets=3|
-b-26027|26027-down|glaze 26027-down 420|700|Buckets=3|
-b-26028|26028-down|glaze 26028-down 420|700|Buckets=3|
-b-26029|26029-down|glaze 26029-down 420|700|Buckets=3|
-b-26030|26030-down|glaze 26030-down 420|700|Buckets=3|
-b-26031|26031-down|glaze 26031-down 420|700|Buckets=3|
-b-26032|26032-down|glaze 26032-down 420|700|Buckets=3|
-b-26033|26033-down|glaze 26033-down 420|700|Buckets=3|
-b-26034|26034-down|glaze 26034-down 420|700|Buckets=3|
-b-26035|26035-down|glaze 26035-down 420|700|Buckets=3|
-b-26036|26036-down|glaze 26036-down 420|700|Buckets=3|
-b-26037|26037-down|glaze 26037-down 420|700|Buckets=3|
-b-26038|26038-down|glaze 26038-down 420|700|Buckets=3|
-b-26039|26039-down|glaze 26039-down 420|700|Buckets=3|
-b-26040|26040-down|glaze 26040-down 420|700|Buckets=3|
-b-26041|26041-down|glaze 26041-down 420|700|Buckets=3|
-b-26042|26042-down|glaze 26042-down 420|700|Buckets=3|
-b-26043|26043-down|glaze 26043-down 420|700|Buckets=3|
-b-26044|26044-down|glaze 26044-down 420|700|Buckets=3|
-b-26045|26045-down|glaze 26045-down 420|700|Buckets=3|
-b-26046|26046-down|glaze 26046-down 420|700|Buckets=3|
-b-26047|26047-down|glaze 26047-down 420|700|Buckets=3|
-b-26048|26048-down|glaze 26048-down 420|700|Buckets=3|
-b-26049|26049-down|glaze 26049-down 420|700|Buckets=3|
-b-26050|26050-down|glaze 26050-down 420|700|Buckets=3|
-b-26051|26051-down|glaze 26051-down 420|700|Buckets=3|
-b-26052|26052-down|glaze 26052-down 420|700|Buckets=3|
-b-26053|26053-down|glaze 26053-down 420|700|Buckets=3|
-b-26054|26054-down|glaze 26054-down 420|700|Buckets=3|
-b-26055|26055-down|glaze 26055-down 420|700|Buckets=3|
-b-26056|26056-down|glaze 26056-down 420|700|Buckets=3|
-b-26057|26057-down|glaze 26057-down 420|700|Buckets=3|
-b-26058|26058-down|glaze 26058-down 420|700|Buckets=3|
-b-26059|26059-down|glaze 26059-down 420|700|Buckets=3|
-b-26060|26060-down|glaze 26060-down 420|700|Buckets=3|
-b-26061|26061-down|glaze 26061-down 420|700|Buckets=3|
-b-26062|26062-down|glaze 26062-down 420|700|Buckets=3|
-b-26063|26063-down|glaze 26063-down 420|700|Buckets=3|
-b-26064|26064-down|glaze 26064-down 420|700|Buckets=3|
-b-26065|26065-down|glaze 26065-down 420|700|Buckets=3|
-b-26066|26066-down|glaze 26066-down 420|700|Buckets=3|
-b-26067|26067-down|glaze 26067-down 420|700|Buckets=3|
-b-26068|26068-down|glaze 26068-down 420|700|Buckets=3|
-b-26069|26069-down|glaze 26069-down 420|700|Buckets=3|
-b-26070|26070-down|glaze 26070-down 420|700|Buckets=3|
-b-26071|26071-down|glaze 26071-down 420|700|Buckets=3|
-b-26072|26072-down|glaze 26072-down 420|700|Buckets=3|
-b-26073|26073-down|glaze 26073-down 420|700|Buckets=3|
-b-26074|26074-down|glaze 26074-down 420|700|Buckets=3|
-b-26075|26075-down|glaze 26075-down 420|700|Buckets=3|
-b-26076|26076-down|glaze 26076-down 420|700|Buckets=3|
-b-26077|26077-down|glaze 26077-down 420|700|Buckets=3|
-b-26078|26078-down|glaze 26078-down 420|700|Buckets=3|
-b-26079|26079-down|glaze 26079-down 420|700|Buckets=3|
-b-26080|26080-down|glaze 26080-down 420|700|Buckets=3|
-b-26081|26081-down|glaze 26081-down 420|700|Buckets=3|
-b-26082|26082-down|glaze 26082-down 420|700|Buckets=3|
-b-26083|26083-down|glaze 26083-down 420|700|Buckets=3|
-b-26084|26084-down|glaze 26084-down 420|700|Buckets=3|
-b-26085|26085-down|glaze 26085-down 420|700|Buckets=3|
-b-26086|26086-down|glaze 26086-down 420|700|Buckets=3|
-b-26087|26087-down|glaze 26087-down 420|700|Buckets=3|
-b-26088|26088-down|glaze 26088-down 420|700|Buckets=3|
-b-26089|26089-down|glaze 26089-down 420|700|Buckets=3|
-b-26090|26090-down|glaze 26090-down 420|700|Buckets=3|
-b-26091|26091-down|glaze 26091-down 420|700|Buckets=3|
-b-26092|26092-down|glaze 26092-down 420|700|Buckets=3|
-b-26093|26093-down|glaze 26093-down 420|700|Buckets=3|
-b-26094|26094-down|glaze 26094-down 420|700|Buckets=3|
-b-26095|26095-down|glaze 26095-down 420|700|Buckets=3|
-b-26096|26096-down|glaze 26096-down 420|700|Buckets=3|
-b-26097|26097-down|glaze 26097-down 420|700|Buckets=3|
-b-26098|26098-down|glaze 26098-down 420|700|Buckets=3|
-b-26099|26099-down|glaze 26099-down 420|700|Buckets=3|
-b-26100|26100-down|glaze 26100-down 420|700|Buckets=3|
-f-26001|26001-down|glaze 26001-down 420|700|Buckets=5|
-f-26002|26002-down|glaze 26002-down 420|700|Buckets=5|
-f-26003|26003-down|glaze 26003-down 420|700|Buckets=5|
-f-26004|26004-down|glaze 26004-down 420|700|Buckets=5|
-f-26005|26005-down|glaze 26005-down 420|700|Buckets=5|
-f-26006|26006-down|glaze 26006-down 420|700|Buckets=5|
-f-26007|26007-down|glaze 26007-down 420|700|Buckets=5|
-f-26008|26008-down|glaze 26008-down 420|700|Buckets=5|
-f-26009|26009-down|glaze 26009-down 420|700|Buckets=5|
-f-26010|26010-down|glaze 26010-down 420|700|Buckets=5|
-f-26011|26011-down|glaze 26011-down 420|700|Buckets=5|
-f-26012|26012-down|glaze 26012-down 420|700|Buckets=5|
-f-26013|26013-down|glaze 26013-down 420|700|Buckets=5|
-f-26014|26014-down|glaze 26014-down 420|700|Buckets=5|
-f-26015|26015-down|glaze 26015-down 420|700|Buckets=5|
-f-26016|26016-down|glaze 26016-down 420|700|Buckets=5|
-f-26017|26017-down|glaze 26017-down 420|700|Buckets=5|
-f-26018|26018-down|glaze 26018-down 420|700|Buckets=5|
-f-26019|26019-down|glaze 26019-down 420|700|Buckets=5|
-f-26020|26020-down|glaze 26020-down 420|700|Buckets=5|
-f-26021|26021-down|glaze 26021-down 420|700|Buckets=5|
-f-26022|26022-down|glaze 26022-down 420|700|Buckets=5|
-f-26023|26023-down|glaze 26023-down 420|700|Buckets=5|
-f-26024|26024-down|glaze 26024-down 420|700|Buckets=5|
-f-26025|26025-down|glaze 26025-down 420|700|Buckets=5|
-f-26026|26026-down|glaze 26026-down 420|700|Buckets=5|
-f-26027|26027-down|glaze 26027-down 420|700|Buckets=5|
-f-26028|26028-down|glaze 26028-down 420|700|Buckets=5|
-f-26029|26029-down|glaze 26029-down 420|700|Buckets=5|
-f-26030|26030-down|glaze 26030-down 420|700|Buckets=5|
-f-26031|26031-down|glaze 26031-down 420|700|Buckets=5|
-f-26032|26032-down|glaze 26032-down 420|700|Buckets=5|
-f-26033|26033-down|glaze 26033-down 420|700|Buckets=5|
-f-26034|26034-down|glaze 26034-down 420|700|Buckets=5|
-f-26035|26035-down|glaze 26035-down 420|700|Buckets=5|
-f-26036|26036-down|glaze 26036-down 420|700|Buckets=5|
-f-26037|26037-down|glaze 26037-down 420|700|Buckets=5|
-f-26038|26038-down|glaze 26038-down 420|700|Buckets=5|
-f-26039|26039-down|glaze 26039-down 420|700|Buckets=5|
-f-26040|26040-down|glaze 26040-down 420|700|Buckets=5|
-f-26041|26041-down|glaze 26041-down 420|700|Buckets=5|
-f-26042|26042-down|glaze 26042-down 420|700|Buckets=5|
-f-26043|26043-down|glaze 26043-down 420|700|Buckets=5|
-f-26044|26044-down|glaze 26044-down 420|700|Buckets=5|
-f-26045|26045-down|glaze 26045-down 420|700|Buckets=5|
-f-26046|26046-down|glaze 26046-down 420|700|Buckets=5|
-f-26047|26047-down|glaze 26047-down 420|700|Buckets=5|
-f-26048|26048-down|glaze 26048-down 420|700|Buckets=5|
-f-26049|26049-down|glaze 26049-down 420|700|Buckets=5|
-f-26050|26050-down|glaze 26050-down 420|700|Buckets=5|
-f-26051|26051-down|glaze 26051-down 420|700|Buckets=5|
-f-26052|26052-down|glaze 26052-down 420|700|Buckets=5|
-f-26053|26053-down|glaze 26053-down 420|700|Buckets=5|
-f-26054|26054-down|glaze 26054-down 420|700|Buckets=5|
-f-26055|26055-down|glaze 26055-down 420|700|Buckets=5|
-f-26056|26056-down|glaze 26056-down 420|700|Buckets=5|
-f-26057|26057-down|glaze 26057-down 420|700|Buckets=5|
-f-26058|26058-down|glaze 26058-down 420|700|Buckets=5|
-f-26059|26059-down|glaze 26059-down 420|700|Buckets=5|
-f-26060|26060-down|glaze 26060-down 420|700|Buckets=5|
-f-26061|26061-down|glaze 26061-down 420|700|Buckets=5|
-f-26062|26062-down|glaze 26062-down 420|700|Buckets=5|
-f-26063|26063-down|glaze 26063-down 420|700|Buckets=5|
-f-26064|26064-down|glaze 26064-down 420|700|Buckets=5|
-f-26065|26065-down|glaze 26065-down 420|700|Buckets=5|
-f-26066|26066-down|glaze 26066-down 420|700|Buckets=5|
-f-26067|26067-down|glaze 26067-down 420|700|Buckets=5|
-f-26068|26068-down|glaze 26068-down 420|700|Buckets=5|
-f-26069|26069-down|glaze 26069-down 420|700|Buckets=5|
-f-26070|26070-down|glaze 26070-down 420|700|Buckets=5|
-f-26071|26071-down|glaze 26071-down 420|700|Buckets=5|
-f-26072|26072-down|glaze 26072-down 420|700|Buckets=5|
-f-26073|26073-down|glaze 26073-down 420|700|Buckets=5|
-f-26074|26074-down|glaze 26074-down 420|700|Buckets=5|
-f-26075|26075-down|glaze 26075-down 420|700|Buckets=5|
-f-26076|26076-down|glaze 26076-down 420|700|Buckets=5|
-f-26077|26077-down|glaze 26077-down 420|700|Buckets=5|
-f-26078|26078-down|glaze 26078-down 420|700|Buckets=5|
-f-26079|26079-down|glaze 26079-down 420|700|Buckets=5|
-f-26080|26080-down|glaze 26080-down 420|700|Buckets=5|
-f-26081|26081-down|glaze 26081-down 420|700|Buckets=5|
-f-26082|26082-down|glaze 26082-down 420|700|Buckets=5|
-f-26083|26083-down|glaze 26083-down 420|700|Buckets=5|
-f-26084|26084-down|glaze 26084-down 420|700|Buckets=5|
-f-26085|26085-down|glaze 26085-down 420|700|Buckets=5|
-f-26086|26086-down|glaze 26086-down 420|700|Buckets=5|
-f-26087|26087-down|glaze 26087-down 420|700|Buckets=5|
-f-26088|26088-down|glaze 26088-down 420|700|Buckets=5|
-f-26089|26089-down|glaze 26089-down 420|700|Buckets=5|
-f-26090|26090-down|glaze 26090-down 420|700|Buckets=5|
-f-26091|26091-down|glaze 26091-down 420|700|Buckets=5|
-f-26092|26092-down|glaze 26092-down 420|700|Buckets=5|
-f-26093|26093-down|glaze 26093-down 420|700|Buckets=5|
-f-26094|26094-down|glaze 26094-down 420|700|Buckets=5|
-f-26095|26095-down|glaze 26095-down 420|700|Buckets=5|
-f-26096|26096-down|glaze 26096-down 420|700|Buckets=5|
-f-26097|26097-down|glaze 26097-down 420|700|Buckets=5|
-f-26098|26098-down|glaze 26098-down 420|700|Buckets=5|
-f-26099|26099-down|glaze 26099-down 420|700|Buckets=5|
-f-26100|26100-down|glaze 26100-down 420|700|Buckets=5|
-g-26001|26001-down|glaze 26001-down 600|700|Buckets=5|
-g-26002|26002-down|glaze 26002-down 600|700|Buckets=5|
-g-26003|26003-down|glaze 26003-down 600|700|Buckets=5|
-g-26004|26004-down|glaze 26004-down 600|700|Buckets=5|
-g-26005|26005-down|glaze 26005-down 600|700|Buckets=5|
-g-26006|26006-down|glaze 26006-down 600|700|Buckets=5|
-g-26007|26007-down|glaze 26007-down 600|700|Buckets=5|
-g-26008|26008-down|glaze 26008-down 600|700|Buckets=5|
-g-26009|26009-down|glaze 26009-down 600|700|Buckets=5|
-g-26010|26010-down|glaze 26010-down 600|700|Buckets=5|
-g-26011|26011-down|glaze 26011-down 600|700|Buckets=5|
-g-26012|26012-down|glaze 26012-down 600|700|Buckets=5|
-g-26013|26013-down|glaze 26013-down 600|700|Buckets=5|
-g-26014|26014-down|glaze 26014-down 600|700|Buckets=5|
-g-26015|26015-down|glaze 26015-down 600|700|Buckets=5|
-g-26016|26016-down|glaze 26016-down 600|700|Buckets=5|
-g-26017|26017-down|glaze 26017-down 600|700|Buckets=5|
-g-26018|26018-down|glaze 26018-down 600|700|Buckets=5|
-g-26019|26019-down|glaze 26019-down 600|700|Buckets=5|
-g-26020|26020-down|glaze 26020-down 600|700|Buckets=5|
-g-26021|26021-down|glaze 26021-down 600|700|Buckets=5|
-g-26022|26022-down|glaze 26022-down 600|700|Buckets=5|
-g-26023|26023-down|glaze 26023-down 600|700|Buckets=5|
-g-26024|26024-down|glaze 26024-down 600|700|Buckets=5|
-g-26025|26025-down|glaze 26025-down 600|700|Buckets=5|
-g-26026|26026-down|glaze 26026-down 600|700|Buckets=5|
-g-26027|26027-down|glaze 26027-down 600|700|Buckets=5|
-g-26028|26028-down|glaze 26028-down 600|700|Buckets=5|
-g-26029|26029-down|glaze 26029-down 600|700|Buckets=5|
-g-26030|26030-down|glaze 26030-down 600|700|Buckets=5|
-g-26031|26031-down|glaze 26031-down 600|700|Buckets=5|
-g-26032|26032-down|glaze 26032-down 600|700|Buckets=5|
-g-26033|26033-down|glaze 26033-down 600|700|Buckets=5|
-g-26034|26034-down|glaze 26034-down 600|700|Buckets=5|
-g-26035|26035-down|glaze 26035-down 600|700|Buckets=5|
-g-26036|26036-down|glaze 26036-down 600|700|Buckets=5|
-g-26037|26037-down|glaze 26037-down 600|700|Buckets=5|
-g-26038|26038-down|glaze 26038-down 600|700|Buckets=5|
-g-26039|26039-down|glaze 26039-down 600|700|Buckets=5|
-g-26040|26040-down|glaze 26040-down 600|700|Buckets=5|
-g-26041|26041-down|glaze 26041-down 600|700|Buckets=5|
-g-26042|26042-down|glaze 26042-down 600|700|Buckets=5|
-g-26043|26043-down|glaze 26043-down 600|700|Buckets=5|
-g-26044|26044-down|glaze 26044-down 600|700|Buckets=5|
-g-26045|26045-down|glaze 26045-down 600|700|Buckets=5|
-g-26046|26046-down|glaze 26046-down 600|700|Buckets=5|
-g-26047|26047-down|glaze 26047-down 600|700|Buckets=5|
-g-26048|26048-down|glaze 26048-down 600|700|Buckets=5|
-g-26049|26049-down|glaze 26049-down 600|700|Buckets=5|
-g-26050|26050-down|glaze 26050-down 600|700|Buckets=5|
-g-26051|26051-down|glaze 26051-down 600|700|Buckets=5|
-g-26052|26052-down|glaze 26052-down 600|700|Buckets=5|
-g-26053|26053-down|glaze 26053-down 600|700|Buckets=5|
-g-26054|26054-down|glaze 26054-down 600|700|Buckets=5|
-g-26055|26055-down|glaze 26055-down 600|700|Buckets=5|
-g-26056|26056-down|glaze 26056-down 600|700|Buckets=5|
-g-26057|26057-down|glaze 26057-down 600|700|Buckets=5|
-g-26058|26058-down|glaze 26058-down 600|700|Buckets=5|
-g-26059|26059-down|glaze 26059-down 600|700|Buckets=5|
-g-26060|26060-down|glaze 26060-down 600|700|Buckets=5|
-g-26061|26061-down|glaze 26061-down 600|700|Buckets=5|
-g-26062|26062-down|glaze 26062-down 600|700|Buckets=5|
-g-26063|26063-down|glaze 26063-down 600|700|Buckets=5|
-g-26064|26064-down|glaze 26064-down 600|700|Buckets=5|
-g-26065|26065-down|glaze 26065-down 600|700|Buckets=5|
-g-26066|26066-down|glaze 26066-down 600|700|Buckets=5|
-g-26067|26067-down|glaze 26067-down 600|700|Buckets=5|
-g-26068|26068-down|glaze 26068-down 600|700|Buckets=5|
-g-26069|26069-down|glaze 26069-down 600|700|Buckets=5|
-g-26070|26070-down|glaze 26070-down 600|700|Buckets=5|
-g-26071|26071-down|glaze 26071-down 600|700|Buckets=5|
-g-26072|26072-down|glaze 26072-down 600|700|Buckets=5|
-g-26073|26073-down|glaze 26073-down 600|700|Buckets=5|
-g-26074|26074-down|glaze 26074-down 600|700|Buckets=5|
-g-26075|26075-down|glaze 26075-down 600|700|Buckets=5|
-g-26076|26076-down|glaze 26076-down 600|700|Buckets=5|
-g-26077|26077-down|glaze 26077-down 600|700|Buckets=5|
-g-26078|26078-down|glaze 26078-down 600|700|Buckets=5|
-g-26079|26079-down|glaze 26079-down 600|700|Buckets=5|
-g-26080|26080-down|glaze 26080-down 600|700|Buckets=5|
-g-26081|26081-down|glaze 26081-down 600|700|Buckets=5|
-g-26082|26082-down|glaze 26082-down 600|700|Buckets=5|
-g-26083|26083-down|glaze 26083-down 600|700|Buckets=5|
-g-26084|26084-down|glaze 26084-down 600|700|Buckets=5|
-g-26085|26085-down|glaze 26085-down 600|700|Buckets=5|
-g-26086|26086-down|glaze 26086-down 600|700|Buckets=5|
-g-26087|26087-down|glaze 26087-down 600|700|Buckets=5|
-g-26088|26088-down|glaze 26088-down 600|700|Buckets=5|
-g-26089|26089-down|glaze 26089-down 600|700|Buckets=5|
-g-26090|26090-down|glaze 26090-down 600|700|Buckets=5|
-g-26091|26091-down|glaze 26091-down 600|700|Buckets=5|
-g-26092|26092-down|glaze 26092-down 600|700|Buckets=5|
-g-26093|26093-down|glaze 26093-down 600|700|Buckets=5|
-g-26094|26094-down|glaze 26094-down 600|700|Buckets=5|
-g-26095|26095-down|glaze 26095-down 600|700|Buckets=5|
-g-26096|26096-down|glaze 26096-down 600|700|Buckets=5|
-g-26097|26097-down|glaze 26097-down 600|700|Buckets=5|
-g-26098|26098-down|glaze 26098-down 600|700|Buckets=5|
-g-26099|26099-down|glaze 26099-down 600|700|Buckets=5|
-g-26100|26100-down|glaze 26100-down 600|700|Buckets=5|
-i-26001|26001-down|glaze 26001-down 600|700|Buckets=7|
-i-26002|26002-down|glaze 26002-down 600|700|Buckets=7|
-i-26003|26003-down|glaze 26003-down 600|700|Buckets=7|
-i-26004|26004-down|glaze 26004-down 600|700|Buckets=7|
-i-26005|26005-down|glaze 26005-down 600|700|Buckets=7|
-i-26006|26006-down|glaze 26006-down 600|700|Buckets=7|
-i-26007|26007-down|glaze 26007-down 600|700|Buckets=7|
-i-26008|26008-down|glaze 26008-down 600|700|Buckets=7|
-i-26009|26009-down|glaze 26009-down 600|700|Buckets=7|
-i-26010|26010-down|glaze 26010-down 600|700|Buckets=7|
-i-26011|26011-down|glaze 26011-down 600|700|Buckets=7|
-i-26012|26012-down|glaze 26012-down 600|700|Buckets=7|
-i-26013|26013-down|glaze 26013-down 600|700|Buckets=7|
-i-26014|26014-down|glaze 26014-down 600|700|Buckets=7|
-i-26015|26015-down|glaze 26015-down 600|700|Buckets=7|
-i-26016|26016-down|glaze 26016-down 600|700|Buckets=7|
-i-26017|26017-down|glaze 26017-down 600|700|Buckets=7|
-i-26018|26018-down|glaze 26018-down 600|700|Buckets=7|
-i-26019|26019-down|glaze 26019-down 600|700|Buckets=7|
-i-26020|26020-down|glaze 26020-down 600|700|Buckets=7|
-i-26021|26021-down|glaze 26021-down 600|700|Buckets=7|
-i-26022|26022-down|glaze 26022-down 600|700|Buckets=7|
-i-26023|26023-down|glaze 26023-down 600|700|Buckets=7|
-i-26024|26024-down|glaze 26024-down 600|700|Buckets=7|
-i-26025|26025-down|glaze 26025-down 600|700|Buckets=7|
-i-26026|26026-down|glaze 26026-down 600|700|Buckets=7|
-i-26027|26027-down|glaze 26027-down 600|700|Buckets=7|
-i-26028|26028-down|glaze 26028-down 600|700|Buckets=7|
-i-26029|26029-down|glaze 26029-down 600|700|Buckets=7|
-i-26030|26030-down|glaze 26030-down 600|700|Buckets=7|
-i-26031|26031-down|glaze 26031-down 600|700|Buckets=7|
-i-26032|26032-down|glaze 26032-down 600|700|Buckets=7|
-i-26033|26033-down|glaze 26033-down 600|700|Buckets=7|
-i-26034|26034-down|glaze 26034-down 600|700|Buckets=7|
-i-26035|26035-down|glaze 26035-down 600|700|Buckets=7|
-i-26036|26036-down|glaze 26036-down 600|700|Buckets=7|
-i-26037|26037-down|glaze 26037-down 600|700|Buckets=7|
-i-26038|26038-down|glaze 26038-down 600|700|Buckets=7|
-i-26039|26039-down|glaze 26039-down 600|700|Buckets=7|
-i-26040|26040-down|glaze 26040-down 600|700|Buckets=7|
-i-26041|26041-down|glaze 26041-down 600|700|Buckets=7|
-i-26042|26042-down|glaze 26042-down 600|700|Buckets=7|
-i-26043|26043-down|glaze 26043-down 600|700|Buckets=7|
-i-26044|26044-down|glaze 26044-down 600|700|Buckets=7|
-i-26045|26045-down|glaze 26045-down 600|700|Buckets=7|
-i-26046|26046-down|glaze 26046-down 600|700|Buckets=7|
-i-26047|26047-down|glaze 26047-down 600|700|Buckets=7|
-i-26048|26048-down|glaze 26048-down 600|700|Buckets=7|
-i-26049|26049-down|glaze 26049-down 600|700|Buckets=7|
-i-26050|26050-down|glaze 26050-down 600|700|Buckets=7|
-i-26051|26051-down|glaze 26051-down 600|700|Buckets=7|
-i-26052|26052-down|glaze 26052-down 600|700|Buckets=7|
-i-26053|26053-down|glaze 26053-down 600|700|Buckets=7|
-i-26054|26054-down|glaze 26054-down 600|700|Buckets=7|
-i-26055|26055-down|glaze 26055-down 600|700|Buckets=7|
-i-26056|26056-down|glaze 26056-down 600|700|Buckets=7|
-i-26057|26057-down|glaze 26057-down 600|700|Buckets=7|
-i-26058|26058-down|glaze 26058-down 600|700|Buckets=7|
-i-26059|26059-down|glaze 26059-down 600|700|Buckets=7|
-i-26060|26060-down|glaze 26060-down 600|700|Buckets=7|
-i-26061|26061-down|glaze 26061-down 600|700|Buckets=7|
-i-26062|26062-down|glaze 26062-down 600|700|Buckets=7|
-i-26063|26063-down|glaze 26063-down 600|700|Buckets=7|
-i-26064|26064-down|glaze 26064-down 600|700|Buckets=7|
-i-26065|26065-down|glaze 26065-down 600|700|Buckets=7|
-i-26066|26066-down|glaze 26066-down 600|700|Buckets=7|
-i-26067|26067-down|glaze 26067-down 600|700|Buckets=7|
-i-26068|26068-down|glaze 26068-down 600|700|Buckets=7|
-i-26069|26069-down|glaze 26069-down 600|700|Buckets=7|
-i-26070|26070-down|glaze 26070-down 600|700|Buckets=7|
-i-26071|26071-down|glaze 26071-down 600|700|Buckets=7|
-i-26072|26072-down|glaze 26072-down 600|700|Buckets=7|
-i-26073|26073-down|glaze 26073-down 600|700|Buckets=7|
-i-26074|26074-down|glaze 26074-down 600|700|Buckets=7|
-i-26075|26075-down|glaze 26075-down 600|700|Buckets=7|
-i-26076|26076-down|glaze 26076-down 600|700|Buckets=7|
-i-26077|26077-down|glaze 26077-down 600|700|Buckets=7|
-i-26078|26078-down|glaze 26078-down 600|700|Buckets=7|
-i-26079|26079-down|glaze 26079-down 600|700|Buckets=7|
-i-26080|26080-down|glaze 26080-down 600|700|Buckets=7|
-i-26081|26081-down|glaze 26081-down 600|700|Buckets=7|
-i-26082|26082-down|glaze 26082-down 600|700|Buckets=7|
-i-26083|26083-down|glaze 26083-down 600|700|Buckets=7|
-i-26084|26084-down|glaze 26084-down 600|700|Buckets=7|
-i-26085|26085-down|glaze 26085-down 600|700|Buckets=7|
-i-26086|26086-down|glaze 26086-down 600|700|Buckets=7|
-i-26087|26087-down|glaze 26087-down 600|700|Buckets=7|
-i-26088|26088-down|glaze 26088-down 600|700|Buckets=7|
-i-26089|26089-down|glaze 26089-down 600|700|Buckets=7|
-i-26090|26090-down|glaze 26090-down 600|700|Buckets=7|
-i-26091|26091-down|glaze 26091-down 600|700|Buckets=7|
-i-26092|26092-down|glaze 26092-down 600|700|Buckets=7|
-i-26093|26093-down|glaze 26093-down 600|700|Buckets=7|
-i-26094|26094-down|glaze 26094-down 600|700|Buckets=7|
-i-26095|26095-down|glaze 26095-down 600|700|Buckets=7|
-i-26096|26096-down|glaze 26096-down 600|700|Buckets=7|
-i-26097|26097-down|glaze 26097-down 600|700|Buckets=7|
-i-26098|26098-down|glaze 26098-down 600|700|Buckets=7|
-i-26099|26099-down|glaze 26099-down 600|700|Buckets=7|
-i-26100|26100-down|glaze 26100-down 600|700|Buckets=7|
-k-26001|26001-down|glaze 26001-down 600|700|Buckets=3|
-k-26002|26002-down|glaze 26002-down 600|700|Buckets=3|
-k-26003|26003-down|glaze 26003-down 600|700|Buckets=3|
-k-26004|26004-down|glaze 26004-down 600|700|Buckets=3|
-k-26005|26005-down|glaze 26005-down 600|700|Buckets=3|
-k-26006|26006-down|glaze 26006-down 600|700|Buckets=3|
-k-26007|26007-down|glaze 26007-down 600|700|Buckets=3|
-k-26008|26008-down|glaze 26008-down 600|700|Buckets=3|
-k-26009|26009-down|glaze 26009-down 600|700|Buckets=3|
-k-26010|26010-down|glaze 26010-down 600|700|Buckets=3|
-k-26011|26011-down|glaze 26011-down 600|700|Buckets=3|
-k-26012|26012-down|glaze 26012-down 600|700|Buckets=3|
-k-26013|26013-down|glaze 26013-down 600|700|Buckets=3|
-k-26014|26014-down|glaze 26014-down 600|700|Buckets=3|
-k-26015|26015-down|glaze 26015-down 600|700|Buckets=3|
-k-26016|26016-down|glaze 26016-down 600|700|Buckets=3|
-k-26017|26017-down|glaze 26017-down 600|700|Buckets=3|
-k-26018|26018-down|glaze 26018-down 600|700|Buckets=3|
-k-26019|26019-down|glaze 26019-down 600|700|Buckets=3|
-k-26020|26020-down|glaze 26020-down 600|700|Buckets=3|
-k-26021|26021-down|glaze 26021-down 600|700|Buckets=3|
-k-26022|26022-down|glaze 26022-down 600|700|Buckets=3|
-k-26023|26023-down|glaze 26023-down 600|700|Buckets=3|
-k-26024|26024-down|glaze 26024-down 600|700|Buckets=3|
-k-26025|26025-down|glaze 26025-down 600|700|Buckets=3|
-k-26026|26026-down|glaze 26026-down 600|700|Buckets=3|
-k-26027|26027-down|glaze 26027-down 600|700|Buckets=3|
-k-26028|26028-down|glaze 26028-down 600|700|Buckets=3|
-k-26029|26029-down|glaze 26029-down 600|700|Buckets=3|
-k-26030|26030-down|glaze 26030-down 600|700|Buckets=3|
-k-26031|26031-down|glaze 26031-down 600|700|Buckets=3|
-k-26032|26032-down|glaze 26032-down 600|700|Buckets=3|
-k-26033|26033-down|glaze 26033-down 600|700|Buckets=3|
-k-26034|26034-down|glaze 26034-down 600|700|Buckets=3|
-k-26035|26035-down|glaze 26035-down 600|700|Buckets=3|
-k-26036|26036-down|glaze 26036-down 600|700|Buckets=3|
-k-26037|26037-down|glaze 26037-down 600|700|Buckets=3|
-k-26038|26038-down|glaze 26038-down 600|700|Buckets=3|
-k-26039|26039-down|glaze 26039-down 600|700|Buckets=3|
-k-26040|26040-down|glaze 26040-down 600|700|Buckets=3|
-k-26041|26041-down|glaze 26041-down 600|700|Buckets=3|
-k-26042|26042-down|glaze 26042-down 600|700|Buckets=3|
-k-26043|26043-down|glaze 26043-down 600|700|Buckets=3|
-k-26044|26044-down|glaze 26044-down 600|700|Buckets=3|
-k-26045|26045-down|glaze 26045-down 600|700|Buckets=3|
-k-26046|26046-down|glaze 26046-down 600|700|Buckets=3|
-k-26047|26047-down|glaze 26047-down 600|700|Buckets=3|
-k-26048|26048-down|glaze 26048-down 600|700|Buckets=3|
-k-26049|26049-down|glaze 26049-down 600|700|Buckets=3|
-k-26050|26050-down|glaze 26050-down 600|700|Buckets=3|
-k-26051|26051-down|glaze 26051-down 600|700|Buckets=3|
-k-26052|26052-down|glaze 26052-down 600|700|Buckets=3|
-k-26053|26053-down|glaze 26053-down 600|700|Buckets=3|
-k-26054|26054-down|glaze 26054-down 600|700|Buckets=3|
-k-26055|26055-down|glaze 26055-down 600|700|Buckets=3|
-k-26056|26056-down|glaze 26056-down 600|700|Buckets=3|
-k-26057|26057-down|glaze 26057-down 600|700|Buckets=3|
-k-26058|26058-down|glaze 26058-down 600|700|Buckets=3|
-k-26059|26059-down|glaze 26059-down 600|700|Buckets=3|
-k-26060|26060-down|glaze 26060-down 600|700|Buckets=3|
-k-26061|26061-down|glaze 26061-down 600|700|Buckets=3|
-k-26062|26062-down|glaze 26062-down 600|700|Buckets=3|
-k-26063|26063-down|glaze 26063-down 600|700|Buckets=3|
-k-26064|26064-down|glaze 26064-down 600|700|Buckets=3|
-k-26065|26065-down|glaze 26065-down 600|700|Buckets=3|
-k-26066|26066-down|glaze 26066-down 600|700|Buckets=3|
-k-26067|26067-down|glaze 26067-down 600|700|Buckets=3|
-k-26068|26068-down|glaze 26068-down 600|700|Buckets=3|
-k-26069|26069-down|glaze 26069-down 600|700|Buckets=3|
-k-26070|26070-down|glaze 26070-down 600|700|Buckets=3|
-k-26071|26071-down|glaze 26071-down 600|700|Buckets=3|
-k-26072|26072-down|glaze 26072-down 600|700|Buckets=3|
-k-26073|26073-down|glaze 26073-down 600|700|Buckets=3|
-k-26074|26074-down|glaze 26074-down 600|700|Buckets=3|
-k-26075|26075-down|glaze 26075-down 600|700|Buckets=3|
-k-26076|26076-down|glaze 26076-down 600|700|Buckets=3|
-k-26077|26077-down|glaze 26077-down 600|700|Buckets=3|
-k-26078|26078-down|glaze 26078-down 600|700|Buckets=3|
-k-26079|26079-down|glaze 26079-down 600|700|Buckets=3|
-k-26080|26080-down|glaze 26080-down 600|700|Buckets=3|
-k-26081|26081-down|glaze 26081-down 600|700|Buckets=3|
-k-26082|26082-down|glaze 26082-down 600|700|Buckets=3|
-k-26083|26083-down|glaze 26083-down 600|700|Buckets=3|
-k-26084|26084-down|glaze 26084-down 600|700|Buckets=3|
-k-26085|26085-down|glaze 26085-down 600|700|Buckets=3|
-k-26086|26086-down|glaze 26086-down 600|700|Buckets=3|
-k-26087|26087-down|glaze 26087-down 600|700|Buckets=3|
-k-26088|26088-down|glaze 26088-down 600|700|Buckets=3|
-k-26089|26089-down|glaze 26089-down 600|700|Buckets=3|
-k-26090|26090-down|glaze 26090-down 600|700|Buckets=3|
-k-26091|26091-down|glaze 26091-down 600|700|Buckets=3|
-k-26092|26092-down|glaze 26092-down 600|700|Buckets=3|
-k-26093|26093-down|glaze 26093-down 600|700|Buckets=3|
-k-26094|26094-down|glaze 26094-down 600|700|Buckets=3|
-k-26095|26095-down|glaze 26095-down 600|700|Buckets=3|
-k-26096|26096-down|glaze 26096-down 600|700|Buckets=3|
-k-26097|26097-down|glaze 26097-down 600|700|Buckets=3|
-k-26098|26098-down|glaze 26098-down 600|700|Buckets=3|
-k-26099|26099-down|glaze 26099-down 600|700|Buckets=3|
-k-26100|26100-down|glaze 26100-down 600|700|Buckets=3|
+# only pickaxe and hammer given, own armor and bow: does staying out of fights help (m, n), or platinum armor (p), molten armor (a), molten bow (w)?
+b-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbare|2700||
+m-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbareplate|2700||
+a-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbaremail|2700||
+w-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbarebow|2700||
+b-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbare|2700||
+m-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbareplate|2700||
+a-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbaremail|2700||
+w-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbarebow|2700||
+b-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbare|2700||
+m-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbareplate|2700||
+a-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbaremail|2700||
+w-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbarebow|2700||
+b-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbare|2700||
+m-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbareplate|2700||
+a-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbaremail|2700||
+w-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbarebow|2700||
+b-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbare|2700||
+m-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbareplate|2700||
+a-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbaremail|2700||
+w-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbarebow|2700||
+b-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbare|2700||
+m-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbareplate|2700||
+a-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbaremail|2700||
+w-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbarebow|2700||
+b-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbare|2700||
+m-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbareplate|2700||
+a-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbaremail|2700||
+w-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbarebow|2700||
+b-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbare|2700||
+m-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbareplate|2700||
+a-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbaremail|2700||
+w-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbarebow|2700||
+b-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbare|2700||
+m-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbareplate|2700||
+a-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbaremail|2700||
+w-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbarebow|2700||
+b-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbare|2700||
+m-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbareplate|2700||
+a-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbaremail|2700||
+w-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbarebow|2700||
+b-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbare|2700||
+m-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbareplate|2700||
+a-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbaremail|2700||
+w-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbarebow|2700||
+b-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbare|2700||
+m-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbareplate|2700||
+a-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbaremail|2700||
+w-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbarebow|2700||
+b-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbare|2700||
+m-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbareplate|2700||
+a-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbaremail|2700||
+w-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbarebow|2700||
+b-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbare|2700||
+m-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbareplate|2700||
+a-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbaremail|2700||
+w-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbarebow|2700||
+b-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbare|2700||
+m-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbareplate|2700||
+a-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbaremail|2700||
+w-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbarebow|2700||
+b-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbare|2700||
+m-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbareplate|2700||
+a-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbaremail|2700||
+w-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbarebow|2700||
+b-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbare|2700||
+m-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbareplate|2700||
+a-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbaremail|2700||
+w-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbarebow|2700||
+b-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbare|2700||
+m-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbareplate|2700||
+a-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbaremail|2700||
+w-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbarebow|2700||
+b-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbare|2700||
+m-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbareplate|2700||
+a-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbaremail|2700||
+w-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbarebow|2700||
+b-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbare|2700||
+m-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbareplate|2700||
+a-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbaremail|2700||
+w-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbarebow|2700||
+b-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbare|2700||
+m-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbareplate|2700||
+a-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbaremail|2700||
+w-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbarebow|2700||
+b-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbare|2700||
+m-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbareplate|2700||
+a-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbaremail|2700||
+w-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbarebow|2700||
+b-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbare|2700||
+m-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbareplate|2700||
+a-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbaremail|2700||
+w-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbarebow|2700||
+b-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbare|2700||
+m-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbareplate|2700||
+a-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbaremail|2700||
+w-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbarebow|2700||
+b-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbare|2700||
+m-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbareplate|2700||
+a-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbaremail|2700||
+w-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbarebow|2700||
+b-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbare|2700||
+m-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbareplate|2700||
+a-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbaremail|2700||
+w-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbarebow|2700||
+b-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbare|2700||
+m-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbareplate|2700||
+a-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbaremail|2700||
+w-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbarebow|2700||
+b-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbare|2700||
+m-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbareplate|2700||
+a-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbaremail|2700||
+w-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbarebow|2700||
+b-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbare|2700||
+m-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbareplate|2700||
+a-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbaremail|2700||
+w-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbarebow|2700||
+b-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbare|2700||
+m-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbareplate|2700||
+a-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbaremail|2700||
+w-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbarebow|2700||
+b-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbare|2700||
+m-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbareplate|2700||
+a-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbaremail|2700||
+w-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbarebow|2700||
+b-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbare|2700||
+m-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbareplate|2700||
+a-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbaremail|2700||
+w-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbarebow|2700||
+b-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbare|2700||
+m-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbareplate|2700||
+a-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbaremail|2700||
+w-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbarebow|2700||
+b-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbare|2700||
+m-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbareplate|2700||
+a-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbaremail|2700||
+w-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbarebow|2700||
+b-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbare|2700||
+m-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbareplate|2700||
+a-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbaremail|2700||
+w-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbarebow|2700||
+b-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbare|2700||
+m-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbareplate|2700||
+a-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbaremail|2700||
+w-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbarebow|2700||
+b-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbare|2700||
+m-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbareplate|2700||
+a-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbaremail|2700||
+w-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbarebow|2700||
+b-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbare|2700||
+m-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbareplate|2700||
+a-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbaremail|2700||
+w-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbarebow|2700||
+b-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbare|2700||
+m-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbareplate|2700||
+a-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbaremail|2700||
+w-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbarebow|2700||
+b-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbare|2700||
+m-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbareplate|2700||
+a-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbaremail|2700||
+w-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbarebow|2700||
+b-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbare|2700||
+m-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbareplate|2700||
+a-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbaremail|2700||
+w-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbarebow|2700||
+b-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbare|2700||
+m-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbareplate|2700||
+a-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbaremail|2700||
+w-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbarebow|2700||
+b-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbare|2700||
+m-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbareplate|2700||
+a-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbaremail|2700||
+w-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbarebow|2700||
+b-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbare|2700||
+m-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbareplate|2700||
+a-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbaremail|2700||
+w-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbarebow|2700||
+b-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbare|2700||
+m-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbare|2700|Meek=1|
+n-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbare|2700|Meek=2|
+p-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbareplate|2700||
+a-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbaremail|2700||
+w-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbarebow|2700||
