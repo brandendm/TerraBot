@@ -18,9 +18,11 @@ namespace TerraBot.Core
         /// <summary>Minutes into a run. Measured: caves, hell and Wall. The rest is a guess.</summary>
         static readonly float[] when = { 0, 4, 25, 26, 40, 43, 60, 68, 76, 95, 120, 140, 150, 155, 165, 185 };
         static readonly string[] name = { "from the start", "after the first caves", "needs a dark altar's boss", "needs hell", "needs Skeletron beaten", "needs the Wall of Flesh beaten", "needs a broken altar", "needs a cobalt pickaxe", "needs a mythril pickaxe", "needs a mechanical boss beaten", "needs all three mechanical bosses beaten", "needs Plantera beaten", "needs Golem beaten", "needs a late boss beaten", "needs the Lunatic Cultist beaten", "needs Moon Lord beaten" };
-        public sealed class Price { public Step Step; public HashSet<Step> Needs = new(); public float Seconds; public string How = ""; public Recipe Recipe; public float Minutes => when[(int)Step] + Seconds / 60f; public bool Guess => Step > Step.Wall; }
+        public sealed class Price { public Step Step; public HashSet<Step> Needs = new(); public float Base, Money; public float Seconds => Base + Money / Purse(Step); public string How = ""; public Recipe Recipe; public float Minutes => when[(int)Step] + Seconds / 60f; public bool Guess => Step > Step.Wall; }
         static Dictionary<int, Price> all; const float Income = 35f, HardIncome = 250f, Kill = 300f;
 
+        /// <summary>Copper a second: a hardmode enemy pays seven times what an early one does.</summary>
+        static float Purse(Step s) => s >= Step.Wall ? HardIncome : Income;
         public static string Name(Step s) => name[(int)s];
         /// <summary>Null: no way known, such as things only found in chests.</summary>
         public static Price Of(int item) { all ??= Work(); return all.GetValueOrDefault(item); }
@@ -43,9 +45,9 @@ namespace TerraBot.Core
             Step.Mech => NPC.downedMechBossAny, Step.Mechs => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3, Step.Plantera => NPC.downedPlantBoss, Step.Golem => NPC.downedGolemBoss, Step.Late => NPC.downedFishron || NPC.downedEmpressOfLight, Step.Cultist => NPC.downedAncientCultist, _ => NPC.downedMoonlord
         };
         /// <summary>Minutes of work from where this world stands; Impossible if a boss or a pickaxe is still missing, or no way is known.</summary>
-        public static float Now(int item) => Of(item) is Price p && p.Needs.All(Reached) ? p.Seconds / 60f : Impossible;
+        public static float Now(int item) => Of(item) is Price p && p.Needs.All(Reached) ? (p.Base + p.Money / Purse(Main.hardMode ? Step.Wall : Step.Start)) / 60f : Impossible;
         /// <summary>The same for a run that has done everything up to that step and nothing after: for practice, where there is no world.</summary>
-        public static float At(int item, Step stage) => Of(item) is Price p && p.Step <= stage ? p.Seconds / 60f : Impossible;
+        public static float At(int item, Step stage) => Of(item) is Price p && p.Step <= stage ? (p.Base + p.Money / Purse(stage)) / 60f : Impossible;
         public static string Table() { var l = new List<string> { "id,name,step,step_name,minutes_into_run,minutes_of_work,damage,use_time,defense,value" }; for (int i = 1; i < ItemID.Count; i++) if (Of(i) is Price p) { Item t = ContentSamples.ItemsByType[i]; l.Add(FormattableString.Invariant($"{i},{ItemID.Search.GetName(i)},{(int)p.Step},{p.Step},{p.Minutes:0.0},{p.Seconds / 60f:0.00},{t.damage},{t.useTime},{t.defense},{t.value}")); } return string.Join("\n", l) + "\n"; }
 
         static Step Boss(int type) => type switch
@@ -71,7 +73,8 @@ namespace TerraBot.Core
         static Dictionary<int, Price> Work()
         {
             var d = new Dictionary<int, Price>(); Book.Refresh();
-            bool Offer(int item, Step s, float sec, string how, Recipe r = null, HashSet<Step> needs = null) { if (item <= 0 || !(sec < 1e7f)) return false; var n = new Price { Step = s, Seconds = Math.Max(1f, sec), How = how, Recipe = r, Needs = needs ?? new() { s } }; if (d.TryGetValue(item, out var o) && o.Minutes <= n.Minutes + 0.02f) return false; d[item] = n; return true; }
+            bool Offer(int item, Step s, float sec, string how, Recipe r = null, HashSet<Step> needs = null, float money = 0f) { if (item <= 0 || !(sec < 1e7f)) return false; var n = new Price { Step = s, Base = Math.Max(1f, sec), Money = money, How = how, Recipe = r, Needs = needs ?? new() { s } }; float many = ContentSamples.ItemsByType[item].maxStack > 1 ? 10f : 1f; float Dear(Price q) => when[(int)q.Step] + many * q.Seconds / 60f;   // of ore or arrows one never needs just one
+                if (d.TryGetValue(item, out var o) && Dear(o) <= Dear(n) + 0.02f) return false; d[item] = n; return true; }
             // Dug.
             foreach (var l in Book.Ways.Values) foreach (var w in l) if (w.How == How.Mine) Offer(w.Item, Ore(w), w.Each, "Dug up"); else if (w.How == How.Hunt && w.Prey == null) Offer(w.Item, Step.Wall, w.Each, "From enemies deep down");
             // Dropped: twice as long as on paper for ordinary enemies, five minutes a try for a boss with what it takes to call it.
@@ -81,7 +84,7 @@ namespace TerraBot.Core
                 Step s = boss ? Boss(t) == Step.Start ? Step.Wall : Boss(t) : Mob(n); foreach (var i in list) { if (i.dropRate <= 0f || i.conditions != null && i.conditions.Any(c => c is Conditions.IsExpert or Conditions.IsMasterMode)) continue; float each = Math.Max(1f, i.dropRate * (i.stackMin + i.stackMax) / 2f), rate = Math.Min(1f, i.dropRate); float sec = boss ? Kill / rate / Math.Max(1f, (i.stackMin + i.stackMax) / 2f) : 22f * (n.rarity > 0 || n.type is NPCID.Mimic or NPCID.BigMimicCorruption or NPCID.BigMimicCrimson or NPCID.BigMimicHallow or NPCID.BigMimicJungle ? 12f : 1f) / rate / Math.Max(1f, (i.stackMin + i.stackMax) / 2f); Offer(i.itemId, s, sec, $"Dropped by {Lang.GetNPCNameValue(t)}, {(rate >= 0.995f ? "always" : rate >= 0.1f ? $"{100f * rate:0}% of the time" : $"1 in {1f / rate:0}")}"); }
             }
             // Boss bags hold the same as the bosses drop in classic. Sold.
-            foreach (var shop in NPCShopDatabase.AllShops) foreach (var e in shop.ActiveEntries) { var it = e.Item; if (it.IsAir || it.shopSpecialCurrency >= 0) continue; Step s = Shop(e.Conditions); if (Seller(shop.NpcType) > s) s = Seller(shop.NpcType); int cost = it.shopCustomPrice ?? it.value; Offer(it.type, s, 40f + cost / (s >= Step.Wall ? HardIncome : Income), $"Sold by the {Lang.GetNPCNameValue(shop.NpcType)} for {Coins(cost)}"); }
+            foreach (var shop in NPCShopDatabase.AllShops) foreach (var e in shop.ActiveEntries) { var it = e.Item; if (it.IsAir || it.shopSpecialCurrency >= 0) continue; Step s = Shop(e.Conditions); if (Seller(shop.NpcType) > s) s = Seller(shop.NpcType); int cost = it.shopCustomPrice ?? it.value; Offer(it.type, s, it.maxStack > 1 ? 1f : 40f, $"Sold by the {Lang.GetNPCNameValue(shop.NpcType)} for {Coins(cost)}", money: cost); }
             // Souls out of the three mechanical bosses, fragments out of the pillars.
             foreach (int soul in new[] { ItemID.SoulofMight, ItemID.SoulofSight, ItemID.SoulofFright }) Offer(soul, Step.Mech, 10f, "From its mechanical boss"); foreach (int f in new[] { ItemID.FragmentNebula, ItemID.FragmentSolar, ItemID.FragmentStardust, ItemID.FragmentVortex }) Offer(f, Step.Cultist, 12f, "From its pillar");
             Offer(ItemID.FallenStar, Step.Start, 25f, "Falls at night"); Offer(ItemID.Gel, Step.Start, 6f, "From slimes"); Offer(ItemID.BottledWater, Step.Start, 5f, ""); foreach (var (h, sec) in new[] { (ItemID.Daybloom, 20f), (ItemID.Blinkroot, 25f), (ItemID.Moonglow, 40f), (ItemID.Waterleaf, 50f), (ItemID.Fireblossom, 60f), (ItemID.Deathweed, 40f), (ItemID.Shiverthorn, 40f) }) Offer(h, Step.Caves, sec, "Picked");
@@ -100,9 +103,9 @@ namespace TerraBot.Core
             {
                 bool any = false; foreach (var r in recipes)
                 {
-                    Step s = Step.Start; float sec = 2f; bool ok = true; var all_ = new HashSet<Step>(); foreach (var need in r.requiredItem) { Price b = null; foreach (int a in Book.Alike(r, need.type)) if (d.TryGetValue(a, out var q) && (b == null || q.Minutes < b.Minutes)) b = q; if (b == null) { ok = false; break; } if (b.Step > s) s = b.Step; all_.UnionWith(b.Needs); sec += b.Seconds * need.stack; } if (!ok) continue;
+                    Step s = Step.Start; float sec = 2f, money = 0f; bool ok = true; var all_ = new HashSet<Step>(); foreach (var need in r.requiredItem) { Price b = null; foreach (int a in Book.Alike(r, need.type)) if (d.TryGetValue(a, out var q) && (b == null || q.Minutes < b.Minutes)) b = q; if (b == null) { ok = false; break; } if (b.Step > s) s = b.Step; all_.UnionWith(b.Needs); sec += b.Base * need.stack; money += b.Money * need.stack; } if (!ok) continue;
                     foreach (int t in r.requiredTile) { Step u = t switch { TileID.MythrilAnvil => Step.Mythril, TileID.AdamantiteForge => Step.Adamantite, TileID.LunarCraftingStation => Step.Cultist, TileID.Hellforge => Step.Hell, TileID.CrystalBall => Step.Wall, TileID.Autohammer => Step.Plantera, _ => Step.Start }; if (u > s) s = u; all_.Add(u); }
-                    any |= Offer(r.createItem.type, s, sec / r.createItem.stack, "Made from " + string.Join(", ", r.requiredItem.Take(5).Select(q => $"{(q.stack > 1 ? q.stack + " " : "")}{Lang.GetItemNameValue(q.type)}")), r, all_);
+                    any |= Offer(r.createItem.type, s, sec / r.createItem.stack, "Made from " + string.Join(", ", r.requiredItem.Take(5).Select(q => $"{(q.stack > 1 ? q.stack + " " : "")}{Lang.GetItemNameValue(q.type)}")), r, all_, money / r.createItem.stack);
                 }
                 if (!any) break;
             }
@@ -115,6 +118,6 @@ namespace TerraBot.Core
     /// <summary>In the menu the price stands with everything else about an item.</summary>
     public class PriceTag : GlobalItem
     {
-        public override void ModifyTooltips(Item item, List<TooltipLine> lines) { if (!UI.Picker.Open) return; int k = 0; foreach (string s in Worth.Say(item.type)) lines.Add(new TooltipLine(Mod, "TerraBotCost" + k++, s) { OverrideColor = k == 1 ? Microsoft.Xna.Framework.Color.Gold : Microsoft.Xna.Framework.Color.Silver }); }
+        public override void ModifyTooltips(Item item, List<TooltipLine> lines) { if (!UI.Picker.Open && !UI.Ladder.Open) return; int k = 0; foreach (string s in UI.Ladder.Open ? Stages.Say(item.type, UI.Ladder.At) : Worth.Say(item.type)) lines.Add(new TooltipLine(Mod, "TerraBotCost" + k++, s) { OverrideColor = k == 1 ? Microsoft.Xna.Framework.Color.Gold : Microsoft.Xna.Framework.Color.Silver }); }
     }
 }

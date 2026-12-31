@@ -38,6 +38,7 @@ namespace TerraBot.UI
         {
             float k = Math.Min(1f, Math.Min(size / (float)from.Width, size / (float)from.Height)); Main.spriteBatch.Draw(t, new Vector2(x + Cell / 2f, y + Cell / 2f), from, c, 0f, new Vector2(from.Width, from.Height) / 2f, k, SpriteEffects.None, 0f);
         }
+        public static void Thing(int item, int x, int y) => Picture(1, item, x, y);
         public static void Face(int npc, int x, int y) => Picture(0, npc, x, y);
         static void Picture(int kind, int id, int x, int y)
         {
