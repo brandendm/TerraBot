@@ -47,9 +47,9 @@ Built, but switched off. Since 30 December a planner works out the steps by itse
 
 | Whole games, nothing given (72 worlds) | 30 Dec, morning | 30 Dec, evening |
 |---|---|---|
-| Beat the Wall | 68 | 70 |
-| Molten Pickaxe | 0 | 17 (15 to 22 in three runs) |
-| Mechanical Worm | 0 | 0 to 1 |
+| Beat the Wall | 68 | 68 |
+| Molten Pickaxe | 0 | 28 |
+| Mechanical Worm | 0 | 1 |
 
 | From right after the Wall, molten gear and Pwnhammer given (72 worlds, 90 minutes) | Hand-written, 70 minutes | Planner |
 |---|---|---|
