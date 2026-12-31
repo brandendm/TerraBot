@@ -397,6 +397,22 @@ namespace TerraBot
                 return;
             }
             if (a[0] == "eye") { EyeTest(int.Parse(a[1]), a.Contains("weak")); return; }
+            if (a[0] == "sunk")
+            {
+                // sunk snapshot trials seconds: right after the Wall, and the Pwnhammer lies deep in the lava near where it stands. Does it get it, and how long does that take?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    p.dead = false; p.respawnTimer = 0; After(p, bp, a[1], true); Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); foreach (var it in p.inventory) if (it.type == ItemID.Pwnhammer) it.TurnToAir();
+                    var at = new List<Point>(); var h0 = Runner.Where(p); for (int x = h0.X - 90; x <= h0.X + 90; x++) for (int y = Main.UnderworldLayer; y < Main.maxTilesY - 50; y++) if (Grid.InBounds(x, y) && Grid.Blocks(x, y + 1) && !Main.tile[x, y].HasTile && Core.Sunk.Over(x, y) is >= 5 and <= 22) at.Add(new Point(x, y));
+                    if (at.Count == 0) { Console.WriteLine("RESULT sunk no lava here"); return; } var q = at[new Random(tr * 31 + 7).Next(at.Count)]; int over = Core.Sunk.Over(q.X, q.Y);
+                    int id = Item.NewItem(null, q.X * 16, q.Y * 16, 16, 16, ItemID.Pwnhammer); Main.item[id].velocity = default; int d0 = bp.Runner.Deaths, k = 0; string by = "", lastDo = ""; var job = new Spoils(true); bp.Job = job;
+                    for (; k < int.Parse(a[3]) * 60 && !job.Finished && !Spoils.Has(p); k++) { bool was = p.dead; Tick(); if (p.dead && !was) by += " " + (BotLog.Recent.LastOrDefault(l => l.Contains("died at")) ?? "").Split(" while ").Last().Split(',')[0].Replace(' ', '_') + "@" + k / 60; if (k % 900 == 0) lastDo = bp.Doing; }
+                    bool got = Spoils.Has(p); int g = k; for (int m = 0; got && m < 60 * 60 && !p.dead && bp.Runner.Deaths == d0; m++, k++) { if (job.Finished) break; Tick(); }
+                    Console.WriteLine($"RESULT sunk {(got ? "GOT" : "no")} {g / 60}s, {over} rows of lava, {Math.Abs(q.X - h0.X)} off, {bp.Runner.Deaths - d0} deaths{by}, then {(k - g) / 60}s to {Runner.Where(p)} life {p.statLife}, {Pack.FillerCount(p)} blocks, last {lastDo}");
+                }
+                return;
+            }
             if (a[0] == "home")
             {
                 // home snapshot trials seconds: hardmode has just begun, it stands in hell with what it had when the Wall fell. Does it get home alive, on foot?

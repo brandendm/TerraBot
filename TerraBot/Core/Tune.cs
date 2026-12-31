@@ -107,6 +107,12 @@ namespace TerraBot.Core
         public static float Spoils = 1f;
         /// <summary>1: with the Molten Pickaxe made it goes for the Pwnhammer again, if it gave up on it right after the Wall (15 of 72 games).</summary>
         public static float Encore = 1f;
+        /// <summary>1: past the Wall it goes again for whatever is missing until the Destroyer is dead. 0: it stops after the first try.</summary>
+        public static float Stubborn = 1f;
+        /// <summary>From so many rows of lava over the Pwnhammer on it digs a tunnel through the rock to within reach of it. 0: never, as before; then half of those were never picked up.</summary>
+        public static float Sunk = 3f;
+        /// <summary>1: it jumps into the lava for the Pwnhammer. In Classic the bag stays when it dies, so it wakes up with it.</summary>
+        public static float Martyr = 1f;
         /// <summary>1: with a bed along it sleeps in the sky box until dark, before the Destroyer: time runs five times as fast.</summary>
         public static float Nap = 1f;
         /// <summary>1: wears the Ranger Emblem the Wall may drop (15% more arrow damage). It used to sell it.</summary>

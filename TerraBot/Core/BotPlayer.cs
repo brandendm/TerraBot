@@ -633,6 +633,7 @@ namespace TerraBot.Core
             if (Job is IRaw play) { io = play.Tick(Player, seen, true); Doing = play.Doing; return io; }   // nobody helps it: what one sees is the network
             Fighter.Look4Threats(Player);
 
+            if (Job is Spoils { Diving: true } diving && !Spoils.Has(Player)) { io = diving.Tick(Player, seen, Runner.Synchronous); Doing = diving.Doing; wasInterrupted = true; return io; }
             Trail();
             if (Line.Busy && Line.Tick(Player, seen, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (Buried(ref io)) { Doing = "digging itself out"; wasInterrupted = true; return io; }
@@ -721,6 +722,7 @@ namespace TerraBot.Core
             if (FullRun && RunTicks % 15 == 0) GoalTicks[Goals.Now(this).Step] += 15;
             Runner.Stats = seen;
             bool raw = Hand == null && Job is IRaw;   // a network's keys go in as they are
+            raw |= Hand == null && Job is Spoils { Diving: true };
             Inputs io = Hand ?? (raw ? Think() : LavaGuard.Check(Player, seen, Unweb(Disarm(Think()))));
 
             Player.controlLeft = io.Dir < 0;

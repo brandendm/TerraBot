@@ -40,7 +40,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, add it to `CHANGELOG.md` (a line in plain words, and a row in the table once it has played 100 whole games; README has the newest numbers too), build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 29150. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 29250. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 

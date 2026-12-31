@@ -15,7 +15,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Chest);
         /// <summary>What a Destroyer trip takes, one after the other, from wherever it stands.</summary>
         /// <summary>The whole way on from the Wall.</summary>
-        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); if (Tune.Encore > 0f) yield return new Spoils(true); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; }
+        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); if (Tune.Encore > 0f) yield return new Spoils(true); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; if (Tune.Stubborn > 0f) yield return new Again(); }
         public static IJob[] Destroyer() => new IJob[] { new Quest(ItemID.Chest, 3), new Fund(75), Trips.WalkHome(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
@@ -32,6 +32,25 @@ namespace TerraBot.Core
                 bench = new Point(s + 4, here.Y); if (Pack.Hold(p, w)) { io.Aim = new Vector2(bench.X * 16 + 8, bench.Y * 16 + 8); io.Use = true; } return io;
             }
             cooldown = 8; if (!Gear.Make(p, r => r.createItem.type == ItemID.Chest)) made = true; return io;
+        }
+    }
+
+    /// <summary>
+    /// The end of the list, and the Destroyer still lives: fight lost, killed on the way there with the worm in the bag, or no hammer and so no altar. It used to stop there for good.
+    /// Whatever is missing once more, and then this again.
+    /// </summary>
+    public class Again : IJob
+    {
+        readonly int round, quick, began; public Again(int round = 1, int quick = 0, int began = -1) { this.round = round; this.quick = quick; this.began = began; }
+        public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "once more";
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            if (p.dead) return default; Finished = true; var bot = p.GetModPlayer<BotPlayer>(); if (NPC.downedMechBoss1 || !Main.hardMode) return default;
+            // Rounds that end at once, one after the other: what is missing can't be had.
+            int fast = began >= 0 && bot.RunTicks - began < 60 * 240 ? quick + 1 : 0; bool worm = Pack.Count(p, i => i.type == ItemID.MechanicalWorm) > 0, hammer = Spoils.Has(p);
+            BotLog.Write($"once more, round {round}: worm {worm}, hammer {hammer}, {fast} quick ones", true); if (fast >= 6) return default;
+            if (!worm) { if (!hammer) bot.Later.Enqueue(new Spoils(true)); bot.Later.Enqueue(new Quest(ItemID.MechanicalWorm)); }
+            foreach (var j in Coffers.Destroyer()) bot.Later.Enqueue(j); bot.Later.Enqueue(new Again(round + 1, fast, (int)bot.RunTicks)); return default;
         }
     }
 
