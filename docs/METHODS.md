@@ -401,3 +401,13 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
   - Next: buy them before the last way down (`Market.Sticks` 75 with `Beyond`, `Cash=100000`), running on the same worlds.
   - **75 sticks and 10 gold before hell** (52888949744, the same worlds): **28 Molten Pickaxes** against 17 (and 15, 22 before; about two standard errors above their mean), 68 beat the Wall at minute 60 (70 at 62.5): it costs nothing there. The more sticks are left after the Wall, the better: 20 or more 14 of 22, 10 to 19 5 of 14, fewer 9 of 32 (before: nobody had 20). But the median is still only 11 sticks left, so most don't get 75. Kept for `Beyond`.
   - Then nothing: 1 worm out of 28 pickaxes. Median of the pickaxe is minute 144 and the game ends at 200, with 45 deaths after the Wall. Next: what the 28 do after the pickaxe.
+
+### After the Molten Pickaxe: what the 28 did (run 52888949744, read 31 December)
+
+- Median 56 minutes left, 25 deaths an hour, most of them on the surface: Possessed Armor 116, Herpling 48, Armored Skeleton 38.
+- **15 of 72 games gave up on the Pwnhammer** right after the Wall (it died, and five minutes don't get it back down) and never went again. Without it there is no altar, so no worm: the planner says "no way to get that" and the game is over without anyone noticing.
+- **The one worm was not made.** World 27950 had it in the bag already: any hardmode enemy drops one now and then. So the bot has made none from nothing yet.
+- `Fund` looked for ore that only comes with broken altars, with none broken, because it was told three were.
+
+Fixed: `Fund` and the planner go by the altars really broken. New setting `Encore` (off): with the pickaxe made, and so back in hell, it goes for the hammer once more. To be tested on 27881 to 27952 against that run.
+

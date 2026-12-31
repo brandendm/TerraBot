@@ -52,6 +52,7 @@ namespace TerraBot.Core
         {
             Tally(p);
             ticks++; since++; legs.Stats = stats; legs.Synchronous = sync; Spot here = Runner.Where(p); var io = new Inputs(); bool ground = p.velocity.Y == 0f;
+            if (Altars < WorldGen.altarCount) Altars = WorldGen.altarCount;   // the game says so each time one breaks
             if (p.dead) { legs.Forget(); there = false; craft = false; return io; }
             if (cooldown > 0) cooldown--;
             if (dir == 0) dir = Main.dungeonX > Main.maxTilesX / 2 ? 1 : -1;

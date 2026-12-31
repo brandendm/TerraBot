@@ -15,7 +15,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Chest);
         /// <summary>What a Destroyer trip takes, one after the other, from wherever it stands.</summary>
         /// <summary>The whole way on from the Wall.</summary>
-        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; }
+        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); if (Tune.Encore > 0f) yield return new Spoils(true); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; }
         public static IJob[] Destroyer() => new IJob[] { new Quest(ItemID.Chest, 3), new Fund(75), Trips.WalkHome(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
@@ -49,7 +49,7 @@ namespace TerraBot.Core
             {
                 asked = true; int have = Pack.Count(p, i => i.type == ItemID.Dynamite); int ore = WorldGen.SavedOreTiers.Mythril == TileID.Orichalcum ? ItemID.OrichalcumOre : ItemID.MythrilOre;
                 long lack = (long)(sticks - have) * 2300 - Market.Worth(p); int n = (int)Math.Ceiling(lack / (new Item(ore).value / 5.0)); BotLog.Write($"{have} sticks, worth {Market.Worth(p) / 10000f:0.0} gold: {Math.Max(0, n)} more ore to sell", true);
-                if (n > 0) dig = new Quest(ore, Pack.Count(p, i => i.type == ore) + Math.Min(n, 120)) { Altars = 3 };
+                if (n > 0) dig = new Quest(ore, Pack.Count(p, i => i.type == ore) + Math.Min(n, 120)) ;
             }
             if (dig == null || dig.Finished) { Finished = true; return default; }
             return dig.Tick(p, stats, sync);

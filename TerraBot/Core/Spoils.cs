@@ -14,7 +14,9 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new();
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "looking for what the Wall dropped";
-        int ticks, tries, on, lastX, lastY, still; PickUp rest;
+        int ticks, tries, on, lastX, lastY, still; PickUp rest; readonly bool again;
+        /// <param name="again">Second go, once it is back in hell with a pickaxe: only if the hammer is still lying there.</param>
+        public Spoils(bool again = false) => this.again = again;
 
         public static bool Has(Player p) => Pack.Slot(p, i => i.type == ItemID.Pwnhammer) >= 0;
         static int Hammer() { for (int i = 0; i < Main.maxItems; i++) if (Main.item[i].active && Main.item[i].type == ItemID.Pwnhammer) return i; return -1; }
@@ -23,10 +25,11 @@ namespace TerraBot.Core
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
+            if (ticks == 0 && again && Has(p)) { Finished = true; return default; }
             ticks++; Legs.Stats = stats; Legs.Synchronous = sync;
             if (rest != null)
             {
-                var io = rest.Tick(p, stats, sync); Doing = rest.Doing; if (rest.Finished || ticks > 60 * 420) End("done", p);
+                var io = rest.Tick(p, stats, sync); Doing = rest.Doing; if (rest.Finished || ticks > 60 * (again ? 720 : 420)) End("done", p);
                 return io;
             }
             if (Has(p)) { BotLog.Write($"got the Pwnhammer after {ticks / 60}s", true); Legs.Forget(); rest = new PickUp(); return default; }
@@ -42,7 +45,7 @@ namespace TerraBot.Core
                     var run = new Inputs { Dir = off == 0f ? 1 : Math.Sign(off) }; if (Math.Abs(p.velocity.X) < 0.2f) run.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0; return run;
                 }
             foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.type == ProjectileID.Dynamite) return default;
-            if (ticks > 60 * 300) { End("can't get to the Pwnhammer", p); return default; }
+            if (ticks > 60 * (again ? 600 : 300)) { End("can't get to the Pwnhammer", p); return default; }
             Item it = Main.item[h]; int x = (int)(it.Center.X / 16f), y = (int)(it.Center.Y / 16f); Doing = "going for the Pwnhammer";
             if (on++ % 600 == 0) BotLog.Map($"the Pwnhammer is at {x},{y}, v {it.velocity}, me {Runner.Where(p)}", x, y, 24, 12);
             // Bag full: it stands on it and nothing happens.
