@@ -40,7 +40,7 @@ namespace TerraBot.Core
         public static void Map(string why, int cx, int cy, int w = 14, int h = 8)
         {
             Write($"map around {cx},{cy}: {why}");
-            Spot me = Runner.Where(Terraria.Main.LocalPlayer);
+            Spot me = Runner.Where(Buddy.Me);
             for (int y = cy - h; y <= cy + h; y++)
             {
                 var s = new System.Text.StringBuilder("  | ");

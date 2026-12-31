@@ -100,7 +100,7 @@ namespace TerraBot.Core
 
         void Begin(bool mines) => Legs.Begin(mines ? new ReachGoal(target) : new SpotGoal(target.X, target.Y, 1));
         void Mark(int by) { int n = not.TryGetValue(target, out var o) ? o.n + by : by; not[target] = (n, Main.GameUpdateCount + (uint)(60 * 12 * n)); }
-        void GiveUp(string why) { Mark(ticks > 60 * 20 && Has(Main.LocalPlayer) == start ? 4 : 1); BotLog.Write($"leaving the obsidian at {target}: {why}"); Stop(); }
+        void GiveUp(string why) { Mark(ticks > 60 * 20 && Has(Buddy.Me) == start ? 4 : 1); BotLog.Write($"leaving the obsidian at {target}: {why}"); Stop(); }
         public void Stop() { if (Busy) { Busy = false; Legs.Forget(); } }
 
         static int Around(Point q, int r) { int n = 0; for (int x = q.X - r; x <= q.X + r; x++) for (int y = q.Y - r; y <= q.Y + r; y++) if (Tile(x, y)) n++; return n; }

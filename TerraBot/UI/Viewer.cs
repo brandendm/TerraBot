@@ -15,7 +15,9 @@ namespace TerraBot.UI
     [Autoload(Side = ModSide.Client)]
     public class Viewer : ModSystem
     {
-        public static bool NightVision = true, FreeCam;
+        public static bool NightVision = true, FreeCam, Follow;
+        /// <summary>The view stays on the bot when it plays as a second character.</summary>
+        public static void ToggleFollow() { Follow = !Follow; FreeCam = false; }
         static ModKeybind lightKey, camKey;
         static Vector2 eye;          // centre of the view, world pixels
         static Vector2? dragFrom;
@@ -29,7 +31,7 @@ namespace TerraBot.UI
         }
 
         public override void Unload() { lightKey = camKey = null; FreeCam = false; }
-        public override void OnWorldLoad() => FreeCam = false;
+        public override void OnWorldLoad() => FreeCam = Follow = false;
 
         static void FullLight(On_TileLightScanner.orig_GetTileLight orig, TileLightScanner self, int x, int y, out Vector3 light)
         {
@@ -45,7 +47,7 @@ namespace TerraBot.UI
             backgroundColor = new Color(Math.Max((int)backgroundColor.R, 150), Math.Max((int)backgroundColor.G, 150), Math.Max((int)backgroundColor.B, 165));
         }
 
-        public static void ToggleCam() { FreeCam = !FreeCam; eye = Main.LocalPlayer.Center; dragFrom = null; }
+        public static void ToggleCam() { FreeCam = !FreeCam; eye = Follow ? Buddy.Me.Center : Main.LocalPlayer.Center; dragFrom = null; }
 
         public override void PostUpdateInput()
         {
@@ -56,6 +58,7 @@ namespace TerraBot.UI
 
         public override void ModifyScreenPosition()
         {
+            if (Follow && !FreeCam && Buddy.On && !Main.gameMenu) { Main.screenPosition = Buddy.Me.Center - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
             if (!FreeCam || Main.gameMenu) return;
             // Drawing can run more often than the game ticks; move once per tick so the speed stays the same.
             if (lastMove != Main.GameUpdateCount) { lastMove = Main.GameUpdateCount; Move(); }

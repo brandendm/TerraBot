@@ -553,7 +553,7 @@ namespace TerraBot.Core.Bosses
         public override void OnKill(NPC n)
         {
             if(n.type==NPCID.WallofFlesh && Main.netMode==NetmodeID.SinglePlayer &&
-                Main.LocalPlayer.GetModPlayer<BotPlayer>().Wall is {} f && f.Mouth==n.whoAmI)
+                Buddy.Me.GetModPlayer<BotPlayer>().Wall is {} f && f.Mouth==n.whoAmI)
                 f.End("defeated",true);
         }
     }

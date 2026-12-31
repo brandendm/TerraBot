@@ -23,7 +23,7 @@ namespace TerraBot.Core
             ("Everything ready: the Destroyer tonight", Tonight),
         };
 
-        static Player P => Main.LocalPlayer;
+        static Player P => Buddy.Me;
         static BotPlayer Bot => P.GetModPlayer<BotPlayer>();
         static int[] Nums(string s) => s.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
         static string[] Row(string step) => (Typical.Lines.FirstOrDefault(l => l.StartsWith("far/" + step + "|")) ?? Typical.Lines.FirstOrDefault(l => l.StartsWith("wall/" + step + "|")))?.Split('|');

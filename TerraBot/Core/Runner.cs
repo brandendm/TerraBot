@@ -125,13 +125,13 @@ namespace TerraBot.Core
             if (Tune.Hold > 0f && skip == 0)
             {
                 // Already working out a way from right here: let it finish. Something behind a wall that made it flinch every few ticks threw each one away, and it stood there for 90 seconds.
-                if (Tune.Flinch > 0f && Steps.Count == 0 && planning != null && !planAppends) { Spot now = Where(Main.LocalPlayer); int near = Tune.Flinch > 1f ? 4 : 1; if (Math.Abs(planStart.X - now.X) <= Math.Min(near, 3) && Math.Abs(planStart.Y - now.Y) <= near) return; }   // hopping about on the spot is still that spot
+                if (Tune.Flinch > 0f && Steps.Count == 0 && planning != null && !planAppends) { Spot now = Where(Buddy.Me); int near = Tune.Flinch > 1f ? 4 : 1; if (Math.Abs(planStart.X - now.X) <= Math.Min(near, 3) && Math.Abs(planStart.Y - now.Y) <= near) return; }   // hopping about on the spot is still that spot
                 // Hopping where the route goes on: it comes down again, and then the route is still good.
-                if (Tune.Flinch > 1f && Current is { } on && !Grounded(Main.LocalPlayer)) { Spot air = Where(Main.LocalPlayer); if (Math.Abs(on.From.X - air.X) <= 3 && on.From.Y - air.Y is >= 0 and <= 5) { stepTicks = idleTicks = offTicks = 0; return; } }
+                if (Tune.Flinch > 1f && Current is { } on && !Grounded(Buddy.Me)) { Spot air = Where(Buddy.Me); if (Math.Abs(on.From.X - air.X) <= 3 && on.From.Y - air.Y is >= 0 and <= 5) { stepTicks = idleTicks = offTicks = 0; return; } }
                 // Interrupted again before it was back on the path: what it was heading for is still the same.
                 if (Steps.Count == 0 && (oldTail ?? held) is { } keep) { bool r = oldReaches; Forget(); oldTail = held = keep; oldReaches = r; return; }
                 // Dodged, and still next to the path: just carry on from there.
-                Player p = Main.LocalPlayer; Spot here = Where(p);
+                Player p = Buddy.Me; Spot here = Where(p);
                 for (int k = Math.Min(Steps.Count - 1, Index + 8); k >= Math.Max(0, Index - 3); k--)
                     if (Grounded(p) && Close(here, Steps[k].From) && Steps[k].Kind is not Move.Jump && (here.X == Steps[k].From.X || !InTheWay(Steps[k].From, out _))) { Index = k; stepTicks = idleTicks = offTicks = runUp = 0; jumping = landed = false; return; }
             }
@@ -294,7 +294,7 @@ namespace TerraBot.Core
             for (int k = Index; k < Steps.Count && k < Index + 60; k++)
             {
                 Spot s = Steps[k].To; bool hot = PathFinder.Toasts(s.X, s.Y + 1) || PathFinder.Toasts(s.X + 1, s.Y + 1);
-                if (hot) { any = true; on += Math.Max(5f, Steps[k].Cost - PathFinder.Toast(Main.LocalPlayer)); }
+                if (hot) { any = true; on += Math.Max(5f, Steps[k].Cost - PathFinder.Toast(Buddy.Me)); }
                 else if (any) return true;
                 else if ((until += Steps[k].Cost) > 60f) return false;
             }
@@ -660,7 +660,7 @@ namespace TerraBot.Core
         {
             foreach (Point d in s.Digs) if (Grid.Blocks(d.X, d.Y)) { dig = d; return true; }
             // One column short of where this step starts, and something solid between: that was the step before, and it got skipped.
-            if (Tune.Body > 0f && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Fall && s == Current && Where(Main.LocalPlayer).X != s.From.X && InTheWay(s.From, out dig)) return true;
+            if (Tune.Body > 0f && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Fall && s == Current && Where(Buddy.Me).X != s.From.X && InTheWay(s.From, out dig)) return true;
             // And where it is going: blocks of its own shelter, or whatever fell there since.
             if (Tune.Body > 0f && s == Current && s.Kind is Move.Walk or Move.Ascend or Move.Bridge or Move.Pillar && s == Current && InTheWay(s.To, out dig)) return true;
             dig = default;
@@ -678,7 +678,7 @@ namespace TerraBot.Core
         {
             mainGoal = Goal; restockAfter = Main.GameUpdateCount + 1200;
             Goal = new RestockGoal(t => DropsFiller(t) && Grid.DigTicks(t.X, t.Y, 35, 15) > 0, here);
-            restockStops = 0; restockFrom = Pack.FillerCount(Main.LocalPlayer); restockEnds = Main.GameUpdateCount + 2400;
+            restockStops = 0; restockFrom = Pack.FillerCount(Buddy.Me); restockEnds = Main.GameUpdateCount + 2400;
             emptyPlans = 0; Forget();
             BotLog.Write(why + ", going to get some", true);
         }

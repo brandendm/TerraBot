@@ -28,7 +28,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>What it takes: blocks for pillar and box, three chests.</summary>
         public static bool Affords(Player p) => Pack.FillerCount(p) >= Rise + 30 && Pack.Count(p, i => i.createTile == TileID.Containers) >= 1;
 
-        void Stop(string why, bool good) { Ready = good; Failed = !good; var h = Runner.Where(Main.LocalPlayer); if (!good) BotLog.Map("sky box: " + why, h.X, h.Y, 14, 9); BotLog.Write($"sky box: {why}, around {center}, row {row}, chests at {shelf}, {Elapsed / 60}s", true); }
+        void Stop(string why, bool good) { Ready = good; Failed = !good; var h = Runner.Where(Buddy.Me); if (!good) BotLog.Map("sky box: " + why, h.X, h.Y, 14, 9); BotLog.Write($"sky box: {why}, around {center}, row {row}, chests at {shelf}, {Elapsed / 60}s", true); }
         static bool Taken(int x, int y) => Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType];
         static int Ground(int x) { int y = 50; while (y < Main.worldSurface + 60 && !Grid.Solid(x, y)) y++; return y; }
 

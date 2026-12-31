@@ -118,9 +118,9 @@ namespace TerraBot.Core
         /// <summary>The last flat bit at either end, partly past the end if that is open air.</summary>
         public static Camp Plan(Bosses.WallBridge b, Spot here)
         {
-            int lo = Math.Min(b.From, b.To), hi = Math.Max(b.From, b.To), pick = Pack.BestPick(Main.LocalPlayer);
+            int lo = Math.Min(b.From, b.To), hi = Math.Max(b.From, b.To), pick = Pack.BestPick(Buddy.Me);
             if (pick < 0) return null;
-            int power = Main.LocalPlayer.inventory[pick].pick;
+            int power = Buddy.Me.inventory[pick].pick;
             foreach (int side in Math.Abs(here.X - hi) < Math.Abs(here.X - lo) ? new[] { 1, -1 } : new[] { -1, 1 })
                 for (int back = 4; back <= 34; back++)
                 {

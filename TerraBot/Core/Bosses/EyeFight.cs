@@ -53,7 +53,7 @@ namespace TerraBot.Core.Bosses
         static NPC VisibleEye()
         {
             // What would be on screen with the camera on the player. The viewer's free camera must not blind the bot.
-            Vector2 c = Main.LocalPlayer.Center;
+            Vector2 c = Buddy.Me.Center;
             var screen = new Rectangle((int)c.X - 960, (int)c.Y - 540, 1920, 1080);
             foreach (var n in Main.ActiveNPCs)
                 if (n.type == NPCID.EyeofCthulhu && screen.Intersects(n.Hitbox)) return n;
@@ -236,7 +236,7 @@ namespace TerraBot.Core.Bosses
         public override void OnKill(NPC npc)
         {
             if (npc.type == NPCID.EyeofCthulhu && Main.netMode == NetmodeID.SinglePlayer
-                && Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is EyeFight fight)
+                && Buddy.Me.GetModPlayer<BotPlayer>().Job is EyeFight fight)
                 fight.Killed(npc);
         }
     }

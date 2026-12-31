@@ -252,7 +252,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>Letting go right now: ticks from here to the end of the path, by the best way to steer.</summary>
-        int glide; static readonly int[] None = { 0 }, Some = { 0, 25, 60, 120, 220 }; int[] Glides => Tune.Glide > 0f && Main.LocalPlayer.carpet && !Stash.Spring(Main.LocalPlayer) ? Some : None;
+        int glide; static readonly int[] None = { 0 }, Some = { 0, 25, 60, 120, 220 }; int[] Glides => Tune.Glide > 0f && Buddy.Me.carpet && !Stash.Spring(Buddy.Me) ? Some : None;
         float Release(Ghost g, Vector2 to, float pull, int index, out int dir)
         {
             // Letting go keeps the speed of the line. Only when there is no pull up or down left does it turn into a hop.

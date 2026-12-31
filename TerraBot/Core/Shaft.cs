@@ -44,7 +44,7 @@ namespace TerraBot.Core
         }
 
         void Go(Part n) { part = n; since = 0; }
-        void End(string why) { Go(Part.Over); BotLog.Write($"shaft: {why}, row {startY} to {deepest} in {ticks / 60}s, {thrown} bombs, {Bombs(Main.LocalPlayer)} bombs and {Ropes(Main.LocalPlayer)} rope left", true); }
+        void End(string why) { Go(Part.Over); BotLog.Write($"shaft: {why}, row {startY} to {deepest} in {ticks / 60}s, {thrown} bombs, {Bombs(Buddy.Me)} bombs and {Ropes(Buddy.Me)} rope left", true); }
 
         /// <summary>Open sky, dry ground, nobody's house, near that column.</summary>
         static int Place(int near)

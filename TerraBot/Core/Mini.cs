@@ -629,7 +629,7 @@ namespace TerraBot.Core
                 case NPCID.PincushionZombie: top = 1.1f; break; case NPCID.SlimedZombie: top = 0.9f; break; case NPCID.SwampZombie: top = 1.2f; break; case NPCID.TwiggyZombie: top = 0.8f; break; case NPCID.FemaleZombie: top = 0.87f; break;
                 case NPCID.Skeleton: top = 1.5f; break;
                 case NPCID.ZombieRaincoat: top = 1.05f; break;
-                case NPCID.BloodZombie: top = 0.8f * (2.5f - Math.Min(1.5f, Vector2.Distance(Main.LocalPlayer.Center, n.Center) * 0.0025f)); break;
+                case NPCID.BloodZombie: top = 0.8f * (2.5f - Math.Min(1.5f, Vector2.Distance(Buddy.Me.Center, n.Center) * 0.0025f)); break;
                 case NPCID.UndeadViking: case NPCID.FaceMonster: top = 1.5f; return true;
                 case NPCID.HeadacheSkeleton: top = 1.1f; break; case NPCID.MisassembledSkeleton: top = 0.9f; break; case NPCID.PantlessSkeleton: top = 1.2f; break;
                 case NPCID.WallCreeper: top = 1.5f; return true;

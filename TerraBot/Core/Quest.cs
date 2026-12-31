@@ -142,7 +142,7 @@ namespace TerraBot.Core
                 if (!Can(p, f.Way)) continue; if (aside.TryGetValue(Name(f), out var a) && ticks < a.until) continue;
                 float t = f.Way.Each * f.Missing; if (!In(p, f.Way.At.B)) t += atlas.Best(f.Way.At, here, out var kq) || atlas.Above(f.Way.At, here, out kq) ? Math.Abs(kq.X - here.X) * Tune.WayCost : 120f; if (!In(here.Y, f.Way.At.L, here.X)) t += Math.Abs(Row(f.Way, here.X) - here.Y) * Tune.WayCost;
                 // Altars bring the ore that everything after them waits for.
-                if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.How == How.Sticks) t -= Main.player[Main.myPlayer].position.Y > Main.UnderworldLayer * 16 ? 0f : 300f; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
+                if (f.Way.How == How.Altar) t -= Tune.AltarFirst; if (f.Way.How == How.Sticks) t -= Buddy.Me.position.Y > Main.UnderworldLayer * 16 ? 0f : 300f; if (f.Way.Item is ItemID.RottenChunk or ItemID.Vertebrae) t -= Tune.MeatFirst; if (f.Way.Item == ItemID.SoulofNight) t -= Tune.SoulFirst; if (now != null && Name(now) == Name(f)) t = t > 0f ? t * Tune.Loyal : t - 60f; if (t < low) { low = t; best = f; }
             }
             if (best == null) { if (aside.Count > 0) { foreach (var k in aside.Keys.ToList()) aside[k] = (aside[k].fails, 0); } return; }
             if (now == null || Name(now) != Name(best)) { BotLog.Write($"now: {Name(best)}, {best.Missing} to go", true); there = false; since = 0; legs.Forget(); altar = null; }

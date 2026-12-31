@@ -95,7 +95,7 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.HashSet<Point> no = new();
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
-        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Main.LocalPlayer.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 1f && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 300 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Main.LocalPlayer) && (Main.LocalPlayer.GetModPlayer<BotPlayer>().Shelter.Active || Main.LocalPlayer.potionDelay > 0 || Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Main.LocalPlayer)));
+        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Buddy.Me.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 1f && !HasDoll(Buddy.Me) && (Buddy.Me.GetModPlayer<BotPlayer>().Shelter.Active || Buddy.Me.potionDelay > 300 || Pack.Count(Buddy.Me, i => i.healLife > 0 && i.potion) == 0) || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Buddy.Me) && (Buddy.Me.GetModPlayer<BotPlayer>().Shelter.Active || Buddy.Me.potionDelay > 0 || Pack.Count(Buddy.Me, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Buddy.Me)));
 
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
         static int Enough => (int)(Tune.Span * 0.808f);
@@ -234,7 +234,7 @@ namespace TerraBot.Core
         /// </summary>
         public bool Ready { get; private set; }
         /// <summary>Is this the moment to kill that one? Either the doll can be picked up, or it may burn.</summary>
-        public static bool Shoot(NPC n) => DollSafe(n) || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is HellRun { Ready: true };
+        public static bool Shoot(NPC n) => DollSafe(n) || Buddy.Me.GetModPlayer<BotPlayer>().Job is HellRun { Ready: true };
 
         /// <summary>Would a doll dropped here end up on the ground?</summary>
         public static bool DollSafe(NPC n)
@@ -492,7 +492,7 @@ namespace TerraBot.Core
         bool earlyBusy; int earlyFetch, earlyWho = -1, earlyTicks;
 
                 static bool OnDeck(Bosses.WallBridge b, Spot here) =>
-            here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Main.LocalPlayer.velocity.Y == 0f ? 1 : 7);
+            here.X > Math.Min(b.From, b.To) + 3 && here.X < Math.Max(b.From, b.To) - 3 && Math.Abs(here.Y + 1 - b.DeckAt(here.X)) <= (Buddy.Me.velocity.Y == 0f ? 1 : 7);
 
         Refill refill; int noRefill, refills;
         int sinking, sinkFrom, sinkHad, sinkRow, sinkStuck, noSink;
@@ -859,12 +859,12 @@ namespace TerraBot.Core
         }
 
         /// <summary>A piece of the Guide's room.</summary>
-        public static bool Room(int x, int y) => !Main.gameMenu && Main.LocalPlayer.active && Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is HellRun { lodge: { } l } && l.Part(x, y);
+        public static bool Room(int x, int y) => !Main.gameMenu && Buddy.Me.active && Buddy.Me.GetModPlayer<BotPlayer>().Job is HellRun { lodge: { } l } && l.Part(x, y);
         /// <summary>The finished deck. The route planner may not dig through it.</summary>
         public static bool Deck(int x, int y)
         {
-            if (Main.gameMenu || !Main.LocalPlayer.active || Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is not HellRun hr) return false;
-            if (hr.lodge != null && hr.lodge.Part(x, y) && !hr.lodge.Around(Main.LocalPlayer) && !HasDoll(Main.LocalPlayer)) return true;
+            if (Main.gameMenu || !Buddy.Me.active || Buddy.Me.GetModPlayer<BotPlayer>().Job is not HellRun hr) return false;
+            if (hr.lodge != null && hr.lodge.Part(x, y) && !hr.lodge.Around(Buddy.Me) && !HasDoll(Buddy.Me)) return true;
             if (hr.done is not { } b) return false;
             return x > Math.Min(b.From, b.To) && x < Math.Max(b.From, b.To) && y == b.DeckAt(x);
         }

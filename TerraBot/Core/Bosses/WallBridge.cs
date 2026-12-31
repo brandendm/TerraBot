@@ -46,9 +46,9 @@ namespace TerraBot.Core.Bosses
         readonly System.Collections.Generic.HashSet<Point> support=new();
         int mapLength, mapTicks, jam, flee, high, evade, retreat, origin, edge, deck, top, dir, stalls, deaths, quiet;
         bool rising, fallen, resting, inbound;
-        public WallBridge() => deaths=Main.LocalPlayer.GetModPlayer<BotPlayer>().Runner.Deaths;
+        public WallBridge() => deaths=Buddy.Me.GetModPlayer<BotPlayer>().Runner.Deaths;
         /// <summary>Back on the deck after a death: carry on building.</summary>
-        public void Resume() { deaths=Main.LocalPlayer.GetModPlayer<BotPlayer>().Runner.Deaths; fallen=false; stalls=0; mapTicks=0; jam=0; high=0; quiet=0; flee=0; retreat=0; }
+        public void Resume() { deaths=Buddy.Me.GetModPlayer<BotPlayer>().Runner.Deaths; fallen=false; stalls=0; mapTicks=0; jam=0; high=0; quiet=0; flee=0; retreat=0; }
         public static WallBridge Start(Player p)
         {
             var bot = p.GetModPlayer<BotPlayer>();

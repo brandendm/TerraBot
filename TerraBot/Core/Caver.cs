@@ -66,7 +66,7 @@ namespace TerraBot.Core
         public bool Finished { get; private set; }
         public int Chests, Crystals, Pots, OreMined;
         /// <summary>After something, or at the anvil: not to be called away.</summary>
-        public bool Busy => hasTarget || smith != null || fetching > 0 || Main.LocalPlayer.chest >= 0;
+        public bool Busy => hasTarget || smith != null || fetching > 0 || Buddy.Me.chest >= 0;
 
         readonly HashSet<Point> done = new();
         readonly Dictionary<Point, int> tries = new(), later = new();
@@ -359,7 +359,7 @@ namespace TerraBot.Core
             if (hasTarget) Drop();
             smith = null; nextSmith = ticks + 3600;
             dir = dir == 0 ? 1 : -dir;
-            legs.Begin(new CaveGoal(Math.Clamp(Runner.Where(Main.LocalPlayer).X + dir * 90, 380, Main.maxTilesX - 380), Depth));
+            legs.Begin(new CaveGoal(Math.Clamp(Runner.Where(Buddy.Me).X + dir * 90, 380, Main.maxTilesX - 380), Depth));
         }
 
         int noWay;

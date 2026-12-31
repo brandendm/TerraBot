@@ -41,11 +41,15 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.2 (31 December)
+
+- **Play with the bot, in one window.** Menu (O), "Play with the bot: it joins as a second character": it comes into your own single player world with a character, a bag and deaths of its own, and starts its run. "Watch the bot" puts the view on it, F6 lets you steer it, "Send the bot away" ends it. Each world keeps the bot's character. Speeding up works. Played for 45 minutes on two worlds in the test rig, not yet with a person.
+- Fixed: past the Wall the bot could stand still for the rest of the run after buying dynamite, in 26 of 100 test games. On 100 new worlds, old against new: Molten Pickaxe 44 and 57, Mechanical Worm 6 and 15, Destroyer dead 1 and 6.
+- With a bed along it sleeps in its box in the sky until dark, before the Destroyer: about 3.5 minutes from the worm in the bag to the dead boss, where it took 10 (72 fights each, 46 won against 45).
+
 ## 0.26.1 (31 December): jumps that match real runs
 
 Every test game now writes down what the bot has at each step (life, bag, armor, money, where the bridge is), and [docs/AVERAGES.md](docs/AVERAGES.md) is renewed after every test. A jump swaps the bag for exactly that, and builds the bridge where it usually stands. Seven jump points instead of five. The bot can also join your own world as a second player from a second game window (see the README); first version, not tried out yet.
-
-Also fixed: past the Wall the bot could stand still for the rest of the run after buying dynamite, in 26 of 100 test games. On 100 new worlds, old against new: Molten Pickaxe 44 and 57, Mechanical Worm 6 and 15, Destroyer dead 1 and 6.
 
 ## 0.26.0 (31 December): past the Wall
 

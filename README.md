@@ -57,12 +57,9 @@ Branden's project. Written by Claude and ChatGPT. Rules for changes are in `Terr
 
 Not affiliated with Re-Logic or the tModLoader team.
 
-## Playing together with the bot (new, not tried out yet)
+## Playing together with the bot (new)
 
-Two copies of the game on one computer, two characters: you host, the bot is your guest.
+1. Go into a world in single player with your own character.
+2. Open the menu (O) and click "Play with the bot: it joins as a second character".
 
-1. Start tModLoader, choose your own character, Multiplayer, Host & Play, make a new world.
-2. Start a second copy with `start-tModLoader.bat` in the tModLoader folder. Choose the bot's character, Multiplayer, Join via IP, `127.0.0.1`, port 7777.
-3. In that window open the menu (O) and pick what the bot should do. Then go back to your own.
-
-In the bot's window you can take control (F6) and look around with the free camera (V) at any time. Fast forward only works alone.
+It has its own character, things and deaths, and starts its run by itself. "Watch the bot" in the menu puts the view on it, F6 lets you steer it, "Send the bot away" ends it. Every world remembers the bot's character. Your own things stay yours; the world is the same for both, so its Wall of Flesh is yours too.

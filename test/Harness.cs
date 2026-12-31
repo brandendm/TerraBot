@@ -466,6 +466,17 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "buddy")
+            {
+                // buddy SECS: somebody stands at the spawn point, the bot plays as the second character.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); p.statLifeMax = 400; p.statLife = 400; p.inventory[5].SetDefaults(ItemID.Wood); p.inventory[5].stack = 7; Console.WriteLine($"RESULT joined {Core.Buddy.Join()}"); Core.Buddy.As(Trips.UpToTheWall); int deaths0 = 0; var clock = Stopwatch.StartNew(); int k = 0;
+                for (; k < int.Parse(a[1]) * 60 && Core.Buddy.On && Core.Buddy.Bot.Mode == BotMode.Running; k++)
+                {
+                    Tick(); p.statLife = Math.Max(p.statLife, 200); if (Main.myPlayer != 0) { Console.WriteLine("RESULT stayed swapped"); break; } var b = Core.Buddy.Me;
+                    if (k % 7200 == 0) Console.WriteLine($"RESULT {k / 3600} min: bot {(int)(b.Center.X / 16)},{(int)(b.Center.Y / 16)} life {b.statLife}/{b.statLifeMax} def {b.statDefense} deaths {Core.Buddy.Bot.Runner.Deaths} bag {b.inventory.Count(i => !i.IsAir)} {Core.Buddy.Bot.Doing} | me {(int)(p.Center.X / 16)},{(int)(p.Center.Y / 16)} life {p.statLife} bag {p.inventory.Count(i => !i.IsAir)} dead {p.dead}, {clock.Elapsed.TotalSeconds:0}s real");
+                }
+                string end = $"{Core.Buddy.Bot.Outcome}, deaths {Core.Buddy.Bot.Runner.Deaths}, bag {Core.Buddy.Me.inventory.Count(i => !i.IsAir)}, hard {Main.hardMode}"; Core.Buddy.Leave(); Core.Buddy.Join(); Console.WriteLine($"RESULT buddy end {k / 60}s: {end}, after coming back bag {Core.Buddy.Me.inventory.Count(i => !i.IsAir)}, errors {errs}"); return;
+            }
             if (a[0] == "nap")
             {
                 // nap SNAP TRIALS CLOCK: from the worm in the bag to the dead Destroyer, in the morning, with a bed. How long until it is there?

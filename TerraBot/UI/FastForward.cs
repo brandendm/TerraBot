@@ -42,7 +42,7 @@ namespace TerraBot.UI
             if (second.ElapsedMilliseconds >= 1000) { Actual = ticks / 60f / (second.ElapsedMilliseconds / 1000f); ticks = 0; second.Restart(); }
             if (Speed <= 1 || Main.gameMenu || Main.netMode != Terraria.ID.NetmodeID.SinglePlayer) return;
             if (!drawn && since.ElapsedMilliseconds < 200) return; drawn = false;
-            var bot = Main.LocalPlayer.GetModPlayer<BotPlayer>();
+            var bot = Buddy.Bot;
             var clock = Stopwatch.StartNew(); double room = Speed <= 8 ? 11 : Math.Min(40, 11 + (Speed - 8) * 0.8);
             // Leave time to draw, and don't race ahead while the bot is still thinking: that would waste game time.
             for (int done = 1; done < Speed && clock.Elapsed.TotalMilliseconds < room && bot.Mode == BotMode.Running && !bot.Runner.Waiting; done++) { orig(self, sw); ticks++; }

@@ -102,7 +102,7 @@ namespace TerraBot.Core
         /// <summary>1: with the Molten Pickaxe made it goes for the Pwnhammer again, if it gave up on it right after the Wall (15 of 72 games).</summary>
         public static float Encore = 1f;
         /// <summary>1: with a bed along it sleeps in the sky box until dark, before the Destroyer: time runs five times as fast.</summary>
-        public static float Nap = 0f;
+        public static float Nap = 1f;
         /// <summary>1: wears the Ranger Emblem the Wall may drop (15% more arrow damage). It used to sell it.</summary>
         public static float Badge = 1f;
         /// <summary>Seconds it may spend on a cobalt or palladium repeater, right after the first altar, before anything else for the worm.</summary>

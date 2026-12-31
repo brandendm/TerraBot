@@ -673,7 +673,7 @@ namespace TerraBot.Core
             if (kind is Move.Jump or Move.Fall or Move.DigDown && Tune.Plates > 0f)
                 for (int k = -2; k <= 3; k++) if ((k < 0 || k > 1) && Snare(to.X + k, to.Y)) { cost += Tune.Plates; break; }
             // Hellstone Brick, the floor of every house down there, burns 30 life a second: around it, or over it on a few blocks.
-            if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Main.LocalPlayer.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Main.LocalPlayer);
+            if (Tune.Toast > 0f && to.Y > Main.UnderworldLayer - 30 && !Buddy.Me.fireWalk && (Toasts(to.X, to.Y + 1) || Toasts(to.X + 1, to.Y + 1))) cost += Toast(Buddy.Me);
             foreach (Point t in map.Prickly) if (t.X >= to.X - 1 && t.X <= to.X + 2 && t.Y >= to.Y - 3 && t.Y <= to.Y + 1) { cost += 130f; break; }
             if (rq.Mole > 0f && to.Y > Main.worldSurface && OpenAir(to.X, to.Y)) cost += rq.Mole * Math.Max(1, Math.Max(Math.Abs(to.X - from.Spot.X), Math.Abs(to.Y - from.Spot.Y)));
             if (rq.Danger.Count > 0)

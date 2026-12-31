@@ -27,7 +27,7 @@ namespace TerraBot.Core.Bosses
 
         bool Stop(string why, bool good)
         {
-            Ready = good; Failed = !good; if (!good) { var h = Runner.Where(Main.LocalPlayer); BotLog.Map("perch " + why, h.X, h.Y, 14, 9); BotLog.Write($"at {Main.LocalPlayer.position / 16} v {Main.LocalPlayer.velocity} holding {Main.LocalPlayer.HeldItem.Name}"); }
+            Ready = good; Failed = !good; if (!good) { var h = Runner.Where(Buddy.Me); BotLog.Map("perch " + why, h.X, h.Y, 14, 9); BotLog.Write($"at {Buddy.Me.position / 16} v {Buddy.Me.velocity} holding {Buddy.Me.HeldItem.Name}"); }
             BotLog.Write($"perch: {why}, {foot},{top} to {edge}, row {row}, {Elapsed / 60}s", true);
             return false;
         }
@@ -128,7 +128,7 @@ namespace TerraBot.Core.Bosses
         Inputs End(string why)
         {
             Finished = true; Doing = "Destroyer: " + why; Legs.Forget();
-            Player p = Main.LocalPlayer;
+            Player p = Buddy.Me;
             BotLog.Write($"{Doing}, after {seen / 60}s, boss life {Math.Max(0, Life)}, damage taken {hurt}, sticks {thrown}, arrows used {arrows0 - Pack.Count(p, i => i.ammo == AmmoID.Arrow)}, life {p.statLife}/{p.statLifeMax2}", true);
             string by = ""; foreach (var kv in DestroyerHurt.From) by += $" {kv.Key} {kv.Value.n}x={kv.Value.sum}"; BotLog.Write("hurt by:" + by);
             return default;
@@ -308,7 +308,7 @@ namespace TerraBot.Core.Bosses
     {
         public override void OnKill(NPC n)
         {
-            if (n.type == NPCID.TheDestroyer && Main.netMode == NetmodeID.SinglePlayer && Main.LocalPlayer.GetModPlayer<BotPlayer>().Job is DestroyerFight fight) fight.Killed();
+            if (n.type == NPCID.TheDestroyer && Main.netMode == NetmodeID.SinglePlayer && Buddy.Me.GetModPlayer<BotPlayer>().Job is DestroyerFight fight) fight.Killed();
         }
     }
 }

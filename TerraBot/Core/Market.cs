@@ -132,7 +132,7 @@ namespace TerraBot.Core
         public bool Finished { get; private set; }
         public string Doing { get; private set; } = "going shopping";
         /// <summary>Enough of everything for the Wall already.</summary>
-        public static bool Stocked() => Have(Main.LocalPlayer) >= HellRun.Sticks && Pack.Count(Main.LocalPlayer, i => i.healLife > 0 && i.potion) >= 6;
+        public static bool Stocked() => Have(Buddy.Me) >= HellRun.Sticks && Pack.Count(Buddy.Me, i => i.healLife > 0 && i.potion) >= 6;
         public Func<bool> Unless;
         const long Drinks = 7000;
         /// <summary>Just potions and arrows, from the Merchant.</summary>
@@ -141,7 +141,7 @@ namespace TerraBot.Core
         /// <summary>Something else first, then home and here again, and then whatever was still to come.</summary>
         void Before(Market again, params IJob[] first)
         {
-            var bot = Main.LocalPlayer.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
+            var bot = Buddy.Me.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();
             foreach (var j in first) bot.Later.Enqueue(j);
             bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(again); foreach (var j in rest) bot.Later.Enqueue(j);
         }
@@ -155,7 +155,7 @@ namespace TerraBot.Core
         public static long Worth(Player p) { long all = Purse(p); for (int i = 0; i < 50; i++) if (Spare(p, p.inventory[i], i)) all += (long)p.inventory[i].value * p.inventory[i].stack / 5; return all; }
         public static long Purse(Player p) => Utils.CoinsCount(out _, p.inventory);
 
-        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, rooms {Village.Scores()}, {Have(p: Main.LocalPlayer)} dynamite, {Purse(Main.LocalPlayer) / 10000f:0.0} gold", true); return default; }
+        Inputs End(string why) { Finished = true; BotLog.Write($"market: {why}, town: {Village.Town()}, rooms {Village.Scores()}, {Have(p: Buddy.Me)} dynamite, {Purse(Buddy.Me) / 10000f:0.0} gold", true); return default; }
 
         /// <summary>Loot the bot never uses. Weapons other than the best bow, spare tools, gems, herbs, statues, bars that make nothing.</summary>
         public static bool Spare(Player p, Item i, int slot)
