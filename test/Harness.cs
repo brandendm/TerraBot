@@ -23,16 +23,18 @@ namespace TerraBot
         internal static void Biomes(Player p)
         {
             if (Main.GameUpdateCount % 20 != 0 || p.whoAmI != 0) return;
-            int cx = (int)(p.Center.X / 16), cy = (int)(p.Center.Y / 16), evil = 0, crim = 0, holy = 0, jungle = 0, snow = 0, sand = 0, shroom = 0, meteor = 0, dungeon = 0;
+            int cx = (int)(p.Center.X / 16), cy = (int)(p.Center.Y / 16), evil = 0, crim = 0, holy = 0, jungle = 0, snow = 0, sand = 0, shroom = 0, meteor = 0, dungeon = 0, stones = 0;
             for (int x = Math.Max(1, cx - 84); x < Math.Min(Main.maxTilesX - 1, cx + 85); x++) for (int y = Math.Max(1, cy - 61); y < Math.Min(Main.maxTilesY - 1, cy + 62); y++)
             {
                 Tile t = Main.tile[x, y]; if (!t.HasTile) continue; int k = t.TileType;
                 evil += TileID.Sets.CorruptBiome[k]; crim += TileID.Sets.CrimsonBiome[k]; holy += TileID.Sets.HallowBiome[k]; jungle += TileID.Sets.JungleBiome[k]; snow += TileID.Sets.SnowBiome[k]; sand += TileID.Sets.SandBiome[k]; shroom += TileID.Sets.MushroomBiome[k];
-                if (k == TileID.Meteorite) meteor++; if (Main.tileDungeon[k]) dungeon++;
+                if (k == TileID.Meteorite) meteor++; if (k == TileID.Tombstones) stones++; else if (k == TileID.Sunflower) stones--; if (Main.tileDungeon[k]) dungeon++;
             }
             int h = Math.Max(0, holy - evil - crim), e = Math.Max(0, evil - holy), c = Math.Max(0, crim - holy);
             { var sm = Main.SceneMetrics; sm.EvilTileCount = e; sm.BloodTileCount = c; sm.HolyTileCount = h; sm.JungleTileCount = jungle; sm.SnowTileCount = snow; sm.SandTileCount = sand; }
             p.ZoneCorrupt = e >= Terraria.SceneMetrics.CorruptionTileThreshold; p.ZoneCrimson = c >= Terraria.SceneMetrics.CrimsonTileThreshold; p.ZoneHallow = h >= Terraria.SceneMetrics.HallowTileThreshold; p.ZoneJungle = jungle >= Terraria.SceneMetrics.JungleTileThreshold && cy < Main.maxTilesY - 200;
+            // Seven gravestones close together: night's monsters come by day as well. The rig did without until 31 December.
+            if (Core.Tune.Biomes > 1f) { bool g0 = p.ZoneGraveyard; p.ZoneGraveyard = stones >= Terraria.SceneMetrics.GraveyardTileThreshold; if (p.ZoneGraveyard && !g0) BotLog.Write($"graveyard: {stones / 4} stones around {cx},{cy}", true); }
             p.ZoneSnow = snow >= Terraria.SceneMetrics.SnowTileThreshold; p.ZoneDesert = sand >= Terraria.SceneMetrics.DesertTileThreshold; p.ZoneGlowshroom = shroom >= Terraria.SceneMetrics.MushroomTileThreshold; p.ZoneMeteor = meteor >= Terraria.SceneMetrics.MeteorTileThreshold;
             p.ZoneDungeon = dungeon >= 250 && cy > Main.worldSurface && Main.wallDungeon[Main.tile[cx, cy].WallType]; int wall = Main.tile[cx, cy].WallType;
             p.ZoneUndergroundDesert = p.ZoneDesert && cy > Main.worldSurface && (WallID.Sets.Conversion.Sandstone[wall] || WallID.Sets.Conversion.HardenedSand[wall]);

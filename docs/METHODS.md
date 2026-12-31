@@ -410,4 +410,5 @@ For us, in this order: the bed (`Bed` exists and is off, no numbers written down
 - `Fund` looked for ore that only comes with broken altars, with none broken, because it was told three were.
 
 Fixed: `Fund` and the planner go by the altars really broken. New setting `Encore` (off): with the pickaxe made, and so back in hell, it goes for the hammer once more. To be tested on 27881 to 27952 against that run.
+- **The rig had no graveyards** (found through a thread Branden sent, 31 December). Seven gravestones within 170 by 125 tiles make one, and there the monsters of the night come by day too. The bot leaves a stone at every death. Going by where it died, 19 of the 68 games past the Wall would have had one on the surface. `Biomes=2` counts them like the game does. It does not explain the deaths in the tests, they had none; the real game is worse than the tests there.
 
