@@ -8,8 +8,8 @@ SKILL: how much longer the bot of today takes for a step after the Wall than it 
 import csv, json, os, sys, math, time, numpy as np
 here = os.path.dirname(os.path.abspath(__file__)); D = here + '/../data/'
 STEP = dict(Start=0, Caves=1, Evil=2, Hell=3, Dungeon=4, Wall=5, Altars=6, Mythril=7, Adamantite=8, Mech=9, Mechs=10, Plantera=11, Golem=12, Late=13, Cultist=14, Moon=15)
-# name, step it belongs to (what must be done first is in open_()), life, hits (damage a second it does to somebody with no defense who stands about), hit (damage of one hit), minutes to get ready, night only
-BOSS = [('Evil boss', 7000, 22, 26, 4, 0), ('Skeletron', 4400, 30, 32, 3, 1), ('Wall of Flesh', 8000, 26, 45, 18, 0), ('Destroyer', 80000, 60, 60, 4, 1), ('Twins', 43000, 60, 60, 4, 1), ('Skeletron Prime', 28000, 65, 60, 4, 1), ('Plantera', 30000, 75, 70, 6, 0), ('Golem', 39000, 60, 80, 5, 0), ('Cultist', 32000, 80, 90, 2, 0), ('Pillars', 80000, 70, 80, 3, 0), ('Moon Lord', 145000, 95, 100, 1, 0)]
+# name, step it belongs to (what must be done first is in open_()), life, damage a second taken in a real fight on foot with no defense, hit (damage of one hit), minutes to get ready, night only
+BOSS = [('Evil boss', 5000, 2.5, 26, 4, 0), ('Skeletron', 4400, 3.5, 32, 3, 1), ('Wall of Flesh', 2200, 2.2, 45, 30, 0), ('Destroyer', 26000, 3.2, 60, 4, 1), ('Twins', 43000, 6.5, 60, 4, 1), ('Skeletron Prime', 28000, 7, 60, 4, 1), ('Plantera', 30000, 8, 70, 6, 0), ('Golem', 39000, 7, 80, 5, 0), ('Cultist', 32000, 9, 90, 2, 0), ('Pillars', 60000, 7, 80, 3, 0), ('Moon Lord', 145000, 11, 100, 1, 0)]   # life of the Wall and the Destroyer: as if hit once a shot (arrows go through many of its parts), fitted to what the bot does
 B = {n: i for i, (n, *_) in enumerate(BOSS)}; NB = len(BOSS); GIVEUP = 600.
 KINDS = ['Weapon', 'Armor', 'Moving', 'Tool', 'Other']; F = 20
 
@@ -17,7 +17,7 @@ def load():
     """The items worth thinking about: for each stage and kind the best few that the bot can use, by net cost, and what each does."""
     items = {int(r['id']): r for r in csv.DictReader(open(D + 'items.csv'))}; arms = {}
     if os.path.exists(D + 'arms.csv'):
-        for r in csv.DictReader(open(D + 'arms.csv')): arms[int(r['id'])] = (float(r['near']), float(r['middle']), float(r['hits']))
+        for r in csv.DictReader(open(D + 'arms.csv')): arms[int(r['id'])] = (float(r['near']), max(float(r['middle']), .8 * float(r['far'])), float(r['hits']))
     pick = {}; count = {}
     for r in sorted(csv.DictReader(open(D + 'stages.csv')), key=lambda r: (int(r['stage']), float(r['net']))):
         i = int(r['id']); k = (r['stage'], r['kind']); lim = dict(Weapon=6, Armor=9, Moving=5, Tool=3, Other=2).get(r['kind'], 0)
@@ -35,12 +35,14 @@ def load():
         out.append(dict(id=i, name=n, kind=KINDS.index(k), step=int(it['step']), work=float(it['minutes_of_work']), hit=hit, rate=rate, defense=float(it['defense']) if k == 'Armor' else 0, slot=slot, wings='Wings' in n or n in ('Jetpack', 'Hoverboard'), hook='Hook' in n or n == 'IvyWhip', boots='Boots' in n, pick=100 if n in ('CobaltPickaxe', 'PalladiumPickaxe', 'CobaltDrill', 'PalladiumDrill') else 150 if 'Mythril' in n or 'Orichalcum' in n else 180 if 'Adamantite' in n or 'Titanium' in n else 200 if n in ('Drax', 'PickaxeAxe') or 'Chlorophyte' in n else 65 if n == 'MoltenPickaxe' else 0, speed=speed, mirror='Mirror' in n))
     return [o for o in out if not (o['kind'] == 3 and o['pick'] == 0 and not o['mirror'] and o['speed'] < 1)]
 
+s_night = lambda i: BOSS[i][5] > 0   # a night boss leaves at dawn
+
 class Game:
     """N runs side by side. Actions: the items, then the bosses, then: break altars, look for hearts, sleep until night."""
     def __init__(s, n, seed=0, skill=1., noise=.25):
         s.I = load(); s.K = len(s.I); s.A = s.K + NB + 3; s.n = n; s.rng = np.random.default_rng(seed); s.skill = skill; s.noise = noise; g = lambda k: np.array([float(o[k]) for o in s.I], np.float32)
         s.cost, s.step_, s.hit, s.rate, s.defense, s.kind, s.wing, s.hook, s.boot, s.pick, s.speed, s.mirror = map(g, ('work', 'step', 'hit', 'rate', 'defense', 'kind', 'wings', 'hook', 'boots', 'pick', 'speed', 'mirror')); s.slot = g('slot').astype(int); s.step_ = s.step_.astype(int); s.blife = np.array([b[1] for b in BOSS], np.float32); s.bdps = np.array([b[2] for b in BOSS], np.float32); s.bhit = np.array([b[3] for b in BOSS], np.float32); s.bprep = np.array([b[4] for b in BOSS], np.float32); s.bnight = np.array([b[5] for b in BOSS], bool)
-        s.ready = json.load(open(D + 'twins_fit.json')) if os.path.exists(D + 'twins_fit.json') else dict(a=0., b=3., wings=.25); s.reset(np.ones(n, bool), True)
+        s.ready = json.load(open(D + 'twins_fit.json')) if os.path.exists(D + 'twins_fit.json') else dict(a=0., b=3., wings=.2); s.reset(np.ones(n, bool), True)
     def reset(s, m, first=False):
         if first:
             n = s.n; s.t = np.zeros(n, np.float32); s.own = np.zeros((n, s.K), bool); s.beat = np.zeros((n, NB), bool); s.altar = np.zeros(n, bool); s.hearts = np.zeros(n, np.float32); s.deaths = np.zeros(n, np.float32); s.tries = np.zeros((n, NB), np.float32)
@@ -58,7 +60,7 @@ class Game:
         """Chance to win against each boss: how long one lives against how long it takes. The shape and the worth of wings come from the network's real fights with the Twins."""
         lives = s.hearts * 20 + 150 + (s.hearts >= 20) * 50; o = np.zeros((s.n, NB), np.float32); kill = np.zeros_like(o)
         for i, (n, life, dps, hit, _, _) in enumerate(BOSS):
-            guard = 24 if i >= 3 else 10; k = life / s.power(guard) * 1.15; take = dps * np.maximum(hit - s.df / 2, hit * .08) / hit * np.where(s.fly, s.ready['wings'], 1.) * np.where(s.boots_, .85, 1) * np.where(s.hook_, .95, 1); o[:, i] = 1 / (1 + np.exp(-np.clip(s.ready['a'] + s.ready['b'] * np.log(lives / take / k), -30, 30))); kill[:, i] = k / 60
+            guard = 24 if i >= 3 else 10; k = life / s.power(guard) * 1.15; take = dps * np.maximum(hit - s.df / 2, hit * .08) / hit * np.where(s.fly, s.ready['wings'] if i == 4 else max(.3, s.ready['wings']), 1.) * np.where(s.boots_, .85, 1) * np.where(s.hook_, .95, 1); o[:, i] = 1 / (1 + np.exp(-np.clip(s.ready['a'] + s.ready['b'] * np.log(lives / take / k), -30, 30))) * np.where(s_night(i) & (k > 440), 0, 1); kill[:, i] = k / 60
         s.kill = kill; return o * .985
     def night(s): c = s.t % 24.; return (c > 11.) & (c < 18.), np.where(c <= 11., 11. - c, np.where(c >= 18, 35. - c, 0))   # a run starts in the morning; nights are nine minutes, the first two thirds are good to begin a fight
     def mask(s):
@@ -78,7 +80,7 @@ class Game:
         """Minutes of ordinary work: noise, getting about, and dying at it. Before the Wall 1.35 deaths in 43 minutes, after it 25 in 65 with 6 defense; a real weapon halves that (all measured)."""
         d = minutes * s.slack(hard[i]) * s.quick[i] * np.exp(s.noise * r.standard_normal(len(i)) - s.noise ** 2 / 2); rate = np.where(hard[i], .38 * np.exp(-(s.df[i] - 6) / 14) * np.where(s.power(15)[i] > 45, .5, 1), .035 * np.exp(-(s.df[i] - 5) / 12)); dead = r.poisson(np.minimum(rate * d, 60)); s.deaths[i] += dead; s.t[i] += d + dead * np.where(hard[i], 1.6, 1.2)
     def step(s, a):
-        r = s.rng; K = s.K; t0 = s.t.copy(); hard = s.beat[:, 2].copy(); it = np.nonzero(a < K)[0]
+        r = s.rng; K = s.K; t0 = s.t.copy(); b0 = s.beat.copy(); hard = s.beat[:, 2].copy(); it = np.nonzero(a < K)[0]
         if len(it): s.work(it, s.cost[a[it]], hard, r); s.own[it, a[it]] = True
         bo = np.nonzero((a >= K) & (a < K + NB))[0]
         if len(bo):
@@ -89,7 +91,7 @@ class Game:
         if len(he): s.work(he, 1.5 + .25 * s.hearts[he], hard, r); s.hearts[he] += 1
         sl = np.nonzero(a == K + NB + 2)[0]
         if len(sl): s.t[sl] += s.night()[1][sl] / 5 + .3   # in a bed time runs five times as fast
-        won = s.beat[:, 10]; over = won | (s.t > GIVEUP); gain = -(s.t - t0) / 60 - np.where(over & ~won, 3., 0); info = np.stack([won, s.t, s.deaths], 1)[over].copy(); s.reset(over); return gain.astype(np.float32), over, info
+        new = (s.beat & ~b0)[:, 2:].sum(1); won = s.beat[:, 10]; over = won | (s.t > GIVEUP); gain = .3 * new - (s.t - t0) / 60 - np.where(over & ~won, 3., 0); info = np.stack([won, s.t, s.deaths], 1)[over].copy(); s.reset(over); return gain.astype(np.float32), over, info
     def name(s, a): return s.I[a]['name'] if a < s.K else BOSS[a - s.K][0].upper() if a < s.K + NB else ['ALTARS', 'a heart', 'sleep till night'][a - s.K - NB]
 
 def baseline(s, st, f, m, how):
@@ -124,6 +126,15 @@ def learn(mins, out, skill=1., start=None):
     import torch, torch.nn as nn; torch.set_num_threads(os.cpu_count()); net = nets()(); N, T = 384, 48; GAM, LAM = 1., .95; LR = 6e-4; opt = torch.optim.Adam(net.parameters(), LR, eps=1e-5); s = Game(N, int(time.time()), skill); t0 = time.time(); k = 0; roll = []; runs = 0
     if start and os.path.exists(start): net.load_state_dict(torch.load(start))
     st, f, m = s.see(); tt = torch.from_numpy
+    if not (start and os.path.exists(start)):   # school first: copy the two simple plans, so that it starts by winning; then it is on its own
+        half = np.arange(N) < N // 2; ts = time.time(); hist = []
+        while time.time() - ts < min(100, mins * 12):
+            a = np.where(half, baseline(s, st, f, m, 'rush'), baseline(s, st, f, m, 'greedy')); q = net(tt(st), tt(f), tt(m)).log_softmax(-1); loss = -(q.gather(-1, tt(a)[:, None])).mean(); opt.zero_grad(); loss.backward(); opt.step(); x = st; r, over, _ = s.step(a); hist.append((x, r, over)); st, f, m = s.see()
+        V = net.v(tt(st))[:, 0].detach().numpy() * 0; X, R = [], []
+        for x, r, over in reversed(hist): V = r + V * (1 - over); X.append(x); R.append(V.copy())
+        X = tt(np.concatenate(X[60:]).astype(np.float32)); R = tt(np.concatenate(R[60:]).astype(np.float32))
+        for _ in range(300): i = torch.randint(len(X), (2048,)); l = ((net.v(X[i])[:, 0] - R[i]) ** 2).mean(); opt.zero_grad(); l.backward(); opt.step()
+        print(f'school: copies {loss.item():.2f}, value off by {l.item() ** .5:.2f}', test(player(net), 500, skill=skill), flush=True)
     while (used := (time.time() - t0) / 60) < mins:
         for g in opt.param_groups: g['lr'] = LR * max(.1, 1 - used / mins)
         X, Fe, M, A, L, V, R, E = [], [], [], [], [], [], [], []
@@ -132,7 +143,7 @@ def learn(mins, out, skill=1., start=None):
                 x, fe, ma = tt(st), tt(f), tt(m); q = net(x, fe, ma).log_softmax(-1); a = torch.distributions.Categorical(logits=q).sample(); X.append(x); Fe.append(fe); M.append(ma); A.append(a); L.append(q.gather(-1, a[:, None])[:, 0]); V.append(net.v(x)[:, 0]); r, over, info = s.step(a.numpy()); R.append(tt(r)); E.append(tt(over.astype(np.float32))); roll += list(map(tuple, info)); runs += len(info); st, f, m = s.see()
             V.append(net.v(tt(st))[:, 0]); G = torch.zeros(N); Ad = [None] * T
             for t in reversed(range(T)): G = R[t] + GAM * V[t + 1] * (1 - E[t]) - V[t] + GAM * LAM * (1 - E[t]) * G; Ad[t] = G
-        x, fe, ma, a, l, ad = map(torch.cat, (X, Fe, M, A, L, Ad)); ret = ad + torch.cat(V[:-1]); ad = (ad - ad.mean()) / (ad.std() + 1e-6); ent_w = .02 * max(.05, 1 - used / mins)
+        x, fe, ma, a, l, ad = map(torch.cat, (X, Fe, M, A, L, Ad)); ret = ad + torch.cat(V[:-1]); ad = (ad - ad.mean()) / (ad.std() + 1e-6); ent_w = .004 * max(.05, 1 - used / mins)
         for _ in range(3):
             for i in torch.randperm(len(x)).split(2304):
                 q = net(x[i], fe[i], ma[i]).log_softmax(-1); p = q.exp(); ra = (q.gather(-1, a[i][:, None])[:, 0] - l[i]).exp(); ent = -(p * q.clamp(min=-50)).sum(-1).mean(); loss = -torch.min(ra * ad[i], ra.clamp(.8, 1.2) * ad[i]).mean() + .5 * ((net.v(x[i])[:, 0] - ret[i]) ** 2).mean() - ent_w * ent; opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), .5); opt.step()
