@@ -320,7 +320,7 @@ namespace TerraBot.Core
         /// <summary>Seconds it goes out of its way for a life crystal it happens to see, whatever it is doing.</summary>
         public static float Snatch = 15f;
         /// <summary>A chest in sight while cutting wood or digging dirt up top is emptied first, if it is no more seconds away than this.</summary>
-        public static float Crate = 0f;
+        public static float Crate = 15f;
         /// <summary>The network that steers in a fight: 0 off, 1 when it is time to dodge, 2 whenever something it knows is this close. Which one: 0 is pilot.bin, n is pilotn.bin.</summary>
         public static float Pilot = 0f, PilotNear = 260f, PilotGen = 0f;
         public static float Leg = 200f;
