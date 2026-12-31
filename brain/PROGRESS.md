@@ -5,3 +5,4 @@ Each round: 3 learners, about 5 hours, starting from the best so far. Fights won
 | Round ended (UTC) | Practice fights so far | today: repeater, 6 defense, no wings | adamantite armor | adamantite and wings | hallowed, wings, better arrows | Better? |
 |---|---|---|---|---|---|---|
 | 31 Dec 15:17 | 0.74 million | 0% won, 11% gone, 33 s | 0% won, 35% gone, 100 s | 100% won, 100% gone, 328 s | 100% won, 100% gone, 235 s | yes, kept |
+| 31 Dec 20:19 | 1.66 million | 0% won, 13% gone, 41 s | 0% won, 37% gone, 105 s | 99% won, 99% gone, 318 s | 100% won, 100% gone, 226 s | yes, kept |
