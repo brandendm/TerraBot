@@ -7,7 +7,8 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 ## Rules he set
 
 - Player inputs only, no cheats. React only to what would be on screen. No seed is hard-coded. It must not slow the game down.
-- He tests on his own PC. No long tests there. Install only when he says so **and** the game is closed (last line of tModLoader's `client.log` is `Send: shutdown`).
+- He tests on his own PC. No long tests there. Files on his PC by hand only when he says so **and** the game is closed (last line of tModLoader's `client.log` is `Send: shutdown`).
+- **Updates go in by themselves since 31 December (his wish):** Quick Start (`QuickStart/`, a second mod) takes new versions from the branch `release` and loads them without closing the game. `bash tools/release.sh` puts the last commit there, and it is on his PC minutes later. So: raise the version, only what has passed its tests or what he asked for, and tell him in the next message what is new. By hand only if that fails, then with the game closed.
 - Never upload his worlds, characters or logs. This repository is public.
 - Whole-game tests run on GitHub, up to about 40 minutes. Everything new sits behind a setting in `TerraBot/Core/Tune.cs`, is tested old against new on the same unused worlds, and is kept only if it wins or a bug is clearly gone with nothing worse. Failures are written down too.
 - The average times in `Goals.cs` come only from test games, never from his play.

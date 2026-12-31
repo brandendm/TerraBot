@@ -17,7 +17,7 @@ namespace QuickStart
     [Autoload(Side = ModSide.Client)]
     public class Panel : ModSystem
     {
-        static ModKeybind fresh, again; static uint askedAt; static bool askedSame;
+        static ModKeybind fresh, again, update; static uint askedAt; static bool askedSame;
         static bool list, sure, seen; static int page, start; static readonly HashSet<string> picked = new();
         static string Settings => Path.Combine(Main.SavePath, "QuickStart.txt");
         /// <summary>What happens by itself when the game starts: 0 nothing, 1 the last world, 2 a new one.</summary>
@@ -25,16 +25,17 @@ namespace QuickStart
 
         public override void Load()
         {
-            fresh = KeybindLoader.RegisterKeybind(Mod, "NewWorld", "Home"); again = KeybindLoader.RegisterKeybind(Mod, "SameWorldAgain", "End");
+            fresh = KeybindLoader.RegisterKeybind(Mod, "NewWorld", "Home"); again = KeybindLoader.RegisterKeybind(Mod, "SameWorldAgain", "End"); update = KeybindLoader.RegisterKeybind(Mod, "UpdateNow", "PageDown");
             On_Main.DrawVersionNumber += Draw; On_Main.DrawMenu += Beat;
-            try { var a = File.ReadAllText(Settings).Split(' ').Select(int.Parse).ToArray(); auto = a[0]; Works.Size = Math.Clamp(a[1], 0, 2); Works.Evil = Math.Clamp(a[2], -1, 1); Works.Copies = Math.Clamp(a[3], 1, 20); } catch { }
+            if (File.Exists(Settings)) try { var a = File.ReadAllText(Settings).Split(' ').Select(int.Parse).ToArray(); auto = a[0]; Works.Size = Math.Clamp(a[1], 0, 2); Works.Evil = Math.Clamp(a[2], -1, 1); Works.Copies = Math.Clamp(a[3], 1, 20); if (a.Length > 4) Updater.Mode = Math.Clamp(a[4], 0, 2); } catch { }
         }
-        public override void Unload() { fresh = again = null; }
-        static void Keep() { try { File.WriteAllText(Settings, $"{auto} {Works.Size} {Works.Evil} {Works.Copies}"); } catch { } }
+        public override void Unload() { fresh = again = update = null; }
+        static void Keep() { try { File.WriteAllText(Settings, $"{auto} {Works.Size} {Works.Evil} {Works.Copies} {Updater.Mode}"); } catch { } }
 
         public override void PostUpdateInput()
         {
             if (Main.gameMenu || Main.netMode != NetmodeID.SinglePlayer || Main.drawingPlayerChat) return;
+            if (!Works.Busy) { if (update.JustPressed) Updater.Key(); Updater.Tick(false); }
             for (int k = 0; k < 2; k++)
             {
                 bool same = k == 1; if (!(same ? again : fresh).JustPressed || Works.Busy) continue;
@@ -50,9 +51,9 @@ namespace QuickStart
             if (!booted && Main.menuMode == MenuID.Title && !Main.showSplash)
             {
                 booted = true; if (!Main.SkipAssemblyLoad) { Main.SkipAssemblyLoad = true; Main.SaveSettings(); }   // the game's own quick start, off by default
-                if (!Keyboard.GetState().IsKeyDown(Keys.LeftShift)) { if (auto == 1) Works.PlayLast(); else if (auto == 2) Works.PlayNew(); }
+                if (!Updater.Returned() && !Keyboard.GetState().IsKeyDown(Keys.LeftShift)) { if (auto == 1) Works.PlayLast(); else if (auto == 2) Works.PlayNew(); }
             }
-            Works.Tick(); orig(self, time);
+            Works.Tick(); if (booted && !Works.Busy && Main.menuMode == MenuID.Title) Updater.Tick(true); orig(self, time);
         }
 
         static void Box(int x, int y, int w, int h, Color c) => Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x, y, w, h), c);
@@ -76,7 +77,7 @@ namespace QuickStart
 
         static void Front()
         {
-            const int x = 20, y = 20, w = 330; Box(x, y, w, 296, new Color(20, 24, 45) * 0.85f); int l = x + 10, t = y + 34, full = w - 20;
+            const int x = 20, y = 20, w = 330; Box(x, y, w, 324, new Color(20, 24, 45) * 0.85f); int l = x + 10, t = y + 34, full = w - 20;
             Text("QUICK START", l, y + 8, Color.Gold, 0.95f);
             if (Button(l, t, full, "Play: new world, new character")) Works.PlayNew();
             if (Button(l, t + 28, full, "Play: where I was last")) Works.PlayLast();
@@ -90,8 +91,9 @@ namespace QuickStart
             if (Button(l + 210, t + 122, 100, "Both")) Works.Make(true, true);
             if (Button(l, t + 160, full, $"Delete, reset, play ({Main.WorldList.Count} worlds, {Main.PlayerList.Count} characters)...")) { list = true; sure = false; page = 0; picked.Clear(); }
             if (Button(l, t + 188, full, "When the game starts: " + new[] { "show this menu", "last world", "new world and character" }[auto], auto > 0)) { auto = (auto + 1) % 3; Keep(); }
-            Text(Works.Trouble != "" ? Works.Trouble : "In a world: Home twice for a new one, End twice to start it over.", l, t + 222, Works.Trouble != "" ? Color.Orange : Color.Silver, 0.7f, full);
-            if (auto > 0) Text("Hold left Shift while it starts to stay in the menu.", l, t + 238, Color.Silver, 0.7f, full);
+            if (Button(l, t + 216, full, "Updates: " + new[] { "off", "by themselves, on this screen", "by themselves, right away" }[Updater.Mode] + (Updater.Says != "" ? $" ({Updater.Says})" : ""), Updater.Mode > 0)) { Updater.Mode = (Updater.Mode + 1) % 3; Keep(); }
+            Text(Works.Trouble != "" ? Works.Trouble : "In a world: Home twice for a new one, End twice to start it over.", l, t + 250, Works.Trouble != "" ? Color.Orange : Color.Silver, 0.7f, full);
+            if (auto > 0) Text("Hold left Shift while it starts to stay in the menu.", l, t + 266, Color.Silver, 0.7f, full);
         }
 
         static void List()

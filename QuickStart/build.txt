@@ -1,6 +1,6 @@
 displayName = Quick Start
 author = Branden
-version = 0.1.0
+version = 0.2.0
 side = Client
 buildIgnore = *.csproj, *.md, *.sln, *.user, bin\*, obj\*, .vs\*
 includeSource = false

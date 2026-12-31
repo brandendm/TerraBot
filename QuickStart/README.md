@@ -8,4 +8,6 @@ A second, small mod for tModLoader 1.4.4.9. On the title screen, top left:
 - When the game starts: the menu, the last world, or a new one. Holding left Shift stays in the menu.
 - In a world: **Home** twice for a new world and character, **End** twice to start the same one over. Only things called "Quick" are deleted that way. Keys can be changed in the controls menu.
 
+- **Updates**: off, by themselves on the title screen, or right away (out of the world and back in, after a warning of 20 seconds; Page Down puts it off or gets it at once). It takes new versions of TerraBot and Quick Start from the `release` branch here, checks them, and loads the mods again without closing the game. The version before stays in `QuickStart updates/before`. Off unless you switch it on.
+
 It also turns on the game's own "QuickLaunch", which shortens the start.
