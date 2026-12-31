@@ -114,6 +114,8 @@ namespace TerraBot.Core
         public static float Rise = 62f, Scout = 0f;
         /// <summary>Seconds for twenty pieces of obsidian on the way down to hell (needs Obsidian, Pails, Pour). 0 is off.</summary>
         public static float Glaze = 0f;
+        /// <summary>Rows below the middle between caves and bottom where it looks for water and lava together. 0: higher up, as before.</summary>
+        public static float LavaRow = 45f;
         /// <summary>After the Wall in a whole run: the planner goes on, Molten Pickaxe, Mechanical Worm, Destroyer.</summary>
         public static float Beyond = 0f;
         /// <summary>Seconds for a bed and walls to take along to hell (needs Bed). 0 is off.</summary>

@@ -33,15 +33,18 @@ namespace TerraBot.Core
     /// <summary>After the Wall: the room with the bed at the end of the bridge, if it isn't there yet. From then on a death costs seconds.</summary>
     public class Roost : IJob
     {
-        readonly Runner legs = new(); Quest ash; public Runner Legs => ash is { Finished: false } ? ash.Legs : legs; public bool Finished { get; private set; } public string Doing { get; private set; } = "a bedroom in hell"; int ticks, deaths, plans; Camp camp; bool dead;
+        readonly Runner legs = new(); Quest ash; public Runner Legs => ash is { Finished: false } ? ash.Legs : legs; public bool Finished { get; private set; } public string Doing { get; private set; } = "a bedroom in hell"; int ticks, deaths, plans; Camp camp; bool dead, mending;
         void End(string why, Player p) { Finished = true; legs.Forget(); BotLog.Write($"roost: {why}, {ticks / 60}s, {deaths} deaths, {Pack.Count(p, i => i.createWall > 0)} walls, {Pack.FillerCount(p)} blocks, me at {Runner.Where(p)}", true); }
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             legs.Stats = stats; legs.Synchronous = sync; if (p.dead) { if (!dead) { dead = true; deaths++; legs.Forget(); } return default; } dead = false; Spot here = Runner.Where(p);
             if (ticks++ == 0) { p.FindSpawn(); if (p.SpawnY > Main.UnderworldLayer && Player.CheckSpawn(p.SpawnX, p.SpawnY)) { End("wakes up here already", p); return default; } }
+            // It stands there with a hole in the wall, from the last trip home: that is quickly mended.
+            if (camp == null && !Carpenter.HasBed(p) && Camp.Last is { Stands: true } old) { camp = old; mending = true; camp.Mend(); BotLog.Write($"the bedroom at {camp.Site} stands, to be mended", true); }
+            if (mending) { if (camp.Works(p)) { WorldNotes.Camped = true; End("bed is ready, mended", p); return default; } if (camp.Finished) { if (++plans > 3) { End("can't mend it", p); return default; } camp.Mend(); } }
             if (!Carpenter.HasBed(p) && camp == null) { End("no bed", p); return default; } if (WorldNotes.Bridge == null) { End("no bridge", p); return default; }
             if (ticks > 60 * 600 || deaths > 3) { End("not worth more", p); return default; }
-            if (camp == null || camp.Finished && !camp.Slept)
+            if (camp == null || camp.Finished && !camp.Slept && !mending)
             {
                 // The fight eats them up: ash, there is plenty all around.
                 if (camp == null && Pack.FillerCount(p) < 60 && here.Y > Main.UnderworldLayer && ash is not { Finished: true }) ash ??= new Quest(ItemID.AshBlock, Pack.Count(p, i => i.type == ItemID.AshBlock) + 75 - Pack.FillerCount(p)) { Limit = 100 };
@@ -50,7 +53,7 @@ namespace TerraBot.Core
                 if (++plans > 3 || (camp = Camp.Plan(WorldNotes.Bridge, here)) == null) { End("no room for it", p); return default; }
                 BotLog.Write($"a bedroom at {camp.Site}, me {here}", true);
             }
-            if (camp.Slept) { WorldNotes.Camped = true; End("bed is ready", p); return default; }
+            if (camp.Slept && !mending) { WorldNotes.Camped = true; End("bed is ready", p); return default; }
             if (camp.Near(here)) { legs.Forget(); var io = camp.Tick(p, stats); Doing = camp.Doing; return io; }
             Doing = "going to the camp site"; if (legs.Want is not SpotGoal cg || !cg.Target.Equals(camp.Site) || legs.Finished) legs.Begin(new SpotGoal(camp.Site.X, camp.Site.Y, 3)); return legs.Tick(p);
         }

@@ -110,6 +110,8 @@ namespace TerraBot.Core
         public bool Slept { get; private set; }
         public string Doing { get; private set; } = "setting up camp";
         int X(int i) => near + i * d;
+        /// <summary>The room it built last, for whoever comes back to it.</summary>
+        public static Camp Last; public bool Stands => BedTile().HasValue;
 
         public static bool Ready(Player p) => Carpenter.HasBed(p) && Pack.Count(p, i => i.createWall > 0) >= Carpenter.WallsWanted && Pack.FillerCount(p) >= 45;
 
@@ -142,7 +144,7 @@ namespace TerraBot.Core
 
         Camp(int near, int d, int y)
         {
-            this.near = near; this.d = d; this.y = y;
+            this.near = near; this.d = d; this.y = y; Last = this;
             plan = new();
             for (int i = 0; i < Wide; i++) { plan.Add(new(Do.Floor, X(i), y)); for (int h = High; h >= 1; h--) plan.Add(new(Do.Dig, X(i), y - h)); }
             for (int h = 1; h <= High + 1; h++) plan.Add(new(Do.Block, X(Wide - 1), y - h));

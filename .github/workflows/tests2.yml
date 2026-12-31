@@ -48,7 +48,8 @@ jobs:
         with: { name: mod, path: ~/tb/mods }
       - name: worlds after the Wall
         run: |
-          mkdir -p ~/tb; cp -r test/checkpoints ~/tb/checkpoints; W=$(grep -v '^#' test/jobs2.txt | cut -d'|' -f2 | grep -e '-after$' | sort -u) || exit 0
+          mkdir -p ~/tb; cp -r test/checkpoints ~/tb/checkpoints; if grep -v '^#' test/jobs2.txt | cut -d'|' -f2 | grep -q -e '-down$'; then git fetch -q --depth 1 origin gym; git show origin/gym:down.tar.xz | tar xJ -C ~/tb/checkpoints; fi
+          W=$(grep -v '^#' test/jobs2.txt | cut -d'|' -f2 | grep -e '-after$' | sort -u) || exit 0
           git fetch -q --depth 1 origin after; for s in $W; do git show origin/after:$s.tar.xz | tar xJ -C ~/tb/checkpoints; done; ls ~/tb/checkpoints | wc -l
       - run: |
           git config user.name tests; git config user.email tests@users.noreply.github.com

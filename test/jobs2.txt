@@ -1,289 +1,301 @@
-# the Molten Pickaxe from right after the Wall, obsidian and ten sticks given, one hour: r as it is, g with platinum armor, h waking up in hell after a death, i both
-r-26955|26955-after|quest 26955-after 3600 MoltenPickaxe rawglass|2400||
-r-26960|26960-after|quest 26960-after 3600 MoltenPickaxe rawglass|2400||
-r-26970|26970-after|quest 26970-after 3600 MoltenPickaxe rawglass|2400||
-r-26975|26975-after|quest 26975-after 3600 MoltenPickaxe rawglass|2400||
-r-26990|26990-after|quest 26990-after 3600 MoltenPickaxe rawglass|2400||
-r-26995|26995-after|quest 26995-after 3600 MoltenPickaxe rawglass|2400||
-r-27005|27005-after|quest 27005-after 3600 MoltenPickaxe rawglass|2400||
-r-27010|27010-after|quest 27010-after 3600 MoltenPickaxe rawglass|2400||
-r-27015|27015-after|quest 27015-after 3600 MoltenPickaxe rawglass|2400||
-r-27025|27025-after|quest 27025-after 3600 MoltenPickaxe rawglass|2400||
-r-27030|27030-after|quest 27030-after 3600 MoltenPickaxe rawglass|2400||
-r-27045|27045-after|quest 27045-after 3600 MoltenPickaxe rawglass|2400||
-r-27050|27050-after|quest 27050-after 3600 MoltenPickaxe rawglass|2400||
-r-27060|27060-after|quest 27060-after 3600 MoltenPickaxe rawglass|2400||
-r-27065|27065-after|quest 27065-after 3600 MoltenPickaxe rawglass|2400||
-r-27080|27080-after|quest 27080-after 3600 MoltenPickaxe rawglass|2400||
-r-27085|27085-after|quest 27085-after 3600 MoltenPickaxe rawglass|2400||
-r-27095|27095-after|quest 27095-after 3600 MoltenPickaxe rawglass|2400||
-r-27100|27100-after|quest 27100-after 3600 MoltenPickaxe rawglass|2400||
-r-27105|27105-after|quest 27105-after 3600 MoltenPickaxe rawglass|2400||
-r-27115|27115-after|quest 27115-after 3600 MoltenPickaxe rawglass|2400||
-r-27120|27120-after|quest 27120-after 3600 MoltenPickaxe rawglass|2400||
-r-27125|27125-after|quest 27125-after 3600 MoltenPickaxe rawglass|2400||
-r-27130|27130-after|quest 27130-after 3600 MoltenPickaxe rawglass|2400||
-r-27135|27135-after|quest 27135-after 3600 MoltenPickaxe rawglass|2400||
-r-27140|27140-after|quest 27140-after 3600 MoltenPickaxe rawglass|2400||
-r-27145|27145-after|quest 27145-after 3600 MoltenPickaxe rawglass|2400||
-r-27150|27150-after|quest 27150-after 3600 MoltenPickaxe rawglass|2400||
-r-27155|27155-after|quest 27155-after 3600 MoltenPickaxe rawglass|2400||
-r-27160|27160-after|quest 27160-after 3600 MoltenPickaxe rawglass|2400||
-r-27165|27165-after|quest 27165-after 3600 MoltenPickaxe rawglass|2400||
-r-27170|27170-after|quest 27170-after 3600 MoltenPickaxe rawglass|2400||
-r-27175|27175-after|quest 27175-after 3600 MoltenPickaxe rawglass|2400||
-r-27180|27180-after|quest 27180-after 3600 MoltenPickaxe rawglass|2400||
-r-27185|27185-after|quest 27185-after 3600 MoltenPickaxe rawglass|2400||
-r-27190|27190-after|quest 27190-after 3600 MoltenPickaxe rawglass|2400||
-r-27195|27195-after|quest 27195-after 3600 MoltenPickaxe rawglass|2400||
-r-27200|27200-after|quest 27200-after 3600 MoltenPickaxe rawglass|2400||
-r-27205|27205-after|quest 27205-after 3600 MoltenPickaxe rawglass|2400||
-r-27210|27210-after|quest 27210-after 3600 MoltenPickaxe rawglass|2400||
-r-27215|27215-after|quest 27215-after 3600 MoltenPickaxe rawglass|2400||
-r-27220|27220-after|quest 27220-after 3600 MoltenPickaxe rawglass|2400||
-r-27225|27225-after|quest 27225-after 3600 MoltenPickaxe rawglass|2400||
-r-27230|27230-after|quest 27230-after 3600 MoltenPickaxe rawglass|2400||
-r-27235|27235-after|quest 27235-after 3600 MoltenPickaxe rawglass|2400||
-r-27240|27240-after|quest 27240-after 3600 MoltenPickaxe rawglass|2400||
-r-27245|27245-after|quest 27245-after 3600 MoltenPickaxe rawglass|2400||
-r-27250|27250-after|quest 27250-after 3600 MoltenPickaxe rawglass|2400||
-r-27255|27255-after|quest 27255-after 3600 MoltenPickaxe rawglass|2400||
-r-27260|27260-after|quest 27260-after 3600 MoltenPickaxe rawglass|2400||
-r-27265|27265-after|quest 27265-after 3600 MoltenPickaxe rawglass|2400||
-r-27270|27270-after|quest 27270-after 3600 MoltenPickaxe rawglass|2400||
-r-27275|27275-after|quest 27275-after 3600 MoltenPickaxe rawglass|2400||
-r-27280|27280-after|quest 27280-after 3600 MoltenPickaxe rawglass|2400||
-r-27285|27285-after|quest 27285-after 3600 MoltenPickaxe rawglass|2400||
-r-27290|27290-after|quest 27290-after 3600 MoltenPickaxe rawglass|2400||
-r-27295|27295-after|quest 27295-after 3600 MoltenPickaxe rawglass|2400||
-r-27300|27300-after|quest 27300-after 3600 MoltenPickaxe rawglass|2400||
-r-27305|27305-after|quest 27305-after 3600 MoltenPickaxe rawglass|2400||
-r-27310|27310-after|quest 27310-after 3600 MoltenPickaxe rawglass|2400||
-r-27315|27315-after|quest 27315-after 3600 MoltenPickaxe rawglass|2400||
-r-27320|27320-after|quest 27320-after 3600 MoltenPickaxe rawglass|2400||
-r-27325|27325-after|quest 27325-after 3600 MoltenPickaxe rawglass|2400||
-r-27330|27330-after|quest 27330-after 3600 MoltenPickaxe rawglass|2400||
-r-27335|27335-after|quest 27335-after 3600 MoltenPickaxe rawglass|2400||
-r-27340|27340-after|quest 27340-after 3600 MoltenPickaxe rawglass|2400||
-r-27545|27545-after|quest 27545-after 3600 MoltenPickaxe rawglass|2400||
-r-27550|27550-after|quest 27550-after 3600 MoltenPickaxe rawglass|2400||
-r-27555|27555-after|quest 27555-after 3600 MoltenPickaxe rawglass|2400||
-r-27560|27560-after|quest 27560-after 3600 MoltenPickaxe rawglass|2400||
-r-27565|27565-after|quest 27565-after 3600 MoltenPickaxe rawglass|2400||
-r-27570|27570-after|quest 27570-after 3600 MoltenPickaxe rawglass|2400||
-g-26955|26955-after|quest 26955-after 3600 MoltenPickaxe rawglassplate|2400||
-g-26960|26960-after|quest 26960-after 3600 MoltenPickaxe rawglassplate|2400||
-g-26970|26970-after|quest 26970-after 3600 MoltenPickaxe rawglassplate|2400||
-g-26975|26975-after|quest 26975-after 3600 MoltenPickaxe rawglassplate|2400||
-g-26990|26990-after|quest 26990-after 3600 MoltenPickaxe rawglassplate|2400||
-g-26995|26995-after|quest 26995-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27005|27005-after|quest 27005-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27010|27010-after|quest 27010-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27015|27015-after|quest 27015-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27025|27025-after|quest 27025-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27030|27030-after|quest 27030-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27045|27045-after|quest 27045-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27050|27050-after|quest 27050-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27060|27060-after|quest 27060-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27065|27065-after|quest 27065-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27080|27080-after|quest 27080-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27085|27085-after|quest 27085-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27095|27095-after|quest 27095-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27100|27100-after|quest 27100-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27105|27105-after|quest 27105-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27115|27115-after|quest 27115-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27120|27120-after|quest 27120-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27125|27125-after|quest 27125-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27130|27130-after|quest 27130-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27135|27135-after|quest 27135-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27140|27140-after|quest 27140-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27145|27145-after|quest 27145-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27150|27150-after|quest 27150-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27155|27155-after|quest 27155-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27160|27160-after|quest 27160-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27165|27165-after|quest 27165-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27170|27170-after|quest 27170-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27175|27175-after|quest 27175-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27180|27180-after|quest 27180-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27185|27185-after|quest 27185-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27190|27190-after|quest 27190-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27195|27195-after|quest 27195-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27200|27200-after|quest 27200-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27205|27205-after|quest 27205-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27210|27210-after|quest 27210-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27215|27215-after|quest 27215-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27220|27220-after|quest 27220-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27225|27225-after|quest 27225-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27230|27230-after|quest 27230-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27235|27235-after|quest 27235-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27240|27240-after|quest 27240-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27245|27245-after|quest 27245-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27250|27250-after|quest 27250-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27255|27255-after|quest 27255-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27260|27260-after|quest 27260-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27265|27265-after|quest 27265-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27270|27270-after|quest 27270-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27275|27275-after|quest 27275-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27280|27280-after|quest 27280-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27285|27285-after|quest 27285-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27290|27290-after|quest 27290-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27295|27295-after|quest 27295-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27300|27300-after|quest 27300-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27305|27305-after|quest 27305-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27310|27310-after|quest 27310-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27315|27315-after|quest 27315-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27320|27320-after|quest 27320-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27325|27325-after|quest 27325-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27330|27330-after|quest 27330-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27335|27335-after|quest 27335-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27340|27340-after|quest 27340-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27545|27545-after|quest 27545-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27550|27550-after|quest 27550-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27555|27555-after|quest 27555-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27560|27560-after|quest 27560-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27565|27565-after|quest 27565-after 3600 MoltenPickaxe rawglassplate|2400||
-g-27570|27570-after|quest 27570-after 3600 MoltenPickaxe rawglassplate|2400||
-h-26955|26955-after|quest 26955-after 3600 MoltenPickaxe rawglassbed|2400||
-h-26960|26960-after|quest 26960-after 3600 MoltenPickaxe rawglassbed|2400||
-h-26970|26970-after|quest 26970-after 3600 MoltenPickaxe rawglassbed|2400||
-h-26975|26975-after|quest 26975-after 3600 MoltenPickaxe rawglassbed|2400||
-h-26990|26990-after|quest 26990-after 3600 MoltenPickaxe rawglassbed|2400||
-h-26995|26995-after|quest 26995-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27005|27005-after|quest 27005-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27010|27010-after|quest 27010-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27015|27015-after|quest 27015-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27025|27025-after|quest 27025-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27030|27030-after|quest 27030-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27045|27045-after|quest 27045-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27050|27050-after|quest 27050-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27060|27060-after|quest 27060-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27065|27065-after|quest 27065-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27080|27080-after|quest 27080-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27085|27085-after|quest 27085-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27095|27095-after|quest 27095-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27100|27100-after|quest 27100-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27105|27105-after|quest 27105-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27115|27115-after|quest 27115-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27120|27120-after|quest 27120-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27125|27125-after|quest 27125-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27130|27130-after|quest 27130-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27135|27135-after|quest 27135-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27140|27140-after|quest 27140-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27145|27145-after|quest 27145-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27150|27150-after|quest 27150-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27155|27155-after|quest 27155-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27160|27160-after|quest 27160-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27165|27165-after|quest 27165-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27170|27170-after|quest 27170-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27175|27175-after|quest 27175-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27180|27180-after|quest 27180-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27185|27185-after|quest 27185-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27190|27190-after|quest 27190-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27195|27195-after|quest 27195-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27200|27200-after|quest 27200-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27205|27205-after|quest 27205-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27210|27210-after|quest 27210-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27215|27215-after|quest 27215-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27220|27220-after|quest 27220-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27225|27225-after|quest 27225-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27230|27230-after|quest 27230-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27235|27235-after|quest 27235-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27240|27240-after|quest 27240-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27245|27245-after|quest 27245-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27250|27250-after|quest 27250-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27255|27255-after|quest 27255-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27260|27260-after|quest 27260-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27265|27265-after|quest 27265-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27270|27270-after|quest 27270-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27275|27275-after|quest 27275-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27280|27280-after|quest 27280-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27285|27285-after|quest 27285-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27290|27290-after|quest 27290-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27295|27295-after|quest 27295-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27300|27300-after|quest 27300-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27305|27305-after|quest 27305-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27310|27310-after|quest 27310-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27315|27315-after|quest 27315-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27320|27320-after|quest 27320-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27325|27325-after|quest 27325-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27330|27330-after|quest 27330-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27335|27335-after|quest 27335-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27340|27340-after|quest 27340-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27545|27545-after|quest 27545-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27550|27550-after|quest 27550-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27555|27555-after|quest 27555-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27560|27560-after|quest 27560-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27565|27565-after|quest 27565-after 3600 MoltenPickaxe rawglassbed|2400||
-h-27570|27570-after|quest 27570-after 3600 MoltenPickaxe rawglassbed|2400||
-i-26955|26955-after|quest 26955-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-26960|26960-after|quest 26960-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-26970|26970-after|quest 26970-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-26975|26975-after|quest 26975-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-26990|26990-after|quest 26990-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-26995|26995-after|quest 26995-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27005|27005-after|quest 27005-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27010|27010-after|quest 27010-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27015|27015-after|quest 27015-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27025|27025-after|quest 27025-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27030|27030-after|quest 27030-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27045|27045-after|quest 27045-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27050|27050-after|quest 27050-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27060|27060-after|quest 27060-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27065|27065-after|quest 27065-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27080|27080-after|quest 27080-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27085|27085-after|quest 27085-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27095|27095-after|quest 27095-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27100|27100-after|quest 27100-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27105|27105-after|quest 27105-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27115|27115-after|quest 27115-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27120|27120-after|quest 27120-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27125|27125-after|quest 27125-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27130|27130-after|quest 27130-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27135|27135-after|quest 27135-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27140|27140-after|quest 27140-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27145|27145-after|quest 27145-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27150|27150-after|quest 27150-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27155|27155-after|quest 27155-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27160|27160-after|quest 27160-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27165|27165-after|quest 27165-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27170|27170-after|quest 27170-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27175|27175-after|quest 27175-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27180|27180-after|quest 27180-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27185|27185-after|quest 27185-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27190|27190-after|quest 27190-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27195|27195-after|quest 27195-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27200|27200-after|quest 27200-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27205|27205-after|quest 27205-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27210|27210-after|quest 27210-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27215|27215-after|quest 27215-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27220|27220-after|quest 27220-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27225|27225-after|quest 27225-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27230|27230-after|quest 27230-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27235|27235-after|quest 27235-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27240|27240-after|quest 27240-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27245|27245-after|quest 27245-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27250|27250-after|quest 27250-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27255|27255-after|quest 27255-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27260|27260-after|quest 27260-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27265|27265-after|quest 27265-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27270|27270-after|quest 27270-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27275|27275-after|quest 27275-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27280|27280-after|quest 27280-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27285|27285-after|quest 27285-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27290|27290-after|quest 27290-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27295|27295-after|quest 27295-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27300|27300-after|quest 27300-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27305|27305-after|quest 27305-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27310|27310-after|quest 27310-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27315|27315-after|quest 27315-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27320|27320-after|quest 27320-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27325|27325-after|quest 27325-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27330|27330-after|quest 27330-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27335|27335-after|quest 27335-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27340|27340-after|quest 27340-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27545|27545-after|quest 27545-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27550|27550-after|quest 27550-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27555|27555-after|quest 27555-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27560|27560-after|quest 27560-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27565|27565-after|quest 27565-after 3600 MoltenPickaxe rawglassplatebed|2400||
-i-27570|27570-after|quest 27570-after 3600 MoltenPickaxe rawglassplatebed|2400||
+# twenty pieces of obsidian on the way down, 7 minutes: a looking where it does now, c around the line below which pools are lava, e fifty rows deeper
+a-26001|26001-down|glaze 26001-down 420|600|LavaRow=0|
+a-26002|26002-down|glaze 26002-down 420|600|LavaRow=0|
+a-26003|26003-down|glaze 26003-down 420|600|LavaRow=0|
+a-26004|26004-down|glaze 26004-down 420|600|LavaRow=0|
+a-26005|26005-down|glaze 26005-down 420|600|LavaRow=0|
+a-26006|26006-down|glaze 26006-down 420|600|LavaRow=0|
+a-26007|26007-down|glaze 26007-down 420|600|LavaRow=0|
+a-26008|26008-down|glaze 26008-down 420|600|LavaRow=0|
+a-26009|26009-down|glaze 26009-down 420|600|LavaRow=0|
+a-26010|26010-down|glaze 26010-down 420|600|LavaRow=0|
+a-26011|26011-down|glaze 26011-down 420|600|LavaRow=0|
+a-26012|26012-down|glaze 26012-down 420|600|LavaRow=0|
+a-26013|26013-down|glaze 26013-down 420|600|LavaRow=0|
+a-26014|26014-down|glaze 26014-down 420|600|LavaRow=0|
+a-26015|26015-down|glaze 26015-down 420|600|LavaRow=0|
+a-26016|26016-down|glaze 26016-down 420|600|LavaRow=0|
+a-26017|26017-down|glaze 26017-down 420|600|LavaRow=0|
+a-26018|26018-down|glaze 26018-down 420|600|LavaRow=0|
+a-26019|26019-down|glaze 26019-down 420|600|LavaRow=0|
+a-26020|26020-down|glaze 26020-down 420|600|LavaRow=0|
+a-26021|26021-down|glaze 26021-down 420|600|LavaRow=0|
+a-26022|26022-down|glaze 26022-down 420|600|LavaRow=0|
+a-26023|26023-down|glaze 26023-down 420|600|LavaRow=0|
+a-26024|26024-down|glaze 26024-down 420|600|LavaRow=0|
+a-26025|26025-down|glaze 26025-down 420|600|LavaRow=0|
+a-26026|26026-down|glaze 26026-down 420|600|LavaRow=0|
+a-26027|26027-down|glaze 26027-down 420|600|LavaRow=0|
+a-26028|26028-down|glaze 26028-down 420|600|LavaRow=0|
+a-26029|26029-down|glaze 26029-down 420|600|LavaRow=0|
+a-26030|26030-down|glaze 26030-down 420|600|LavaRow=0|
+a-26031|26031-down|glaze 26031-down 420|600|LavaRow=0|
+a-26032|26032-down|glaze 26032-down 420|600|LavaRow=0|
+a-26033|26033-down|glaze 26033-down 420|600|LavaRow=0|
+a-26034|26034-down|glaze 26034-down 420|600|LavaRow=0|
+a-26035|26035-down|glaze 26035-down 420|600|LavaRow=0|
+a-26036|26036-down|glaze 26036-down 420|600|LavaRow=0|
+a-26037|26037-down|glaze 26037-down 420|600|LavaRow=0|
+a-26038|26038-down|glaze 26038-down 420|600|LavaRow=0|
+a-26039|26039-down|glaze 26039-down 420|600|LavaRow=0|
+a-26040|26040-down|glaze 26040-down 420|600|LavaRow=0|
+a-26041|26041-down|glaze 26041-down 420|600|LavaRow=0|
+a-26042|26042-down|glaze 26042-down 420|600|LavaRow=0|
+a-26043|26043-down|glaze 26043-down 420|600|LavaRow=0|
+a-26044|26044-down|glaze 26044-down 420|600|LavaRow=0|
+a-26045|26045-down|glaze 26045-down 420|600|LavaRow=0|
+a-26046|26046-down|glaze 26046-down 420|600|LavaRow=0|
+a-26047|26047-down|glaze 26047-down 420|600|LavaRow=0|
+a-26048|26048-down|glaze 26048-down 420|600|LavaRow=0|
+a-26049|26049-down|glaze 26049-down 420|600|LavaRow=0|
+a-26050|26050-down|glaze 26050-down 420|600|LavaRow=0|
+a-26051|26051-down|glaze 26051-down 420|600|LavaRow=0|
+a-26052|26052-down|glaze 26052-down 420|600|LavaRow=0|
+a-26053|26053-down|glaze 26053-down 420|600|LavaRow=0|
+a-26054|26054-down|glaze 26054-down 420|600|LavaRow=0|
+a-26055|26055-down|glaze 26055-down 420|600|LavaRow=0|
+a-26056|26056-down|glaze 26056-down 420|600|LavaRow=0|
+a-26057|26057-down|glaze 26057-down 420|600|LavaRow=0|
+a-26058|26058-down|glaze 26058-down 420|600|LavaRow=0|
+a-26059|26059-down|glaze 26059-down 420|600|LavaRow=0|
+a-26060|26060-down|glaze 26060-down 420|600|LavaRow=0|
+a-26061|26061-down|glaze 26061-down 420|600|LavaRow=0|
+a-26062|26062-down|glaze 26062-down 420|600|LavaRow=0|
+a-26063|26063-down|glaze 26063-down 420|600|LavaRow=0|
+a-26064|26064-down|glaze 26064-down 420|600|LavaRow=0|
+a-26065|26065-down|glaze 26065-down 420|600|LavaRow=0|
+a-26066|26066-down|glaze 26066-down 420|600|LavaRow=0|
+a-26067|26067-down|glaze 26067-down 420|600|LavaRow=0|
+a-26068|26068-down|glaze 26068-down 420|600|LavaRow=0|
+a-26069|26069-down|glaze 26069-down 420|600|LavaRow=0|
+a-26070|26070-down|glaze 26070-down 420|600|LavaRow=0|
+a-26071|26071-down|glaze 26071-down 420|600|LavaRow=0|
+a-26072|26072-down|glaze 26072-down 420|600|LavaRow=0|
+a-26073|26073-down|glaze 26073-down 420|600|LavaRow=0|
+a-26074|26074-down|glaze 26074-down 420|600|LavaRow=0|
+a-26075|26075-down|glaze 26075-down 420|600|LavaRow=0|
+a-26076|26076-down|glaze 26076-down 420|600|LavaRow=0|
+a-26077|26077-down|glaze 26077-down 420|600|LavaRow=0|
+a-26078|26078-down|glaze 26078-down 420|600|LavaRow=0|
+a-26079|26079-down|glaze 26079-down 420|600|LavaRow=0|
+a-26080|26080-down|glaze 26080-down 420|600|LavaRow=0|
+a-26081|26081-down|glaze 26081-down 420|600|LavaRow=0|
+a-26082|26082-down|glaze 26082-down 420|600|LavaRow=0|
+a-26083|26083-down|glaze 26083-down 420|600|LavaRow=0|
+a-26084|26084-down|glaze 26084-down 420|600|LavaRow=0|
+a-26085|26085-down|glaze 26085-down 420|600|LavaRow=0|
+a-26086|26086-down|glaze 26086-down 420|600|LavaRow=0|
+a-26087|26087-down|glaze 26087-down 420|600|LavaRow=0|
+a-26088|26088-down|glaze 26088-down 420|600|LavaRow=0|
+a-26089|26089-down|glaze 26089-down 420|600|LavaRow=0|
+a-26090|26090-down|glaze 26090-down 420|600|LavaRow=0|
+a-26091|26091-down|glaze 26091-down 420|600|LavaRow=0|
+a-26092|26092-down|glaze 26092-down 420|600|LavaRow=0|
+a-26093|26093-down|glaze 26093-down 420|600|LavaRow=0|
+a-26094|26094-down|glaze 26094-down 420|600|LavaRow=0|
+a-26095|26095-down|glaze 26095-down 420|600|LavaRow=0|
+a-26096|26096-down|glaze 26096-down 420|600|LavaRow=0|
+a-26097|26097-down|glaze 26097-down 420|600|LavaRow=0|
+a-26098|26098-down|glaze 26098-down 420|600|LavaRow=0|
+a-26099|26099-down|glaze 26099-down 420|600|LavaRow=0|
+a-26100|26100-down|glaze 26100-down 420|600|LavaRow=0|
+c-26001|26001-down|glaze 26001-down 420|600|LavaRow=45|
+c-26002|26002-down|glaze 26002-down 420|600|LavaRow=45|
+c-26003|26003-down|glaze 26003-down 420|600|LavaRow=45|
+c-26004|26004-down|glaze 26004-down 420|600|LavaRow=45|
+c-26005|26005-down|glaze 26005-down 420|600|LavaRow=45|
+c-26006|26006-down|glaze 26006-down 420|600|LavaRow=45|
+c-26007|26007-down|glaze 26007-down 420|600|LavaRow=45|
+c-26008|26008-down|glaze 26008-down 420|600|LavaRow=45|
+c-26009|26009-down|glaze 26009-down 420|600|LavaRow=45|
+c-26010|26010-down|glaze 26010-down 420|600|LavaRow=45|
+c-26011|26011-down|glaze 26011-down 420|600|LavaRow=45|
+c-26012|26012-down|glaze 26012-down 420|600|LavaRow=45|
+c-26013|26013-down|glaze 26013-down 420|600|LavaRow=45|
+c-26014|26014-down|glaze 26014-down 420|600|LavaRow=45|
+c-26015|26015-down|glaze 26015-down 420|600|LavaRow=45|
+c-26016|26016-down|glaze 26016-down 420|600|LavaRow=45|
+c-26017|26017-down|glaze 26017-down 420|600|LavaRow=45|
+c-26018|26018-down|glaze 26018-down 420|600|LavaRow=45|
+c-26019|26019-down|glaze 26019-down 420|600|LavaRow=45|
+c-26020|26020-down|glaze 26020-down 420|600|LavaRow=45|
+c-26021|26021-down|glaze 26021-down 420|600|LavaRow=45|
+c-26022|26022-down|glaze 26022-down 420|600|LavaRow=45|
+c-26023|26023-down|glaze 26023-down 420|600|LavaRow=45|
+c-26024|26024-down|glaze 26024-down 420|600|LavaRow=45|
+c-26025|26025-down|glaze 26025-down 420|600|LavaRow=45|
+c-26026|26026-down|glaze 26026-down 420|600|LavaRow=45|
+c-26027|26027-down|glaze 26027-down 420|600|LavaRow=45|
+c-26028|26028-down|glaze 26028-down 420|600|LavaRow=45|
+c-26029|26029-down|glaze 26029-down 420|600|LavaRow=45|
+c-26030|26030-down|glaze 26030-down 420|600|LavaRow=45|
+c-26031|26031-down|glaze 26031-down 420|600|LavaRow=45|
+c-26032|26032-down|glaze 26032-down 420|600|LavaRow=45|
+c-26033|26033-down|glaze 26033-down 420|600|LavaRow=45|
+c-26034|26034-down|glaze 26034-down 420|600|LavaRow=45|
+c-26035|26035-down|glaze 26035-down 420|600|LavaRow=45|
+c-26036|26036-down|glaze 26036-down 420|600|LavaRow=45|
+c-26037|26037-down|glaze 26037-down 420|600|LavaRow=45|
+c-26038|26038-down|glaze 26038-down 420|600|LavaRow=45|
+c-26039|26039-down|glaze 26039-down 420|600|LavaRow=45|
+c-26040|26040-down|glaze 26040-down 420|600|LavaRow=45|
+c-26041|26041-down|glaze 26041-down 420|600|LavaRow=45|
+c-26042|26042-down|glaze 26042-down 420|600|LavaRow=45|
+c-26043|26043-down|glaze 26043-down 420|600|LavaRow=45|
+c-26044|26044-down|glaze 26044-down 420|600|LavaRow=45|
+c-26045|26045-down|glaze 26045-down 420|600|LavaRow=45|
+c-26046|26046-down|glaze 26046-down 420|600|LavaRow=45|
+c-26047|26047-down|glaze 26047-down 420|600|LavaRow=45|
+c-26048|26048-down|glaze 26048-down 420|600|LavaRow=45|
+c-26049|26049-down|glaze 26049-down 420|600|LavaRow=45|
+c-26050|26050-down|glaze 26050-down 420|600|LavaRow=45|
+c-26051|26051-down|glaze 26051-down 420|600|LavaRow=45|
+c-26052|26052-down|glaze 26052-down 420|600|LavaRow=45|
+c-26053|26053-down|glaze 26053-down 420|600|LavaRow=45|
+c-26054|26054-down|glaze 26054-down 420|600|LavaRow=45|
+c-26055|26055-down|glaze 26055-down 420|600|LavaRow=45|
+c-26056|26056-down|glaze 26056-down 420|600|LavaRow=45|
+c-26057|26057-down|glaze 26057-down 420|600|LavaRow=45|
+c-26058|26058-down|glaze 26058-down 420|600|LavaRow=45|
+c-26059|26059-down|glaze 26059-down 420|600|LavaRow=45|
+c-26060|26060-down|glaze 26060-down 420|600|LavaRow=45|
+c-26061|26061-down|glaze 26061-down 420|600|LavaRow=45|
+c-26062|26062-down|glaze 26062-down 420|600|LavaRow=45|
+c-26063|26063-down|glaze 26063-down 420|600|LavaRow=45|
+c-26064|26064-down|glaze 26064-down 420|600|LavaRow=45|
+c-26065|26065-down|glaze 26065-down 420|600|LavaRow=45|
+c-26066|26066-down|glaze 26066-down 420|600|LavaRow=45|
+c-26067|26067-down|glaze 26067-down 420|600|LavaRow=45|
+c-26068|26068-down|glaze 26068-down 420|600|LavaRow=45|
+c-26069|26069-down|glaze 26069-down 420|600|LavaRow=45|
+c-26070|26070-down|glaze 26070-down 420|600|LavaRow=45|
+c-26071|26071-down|glaze 26071-down 420|600|LavaRow=45|
+c-26072|26072-down|glaze 26072-down 420|600|LavaRow=45|
+c-26073|26073-down|glaze 26073-down 420|600|LavaRow=45|
+c-26074|26074-down|glaze 26074-down 420|600|LavaRow=45|
+c-26075|26075-down|glaze 26075-down 420|600|LavaRow=45|
+c-26076|26076-down|glaze 26076-down 420|600|LavaRow=45|
+c-26077|26077-down|glaze 26077-down 420|600|LavaRow=45|
+c-26078|26078-down|glaze 26078-down 420|600|LavaRow=45|
+c-26079|26079-down|glaze 26079-down 420|600|LavaRow=45|
+c-26080|26080-down|glaze 26080-down 420|600|LavaRow=45|
+c-26081|26081-down|glaze 26081-down 420|600|LavaRow=45|
+c-26082|26082-down|glaze 26082-down 420|600|LavaRow=45|
+c-26083|26083-down|glaze 26083-down 420|600|LavaRow=45|
+c-26084|26084-down|glaze 26084-down 420|600|LavaRow=45|
+c-26085|26085-down|glaze 26085-down 420|600|LavaRow=45|
+c-26086|26086-down|glaze 26086-down 420|600|LavaRow=45|
+c-26087|26087-down|glaze 26087-down 420|600|LavaRow=45|
+c-26088|26088-down|glaze 26088-down 420|600|LavaRow=45|
+c-26089|26089-down|glaze 26089-down 420|600|LavaRow=45|
+c-26090|26090-down|glaze 26090-down 420|600|LavaRow=45|
+c-26091|26091-down|glaze 26091-down 420|600|LavaRow=45|
+c-26092|26092-down|glaze 26092-down 420|600|LavaRow=45|
+c-26093|26093-down|glaze 26093-down 420|600|LavaRow=45|
+c-26094|26094-down|glaze 26094-down 420|600|LavaRow=45|
+c-26095|26095-down|glaze 26095-down 420|600|LavaRow=45|
+c-26096|26096-down|glaze 26096-down 420|600|LavaRow=45|
+c-26097|26097-down|glaze 26097-down 420|600|LavaRow=45|
+c-26098|26098-down|glaze 26098-down 420|600|LavaRow=45|
+c-26099|26099-down|glaze 26099-down 420|600|LavaRow=45|
+c-26100|26100-down|glaze 26100-down 420|600|LavaRow=45|
+e-26001|26001-down|glaze 26001-down 420|600|LavaRow=95|
+e-26002|26002-down|glaze 26002-down 420|600|LavaRow=95|
+e-26003|26003-down|glaze 26003-down 420|600|LavaRow=95|
+e-26004|26004-down|glaze 26004-down 420|600|LavaRow=95|
+e-26005|26005-down|glaze 26005-down 420|600|LavaRow=95|
+e-26006|26006-down|glaze 26006-down 420|600|LavaRow=95|
+e-26007|26007-down|glaze 26007-down 420|600|LavaRow=95|
+e-26008|26008-down|glaze 26008-down 420|600|LavaRow=95|
+e-26009|26009-down|glaze 26009-down 420|600|LavaRow=95|
+e-26010|26010-down|glaze 26010-down 420|600|LavaRow=95|
+e-26011|26011-down|glaze 26011-down 420|600|LavaRow=95|
+e-26012|26012-down|glaze 26012-down 420|600|LavaRow=95|
+e-26013|26013-down|glaze 26013-down 420|600|LavaRow=95|
+e-26014|26014-down|glaze 26014-down 420|600|LavaRow=95|
+e-26015|26015-down|glaze 26015-down 420|600|LavaRow=95|
+e-26016|26016-down|glaze 26016-down 420|600|LavaRow=95|
+e-26017|26017-down|glaze 26017-down 420|600|LavaRow=95|
+e-26018|26018-down|glaze 26018-down 420|600|LavaRow=95|
+e-26019|26019-down|glaze 26019-down 420|600|LavaRow=95|
+e-26020|26020-down|glaze 26020-down 420|600|LavaRow=95|
+e-26021|26021-down|glaze 26021-down 420|600|LavaRow=95|
+e-26022|26022-down|glaze 26022-down 420|600|LavaRow=95|
+e-26023|26023-down|glaze 26023-down 420|600|LavaRow=95|
+e-26024|26024-down|glaze 26024-down 420|600|LavaRow=95|
+e-26025|26025-down|glaze 26025-down 420|600|LavaRow=95|
+e-26026|26026-down|glaze 26026-down 420|600|LavaRow=95|
+e-26027|26027-down|glaze 26027-down 420|600|LavaRow=95|
+e-26028|26028-down|glaze 26028-down 420|600|LavaRow=95|
+e-26029|26029-down|glaze 26029-down 420|600|LavaRow=95|
+e-26030|26030-down|glaze 26030-down 420|600|LavaRow=95|
+e-26031|26031-down|glaze 26031-down 420|600|LavaRow=95|
+e-26032|26032-down|glaze 26032-down 420|600|LavaRow=95|
+e-26033|26033-down|glaze 26033-down 420|600|LavaRow=95|
+e-26034|26034-down|glaze 26034-down 420|600|LavaRow=95|
+e-26035|26035-down|glaze 26035-down 420|600|LavaRow=95|
+e-26036|26036-down|glaze 26036-down 420|600|LavaRow=95|
+e-26037|26037-down|glaze 26037-down 420|600|LavaRow=95|
+e-26038|26038-down|glaze 26038-down 420|600|LavaRow=95|
+e-26039|26039-down|glaze 26039-down 420|600|LavaRow=95|
+e-26040|26040-down|glaze 26040-down 420|600|LavaRow=95|
+e-26041|26041-down|glaze 26041-down 420|600|LavaRow=95|
+e-26042|26042-down|glaze 26042-down 420|600|LavaRow=95|
+e-26043|26043-down|glaze 26043-down 420|600|LavaRow=95|
+e-26044|26044-down|glaze 26044-down 420|600|LavaRow=95|
+e-26045|26045-down|glaze 26045-down 420|600|LavaRow=95|
+e-26046|26046-down|glaze 26046-down 420|600|LavaRow=95|
+e-26047|26047-down|glaze 26047-down 420|600|LavaRow=95|
+e-26048|26048-down|glaze 26048-down 420|600|LavaRow=95|
+e-26049|26049-down|glaze 26049-down 420|600|LavaRow=95|
+e-26050|26050-down|glaze 26050-down 420|600|LavaRow=95|
+e-26051|26051-down|glaze 26051-down 420|600|LavaRow=95|
+e-26052|26052-down|glaze 26052-down 420|600|LavaRow=95|
+e-26053|26053-down|glaze 26053-down 420|600|LavaRow=95|
+e-26054|26054-down|glaze 26054-down 420|600|LavaRow=95|
+e-26055|26055-down|glaze 26055-down 420|600|LavaRow=95|
+e-26056|26056-down|glaze 26056-down 420|600|LavaRow=95|
+e-26057|26057-down|glaze 26057-down 420|600|LavaRow=95|
+e-26058|26058-down|glaze 26058-down 420|600|LavaRow=95|
+e-26059|26059-down|glaze 26059-down 420|600|LavaRow=95|
+e-26060|26060-down|glaze 26060-down 420|600|LavaRow=95|
+e-26061|26061-down|glaze 26061-down 420|600|LavaRow=95|
+e-26062|26062-down|glaze 26062-down 420|600|LavaRow=95|
+e-26063|26063-down|glaze 26063-down 420|600|LavaRow=95|
+e-26064|26064-down|glaze 26064-down 420|600|LavaRow=95|
+e-26065|26065-down|glaze 26065-down 420|600|LavaRow=95|
+e-26066|26066-down|glaze 26066-down 420|600|LavaRow=95|
+e-26067|26067-down|glaze 26067-down 420|600|LavaRow=95|
+e-26068|26068-down|glaze 26068-down 420|600|LavaRow=95|
+e-26069|26069-down|glaze 26069-down 420|600|LavaRow=95|
+e-26070|26070-down|glaze 26070-down 420|600|LavaRow=95|
+e-26071|26071-down|glaze 26071-down 420|600|LavaRow=95|
+e-26072|26072-down|glaze 26072-down 420|600|LavaRow=95|
+e-26073|26073-down|glaze 26073-down 420|600|LavaRow=95|
+e-26074|26074-down|glaze 26074-down 420|600|LavaRow=95|
+e-26075|26075-down|glaze 26075-down 420|600|LavaRow=95|
+e-26076|26076-down|glaze 26076-down 420|600|LavaRow=95|
+e-26077|26077-down|glaze 26077-down 420|600|LavaRow=95|
+e-26078|26078-down|glaze 26078-down 420|600|LavaRow=95|
+e-26079|26079-down|glaze 26079-down 420|600|LavaRow=95|
+e-26080|26080-down|glaze 26080-down 420|600|LavaRow=95|
+e-26081|26081-down|glaze 26081-down 420|600|LavaRow=95|
+e-26082|26082-down|glaze 26082-down 420|600|LavaRow=95|
+e-26083|26083-down|glaze 26083-down 420|600|LavaRow=95|
+e-26084|26084-down|glaze 26084-down 420|600|LavaRow=95|
+e-26085|26085-down|glaze 26085-down 420|600|LavaRow=95|
+e-26086|26086-down|glaze 26086-down 420|600|LavaRow=95|
+e-26087|26087-down|glaze 26087-down 420|600|LavaRow=95|
+e-26088|26088-down|glaze 26088-down 420|600|LavaRow=95|
+e-26089|26089-down|glaze 26089-down 420|600|LavaRow=95|
+e-26090|26090-down|glaze 26090-down 420|600|LavaRow=95|
+e-26091|26091-down|glaze 26091-down 420|600|LavaRow=95|
+e-26092|26092-down|glaze 26092-down 420|600|LavaRow=95|
+e-26093|26093-down|glaze 26093-down 420|600|LavaRow=95|
+e-26094|26094-down|glaze 26094-down 420|600|LavaRow=95|
+e-26095|26095-down|glaze 26095-down 420|600|LavaRow=95|
+e-26096|26096-down|glaze 26096-down 420|600|LavaRow=95|
+e-26097|26097-down|glaze 26097-down 420|600|LavaRow=95|
+e-26098|26098-down|glaze 26098-down 420|600|LavaRow=95|
+e-26099|26099-down|glaze 26099-down 420|600|LavaRow=95|
+e-26100|26100-down|glaze 26100-down 420|600|LavaRow=95|

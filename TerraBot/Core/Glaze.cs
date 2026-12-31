@@ -16,7 +16,8 @@ namespace TerraBot.Core
         public Runner Legs => pails?.Legs ?? legs; public bool Finished { get; private set; } public string Doing { get; private set; } = "obsidian for the pickaxe after the Wall";
         const int Buckets = 3, Need = 20;
         public bool Looking => asked && pails == null && !Finished;
-        static int Row => (int)((Main.rockLayer + Main.UnderworldLayer) / 2) + 40;
+        /// <summary>Pools above this line are water, those below are lava: right there both lie next to each other.</summary>
+        static int Row => Tune.LavaRow > 0f ? (int)((Main.rockLayer + Main.maxTilesY) / 2 + Tune.LavaRow) : (int)((Main.rockLayer + Main.UnderworldLayer) / 2) + 40;
         void End(string why, Player p) { Finished = true; legs.Forget(); BotLog.Write($"glaze: {why}, {ticks / 60}s, {start} pieces before, {Glass.Has(p)} now, {Pail.Poured} poured, me at {Runner.Where(p)}", true); }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
