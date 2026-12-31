@@ -79,6 +79,7 @@ namespace QuickStart
         {
             const int x = 20, y = 20, w = 330; Box(x, y, w, 324, new Color(20, 24, 45) * 0.85f); int l = x + 10, t = y + 34, full = w - 20;
             Text("QUICK START", l, y + 8, Color.Gold, 0.95f);
+            Text(Terraria.ModLoader.ModLoader.TryGetMod("TerraBot", out var bot) ? $"TerraBot {bot.Version}" : "TerraBot is off", l + 170, y + 11, Color.White, 0.8f, 150);
             if (Button(l, t, full, "Play: new world, new character")) Works.PlayNew();
             if (Button(l, t + 28, full, "Play: where I was last")) Works.PlayLast();
             if (Button(l, t + 66, 152, "Size: " + new[] { "small", "medium", "large" }[Works.Size])) { Works.Size = (Works.Size + 1) % 3; Keep(); }
