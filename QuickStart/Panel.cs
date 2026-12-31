@@ -32,13 +32,18 @@ namespace QuickStart
         public override void Unload() { fresh = again = update = null; }
         static void Keep() { try { File.WriteAllText(Settings, $"{auto} {Works.Size} {Works.Evil} {Works.Copies} {Updater.Mode}"); } catch { } }
 
+        static KeyboardState before, now;
+        /// <summary>Page Down is the game's own key for the map, and a mod doesn't get a key that is taken: then it is read from the keyboard itself.</summary>
+        static bool Hit(ModKeybind bind, Keys own) => bind.JustPressed || bind.GetAssignedKeys().Count == 0 && Main.hasFocus && now.IsKeyDown(own) && !before.IsKeyDown(own);
+
         public override void PostUpdateInput()
         {
+            before = now; now = Keyboard.GetState();
             if (Main.gameMenu || Main.netMode != NetmodeID.SinglePlayer || Main.drawingPlayerChat) return;
-            if (!Works.Busy) { if (update.JustPressed) Updater.Key(); Updater.Tick(false); }
+            if (!Works.Busy) { if (Hit(update, Keys.PageDown)) Updater.Key(); Updater.Tick(false); }
             for (int k = 0; k < 2; k++)
             {
-                bool same = k == 1; if (!(same ? again : fresh).JustPressed || Works.Busy) continue;
+                bool same = k == 1; if (!Hit(same ? again : fresh, same ? Keys.End : Keys.Home) || Works.Busy) continue;
                 if (askedAt != 0 && Main.GameUpdateCount - askedAt < 240 && askedSame == same) { askedAt = 0; Works.Leave(same); return; }
                 askedAt = Main.GameUpdateCount; askedSame = same;
                 Main.NewText(same ? "Quick Start: press it again to start this world and character over." : "Quick Start: press it again to go to a new world. A \"Quick\" world and character are deleted, others are kept.", 255, 220, 120);

@@ -41,6 +41,11 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.11 (31 December)
+
+- The arena for the Twins and Prime is 400 blocks wide instead of 190 and has seven floors instead of four. Holy arrows instead of unholy ones.
+- Quick Start 0.2.2: Page Down for an update did nothing. It is the game's own key for the map, and a mod doesn't get a key that is taken. Now it reads the keyboard itself, the same for Home and End.
+
 ## 0.26.10 (31 December)
 
 - Challenges show where to go: a big arrow with the distance next to your character, and a real flag with a pillar of light at the goal. In the water cave the flag was off the screen at the start and nothing pointed to it.

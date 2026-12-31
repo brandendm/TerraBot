@@ -60,7 +60,7 @@ namespace TerraBot.Core.Bosses
                 Vector2 to = p.Center - n.Center; if (to.Length() < (p.Center - near.Center).Length()) near = n;
                 float v = n.velocity.Length(); if (v > 9f && to.Length() < v * 45f && Vector2.Dot(Vector2.Normalize(to), Vector2.Normalize(n.velocity)) > 0.9f) charge = true;
             }
-            int x = (int)(p.Center.X / 16f), mid = Arena >= 0 ? Arena : runway.Ready ? runway.Center : x; int half = Arena >= 0 ? 88 : 42; float dx = p.Center.X - near.Center.X;
+            int x = (int)(p.Center.X / 16f), mid = Arena >= 0 ? Arena : runway.Ready ? runway.Center : x; int half = Arena >= 0 ? Duel.Half - 8 : 42; float dx = p.Center.X - near.Center.X;
             if (charge && speed == 0f && seen - turned > 40) { dir = Math.Abs(dx) < 48f ? -dir : near.velocity.X != 0f ? -Math.Sign(near.velocity.X) : -dir; turned = seen; speed = 1f; }
             if (!charge) speed = 0f;
             if (!charge && seen - turned > 50 && Math.Abs(dx) < 16f * 38f) dir = dx >= 0f ? 1 : -1;

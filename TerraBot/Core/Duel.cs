@@ -35,8 +35,8 @@ namespace TerraBot.Core
         public sealed record Arms(string Name, string What, bool Same, int Head, (int Type, int Count)[] Bag);
         public static readonly Arms[] Weapons =
         {
-            new("Hallowed Repeater", "unholy arrows, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.HallowedRepeater, 1), (ItemID.UnholyArrow, 1998) }),
-            new("Daedalus Stormbow", "unholy arrows from the sky, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.DaedalusStormbow, 1), (ItemID.UnholyArrow, 5000) }),
+            new("Hallowed Repeater", "holy arrows, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.HallowedRepeater, 1), (ItemID.HolyArrow, 1998) }),
+            new("Daedalus Stormbow", "holy arrows from the sky, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.DaedalusStormbow, 1), (ItemID.HolyArrow, 5000) }),
             new("Megashark", "crystal bullets, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.Megashark, 1), (ItemID.CrystalBullet, 5000) }),
             new("Excalibur and Light Disc", "melee for you, repeater for the bot", false, ItemID.AdamantiteHelmet, new[] { ((int)ItemID.Excalibur, 1), (ItemID.LightDisc, 1) }),
             new("Golden Shower and Crystal Storm", "magic for you, repeater for the bot", false, ItemID.AdamantiteHeadgear, new[] { ((int)ItemID.GoldenShower, 1), (ItemID.CrystalStorm, 1), (ItemID.GreaterManaPotion, 60) }),
@@ -149,12 +149,12 @@ namespace TerraBot.Core
 
         static Setup Mech(bool twins)
         {
-            int c = Math.Clamp(Main.spawnTileX, 400, Main.maxTilesX - 400), high = (int)Main.worldSurface; for (int x = c - 130; x < c + 130; x++) { int y = 60; while (y < high && !Grid.Solid(x, y)) y++; high = Math.Min(high, y); }
-            int row = Math.Max(high - 30, (int)(Main.worldSurface * 0.45)), kind = twins ? NPCID.Spazmatism : NPCID.SkeletronPrime, all = 1; const int half = 95;
+            int c = Math.Clamp(Main.spawnTileX, 400, Main.maxTilesX - 400), high = (int)Main.worldSurface; for (int x = c - Half; x < c + Half; x++) { int y = 60; while (y < high && !Grid.Solid(x, y)) y++; high = Math.Min(high, y); }
+            int row = Math.Max(high - 30, (int)(Main.worldSurface * 0.45)), kind = twins ? NPCID.Spazmatism : NPCID.SkeletronPrime, all = 1;
             int Left() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) n += q.life; return n; }
             return new Setup
             {
-                Area = new Rectangle(c - 140, row - 60, 280, 100), At = Feet(c, row),
+                Area = new Rectangle(c - Half - 30, Math.Max(10, row - 110), 2 * Half + 60, 150), At = Feet(c, row),
                 Bag = () =>
                 {
                     Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook);
@@ -170,8 +170,14 @@ namespace TerraBot.Core
             };
         }
         /// <summary>Floors so close that a plain jump reaches the next one (it goes six and a half blocks).</summary>
-        public static int Floors = 4, Gap = 5;
-        static void Arena(int c, int row) { for (int k = 0; k < Floors; k++) for (int x = c - 95; x <= c + 95; x++) { int y = row - k * Gap; Tile t = Main.tile[x, y]; t.ClearEverything(); t.HasTile = true; t.TileType = TileID.Platforms; } WorldGen.RangeFrame(c - 97, row - 32, c + 97, row + 2); }
+        public static int Floors = 7, Gap = 5; public const int Half = 200;
+        static void Arena(int c, int row)
+        {
+            // Room all round first: hills and trees that reach into it go, and come back afterwards.
+            int top = row - (Floors - 1) * Gap; for (int x = c - Half - 8; x <= c + Half + 8; x++) for (int y = Math.Max(20, top - 45); y <= row + 4; y++) Main.tile[x, y].ClearEverything();
+            for (int k = 0; k < Floors; k++) for (int x = c - Half; x <= c + Half; x++) { Tile t = Main.tile[x, row - k * Gap]; t.HasTile = true; t.TileType = TileID.Platforms; }
+            WorldGen.RangeFrame(c - Half - 10, top - 47, c + Half + 10, row + 6);
+        }
 
         // ---- the course of it ----
         public static void Begin(int k, int weapon = 0)

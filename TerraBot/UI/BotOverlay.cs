@@ -285,7 +285,7 @@ if (Duel.Next is Point f)
                 else { Button(l, my + 240, 112, Viewer.Follow ? "Back to me" : "Watch the bot", Viewer.Follow, Viewer.ToggleFollow); Button(l + 118, my + 240, 112, "Go to the bot", false, Buddy.GoTo); Button(l + 236, my + 240, 114, "Send it away", false, Buddy.Leave); }
                 Text($"TerraBot version {Mod.Version}", l + 2, my + 264, Color.Silver, 0.7f);
             }
-            for (int i = 0; i < lines; i++)
+            for (int i = 0; i < Math.Min(lines, BotLog.Recent.Count); i++)   // a click further up may have emptied it
             {
                 string line = BotLog.Recent[i];
                 Text(line.Length > 52 ? line[..52] + "..." : line, x + 10, y + 74 + menuH + i * 17, Color.Silver, 0.7f);
