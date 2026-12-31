@@ -466,6 +466,21 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "mech")
+            {
+                // mech SNAP twins|prime gear trials: after the Destroyer, with the repeater from its bars. gear: 0 own armor, 1 cobalt, 2 adamantite, 3 hallowed.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; int won = 0;
+                for (int tr = 0; tr < int.Parse(a[4]); tr++)
+                {
+                    After(p, bp, a[1], false, "barebow"); Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); NPC.downedMechBoss1 = true; NPC.downedMechBoss2 = NPC.downedMechBoss3 = false; Main.dayTime = true; Main.time = 48000; foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false;
+                    int g = int.Parse(a[3]); int[] set = g == 1 ? new[] { (int)ItemID.CobaltMask, ItemID.CobaltBreastplate, ItemID.CobaltLeggings } : g == 2 ? new[] { (int)ItemID.AdamantiteMask, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings } : g == 3 ? new[] { (int)ItemID.HallowedHelmet, ItemID.HallowedPlateMail, ItemID.HallowedGreaves } : null;
+                    if (set != null) for (int i = 0; i < 3; i++) p.armor[i].SetDefaults(set[i]); bool tw = a[2] == "twins";
+                    foreach (var (gt, gn) in new[] { (tw ? (int)ItemID.MechanicalEye : ItemID.MechanicalSkull, 1), (ItemID.HallowedRepeater, 1), (ItemID.UnholyArrow, 900), (ItemID.GreaterHealingPotion, 6), (ItemID.DirtBlock, 260) }) { Stash.TossOne(p); p.GetItem(0, new Item(gt, gn), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+                    var job = new Core.Bosses.MechFight(tw); bp.Job = job; int k = 0; for (; k < 9 * 3600 && !job.Finished; k++) Tick(); if (job.Won) won++;
+                    Console.WriteLine($"RESULT mech {a[2]} gear {g} def {p.statDefense}: {BotLog.Recent.LastOrDefault(l => l.StartsWith("the Twins") || l.StartsWith("Skeletron Prime"))} {k / 60}s");
+                }
+                Console.WriteLine($"RESULT mech {a[2]} gear {a[3]}: {won} of {a[4]} won"); return;
+            }
             if (a[0] == "jump")
             {
                 // jump SNAP point seconds: the practice starts of the menu, 0 to 6.
