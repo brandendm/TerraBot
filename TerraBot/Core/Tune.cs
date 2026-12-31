@@ -141,6 +141,8 @@ namespace TerraBot.Core
         /// <summary>Seconds for a bed and walls to take along to hell (needs Bed). 0 is off.</summary>
         public static float Bunk = 0f;
         /// <summary>How much it minds a thin vein or lava below when it blasts for ore.</summary>
+        public static float Bother = 0f;   // an enemy that takes longer than this many seconds to kill isn't stopped for, unless it is on top of it
+        public static float Blasts = 1f;   // bombs go where they reach the ore, by the exact circle of the game, and never under lava. 0: anywhere within an arm's reach, as before
         public static float Rich = 1f;
         // The planner (Quest). tools/evolve.py changes these by itself: one per line, so that it can.
         /// <summary>Seconds by which altars, chunks and souls are liked better than their price says: what to do first.</summary>

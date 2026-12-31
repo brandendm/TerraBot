@@ -1,216 +1,216 @@
-o-28725|28725|cross 4 2|1100||
-r-28725|28725|cross 4 2|1100|Rungs=1|
-t-28725|28725|cross 4 2|1100|Route=1|
-o-28726|28726|cross 4 2|1100||
-r-28726|28726|cross 4 2|1100|Rungs=1|
-t-28726|28726|cross 4 2|1100|Route=1|
-o-28727|28727|cross 4 2|1100||
-r-28727|28727|cross 4 2|1100|Rungs=1|
-t-28727|28727|cross 4 2|1100|Route=1|
-o-28728|28728|cross 4 2|1100||
-r-28728|28728|cross 4 2|1100|Rungs=1|
-t-28728|28728|cross 4 2|1100|Route=1|
-o-28729|28729|cross 4 2|1100||
-r-28729|28729|cross 4 2|1100|Rungs=1|
-t-28729|28729|cross 4 2|1100|Route=1|
-o-28730|28730|cross 4 2|1100||
-r-28730|28730|cross 4 2|1100|Rungs=1|
-t-28730|28730|cross 4 2|1100|Route=1|
-o-28731|28731|cross 4 2|1100||
-r-28731|28731|cross 4 2|1100|Rungs=1|
-t-28731|28731|cross 4 2|1100|Route=1|
-o-28732|28732|cross 4 2|1100||
-r-28732|28732|cross 4 2|1100|Rungs=1|
-t-28732|28732|cross 4 2|1100|Route=1|
-o-28733|28733|cross 4 2|1100||
-r-28733|28733|cross 4 2|1100|Rungs=1|
-t-28733|28733|cross 4 2|1100|Route=1|
-o-28734|28734|cross 4 2|1100||
-r-28734|28734|cross 4 2|1100|Rungs=1|
-t-28734|28734|cross 4 2|1100|Route=1|
-o-28735|28735|cross 4 2|1100||
-r-28735|28735|cross 4 2|1100|Rungs=1|
-t-28735|28735|cross 4 2|1100|Route=1|
-o-28736|28736|cross 4 2|1100||
-r-28736|28736|cross 4 2|1100|Rungs=1|
-t-28736|28736|cross 4 2|1100|Route=1|
-o-28737|28737|cross 4 2|1100||
-r-28737|28737|cross 4 2|1100|Rungs=1|
-t-28737|28737|cross 4 2|1100|Route=1|
-o-28738|28738|cross 4 2|1100||
-r-28738|28738|cross 4 2|1100|Rungs=1|
-t-28738|28738|cross 4 2|1100|Route=1|
-o-28739|28739|cross 4 2|1100||
-r-28739|28739|cross 4 2|1100|Rungs=1|
-t-28739|28739|cross 4 2|1100|Route=1|
-o-28740|28740|cross 4 2|1100||
-r-28740|28740|cross 4 2|1100|Rungs=1|
-t-28740|28740|cross 4 2|1100|Route=1|
-o-28741|28741|cross 4 2|1100||
-r-28741|28741|cross 4 2|1100|Rungs=1|
-t-28741|28741|cross 4 2|1100|Route=1|
-o-28742|28742|cross 4 2|1100||
-r-28742|28742|cross 4 2|1100|Rungs=1|
-t-28742|28742|cross 4 2|1100|Route=1|
-o-28743|28743|cross 4 2|1100||
-r-28743|28743|cross 4 2|1100|Rungs=1|
-t-28743|28743|cross 4 2|1100|Route=1|
-o-28744|28744|cross 4 2|1100||
-r-28744|28744|cross 4 2|1100|Rungs=1|
-t-28744|28744|cross 4 2|1100|Route=1|
-o-28745|28745|cross 4 2|1100||
-r-28745|28745|cross 4 2|1100|Rungs=1|
-t-28745|28745|cross 4 2|1100|Route=1|
-o-28746|28746|cross 4 2|1100||
-r-28746|28746|cross 4 2|1100|Rungs=1|
-t-28746|28746|cross 4 2|1100|Route=1|
-o-28747|28747|cross 4 2|1100||
-r-28747|28747|cross 4 2|1100|Rungs=1|
-t-28747|28747|cross 4 2|1100|Route=1|
-o-28748|28748|cross 4 2|1100||
-r-28748|28748|cross 4 2|1100|Rungs=1|
-t-28748|28748|cross 4 2|1100|Route=1|
-o-28749|28749|cross 4 2|1100||
-r-28749|28749|cross 4 2|1100|Rungs=1|
-t-28749|28749|cross 4 2|1100|Route=1|
-o-28750|28750|cross 4 2|1100||
-r-28750|28750|cross 4 2|1100|Rungs=1|
-t-28750|28750|cross 4 2|1100|Route=1|
-o-28751|28751|cross 4 2|1100||
-r-28751|28751|cross 4 2|1100|Rungs=1|
-t-28751|28751|cross 4 2|1100|Route=1|
-o-28752|28752|cross 4 2|1100||
-r-28752|28752|cross 4 2|1100|Rungs=1|
-t-28752|28752|cross 4 2|1100|Route=1|
-o-28753|28753|cross 4 2|1100||
-r-28753|28753|cross 4 2|1100|Rungs=1|
-t-28753|28753|cross 4 2|1100|Route=1|
-o-28754|28754|cross 4 2|1100||
-r-28754|28754|cross 4 2|1100|Rungs=1|
-t-28754|28754|cross 4 2|1100|Route=1|
-o-28755|28755|cross 4 2|1100||
-r-28755|28755|cross 4 2|1100|Rungs=1|
-t-28755|28755|cross 4 2|1100|Route=1|
-o-28756|28756|cross 4 2|1100||
-r-28756|28756|cross 4 2|1100|Rungs=1|
-t-28756|28756|cross 4 2|1100|Route=1|
-o-28757|28757|cross 4 2|1100||
-r-28757|28757|cross 4 2|1100|Rungs=1|
-t-28757|28757|cross 4 2|1100|Route=1|
-o-28758|28758|cross 4 2|1100||
-r-28758|28758|cross 4 2|1100|Rungs=1|
-t-28758|28758|cross 4 2|1100|Route=1|
-o-28759|28759|cross 4 2|1100||
-r-28759|28759|cross 4 2|1100|Rungs=1|
-t-28759|28759|cross 4 2|1100|Route=1|
-o-28760|28760|cross 4 2|1100||
-r-28760|28760|cross 4 2|1100|Rungs=1|
-t-28760|28760|cross 4 2|1100|Route=1|
-o-28761|28761|cross 4 2|1100||
-r-28761|28761|cross 4 2|1100|Rungs=1|
-t-28761|28761|cross 4 2|1100|Route=1|
-o-28762|28762|cross 4 2|1100||
-r-28762|28762|cross 4 2|1100|Rungs=1|
-t-28762|28762|cross 4 2|1100|Route=1|
-o-28763|28763|cross 4 2|1100||
-r-28763|28763|cross 4 2|1100|Rungs=1|
-t-28763|28763|cross 4 2|1100|Route=1|
-o-28764|28764|cross 4 2|1100||
-r-28764|28764|cross 4 2|1100|Rungs=1|
-t-28764|28764|cross 4 2|1100|Route=1|
-o-28765|28765|cross 4 2|1100||
-r-28765|28765|cross 4 2|1100|Rungs=1|
-t-28765|28765|cross 4 2|1100|Route=1|
-o-28766|28766|cross 4 2|1100||
-r-28766|28766|cross 4 2|1100|Rungs=1|
-t-28766|28766|cross 4 2|1100|Route=1|
-o-28767|28767|cross 4 2|1100||
-r-28767|28767|cross 4 2|1100|Rungs=1|
-t-28767|28767|cross 4 2|1100|Route=1|
-o-28768|28768|cross 4 2|1100||
-r-28768|28768|cross 4 2|1100|Rungs=1|
-t-28768|28768|cross 4 2|1100|Route=1|
-o-28769|28769|cross 4 2|1100||
-r-28769|28769|cross 4 2|1100|Rungs=1|
-t-28769|28769|cross 4 2|1100|Route=1|
-o-28770|28770|cross 4 2|1100||
-r-28770|28770|cross 4 2|1100|Rungs=1|
-t-28770|28770|cross 4 2|1100|Route=1|
-o-28771|28771|cross 4 2|1100||
-r-28771|28771|cross 4 2|1100|Rungs=1|
-t-28771|28771|cross 4 2|1100|Route=1|
-o-28772|28772|cross 4 2|1100||
-r-28772|28772|cross 4 2|1100|Rungs=1|
-t-28772|28772|cross 4 2|1100|Route=1|
-o-28773|28773|cross 4 2|1100||
-r-28773|28773|cross 4 2|1100|Rungs=1|
-t-28773|28773|cross 4 2|1100|Route=1|
-o-28774|28774|cross 4 2|1100||
-r-28774|28774|cross 4 2|1100|Rungs=1|
-t-28774|28774|cross 4 2|1100|Route=1|
-o-28775|28775|cross 4 2|1100||
-r-28775|28775|cross 4 2|1100|Rungs=1|
-t-28775|28775|cross 4 2|1100|Route=1|
-o-28776|28776|cross 4 2|1100||
-r-28776|28776|cross 4 2|1100|Rungs=1|
-t-28776|28776|cross 4 2|1100|Route=1|
-o-28777|28777|cross 4 2|1100||
-r-28777|28777|cross 4 2|1100|Rungs=1|
-t-28777|28777|cross 4 2|1100|Route=1|
-o-28778|28778|cross 4 2|1100||
-r-28778|28778|cross 4 2|1100|Rungs=1|
-t-28778|28778|cross 4 2|1100|Route=1|
-o-28779|28779|cross 4 2|1100||
-r-28779|28779|cross 4 2|1100|Rungs=1|
-t-28779|28779|cross 4 2|1100|Route=1|
-o-28780|28780|cross 4 2|1100||
-r-28780|28780|cross 4 2|1100|Rungs=1|
-t-28780|28780|cross 4 2|1100|Route=1|
-o-28781|28781|cross 4 2|1100||
-r-28781|28781|cross 4 2|1100|Rungs=1|
-t-28781|28781|cross 4 2|1100|Route=1|
-o-28782|28782|cross 4 2|1100||
-r-28782|28782|cross 4 2|1100|Rungs=1|
-t-28782|28782|cross 4 2|1100|Route=1|
-o-28783|28783|cross 4 2|1100||
-r-28783|28783|cross 4 2|1100|Rungs=1|
-t-28783|28783|cross 4 2|1100|Route=1|
-o-28784|28784|cross 4 2|1100||
-r-28784|28784|cross 4 2|1100|Rungs=1|
-t-28784|28784|cross 4 2|1100|Route=1|
-o-28785|28785|cross 4 2|1100||
-r-28785|28785|cross 4 2|1100|Rungs=1|
-t-28785|28785|cross 4 2|1100|Route=1|
-o-28786|28786|cross 4 2|1100||
-r-28786|28786|cross 4 2|1100|Rungs=1|
-t-28786|28786|cross 4 2|1100|Route=1|
-o-28787|28787|cross 4 2|1100||
-r-28787|28787|cross 4 2|1100|Rungs=1|
-t-28787|28787|cross 4 2|1100|Route=1|
-o-28788|28788|cross 4 2|1100||
-r-28788|28788|cross 4 2|1100|Rungs=1|
-t-28788|28788|cross 4 2|1100|Route=1|
-o-28789|28789|cross 4 2|1100||
-r-28789|28789|cross 4 2|1100|Rungs=1|
-t-28789|28789|cross 4 2|1100|Route=1|
-o-28790|28790|cross 4 2|1100||
-r-28790|28790|cross 4 2|1100|Rungs=1|
-t-28790|28790|cross 4 2|1100|Route=1|
-o-28791|28791|cross 4 2|1100||
-r-28791|28791|cross 4 2|1100|Rungs=1|
-t-28791|28791|cross 4 2|1100|Route=1|
-o-28792|28792|cross 4 2|1100||
-r-28792|28792|cross 4 2|1100|Rungs=1|
-t-28792|28792|cross 4 2|1100|Route=1|
-o-28793|28793|cross 4 2|1100||
-r-28793|28793|cross 4 2|1100|Rungs=1|
-t-28793|28793|cross 4 2|1100|Route=1|
-o-28794|28794|cross 4 2|1100||
-r-28794|28794|cross 4 2|1100|Rungs=1|
-t-28794|28794|cross 4 2|1100|Route=1|
-o-28795|28795|cross 4 2|1100||
-r-28795|28795|cross 4 2|1100|Rungs=1|
-t-28795|28795|cross 4 2|1100|Route=1|
-o-28796|28796|cross 4 2|1100||
-r-28796|28796|cross 4 2|1100|Rungs=1|
-t-28796|28796|cross 4 2|1100|Route=1|
+b-28917|28917|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28917|28917|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28917|28917|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28918|28918|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28918|28918|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28918|28918|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28919|28919|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28919|28919|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28919|28919|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28920|28920|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28920|28920|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28920|28920|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28921|28921|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28921|28921|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28921|28921|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28922|28922|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28922|28922|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28922|28922|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28923|28923|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28923|28923|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28923|28923|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28924|28924|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28924|28924|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28924|28924|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28925|28925|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28925|28925|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28925|28925|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28926|28926|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28926|28926|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28926|28926|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28927|28927|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28927|28927|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28927|28927|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28928|28928|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28928|28928|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28928|28928|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28929|28929|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28929|28929|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28929|28929|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28930|28930|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28930|28930|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28930|28930|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28931|28931|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28931|28931|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28931|28931|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28932|28932|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28932|28932|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28932|28932|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28933|28933|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28933|28933|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28933|28933|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28934|28934|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28934|28934|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28934|28934|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28935|28935|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28935|28935|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28935|28935|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28936|28936|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28936|28936|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28936|28936|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28937|28937|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28937|28937|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28937|28937|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28938|28938|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28938|28938|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28938|28938|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28939|28939|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28939|28939|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28939|28939|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28940|28940|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28940|28940|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28940|28940|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28941|28941|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28941|28941|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28941|28941|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28942|28942|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28942|28942|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28942|28942|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28943|28943|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28943|28943|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28943|28943|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28944|28944|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28944|28944|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28944|28944|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28945|28945|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28945|28945|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28945|28945|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28946|28946|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28946|28946|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28946|28946|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28947|28947|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28947|28947|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28947|28947|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28948|28948|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28948|28948|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28948|28948|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28949|28949|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28949|28949|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28949|28949|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28950|28950|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28950|28950|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28950|28950|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28951|28951|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28951|28951|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28951|28951|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28952|28952|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28952|28952|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28952|28952|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28953|28953|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28953|28953|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28953|28953|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28954|28954|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28954|28954|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28954|28954|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28955|28955|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28955|28955|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28955|28955|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28956|28956|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28956|28956|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28956|28956|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28957|28957|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28957|28957|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28957|28957|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28958|28958|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28958|28958|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28958|28958|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28959|28959|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28959|28959|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28959|28959|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28960|28960|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28960|28960|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28960|28960|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28961|28961|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28961|28961|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28961|28961|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28962|28962|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28962|28962|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28962|28962|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28963|28963|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28963|28963|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28963|28963|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28964|28964|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28964|28964|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28964|28964|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28965|28965|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28965|28965|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28965|28965|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28966|28966|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28966|28966|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28966|28966|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28967|28967|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28967|28967|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28967|28967|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28968|28968|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28968|28968|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28968|28968|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28969|28969|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28969|28969|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28969|28969|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28970|28970|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28970|28970|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28970|28970|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28971|28971|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28971|28971|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28971|28971|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28972|28972|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28972|28972|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28972|28972|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28973|28973|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28973|28973|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28973|28973|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28974|28974|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28974|28974|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28974|28974|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28975|28975|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28975|28975|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28975|28975|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28976|28976|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28976|28976|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28976|28976|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28977|28977|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28977|28977|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28977|28977|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28978|28978|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28978|28978|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28978|28978|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28979|28979|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28979|28979|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28979|28979|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28980|28980|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28980|28980|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28980|28980|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28981|28981|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28981|28981|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28981|28981|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28982|28982|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28982|28982|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28982|28982|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28983|28983|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28983|28983|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28983|28983|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28984|28984|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28984|28984|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28984|28984|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28985|28985|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28985|28985|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28985|28985|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28986|28986|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28986|28986|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28986|28986|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28987|28987|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28987|28987|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28987|28987|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|
+b-28988|28988|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Blasts=0|
+n-28988|28988|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
+m-28988|28988|all 180|3000|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Bother=6|

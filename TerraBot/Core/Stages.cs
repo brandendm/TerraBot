@@ -116,7 +116,7 @@ namespace TerraBot.Core
             var l = new List<string> { n < 0f ? $"Pays for itself: {Min(-n)} won" : $"Costs {Min(n)} more than it saves", $"{Min(w)} of work{(Of(ContentSamples.ItemsByType[item]) == Kind.Ammo ? " for 400" : "")}, saves about {Min(s)}" }; if (why != "") l.Add(char.ToUpper(why[0]) + why[1..]); if (Worth.Of(item) is { How: not "" } p) l.Add(p.How); return l;
         }
         static string Min(float m) => m < 1f ? $"{m * 60f:0} s" : m < 90f ? $"{m:0.#} min" : $"{m / 60f:0.0} h";
-        public static string Table() { var l = new List<string> { "stage,stage_name,id,name,kind,ranged,work,saves,net" }; for (int s = 0; s < All.Length; s++) foreach (var o in Offers(s)) l.Add(string.Create(CultureInfo.InvariantCulture, $"{s},{All[s].Name},{o.Item},{I.Search.GetName(o.Item)},{o.Kind},{(o.Shoots ? 1 : 0)},{o.Work:0.00},{o.Saves:0.00},{o.Net:0.00}")); return string.Join("\n", l) + "\n"; }
+        public static string Table() { var l = new List<string> { "stage,stage_name,id,name,kind,ranged,work,saves,net" }; for (int s = 0; s < All.Length; s++) foreach (var o in Offers(s)) l.Add(string.Create(CultureInfo.InvariantCulture, $"{s},{All[s].Name.Replace(",", "")},{o.Item},{I.Search.GetName(o.Item)},{o.Kind},{(o.Shoots ? 1 : 0)},{o.Work:0.00},{o.Saves:0.00},{o.Net:0.00}")); return string.Join("\n", l) + "\n"; }
         public static void Forget() { lists.Clear(); has.Clear(); }
     }
 }

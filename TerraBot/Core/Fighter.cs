@@ -381,6 +381,14 @@ namespace TerraBot.Core
             return risk - (g.Pos.X - p.position.X) * heading * (boss ? 0.012f : Tune.Press);
         }
 
+        /// <summary>Seconds of shooting until it is dead, if every shot lands. An Armored Skeleton with 340 life and 36 defense against a tungsten bow: a minute.</summary>
+        public static float Long(Player p, NPC n)
+        {
+            int b = Pack.BowSlot(p), slot = b >= 0 ? b : Pack.MeleeSlot(p); if (slot < 0) return 999f; Item it = p.inventory[slot]; float shot = Math.Max(1f, (b >= 0 ? Gear.Shot(p) : p.GetWeaponDamage(it)) - n.defense * 0.5f); return n.life / shot * Math.Max(it.useTime, it.useAnimation) / 60f;
+        }
+        static bool Tedious(Player p, NPC n) => Tune.Bother > 0f && !n.boss && Long(p, n) > Tune.Bother;
+        /// <summary>Nobody close who means harm.</summary>
+        public static bool QuietFor(Player p) { foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && !n.CountsAsACritter && Vector2.DistanceSquared(n.Center, p.Center) < 260f * 260f) return false; return true; }
         public string Aimed => aimed?.TypeName ?? "";
         NPC foe, aimed; int foeLife, foeTicks;
         /// <summary>Worth stopping for: close, in plain sight, and getting hurt by what we throw at it.</summary>
@@ -392,6 +400,7 @@ namespace TerraBot.Core
             {
                 if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || n.realLife >= 0) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
+                if (d > 48f && Tedious(p, n)) continue;
                 if (d < best && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && (n.type != Terraria.ID.NPCID.VoodooDemon || HellRun.Shoot(n))) { best = d; near = n; }
             }
             if (near == null) { if (foeTicks > 0) foeTicks--; return false; }
@@ -417,6 +426,7 @@ namespace TerraBot.Core
                 if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
                 if (Tune.Pass > 0f && !LongShots && Outrun(p, n, d, io.Dir)) continue;
+                if (handsNeeded && d > 60f && Tedious(p, n)) continue;   // there is work to do, and that one is slow to die
                 if (handsNeeded && Main.GameUpdateCount < vain[n.whoAmI] && d > 60f) continue;   // couldn't hit that one, and there is work to do
                 float score = d + n.life * Tune.Weak - (n.boss ? 0f : n.damage * Tune.Fierce + (n == aimed ? Tune.Stick : 0f));
                 if (score < best) { best = score; target = n; }

@@ -200,16 +200,20 @@ namespace TerraBot.Core
 
         bool Prey(Player p) => Plan != null && Plan.Fetch.Any(f => f.Way.How == How.Hunt && f.Way.Prey != null && f.Way.Prey.Any(Hunter.Meaty));
 
+        int settled;
+        /// <summary>Lava next to it or right under it: three pieces of ore aren't worth a life.</summary>
+        static bool Hot(Item it) { int x = (int)(it.Center.X / 16), y = (int)(it.Center.Y / 16); if (it.lavaWet) return true; if (Grid.Lava(x, y + 1) || Grid.Lava(x, y + 2) && !Grid.Solid(x, y + 1)) return true; int dry = 0; for (int i = -3; i <= 2; i++) for (int j = -1; j <= 2; j++) { bool ok = Grid.InBounds(x + i, y + j) && Grid.Support(x + i, y + j + 1) && Grid.Support(x + i + 1, y + j + 1); for (int w = -1; w <= 2 && ok; w++) for (int h = -1; h <= 2; h++) if (Grid.Lava(x + i + w, y + j - h) && (w is 0 or 1 || h < 2)) { ok = false; break; } if (ok) dry++; } return dry == 0; }   // it reaches for things over two and a half blocks: somewhere that near one has to be able to stand dry
         bool Collect(Player p, ref Inputs io)
         {
-            if (Plan == null) return false; Item best = null; float near = 640f;
-            foreach (Item it in Main.ActiveItems) if (Plan.Fetch.Any(f => f.Way.Item == it.type || Keep.Contains(it.type) && f.Way.How == How.Hunt && f.Way.Item == it.type || f.Way.Tiles.Length > 1 && f.Way.Tiles.Contains(it.createTile))) { float d = Vector2.Distance(it.Center, p.Center); if (d < near && !skip.Contains(new Point(-1 - it.whoAmI, it.type))) { near = d; best = it; } }
+            if (Plan == null) return false; if (Tune.Blasts > 0f && ticks < settled && Fighter.QuietFor(p)) { Doing = "letting the dust settle"; since = 0; return true; } Item best = null; float near = 640f;
+            foreach (Item it in Main.ActiveItems) if (!(Tune.Blasts > 0f && Hot(it)) && (Plan.Fetch.Any(f => f.Way.Item == it.type || Keep.Contains(it.type) && f.Way.How == How.Hunt && f.Way.Item == it.type || f.Way.Tiles.Length > 1 && f.Way.Tiles.Contains(it.createTile)))) { float d = Vector2.Distance(it.Center, p.Center); if (d < near && !skip.Contains(new Point(-1 - it.whoAmI, it.type))) { near = d; best = it; } }
             if (best == null) { got = 0; return false; }
             int x = (int)(best.Center.X / 16), y = (int)(best.Center.Y / 16); if (++got > 60 * 12) { got = 0; skip.Add(new Point(-1 - best.whoAmI, best.type)); return false; }
             Doing = "picking up " + best.Name; since = 0; if (legs.Want is not SpotGoal g || Math.Abs(g.Target.X - x) > 2 || Math.Abs(g.Target.Y - y) > 2 || legs.Finished) legs.Begin(new SpotGoal(x, y, 1));
             io = legs.Tick(p); return true;
         }
 
+        Spot nest; int nestOre, nestItem, nestFor, oreWas; Point nestVein; readonly HashSet<Point> duds = new();
         int fuse, ledge, blew, have2; Point lastLit; Point lit; bool swing; int before;
         /// <summary>For what the pickaxe can't break: a stick next to it, and away.</summary>
         bool Blow(Player p, Spot here, bool ground, ref Inputs io)
@@ -218,17 +222,31 @@ namespace TerraBot.Core
             if (fuse > ticks)
             {
                 if (fuse - ticks == 30) { string w = ""; foreach (Projectile q in Main.ActiveProjectiles) if (q.type is ProjectileID.Bomb or ProjectileID.Dynamite) w += $" {q.Center.X / 16:0},{q.Center.Y / 16:0} t{q.timeLeft}"; int n0 = 0; for (int i = -7; i <= 7; i++) for (int j = -7; j <= 7; j++) if (Main.tile[lit.X + i, lit.Y + j].HasTile && Main.tile[lit.X + i, lit.Y + j].TileType == wantTile) n0++; BotLog.Map($"blast for {lit}, {n0} there, sticks at{w}", lit.X, lit.Y, 12, 9); }
+                if (fuse - ticks == 1 && Tune.Blasts > 0f) { int left = Rocks(lit); if (oreWas - left <= 0) { duds.Add(new Point(nest.X, nest.Y)); BotLog.Write($"that one took nothing at {lit}, {left} there: not from {nest} again", true); } else BotLog.Write($"took {oreWas - left} pieces of {oreWas}, hoped for {nestOre}"); nestVein = default; vein = default; settled = ticks + 200; }
                 Doing = "away from the blast"; since = 0; dug = 0; if (new ClearGoal(lit.X, lit.Y, 13).Done(here)) { legs.Forget(); return true; }
                 if (legs.Want is not ClearGoal || legs.Finished) legs.Begin(new ClearGoal(lit.X, lit.Y, 13)); io = legs.Tick(p); return true;
             }
             if (way == null || way.Pick <= Power(p) || !Book.Blasts(way)) return false; int slot = Bang(p); if (slot < 0) { vein = default; seen = -9999; return true; }
             Doing = "blasting " + Lang.GetItemNameValue(way.Item); int have = p.inventory[slot].stack;
+            if (Tune.Blasts > 0f)
+            {
+                if (nestVein != vein || !swing && ++nestFor > 60 * 5) { nestFor = 0; nestVein = vein; if (Blast.Best(vein, here, t => t == wantTile, Pack.Slot(p, i => i.type == ItemID.Bomb) >= 0, Pack.Slot(p, i => i.type == ItemID.Dynamite) >= 0, duds) is { } q) { nest = q.At; nestOre = q.Ore; nestItem = q.Item; } else { nestVein = default; for (int x = vein.X - 2; x <= vein.X + 2; x++) for (int y = vein.Y - 2; y <= vein.Y + 2; y++) skip.Add(new Point(x, y)); vein = default; legs.Forget(); return true; } }
+                slot = Pack.Slot(p, i => i.type == nestItem); if (slot < 0) { nestVein = default; swing = false; return true; }
+                if (swing && Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite) < before) { swing = false; ledge = 0; lit = new Point(here.X, here.Y); oreWas = Rocks(lit); fuse = ticks + (nestItem == ItemID.Bomb ? 200 : 320); BotLog.Write($"lit {(nestItem == ItemID.Bomb ? "a bomb" : "dynamite")} at {here} for {nestOre} pieces, {Pack.Count(p, i => i.type == way.Item)} so far"); return true; }
+                if (Math.Abs(here.X - nest.X) <= 0 && here.Y == nest.Y && ground)
+                {
+                    legs.Forget(); if (Blast.At(here, Blast.Radius(nestItem), t => t == wantTile) is { } l && (l.Ore < 2 || l.Lava > 0)) { duds.Add(new Point(nest.X, nest.Y)); nestVein = default; return true; }
+                    if (Pack.Hold(p, slot)) { io.Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(nest.X), legs.Stats.Slow); io.Aim = p.Bottom + new Vector2(0f, 24f); io.Use = p.itemAnimation == 0 && p.releaseUseItem && Math.Abs(p.velocity.X) < 0.2f; swing = true; before = Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite); } return true;
+                }
+                swing = false; if (legs.Want is not SpotGoal sg || sg.Target.X != nest.X || sg.Target.Y != nest.Y || legs.Finished) legs.Begin(new SpotGoal(nest.X, nest.Y, 0)); if (legs.Pacing >= 2 || legs.Current == null && ++ledge > 60 * 8) { ledge = 0; duds.Add(new Point(nest.X, nest.Y)); nestVein = default; legs.Forget(); return true; } io = legs.Tick(p); return true;
+            }
             if (swing) { if (Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite) < before) { swing = false; ledge = 0; blew++; if (vein == lastLit && have2 == Pack.Count(p, i => i.type == way.Item) && blew >= 2) { for (int x = vein.X - 3; x <= vein.X + 3; x++) for (int y = vein.Y - 3; y <= vein.Y + 3; y++) skip.Add(new Point(x, y)); blew = 0; } if (vein != lastLit) blew = 0; lastLit = vein; have2 = Pack.Count(p, i => i.type == way.Item); lit = vein; fuse = ticks + (p.inventory[slot].type == ItemID.Bomb ? 200 : 320); BotLog.Write($"lit one at {vein}, me {here}, {Pack.Count(p, i => i.type == way.Item)} so far"); return true; } }
             // From firm ground next to it, dropped at its own feet. Thrown at the ore it rolled off or fell through platforms, 10 to 26 rows too far down.
             if (new FirmGoal(vein).Done(here) && ground) { legs.Forget(); if (Pack.Hold(p, slot)) { io.Aim = p.Bottom + new Vector2(0f, 24f); io.Use = p.itemAnimation == 0 && p.releaseUseItem && Math.Abs(p.velocity.X) < 0.2f; swing = true; before = Pack.Count(p, i => i.type is ItemID.Bomb or ItemID.Dynamite); } return true; }
             swing = false; if (legs.Want is not FirmGoal rg || rg.At != vein || legs.Finished) legs.Begin(new FirmGoal(vein)); if (legs.Pacing >= 2 || legs.Want is FirmGoal && legs.Current == null && ++ledge > 60 * 15) { ledge = 0; for (int x = vein.X - 4; x <= vein.X + 4; x++) for (int y = vein.Y - 4; y <= vein.Y + 4; y++) skip.Add(new Point(x, y)); vein = default; legs.Forget(); return true; } io = legs.Tick(p); return true;
         }
 
+        int Rocks(Point c) { int n = 0; for (int i = -9; i <= 9; i++) for (int j = -9; j <= 9; j++) if (Grid.InBounds(c.X + i, c.Y + j) && Main.tile[c.X + i, c.Y + j].HasTile && Main.tile[c.X + i, c.Y + j].TileType == wantTile) n++; return n; }
         int dug; int wantTile;
         bool Dig(Player p, Spot here, bool ground, ref Inputs io)
         {

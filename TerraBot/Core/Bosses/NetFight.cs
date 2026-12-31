@@ -6,7 +6,7 @@ using Terraria.ID;
 namespace TerraBot.Core.Bosses
 {
     /// <summary>The Twins played by the network: it moves the feet, twenty times a second, from the same numbers it knew in practice (look() in brain/twins.c). The bow shoots by itself, as there.</summary>
-    public sealed class NetFight : IJob
+    public sealed class NetFight : IRaw
     {
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing { get; private set; } = "getting ready"; public bool AllowShelter => false;
         readonly Net net; readonly float mid, floor, half; readonly int floors; readonly float gap; readonly float[] see = new float[92]; int tick, act = 1; bool was;

@@ -7,6 +7,8 @@ namespace TerraBot.Core
     /// Return the inputs you want. Healing, shelter, dodging and catching falls run before a job and may take over for a while;
     /// attacking is added on top whenever your job leaves the hands free.
     /// </summary>
+    /// <summary>A job nobody interferes with: no dodging, no healing, no picking up on the side.</summary>
+    public interface IRaw : IJob { }
     public interface IJob
     {
         Inputs Tick(Player p, in MoveStats stats, bool sync);
