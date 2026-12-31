@@ -1,7 +1,8 @@
 name: evolve
 # The planner tunes its own numbers, one round every night, without anybody. See tools/evolve.py; what came out is in night/EVOLVE.md.
 on:
-  schedule: [{ cron: "7 4 * * *" }]
+  # GitHub skips or delays these at times (30 December: never came), so four chances a night; only the first one plays.
+  schedule: [{ cron: "7 4 * * *" }, { cron: "23 5 * * *" }, { cron: "41 6 * * *" }, { cron: "13 8 * * *" }]
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,7 +12,21 @@ env:
   TML_VERSION: v2026.10.3.1
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions: { actions: read }
+    outputs: { go: "${{ steps.g.outputs.go }}" }
+    steps:
+      - id: g
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "${{ github.event_name }}" != schedule ]; then echo go=yes >> $GITHUB_OUTPUT; exit 0; fi
+          since=$(date -u -d '14 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/evolve.yml/runs?created=%3E$since&per_page=20" -q '[.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled" and .conclusion != "failure")] | length')
+          echo "others in the last 14 hours: $n"; [ "$n" = 0 ] && echo go=yes >> $GITHUB_OUTPUT || echo go=no >> $GITHUB_OUTPUT
   build:
+    needs: guard
+    if: needs.guard.outputs.go == 'yes'
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
