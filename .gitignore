@@ -6,3 +6,4 @@ __pycache__/
 mini/*.bin
 mini/fight.so
 studio/engine/native.so
+brain/*.so
