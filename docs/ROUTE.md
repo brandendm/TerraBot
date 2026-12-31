@@ -38,6 +38,13 @@ For Terraria 1.4.4.9, classic, random world, ranger, no glitches. Recipes, healt
 3. First a rough version of everything. Then the slowest and deadliest pieces, by the gym, and evolution for the numbers in the fights.
 4. What counts in the end are whole games without any help.
 
+## Notes for the next bosses (from TerraBlind and AutoTerraMod, see METHODS "Other bots")
+
+- Before each: is it ready? Seconds to kill it against seconds it stays alive, from the bow, arrows, defense, life and potions it has.
+- The Twins: Spazmatism first, 40 tiles off, change direction the moment a charge starts.
+- Prime: away from the head.
+- Plantera: circle at 40 tiles to half life, then only distance.
+
 ## Sources
 
 - Steam, "Speedrun Guide" (random seed, classic): https://steamcommunity.com/sharedfiles/filedetails/?id=2972129857
