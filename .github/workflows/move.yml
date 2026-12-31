@@ -1,0 +1,30 @@
+name: move
+# A network teaches itself to get from A to B with whatever it carries, round after round. See brain/move.c, brain/movelearn.py; results in brain/moves.csv and data/moves_worth.csv.
+on:
+  schedule: [{ cron: "47 */6 * * *" }]
+  workflow_dispatch: { inputs: { minutes: { default: "200" } } }
+permissions: { contents: write }
+concurrency: { group: move, cancel-in-progress: false }
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004" }, { seed: 2, lr: "3e-4", ent: "0.01" }] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}" }
+        run: cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o; python3 movelearn.py ${{ inputs.minutes || '200' }} ~/o/m${{ matrix.seed }}.pt move.pt
+      - uses: actions/upload-artifact@v4
+        with: { name: "move-${{ matrix.seed }}", path: ~/o, retention-days: 7 }
+  keep:
+    needs: learn
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: move-*, path: /tmp/nets, merge-multiple: true }
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com; pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; python3 movekeep.py /tmp/nets; cd ..; git add brain data; git commit -qm "The mover practised: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done

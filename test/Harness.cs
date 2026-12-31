@@ -44,6 +44,7 @@ namespace TerraBot
         sealed class Gunner : IRaw { public Vector2 At; public bool Hold = true; public Runner Legs { get; } = new(); public bool Finished => false; public string Doing => "testing a weapon"; public Inputs Tick(Player p, in MoveStats stats, bool sync) => new Inputs { Aim = At, Use = Hold && (p.HeldItem.autoReuse || p.HeldItem.channel || p.releaseUseItem) }; }
         public static int MeterHits; public static long MeterHurt;
         public class Meter : ModPlayer { public override void OnHitNPC(NPC target, NPC.HitInfo hit, int done) { MeterHits++; MeterHurt += done; } }
+        sealed class Puppet : IRaw { public Inputs Now; public Runner Legs { get; } = new(); public bool Finished => false; public string Doing => "held by the keys"; public Inputs Tick(Player p, in MoveStats stats, bool sync) => Now; }
         /// <summary>A job that only walks to a column, so that all the picking up on the way is live.</summary>
         sealed class Walker : IJob { readonly int x; public Walker(int x) { this.x = x; } public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "walking"; public Inputs Tick(Player p, in MoveStats stats, bool sync) { Legs.Stats = stats; Legs.Synchronous = sync; if (Legs.Want is not CaveGoal) Legs.Begin(new CaveGoal(x, Runner.Where(p).Y)); var io = Legs.Tick(p); Finished = Math.Abs(p.Center.X / 16f - x) < 4f; return io; } }
         static void Tick()
@@ -496,6 +497,23 @@ namespace TerraBot
                     }
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT net gear {a[1]}{(a.Length > 3 ? " hand" : "")}: won {sc.Won} part {sc.Part:0.00} seconds {sc.Ticks / 60} hits {hits} taken {sc.Taken} air {100 * air / Math.Max(1, k)}% top {top:0.0} errors {errs}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
+            }
+            if (a[0] == "land" || a[0] == "body")
+            {
+                // land: the ground of this test world as one number a tile, for brain/move.c.  body GEAR: the real body with random keys from many places, written down tick by tick, to check the copy against.
+                Settings(); Mobs = false; System.IO.Directory.CreateDirectory("/tmp/land"); string to = $"/tmp/land/{Main.ActiveWorldFileData.Seed}"; int lw = Main.maxTilesX, lh = Main.maxTilesY;
+                byte Kind(int x, int y) { Tile q = Main.tile[x, y]; if (q.HasTile && !q.IsActuated && Main.tileSolid[q.TileType]) { if (TileID.Sets.Platforms[q.TileType]) return 2; if (!Main.tileSolidTop[q.TileType]) return (byte)(q.IsHalfBlock || q.Slope is SlopeType.SlopeDownLeft or SlopeType.SlopeDownRight ? 3 : q.Slope != SlopeType.Solid ? 6 : 1); } if (q.HasTile && q.TileType == TileID.Cobweb) return 7; return (byte)(q.LiquidAmount > 64 ? q.LiquidType == LiquidID.Lava ? 4 : 5 : 0); }
+                var ground = new byte[8 + lw * lh]; BitConverter.GetBytes(lw).CopyTo(ground, 0); BitConverter.GetBytes(lh).CopyTo(ground, 4); for (int y = 0; y < lh; y++) for (int x = 0; x < lw; x++) ground[8 + y * lw + x] = Kind(x, y);
+                System.IO.File.WriteAllBytes(to + ".bin", ground); Console.WriteLine($"RESULT land {lw} {lh}"); if (a[0] == "land") return;
+                int set = int.Parse(a[1]); var roller = new Random(set * 77 + 5); var keys = new Puppet(); bp.Start(new ColumnGoal(100, 100000)); bp.Gear = null; bp.Job = keys; for (int i = 0; i < p.armor.Length; i++) p.armor[i].TurnToAir(); if ((set & 1) != 0) p.armor[3] = new Item(ItemID.HermesBoots); p.miscEquips[4] = new Item((set & 2) != 0 ? ItemID.DualHook : (set & 4) != 0 ? ItemID.AmethystHook : 0); if ((set & 8) != 0) p.armor[4] = new Item(ItemID.AngelWings); if ((set & 16) != 0) p.armor[5] = new Item(ItemID.CloudinaBottle); if ((set & 32) != 0) p.armor[6] = new Item(ItemID.Tabi);
+                p.statLifeMax = 500; var log = new System.Text.StringBuilder(); int parts = 0; for (int tries = 0; parts < 60 && tries < 400000; tries++)
+                {
+                    int x = roller.Next(300, lw - 300), y = roller.Next((int)Main.worldSurface + 20, lh - 260); bool fits = true; for (int i = -1; i < 3 && fits; i++) for (int j = -1; j < 3; j++) if (Kind(x + i, y + j) != 0) { fits = false; break; } if (!fits || Kind(x, y + 3) != 1 || Kind(x + 1, y + 3) != 1) continue;
+                    keys.Now = default; p.RemoveAllGrapplingHooks(); foreach (Projectile q in Main.projectile) q.active = false; p.position = new Vector2(x * 16 + 6, (y + 3) * 16 - 42); p.velocity = Vector2.Zero; p.dashDelay = 0; p.fallStart = p.fallStart2 = y; for (int i = 0; i < 20; i++) { Tick(); p.statLife = 500; } if (p.dead) { Console.WriteLine("RESULT died"); break; }
+                    log.AppendLine(FormattableString.Invariant($"P {p.position.X} {p.position.Y}")); int dir = 1, v = 0; for (int i = 0; i < 240; i++) { if (i % 12 == 0) { dir = roller.Next(4) == 0 ? roller.Next(3) : dir; v = roller.Next(3) == 0 ? 0 : roller.Next(8) == 0 ? 2 : 1; } int hook = i % 24 == 6 && (set & 6) != 0 ? roller.Next(1, 10) : 0; keys.Now = new Inputs { Dir = dir - 1, Jump = v == 1, Down = v == 2, Hook = hook > 0 }; if (hook > 0) { float w = new float[] { 0, 25, 50, 70, 90, -25, -50, -70, -90 }[hook - 1] * MathF.PI / 180f; keys.Now.Aim = p.Center + new Vector2(MathF.Sin(w), -MathF.Cos(w)) * 200f; } Tick(); p.statLife = 500; log.AppendLine(FormattableString.Invariant($"{dir} {v} {hook} 0 {p.position.X} {p.position.Y} {p.velocity.X} {p.velocity.Y}")); }
+                    parts++;
+                }
+                System.IO.File.WriteAllText($"{to}.body{set}", log.ToString()); Console.WriteLine($"RESULT body {parts}, speed {p.maxRunSpeed} {p.accRunSpeed} {p.runAcceleration} {p.runSlowdown} jump {Player.jumpSpeed} {Player.jumpHeight} wings {p.wingTimeMax}, errors {errs}"); return;
             }
             if (a[0] == "dip")
             {

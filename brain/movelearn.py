@@ -1,0 +1,57 @@
+# movelearn.py MINUTES OUT [START]: one network learns to get from A to B with whatever it carries (move.c). Nobody shows it how a hook or wings are used.   movelearn.py worth NET: what each item saves
+import ctypes as C,numpy as np,torch,torch.nn as nn,time,sys,os,json,glob,gzip
+torch.set_num_threads(os.cpu_count()); here=os.path.dirname(os.path.abspath(__file__)); L=C.CDLL(here+'/move.so'); OBS=L.obs(); P=lambda a:a.ctypes.data_as(C.c_void_p); HEADS=(3,3,10,2); keep=[]
+TEST=2 # the last two worlds are never practised on
+def lands(which):
+    F=sorted(glob.glob(here+'/land/*.gz')); F=F[:-TEST] if which=='practice' else F[-TEST:] 
+    for f in F: b=np.frombuffer(gzip.open(f).read(),np.uint8); w,h=b[:8].view(np.int32); g=b[8:].copy(); keep.append(g); L.land(P(g),int(w),int(h))
+class Trips:
+    def __init__(s,n,seed,g=None,far=0): s.n=n; s.m=np.zeros(n*L.size(),np.uint8); s.o=np.zeros((n,OBS),np.float32); s.r=np.zeros(n,np.float32); s.d=np.zeros(n,np.uint8); s.st=np.zeros((n,4),np.float32); G=np.array(g,np.float32) if g is not None else None; L.begin(P(s.m),n,C.c_uint(seed),P(G) if g is not None else None,far); L.see(P(s.m),n,P(s.o))
+    def step(s,a): a=a.astype(np.int32).copy(order='C'); L.step(P(s.m),s.n,P(a),P(s.r),P(s.d),P(s.o),P(s.st)); return s.o,s.r,s.d,s.st
+class Net(nn.Module):
+    def __init__(s,H=320):
+        super().__init__(); f=lambda k:nn.Sequential(nn.Linear(OBS,H),nn.ReLU(),nn.Linear(H,160),nn.ReLU(),nn.Linear(160,k)); s.p=f(sum(HEADS)); s.v=f(1); nn.init.orthogonal_(s.p[4].weight,.01)
+        with torch.no_grad(): s.p[4].bias[6]=2.; s.p[4].bias[16]=2.   # a hook and a dash now and then, not twenty times a second
+def mask(o,q): # what one hasn't got can't be used
+    q=q.clone(); no=o[:,3]==0; q[:,7:16]=torch.where(no[:,None],-1e9,q[:,7:16]); q[:,17]=torch.where(o[:,8]==0,-1e9,q[:,17]); return q
+def parts(q): return [x.log_softmax(-1) for x in q.split(HEADS,-1)]
+# run, jump speed, jump height, hook range, speed, count, wing time, cloud jumps, dash speed, rest, no fall damage
+FOOT=[3,5.01,15,0,0,0,0,0,0,0,0]
+def wear(**k): g=list(map(float,FOOT)); names=['run','js','jh','hr','hs','hn','wings','cloud','ds','dd','nofall']; [g.__setitem__(names.index(a),b) for a,b in k.items()]; return g
+SETS={'on foot':wear(),'Hermes Boots':wear(run=6),'Cloud in a Bottle':wear(cloud=1),'Shiny Red Balloon':wear(js=6.51,jh=20),'Lucky Horseshoe':wear(nofall=1),'Amethyst Hook':wear(hr=300,hs=10,hn=1),'Diamond-class Hook':wear(hr=440,hs=15,hn=1),'Ivy Whip':wear(hr=400,hs=14,hn=3),'Tabi':wear(ds=16.9,dd=20),'Shield of Cthulhu':wear(ds=14.5,dd=30),'Wings':wear(wings=100),'Boots and Amethyst Hook':wear(run=6,hr=300,hs=10,hn=1),'Boots, Ivy Whip, Cloud':wear(run=6,hr=400,hs=14,hn=3,cloud=1),'Boots and Wings':wear(run=6,wings=100),'Boots, Dual Hook, Wings, Tabi':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1)}
+def play(net):
+    def act(o):
+        with torch.no_grad(): x=torch.from_numpy(o); return torch.stack([torch.distributions.Categorical(logits=p).sample() for p in parts(mask(x,net.p(x)))],-1).numpy()
+    return act
+def exam(net,n=300,seed=99,sets=SETS):
+    out={}; act=play(net)
+    for k,g in sets.items():
+        T=Trips(n,seed,g); seen=np.zeros(n,bool); res=np.zeros((n,4)); o=T.o
+        while not seen.all(): o,r,d,st=T.step(act(o)); new=(d>0)&~seen; res[new]=st[new]; seen|=d>0
+        there=res[:,0]==2; out[k]=[round(float(there.mean()),3),round(float((res[:,0]==1).mean()),3),round(float(res[:,1].mean()),3),round(float(res[there,3].sum()/max(1,res[there,2].sum())),2)]
+    return out
+def main():
+    if sys.argv[1]=='worth':
+        lands('test'); net=Net(); net.load_state_dict(torch.load(sys.argv[2])); print('share that got there, died, share of the way, blocks a second (of those that got there)'); [print(f'{k:32}',v) for k,v in exam(net,800).items()]; return
+    lands('practice'); mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(); trips=steps=0
+    for s in sys.argv[3:]:
+        if os.path.exists(s): net.load_state_dict(torch.load(s)); print('goes on from',s)
+    N,T=1024,64; GAM,LAM=.99,.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; rows=['minute,trips,there,died,way,speed']
+    while (used:=time.time()-t0)<mins*60:
+        for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
+        X=torch.empty(T,N,OBS); Ac=torch.empty(T,N,4,dtype=torch.long); Lp=torch.empty(T,N); V=torch.empty(T+1,N); R=torch.empty(T,N); D=torch.empty(T,N); St=[]
+        with torch.no_grad():
+            for t in range(T):
+                X[t]=o; q=parts(mask(o,net.p(o))); a=torch.stack([torch.distributions.Categorical(logits=x).sample() for x in q],-1); Ac[t]=a; Lp[t]=sum(x.gather(-1,a[:,i:i+1])[:,0] for i,x in enumerate(q)); V[t]=net.v(o)[:,0]
+                ob,r,d,st=A.step(a.numpy()); o=torch.from_numpy(ob.copy()); R[t]=torch.from_numpy(r); D[t]=torch.from_numpy((d>0).astype(np.float32)); St.append(st[d>0].copy())
+            V[T]=net.v(o)[:,0]; G=torch.zeros(T+1,N)
+            for t in reversed(range(T)): G[t]=R[t]+GAM*V[t+1]*(1-D[t])-V[t]+GAM*LAM*(1-D[t])*G[t+1]
+        adv=G[:T].reshape(-1); ret=(G[:T]+V[:T]).reshape(-1); x=X.reshape(-1,OBS); ac=Ac.reshape(-1,4); lp=Lp.reshape(-1); adv=(adv-adv.mean())/(adv.std()+1e-6)
+        for e in range(3):
+            for i in torch.randperm(len(x)).split(8192):
+                q=parts(mask(x[i],net.p(x[i]))); b=ac[i]; l=sum(z.gather(-1,b[:,j:j+1])[:,0] for j,z in enumerate(q)); ra=(l-lp[i]).exp(); ent=-sum((z.exp()*z.clamp(min=-50)).sum(-1).mean() for z in q)
+                loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent; opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),.5); opt.step()
+        steps+=N*T; k+=1; S=np.concatenate(St); trips+=len(S); roll=np.concatenate([roll,S])[-4000:]
+        if k%15==0 and len(roll): w=roll[:,0]==2; rows.append(f'{used/60:.1f},{trips},{w.mean():.3f},{(roll[:,0]==1).mean():.3f},{roll[:,1].mean():.3f},{roll[w,3].sum()/max(1,roll[w,2].sum()):.2f}'); print(rows[-1],f'ent {ent.item():.2f}',flush=True); torch.save(net.state_dict(),out)
+    torch.save(net.state_dict(),out); open(out+'.csv','w').write('\n'.join(rows)+'\n'); keep.clear(); print(json.dumps(exam(net)))
+if __name__=='__main__': main()
