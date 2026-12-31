@@ -27,6 +27,9 @@ namespace QuickStart
         static List<New> ready = new(); static Task<List<New>> looking; static Stopwatch since; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(60) };
         static string Folder => Path.Combine(Main.SavePath, "QuickStart updates");
         static string Back => Path.Combine(Folder, "come back.txt");
+        static bool atTitle; static void Now_() { if (looking == null && !Ready && since != null && since.Elapsed.TotalSeconds > 5) since = null; }
+        /// <summary>For the panel: what the last look found.</summary>
+        public static string State => Mode == 0 ? "" : looking != null ? "looking for a new version..." : Ready ? "installing..." : Says != "" ? Says : since == null ? "" : $"up to date, looked {(since.Elapsed.TotalSeconds < 60 ? "just now" : $"{(int)since.Elapsed.TotalMinutes} min ago")}";
         static bool told; static uint leaveAt; static bool swapped;
         public static bool Ready => ready.Count > 0;
         public static string What => string.Join(" and ", ready.Select(n => $"{n.Name} {n.Version}"));
@@ -48,6 +51,8 @@ namespace QuickStart
         /// <summary>Every frame, in the menu and in a world. Looks once at the start and then every five minutes, in the background.</summary>
         public static void Tick(bool title)
         {
+            // Back at the title screen: look at once, not when the five minutes are over.
+            if (title != atTitle) { atTitle = title; if (title) Now_(); }
             if (Mode == 0 || swapped) return;
             if (looking is { IsCompleted: true }) { if (looking.IsCompletedSuccessfully) { if (looking.Result.Count > 0) { ready = looking.Result; told = false; } Says = ""; } else Says = "no answer from GitHub"; looking = null; }
             if (looking == null && !Ready && (since == null || since.Elapsed.TotalMinutes >= 5)) { since = Stopwatch.StartNew(); var have = Known.Where(k => ModLoader.TryGetMod(k, out _)).ToDictionary(k => k, k => ModLoader.GetMod(k).Version); looking = Task.Run(() => Look(have)); }
@@ -59,7 +64,7 @@ namespace QuickStart
         }
 
         /// <summary>The key in a world.</summary>
-        public static void Key() { if (!Ready) { Main.NewText("Quick Start: no update is waiting.", 200, 200, 200); return; } if (leaveAt != 0) { leaveAt = 0; Main.NewText("Quick Start: later, then. Page Down when you are ready.", 255, 220, 120); return; } Now(); }
+        public static void Key() { if (!Ready) { Main.NewText("Quick Start: nothing new yet, looking again now.", 200, 200, 200); Now_(); return; } if (leaveAt != 0) { leaveAt = 0; Main.NewText("Quick Start: later, then. Page Down when you are ready.", 255, 220, 120); return; } Now(); }
 
         static void Now()
         {

@@ -82,7 +82,7 @@ namespace QuickStart
 
         static void Front()
         {
-            const int x = 20, y = 20, w = 330; Box(x, y, w, 324, new Color(20, 24, 45) * 0.85f); int l = x + 10, t = y + 34, full = w - 20;
+            const int x = 20, y = 20, w = 330; Box(x, y, w, 340, new Color(20, 24, 45) * 0.85f); int l = x + 10, t = y + 34, full = w - 20;
             Text("QUICK START", l, y + 8, Color.Gold, 0.95f);
             Text(Terraria.ModLoader.ModLoader.TryGetMod("TerraBot", out var bot) ? $"TerraBot {bot.Version}" : "TerraBot is off", l + 170, y + 11, Color.White, 0.8f, 150);
             if (Button(l, t, full, "Play: new world, new character")) Works.PlayNew();
@@ -97,8 +97,9 @@ namespace QuickStart
             if (Button(l + 210, t + 122, 100, "Both")) Works.Make(true, true);
             if (Button(l, t + 160, full, $"Delete, reset, play ({Main.WorldList.Count} worlds, {Main.PlayerList.Count} characters)...")) { list = true; sure = false; page = 0; picked.Clear(); }
             if (Button(l, t + 188, full, "When the game starts: " + new[] { "show this menu", "last world", "new world and character" }[auto], auto > 0)) { auto = (auto + 1) % 3; Keep(); }
-            if (Button(l, t + 216, full, "Updates: " + new[] { "off", "by themselves, on this screen", "by themselves, right away" }[Updater.Mode] + (Updater.Says != "" ? $" ({Updater.Says})" : ""), Updater.Mode > 0)) { Updater.Mode = (Updater.Mode + 1) % 3; Keep(); }
+            if (Button(l, t + 216, full, "Updates: " + new[] { "off", "by themselves, on this screen", "by themselves, right away" }[Updater.Mode] , Updater.Mode > 0)) { Updater.Mode = (Updater.Mode + 1) % 3; Keep(); }
             Text(Works.Trouble != "" ? Works.Trouble : "In a world: Home twice for a new one, End twice to start it over.", l, t + 250, Works.Trouble != "" ? Color.Orange : Color.Silver, 0.7f, full);
+            Text(Updater.State, l, t + (auto > 0 ? 282 : 268), Color.LightGreen, 0.7f, full);
             if (auto > 0) Text("Hold left Shift while it starts to stay in the menu.", l, t + 266, Color.Silver, 0.7f, full);
         }
 
