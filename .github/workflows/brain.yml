@@ -1,0 +1,32 @@
+name: brain
+# A network teaches itself the Twins, round after round, without anybody. See brain/learn.py, results in brain/PROGRESS.md.
+on:
+  schedule: [{ cron: "17 */6 * * *" }]
+  workflow_dispatch: { inputs: { minutes: { default: "290" } } }
+permissions: { contents: write }
+concurrency: { group: brain, cancel-in-progress: false }
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004" }, { seed: 2, lr: "1.5e-4", ent: "0.002" }, { seed: 3, lr: "3e-4", ent: "0.01" }] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}" }
+        run: |
+          cd brain; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o twins.so twins.c -lm
+          mkdir -p ~/o; python3 learn.py ${{ inputs.minutes || '290' }} ~/o/${{ matrix.seed }}.pt best.pt
+      - uses: actions/upload-artifact@v4
+        with: { name: "net-${{ matrix.seed }}", path: ~/o, retention-days: 7 }
+  keep:
+    needs: learn
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: net-*, path: /tmp/nets, merge-multiple: true }
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          python3 brain/keep.py /tmp/nets; git add brain; git commit -qm "The network practised the Twins: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
