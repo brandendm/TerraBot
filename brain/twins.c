@@ -13,6 +13,7 @@ typedef struct {
     V c, v; int life, max, def, immune, burn, fire, potion, jump, air, wing, wings, face, regen; float run; int ground, was;
     int bow, use, cool; Eye e[2]; Shot s[SHOTS]; int half, floors, gap, t, over, taken, hurts; unsigned r; int fixed;
 } F;
+static float nowings = .5f, shortw = 0; void mix(float a, float b) { nowings = a; shortw = b; } // which fights it practises: share without wings, share with weak ones
 static unsigned rnd(F *f) { f->r ^= f->r << 13; f->r ^= f->r >> 17; f->r ^= f->r << 5; return f->r; }
 static float u(F *f) { return (rnd(f) & 0xffffff) / 16777216.f; }
 static int R(F *f, int a, int b) { return a + (int)(u(f) * (b - a + 1)); }
@@ -24,7 +25,7 @@ static void start(F *f)
     unsigned r = f->r; int fx = f->fixed; F k = *f; memset(f, 0, sizeof *f); f->r = r; f->fixed = fx;
     if (fx) gear(f, k.max, k.def, k.bow, k.use, k.wings, k.half, k.floors);
     // Every fight with other gear: from what it has today to what it could have, so the same network answers "what does it take".
-    else gear(f, R(f, 14, 25) * 20, R(f, 6, 60), R(f, 40, 110), R(f, 12, 24), u(f) < 0.5f ? 0 : R(f, 60, 180), R(f, 45, 160) * 16, R(f, 1, 5));
+    else gear(f, R(f, 14, 25) * 20, R(f, 6, 60), R(f, 40, 110), R(f, 12, 24), u(f) < nowings ? 0 : u(f) < shortw ? R(f, 20, 60) : R(f, 60, 180), R(f, 45, 160) * 16, R(f, 1, 5));
     f->gap = fx ? 144 : R(f, 6, 14) * 16; f->run = 6; f->life = f->max; f->c = (V){ (u(f) - .5f) * f->half, -21 }; f->ground = 1; f->face = 1;
     for (int i = 0; i < 2; i++) { float s = u(f) < .5f ? -1 : 1; f->e[i] = (Eye){ { f->c.x + s * (600 + 500 * u(f)), -500 - 300 * u(f) } }; f->e[i].on = 1; f->e[i].life = f->e[i].max = i ? 20000 : 23000; }
 }

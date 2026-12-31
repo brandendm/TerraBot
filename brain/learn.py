@@ -21,10 +21,16 @@ def exam(act,n=400):
 def play(net): return lambda o: net.p(torch.from_numpy(o)).argmax(-1).numpy()
 def away(o):  # the hand-written way: away from Spazmatism, jump when it charges
     x=np.where(o[:,21]>0,o[:,22],o[:,37]); return ((x<0)*2+3*(o[:,30]>0)).astype(int)
+def flat(net): return np.concatenate([np.concatenate([m.weight.detach().numpy().ravel(),m.bias.detach().numpy().ravel()]) for m in net.p if isinstance(m,nn.Linear)]).astype('<f4').tobytes()
+def show(net,rows,d):
+    # For the game and its charts: the net as it is now and how it got there. A loop outside sends it to the branch brain-live-N.
+    if not d: return
+    os.makedirs(d,exist_ok=True); open(d+'/net.tmp','wb').write(flat(net)); os.replace(d+'/net.tmp',d+'/net.bin'); open(d+'/curve.tmp','w').write('\n'.join(rows)+'\n'); os.replace(d+'/curve.tmp',d+'/curve.csv')
 def main():
     mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(); steps=0
     for s in sys.argv[3:]:
         if os.path.exists(s): net.load_state_dict(torch.load(s)); print('goes on from',s)
+    L.mix(C.c_float(float(os.environ.get('NOWINGS',.5))),C.c_float(float(os.environ.get('SHORT',0)))); live=os.environ.get('LIVE',''); rows=['minute,fights,won,gone,seconds,exam_none,exam_adamantite,exam_wings,exam_hallowed']; sent=-1e9
     N,T=1024,128; GAM,LAM=.997,.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Arena(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,3)); k=0; fights=0
     while (used:=time.time()-t0)<mins*60:
         for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
@@ -42,7 +48,11 @@ def main():
                 loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent; opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),.5); opt.step()
         steps+=N*T; k+=1; S=np.concatenate(St); fights+=len(S); roll=np.concatenate([roll,S])[-4000:]
         if k%20==0: print(f'{used/60:6.1f} min {steps/1e6:7.1f}M moves {fights:8d} fights | won {(roll[:,0]==2).mean():.3f} their life gone {roll[:,1].mean():.3f} seconds {np.median(roll[:,2]):.0f} | ent {ent.item():.2f}',flush=True)
-    torch.save(net.state_dict(),out)
+        if live and used-sent>=600 and len(roll)>=1000:
+            sent=used
+            with torch.no_grad(): e=exam(play(net),100)
+            rows.append(f'{used/60:.0f},{fights},{(roll[:,0]==2).mean():.3f},{roll[:,1].mean():.3f},{np.median(roll[:,2]):.0f},'+','.join(f'{v[0]:.2f}' for v in e.values())); show(net,rows,live)
+    torch.save(net.state_dict(),out); open(out+'.csv','w').write('\n'.join(rows)+'\n')
     with torch.no_grad(): json.dump({'exam':exam(play(net)),'fights':fights,'moves':steps},open(out+'.json','w'))
     print(open(out+'.json').read())
 if __name__=='__main__': main()

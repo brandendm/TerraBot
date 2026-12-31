@@ -9,13 +9,16 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004" }, { seed: 2, lr: "1.5e-4", ent: "0.002" }, { seed: 3, lr: "3e-4", ent: "0.01" }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004", none: "0.5", weak: "0.4" }, { seed: 2, lr: "3e-4", ent: "0.004", none: "0.85", weak: "0.5" }, { seed: 3, lr: "3e-4", ent: "0.01", none: "0.7", weak: "0.5" }] } }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}" }
+      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}", NOWINGS: "${{ matrix.none }}", SHORT: "${{ matrix.weak }}", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
         run: |
           cd brain; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o twins.so twins.c -lm
+          # Every ten minutes the net of the moment and its curve go to the branch brain-live-N: the game shows them. It costs the learning nothing.
+          (while sleep 60; do [ -f /tmp/live/net.bin ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv || continue; cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/push; date -u +%s > /tmp/push/when.txt
+            (cd /tmp/push; git init -q -b live; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The network, live"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} live:brain-live-$SEED || true); done) &
           mkdir -p ~/o; python3 learn.py ${{ inputs.minutes || '290' }} ~/o/${{ matrix.seed }}.pt best.pt
       - uses: actions/upload-artifact@v4
         with: { name: "net-${{ matrix.seed }}", path: ~/o, retention-days: 7 }
@@ -29,4 +32,4 @@ jobs:
         with: { pattern: net-*, path: /tmp/nets, merge-multiple: true }
       - run: |
           git config user.name github-actions; git config user.email actions@github.com
-          python3 brain/keep.py /tmp/nets; git add brain; git commit -qm "The network practised the Twins: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
+          pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple; python3 brain/keep.py /tmp/nets; git add brain TerraBot/Brain; git commit -qm "The network practised the Twins: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
