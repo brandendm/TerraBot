@@ -32,7 +32,10 @@ def load():
         slot = -1
         if k == 'Armor': slot = 0 if any(s in n for s in ('Helm', 'Mask', 'Hat', 'Hood', 'Head', 'Cap', 'Gi')) else 2 if any(s in n for s in ('Greaves', 'Leggings', 'Pants', 'Legs')) else 1
         speed = float(r['saves']) if k in ('Moving', 'Tool', 'Other') else 0
-        out.append(dict(id=i, name=n, kind=KINDS.index(k), step=int(it['step']), work=float(it['minutes_of_work']), hit=hit, rate=rate, defense=float(it['defense']) if k == 'Armor' else 0, slot=slot, wings='Wings' in n or n in ('Jetpack', 'Hoverboard'), hook='Hook' in n or n == 'IvyWhip', boots='Boots' in n, pick=100 if n in ('CobaltPickaxe', 'PalladiumPickaxe', 'CobaltDrill', 'PalladiumDrill') else 150 if 'Mythril' in n or 'Orichalcum' in n else 180 if 'Adamantite' in n or 'Titanium' in n else 200 if n in ('Drax', 'PickaxeAxe') or 'Chlorophyte' in n else 65 if n == 'MoltenPickaxe' else 0, speed=speed, mirror='Mirror' in n))
+        out.append(dict(id=i, name=n, kind=KINDS.index(k), step=int(it['step']), work=float(it['minutes_of_work']), hit=hit, rate=rate, defense=float(it['defense']) if k == 'Armor' else 0, slot=slot, wings='Wings' in n or n in ('Jetpack', 'Hoverboard'), hook='Hook' in n or n == 'IvyWhip', boots='Boots' in n, pick=110 if n in ('CobaltPickaxe', 'CobaltDrill') else 130 if n in ('PalladiumPickaxe', 'PalladiumDrill') else 150 if 'Mythril' in n else 165 if 'Orichalcum' in n else 180 if 'Adamantite' in n or 'Titanium' in n else 200 if n in ('Drax', 'PickaxeAxe') or 'Chlorophyte' in n else 100 if n == 'MoltenPickaxe' else 0, speed=speed, mirror='Mirror' in n))
+    names = {o['name'] for o in out}
+    for n in ('MoltenPickaxe',):   # nothing after the altars goes without it
+        if n not in names: i = next(i for i, q in items.items() if q['name'] == n); q = items[i]; out.append(dict(id=i, name=n, kind=3, step=int(q['step']), work=float(q['minutes_of_work']), hit=0, rate=0, defense=0, slot=-1, wings=False, hook=False, boots=False, pick=100, speed=5, mirror=False))
     return [o for o in out if not (o['kind'] == 3 and o['pick'] == 0 and not o['mirror'] and o['speed'] < 1)]
 
 s_night = lambda i: BOSS[i][5] > 0   # a night boss leaves at dawn
@@ -41,7 +44,14 @@ class Game:
     """N runs side by side. Actions: the items, then the bosses, then: break altars, look for hearts, sleep until night."""
     def __init__(s, n, seed=0, skill=1., noise=.25):
         s.I = load(); s.K = len(s.I); s.A = s.K + NB + 3; s.n = n; s.rng = np.random.default_rng(seed); s.skill = skill; s.noise = noise; g = lambda k: np.array([float(o[k]) for o in s.I], np.float32)
-        s.cost, s.step_, s.hit, s.rate, s.defense, s.kind, s.wing, s.hook, s.boot, s.pick, s.speed, s.mirror = map(g, ('work', 'step', 'hit', 'rate', 'defense', 'kind', 'wings', 'hook', 'boots', 'pick', 'speed', 'mirror')); s.slot = g('slot').astype(int); s.step_ = s.step_.astype(int); s.blife = np.array([b[1] for b in BOSS], np.float32); s.bdps = np.array([b[2] for b in BOSS], np.float32); s.bhit = np.array([b[3] for b in BOSS], np.float32); s.bprep = np.array([b[4] for b in BOSS], np.float32); s.bnight = np.array([b[5] for b in BOSS], bool)
+        s.cost, s.step_, s.hit, s.rate, s.defense, s.kind, s.wing, s.hook, s.boot, s.pick, s.speed, s.mirror = map(g, ('work', 'step', 'hit', 'rate', 'defense', 'kind', 'wings', 'hook', 'boots', 'pick', 'speed', 'mirror')); 
+        # SKILL 0: as slow as the bot really is, step by step (data/steps.csv, from whole test games). What wasn't measured counts as the ore steps or the soul steps, whichever it resembles.
+        s.real = skill == 0; s.slow = np.ones(s.K, np.float32); s.slowb = 1.; s.skill = skill if skill else 1.
+        if s.real:
+            q = {r['step']: float(r['median']) / float(r['computed']) for r in csv.DictReader(open(D + 'steps.csv'))}; ore, far = q['CobaltRepeater'], q['MechanicalWorm']
+            for i, o in enumerate(s.I): s.slow[i] = q.get(o['name'], ore if o['kind'] in (0, 1) and o['step'] in (6, 7, 8) else far if o['step'] >= 6 else ore)
+            s.slowb = q['ALTARS']; s.noise = .8
+        s.slot = g('slot').astype(int); s.step_ = s.step_.astype(int); s.blife = np.array([b[1] for b in BOSS], np.float32); s.bdps = np.array([b[2] for b in BOSS], np.float32); s.bhit = np.array([b[3] for b in BOSS], np.float32); s.bprep = np.array([b[4] for b in BOSS], np.float32); s.bnight = np.array([b[5] for b in BOSS], bool)
         s.ready = json.load(open(D + 'twins_fit.json')) if os.path.exists(D + 'twins_fit.json') else dict(a=0., b=3., wings=.2); s.reset(np.ones(n, bool), True)
     def reset(s, m, first=False):
         if first:
@@ -55,7 +65,7 @@ class Game:
         s.quick = 1 - .06 * hook - .08 * boots - .10 * wings - .10 * (s.own & (s.mirror > 0)).any(1) - np.where(s.pk >= 100, .06, 0); s.hook_, s.boots_ = hook, boots
     def open_(s):
         b = s.beat; hard = b[:, B['Wall of Flesh']]; mechs = b[:, [3, 4, 5]]; one = np.ones(s.n, bool); evil = b[:, 0] | hard
-        return np.stack([one, one, evil, one, b[:, 1], hard, hard & s.altar, hard & s.altar & (s.pk >= 100), hard & s.altar & (s.pk >= 110), mechs.any(1), mechs.all(1), b[:, 6], b[:, 7], b[:, 7], b[:, 8], b[:, 10]], 1)
+        return np.stack([one, one, evil, one, b[:, 1], hard, hard & s.altar & (s.pk >= 100), hard & s.altar & (s.pk >= 110), hard & s.altar & (s.pk >= 150), mechs.any(1), mechs.all(1), b[:, 6], b[:, 7], b[:, 7], b[:, 8], b[:, 10]], 1)
     def odds(s):
         """Chance to win against each boss: how long one lives against how long it takes. The shape and the worth of wings come from the network's real fights with the Twins."""
         lives = s.hearts * 20 + 150 + (s.hearts >= 20) * 50; o = np.zeros((s.n, NB), np.float32); kill = np.zeros_like(o)
@@ -72,42 +82,46 @@ class Game:
     def see(s):
         """State, and for every choice what it would bring: so a new item needs no new network."""
         m = s.mask(); s.o = s.odds(); ni, wait = s.night(); hard = s.beat[:, 2]; st = np.concatenate([np.stack([s.t / 100, ni, wait / 24, s.hearts / 20, s.df / 60, np.log(s.power(15)) / 6, s.fly, s.hook_, s.boots_, s.pk / 200, s.altar, hard, s.quick, s.deaths / 20], 1), s.beat], 1).astype(np.float32)
-        f = np.zeros((s.n, s.A, F), np.float32); K = s.K; f[:, :K, 0] = np.log1p(s.cost * s.slack(hard)[:, None]) / 4; f[:, :K, 1] = np.where(s.kind == 0, np.log(np.maximum(np.maximum(s.hit - 7.5, 1) * s.rate / s.power(15)[:, None], .1)), 0)
+        f = np.zeros((s.n, s.A, F), np.float32); K = s.K; f[:, :K, 0] = np.log1p(s.cost * np.where(hard[:, None], s.slow[None], 1) * s.slack(hard)[:, None]) / 4; f[:, :K, 1] = np.where(s.kind == 0, np.log(np.maximum(np.maximum(s.hit - 7.5, 1) * s.rate / s.power(15)[:, None], .1)), 0)
         for k in range(3): cur = np.max(np.where(s.own & (s.slot == k), s.defense, 0), 1)[:, None]; f[:, :K, 2] += np.where(s.slot == k, (s.defense[None] - cur) / 15, 0)
         f[:, :K, 3] = s.wing; f[:, :K, 4] = s.hook; f[:, :K, 5] = s.boot; f[:, :K, 6] = s.pick / 200; f[:, :K, 7] = s.mirror; f[:, :K, 8] = s.speed / 20; f[:, :K, 9] = 1; f[:, K:K + NB, 10] = s.o; f[:, K:K + NB, 11] = np.log1p(s.kill) / 3; f[:, K:K + NB, 12] = np.arange(NB) / NB; f[:, K:K + NB, 13] = 1; f[:, K:K + NB, 14] = s.tries / 3; f[:, K + 3:K + 6, 15] = 1; f[:, K + 6:K + NB, 16] = 1; f[:, K + NB, 17] = 1; f[:, K + NB + 1, 18] = 1; f[:, K + NB + 2, 19] = 1; return st, f, m
     def slack(s, hard): return np.where(hard, s.skill, 1.)
     def work(s, i, minutes, hard, r):
         """Minutes of ordinary work: noise, getting about, and dying at it. Before the Wall 1.35 deaths in 43 minutes, after it 25 in 65 with 6 defense; a real weapon halves that (all measured)."""
-        d = minutes * s.slack(hard[i]) * s.quick[i] * np.exp(s.noise * r.standard_normal(len(i)) - s.noise ** 2 / 2); rate = np.where(hard[i], .38 * np.exp(-(s.df[i] - 6) / 14) * np.where(s.power(15)[i] > 45, .5, 1), .035 * np.exp(-(s.df[i] - 5) / 12)); dead = r.poisson(np.minimum(rate * d, 60)); s.deaths[i] += dead; s.t[i] += d + dead * np.where(hard[i], 1.6, 1.2)
+        d = minutes * s.slack(hard[i]) * s.quick[i] * np.exp(s.noise * r.standard_normal(len(i)) - (0 if s.real else s.noise ** 2 / 2)); rate = np.where(hard[i], .38 * np.exp(-(s.df[i] - 6) / 14) * np.where(s.power(15)[i] > 45, .5, 1), .035 * np.exp(-(s.df[i] - 5) / 12)); dead = r.poisson(np.minimum(rate * d, 60)); s.deaths[i] += dead; s.t[i] += d + dead * np.where(hard[i], 1.6, 1.2)
     def step(s, a):
         r = s.rng; K = s.K; t0 = s.t.copy(); b0 = s.beat.copy(); hard = s.beat[:, 2].copy(); it = np.nonzero(a < K)[0]
-        if len(it): s.work(it, s.cost[a[it]], hard, r); s.own[it, a[it]] = True
+        if len(it): s.work(it, s.cost[a[it]] * np.where(hard[it], s.slow[a[it]], 1), hard, r); s.own[it, a[it]] = True
         bo = np.nonzero((a >= K) & (a < K + NB))[0]
         if len(bo):
             j = a[bo] - K; first = s.tries[bo, j] == 0; s.work(bo, np.where(first, s.bprep[j], s.bprep[j] * .4), hard, r); ni, wait = s.night(); s.t[bo] += np.where(s.bnight[j], wait[bo], 0); win = r.random(len(bo)) < s.o[bo, j]; k = s.kill[bo, j]; s.t[bo] += np.where(win, k, np.minimum(k, 6) * r.random(len(bo)) + 1.5); s.beat[bo, j] |= win; s.tries[bo, j] += 1; s.deaths[bo] += ~win
         al = np.nonzero(a == K + NB)[0]
-        if len(al): s.work(al, np.full(len(al), 5.), hard, r); s.altar[al] = True
+        if len(al): s.work(al, np.full(len(al), 5. * s.slowb), hard, r); s.altar[al] = True
         he = np.nonzero(a == K + NB + 1)[0]
         if len(he): s.work(he, 1.5 + .25 * s.hearts[he], hard, r); s.hearts[he] += 1
         sl = np.nonzero(a == K + NB + 2)[0]
         if len(sl): s.t[sl] += s.night()[1][sl] / 5 + .3   # in a bed time runs five times as fast
-        new = (s.beat & ~b0)[:, 2:].sum(1); won = s.beat[:, 10]; over = won | (s.t > GIVEUP); gain = .3 * new - (s.t - t0) / 60 - np.where(over & ~won, 3., 0); info = np.stack([won, s.t, s.deaths], 1)[over].copy(); s.reset(over); return gain.astype(np.float32), over, info
+        new = (s.beat & ~b0)[:, 2:].sum(1); won = s.beat[:, 10]; over = won | (s.t > (3000. if s.real else GIVEUP)); lim = 3000. if s.real else GIVEUP; gain = .3 * new - (s.t - t0) / (lim / 10) - np.where(over & ~won, 3., 0); info = np.stack([won, s.t, s.deaths], 1)[over].copy(); s.reset(over); return gain.astype(np.float32), over, info
     def name(s, a): return s.I[a]['name'] if a < s.K else BOSS[a - s.K][0].upper() if a < s.K + NB else ['ALTARS', 'a heart', 'sleep till night'][a - s.K - NB]
 
 def baseline(s, st, f, m, how):
     """random: anything legal. greedy: a boss once the odds are good, else the best improvement for its minutes. bot: what the bot does today."""
     n = s.n; K = s.K; r = s.rng
+    if how == 'bot':
+        ix = {o['name']: i for i, o in enumerate(s.I)}; a = np.full(n, -1)
+        for c in [K + 2, ix['MoltenPickaxe'], K + NB, ix.get('CobaltRepeater', 0), ix.get('CobaltHelmet', 0), ix.get('CobaltBreastplate', 0), ix.get('CobaltLeggings', 0), K + 3]: a = np.where((a < 0) & m[:, c], c, a)
+        g = baseline(s, st, f, m, 'greedy'); return np.where(a < 0, g, a)
     if how == 'random': return np.where(m, r.random(m.shape), -1).argmax(1)
-    need = {'greedy': .6, 'rush': .25}[how]; a = np.full(n, -1); seq = [2, 4, 3, 5, 6, 7, 8, 9, 10]
+    a0 = np.array([i for i, o in enumerate(s.I) if o['name'] == 'MoltenPickaxe']); need = {'greedy': .6, 'rush': .25}[how]; a = np.full(n, -1); seq = [2, 4, 3, 5, 6, 7, 8, 9, 10]
     for j in seq: a = np.where((a < 0) & m[:, K + j] & (s.o[:, j] >= need), K + j, a)
-    a = np.where((a < 0) & m[:, K + NB], K + NB, a); val = (f[:, :K, 1].clip(0) * 6 + f[:, :K, 2].clip(0) * 5 + f[:, :K, 3] * 12 + f[:, :K, 4] * 3 + f[:, :K, 5] * 3 + f[:, :K, 6] * 4 + f[:, :K, 7] * 3) / (s.cost * s.slack(s.beat[:, 2])[:, None] + 1); val = np.where(m[:, :K], val, -1); q = val.argmax(1); a = np.where((a < 0) & (val.max(1) > .15), q, a); a = np.where((a < 0) & m[:, K + NB + 1], K + NB + 1, a); a = np.where((a < 0) & (val.max(1) > 0), q, a); left = m[:, K:K + NB] & (np.arange(NB) >= 2); return np.where(a < 0, np.where(left.any(1), K + left.argmax(1), m.argmax(1)), a)
+    a = np.where((a < 0) & m[:, K + NB], K + NB, a); val = (f[:, :K, 1].clip(0) * 6 + f[:, :K, 2].clip(0) * 5 + f[:, :K, 3] * 12 + f[:, :K, 4] * 3 + f[:, :K, 5] * 3 + f[:, :K, 6] * 4 + f[:, :K, 7] * 3) / (s.cost * np.where(s.beat[:, 2:3], s.slow[None], 1) * s.slack(s.beat[:, 2])[:, None] + 1); val = np.where(m[:, :K], val, -1); q = val.argmax(1); a = np.where((a < 0) & (val.max(1) > .15), q, a); a = np.where((a < 0) & m[:, K + NB + 1], K + NB + 1, a); a = np.where((a < 0) & (val.max(1) > 0), q, a); left = m[:, K:K + NB] & (np.arange(NB) >= 2); a = np.where(m[:, a0[0]] & s.beat[:, 2], a0[0], a); return np.where(a < 0, np.where(left.any(1), K + left.argmax(1), m.argmax(1)), a)
 
 def test(act, n=2000, seed=5, skill=1.):
     s = Game(n, seed, skill); seen = np.zeros(n, bool); res = np.zeros((n, 3))
     for _ in range(600):
         st, f, m = s.see(); a = act(s, st, f, m); _, over, info = s.step(a); new = over & ~seen; full = np.zeros((n, 3)); full[over] = info; res[new] = full[new]; seen |= over
         if seen.all(): break
-    w = res[:, 0] > 0; return dict(won=round(float(w.mean()), 3), median=round(float(np.median(np.where(w, res[:, 1], GIVEUP))), 1), best=round(float(res[w, 1].min()), 1) if w.any() else None, deaths=round(float(res[:, 2].mean()), 1))
+    w = res[:, 0] > 0; return dict(won=round(float(w.mean()), 3), median=round(float(np.median(np.where(w, res[:, 1], 9999))), 1), best=round(float(res[w, 1].min()), 1) if w.any() else None, deaths=round(float(res[:, 2].mean()), 1))
 
 def nets():
     import torch, torch.nn as nn
@@ -148,7 +162,7 @@ def learn(mins, out, skill=1., start=None):
             for i in torch.randperm(len(x)).split(2304):
                 q = net(x[i], fe[i], ma[i]).log_softmax(-1); p = q.exp(); ra = (q.gather(-1, a[i][:, None])[:, 0] - l[i]).exp(); ent = -(p * q.clamp(min=-50)).sum(-1).mean(); loss = -torch.min(ra * ad[i], ra.clamp(.8, 1.2) * ad[i]).mean() + .5 * ((net.v(x[i])[:, 0] - ret[i]) ** 2).mean() - ent_w * ent; opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), .5); opt.step()
         k += 1; roll = roll[-1500:]
-        if k % 20 == 0 and roll: z = np.array(roll); w = z[:, 0] > 0; print(f'{used:5.1f} min {runs:8d} runs | Moon Lord dead {w.mean():.3f} median {np.median(np.where(w, z[:, 1], GIVEUP)):.0f} min, deaths {z[:, 2].mean():.1f} | ent {ent.item():.2f}', flush=True)
+        if k % 20 == 0 and roll: z = np.array(roll); w = z[:, 0] > 0; print(f'{used:5.1f} min {runs:8d} runs | Moon Lord dead {w.mean():.3f} median {np.median(np.where(w, z[:, 1], 9999)):.0f} min, deaths {z[:, 2].mean():.1f} | ent {ent.item():.2f}', flush=True)
     torch.save(net.state_dict(), out); print(runs, 'runs;', test(player(net), skill=skill)); return net
 
 def plan(act, skill=1., n=1500, seed=11):
@@ -169,7 +183,7 @@ def plan(act, skill=1., n=1500, seed=11):
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else 'check'; sk = float(os.environ.get('SKILL', 1))
     if w == 'check':
-        g = Game(10); print(g.K, 'items,', g.A, 'choices'); t = time.time(); [print(f'skill {k}: {h:7}', test(lambda s, st, f, m: baseline(s, st, f, m, h), 1000, skill=k)) for k in (1, 6) for h in ('random', 'rush', 'greedy')]; print(round(time.time() - t), 's')
+        g = Game(10); print(g.K, 'items,', g.A, 'choices'); t = time.time(); [print(f'skill {k}: {h:7}', test(lambda s, st, f, m: baseline(s, st, f, m, h), 1000, skill=k)) for k in (1, 0) for h in ('random', 'rush', 'greedy', 'bot')]; print(round(time.time() - t), 's')
     if w == 'learn': learn(float(sys.argv[2]), sys.argv[3], sk, sys.argv[4] if len(sys.argv) > 4 else None)
     if w == 'play':
         import torch; net = nets()(); net.load_state_dict(torch.load(sys.argv[2])); print(test(player(net), skill=sk)); rows, med = plan(player(net), sk); print('typical win', med); [print(f'{t:6.1f}  {k:28} {100 * p:.0f}%') for t, k, p in rows]

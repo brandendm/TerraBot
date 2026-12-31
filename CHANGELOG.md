@@ -41,6 +41,10 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.25 (31 December)
+
+- Past the Wall it no longer stands still "making Lead Bar" when the only furnace it knows is a far Hellforge.
+
 ## 0.26.24 (31 December): the movement network digs
 
 - **The movement network can dig and build under its feet**, if it carries a pickaxe. Two new choices in its menu: "Iron Pickaxe" and "Molten Pick, everything". In the real game it finishes 69 of 100 random trips with an iron pickaxe, 43 with nothing (30 before).

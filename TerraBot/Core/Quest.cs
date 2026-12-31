@@ -301,7 +301,7 @@ namespace TerraBot.Core
             foreach (var (r, times) in Plan.Craft)
             {
                 bool all = true; foreach (var need in r.requiredItem) if (Pack.Count(p, i => Book.Alike(r, need.type).Contains(i.type)) < need.stack * Math.Max(1, times)) { all = false; break; }
-                if (!all) continue; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t] && !Book.Same(t).Any(e => Standing(e) || e == TileID.Hellforge && Molten.Forges.Count > 0 || Pack.Slot(p, i => i.createTile == e) >= 0)) { all = false; break; }
+                if (!all) continue; foreach (int t in r.requiredTile) if (t >= 0 && !p.adjTile[t] && !Book.Same(t).Any(e => Standing(e) || e == TileID.Hellforge && t != TileID.Furnaces && Molten.Forges.Count > 0 || Pack.Slot(p, i => i.createTile == e) >= 0)) { all = false; break; }
                 if (all) return r;
             }
             return null;
