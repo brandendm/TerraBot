@@ -42,7 +42,7 @@ namespace TerraBot.Core
                 Busy = true; broken = weighed = false; ticks = noWay = pickup = 0; allowed = 60 * 20;
                 Legs.Begin(new ReachGoal(target));
             }
-            if (++ticks > allowed || Legs.Goal is AirGoal || Grid.HeadUnder(p) || Legs.Pacing >= 4) { GiveUp("took too long"); return false; }
+            if (++ticks > allowed || Legs.Goal is AirGoal && Tune.Dip <= 0f || Grid.HeadUnder(p) && (Tune.Dip <= 0f || p.breath < p.breathMax * 0.35f) || Legs.Pacing >= 4) { GiveUp("took too long"); return false; }
             if (!broken)
             {
                 if (!Main.tile[target.X, target.Y].HasTile || Main.tile[target.X, target.Y].TileType != TileID.Heart) { broken = true; Legs.Forget(); allowed = ticks + 60 * 12; return true; }
@@ -84,6 +84,9 @@ namespace TerraBot.Core
         }
         public void Stop() { if (Busy) { Busy = false; Legs.Forget(); } }
 
+        /// <summary>Under water, but the air is close above it: a dive of a few seconds.</summary>
+        public static bool Shallow(int x, int y) { for (int k = 1; k <= Tune.Dip; k++) { if (!Grid.InBounds(x, y - k) || Grid.BadLiquid(x, y - k)) return false; if (!Grid.Damp(x, y - k) && !Grid.Blocks(x, y - k)) return true; } return false; }
+
         bool Look(Spot here)
         {
             int best = 60; bool any = false;
@@ -94,7 +97,7 @@ namespace TerraBot.Core
                 if (!t.HasTile || t.TileType != TileID.Heart || t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
                 int d = Math.Abs(x - here.X) + Math.Abs(y - here.Y);
                 if (d >= best || not.TryGetValue(new Point(x, y), out var o) && (o.n >= 4 || Main.GameUpdateCount < o.until)) continue;
-                if (Grid.BadLiquid(x, y) || Grid.BadLiquid(x, y - 1) || Grid.Wet(x, y - 1)) continue;
+                if (Grid.BadLiquid(x, y) || Grid.BadLiquid(x, y - 1) || Grid.Wet(x, y - 1) && !Shallow(x, y)) continue;
                 best = d; target = new Point(x, y); any = true;
             }
             return any;

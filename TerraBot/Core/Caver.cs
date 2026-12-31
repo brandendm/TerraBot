@@ -232,7 +232,14 @@ namespace TerraBot.Core
             if (min < Tune.Curfew || min > 30f || p.statLifeMax < 120 && min < Tune.Curfew + 4f || Market.Worth(p) < Tune.Cash * 0.5f && min < Tune.Curfew + 4f) return false;
             BotLog.Write($"late: minute {min:0.0}, off to hell with life {p.statLifeMax}, defense {p.statDefense}, worth {Market.Worth(p) / 10000f:0.0} gold", true); return true;
         }
+        int bare; bool gripping;
+        /// <summary>Branden: not to hell without something to hold on by. Three games in five have a hook by then without looking for one.</summary>
+        bool Bare(Player p) { bool b = Tune.Grip > 0f && Strong && !Main.hardMode && WorldNotes.Bridge == null && !Zip.IsHook(p.miscEquips[4]) && ++bare < 60 * 60 * Tune.Grip; if (b && !gripping) BotLog.Write("ready for hell but for a hook: looking for gems", true); gripping = b; return b; }
         bool Enough(Player p)
+        {
+            if (Strong) return Fit(p) && !Bare(p); return Fit(p);
+        }
+        bool Fit(Player p)
         {
             if (Strong) return (p.statLifeMax >= StrongLife && p.statDefense >= StrongDefense || Tune.Sturdy > 0f && p.statLifeMax >= 140 && p.statDefense >= 4 && p.statLifeMax + 15f * p.statDefense >= Tune.Sturdy) && Pack.BowSlot(p) >= 0 && Ore.EvilBow(p) <= Gear.Shot(p);
             int bow = Pack.BowSlot(p);
@@ -318,7 +325,7 @@ namespace TerraBot.Core
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0) continue;
                         worth = Math.Max(pot, bombs ? Bombs ? 70f : 26f : 11f);
                     }
-                    else if (gems && Zip.Gem(t.TileType) is int gem and > 0) worth = Tune.Gems + 1.5f * Pack.Count(p, i => i.type == gem);
+                    else if (gems && Zip.Gem(t.TileType) is int gem and > 0) worth = Tune.Gems * (gripping ? 2.5f : 1f) + 1.5f * Pack.Count(p, i => i.type == gem);
                     else if (oreWanted && Ore.IsTile(t.TileType)) worth = Strong ? OreWorth(p, t.TileType) : p.statDefense < 6 ? 22f : 13f;
                     else continue;
                     if (dunes && Dune(x, y)) worth = t.TileType == TileID.Heart ? worth * 0.5f : TileID.Sets.BasicChest[t.TileType] ? worth * 0.35f : 0f;
@@ -326,7 +333,7 @@ namespace TerraBot.Core
                     if (Tune.Spiders > 0f && Nested(x, y)) worth = TileID.Sets.BasicChest[t.TileType] ? worth * (p.miscEquips[4].IsAir ? 0.6f : 0.3f) : t.TileType == TileID.Heart ? worth * 0.4f : 0f;
                     if (dist > worth || done.Contains(new Point(x, y)) || later.TryGetValue(new Point(x, y), out int wait) && ticks < wait) continue;
                     if (Ore.IsTile(t.TileType) && (Grid.Damp(x, y - 1) || Grid.Damp(x, y - 3) || Grid.Damp(x - 1, y) || Grid.Damp(x + 1, y))) continue;   // no ore is worth drowning for
-                    if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3)) continue;   // lava, or deep under water
+                    if (Grid.BadLiquid(x, y - 1) || Grid.BadLiquid(x, y) || Grid.Wet(x, y - 1) && Grid.Wet(x, y - 3) && !(t.TileType == TileID.Heart && Snatch.Shallow(x, y))) continue;   // lava, or deep under water
                     // A nearby pot is worth a step, a crystal is worth a detour.
                     float score = dist - worth;
                     if (score < best) { best = score; at = new Point(x, y); }

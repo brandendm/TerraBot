@@ -324,6 +324,8 @@ namespace TerraBot.Core
         /// <summary>1 clears the spot a step starts from when it is not in it yet.</summary>
         public static float Body = 1f;
         /// <summary>Seconds it goes out of its way for a life crystal it happens to see, whatever it is doing.</summary>
+        public static float Dip = 7f;   // life crystals under water: taken if there is air at most this many blocks above them. 0: left alone, as before
+        public static float Grip = 0f;   // no hell without a hook: at most this many more minutes in the caves to get one, and gems count double meanwhile
         public static float Snatch = 15f;
         /// <summary>A chest in sight while cutting wood or digging dirt up top is emptied first, if it is no more seconds away than this.</summary>
         public static float Crate = 15f;

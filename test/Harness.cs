@@ -40,6 +40,8 @@ namespace TerraBot
             p.ZoneUndergroundDesert = p.ZoneDesert && cy > Main.worldSurface && (WallID.Sets.Conversion.Sandstone[wall] || WallID.Sets.Conversion.HardenedSand[wall]);
         }
 
+        /// <summary>A job that only walks to a column, so that all the picking up on the way is live.</summary>
+        sealed class Walker : IJob { readonly int x; public Walker(int x) { this.x = x; } public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "walking"; public Inputs Tick(Player p, in MoveStats stats, bool sync) { Legs.Stats = stats; Legs.Synchronous = sync; if (Legs.Want is not CaveGoal) Legs.Begin(new CaveGoal(x, Runner.Where(p).Y)); var io = Legs.Tick(p); Finished = Math.Abs(p.Center.X / 16f - x) < 4f; return io; } }
         static void Tick()
         {
             if (Slow) System.Threading.Thread.Sleep(1);
@@ -490,6 +492,15 @@ namespace TerraBot
                     }
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT net gear {a[1]}{(a.Length > 3 ? " hand" : "")}: won {sc.Won} part {sc.Part:0.00} seconds {sc.Ticks / 60} hits {hits} taken {sc.Taken} air {100 * air / Math.Max(1, k)}% top {top:0.0} errors {errs}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
+            }
+            if (a[0] == "dip")
+            {
+                // dip DEPTH: a wide pool with a life crystal on its floor and a plank across. Does it take the crystal along on the way over, and live?
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; int deep = int.Parse(a[1]), tx = Main.spawnTileX, ty = (int)Main.worldSurface + 60; p.miscEquips[4] = new Item(a.Length > 2 ? ItemID.AmethystHook : 0); p.GetItem(0, new Item(ItemID.Wood, 100), GetItemSettings.InventoryUIToInventorySettings);
+                for (int x = tx - 60; x <= tx + 60; x++) for (int y = ty - 25; y <= ty + deep + 8; y++) { Tile tt = Main.tile[x, y]; tt.ClearEverything(); bool pool = Math.Abs(x - tx) <= 25; if (y > ty + (pool ? deep : 0)) { tt.HasTile = true; tt.TileType = TileID.Stone; } else if (pool && y > ty) { tt.LiquidType = LiquidID.Water; tt.LiquidAmount = 255; } if (y == ty && pool && Math.Abs(x - tx) > 4) { tt.HasTile = true; tt.TileType = TileID.WoodBlock; } }
+                WorldGen.RangeFrame(tx - 61, ty - 26, tx + 61, ty + deep + 9); for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) { Tile tt = Main.tile[tx + 9 + i, ty + deep - 1 + j]; tt.HasTile = true; tt.TileType = TileID.Heart; tt.TileFrameX = (short)(i * 18); tt.TileFrameY = (short)(j * 18); } bool there = Main.tile[tx + 9, ty + deep].TileType == TileID.Heart; p.position = new Vector2((tx - 45) * 16, (ty + 1) * 16 - 42); p.velocity = Vector2.Zero; p.fallStart = p.fallStart2 = ty + 1; p.statLifeMax = 100; p.ConsumedLifeCrystals = 0; p.statLife = 100;
+                bp.Start(new ColumnGoal(tx + 45, 100000)); bp.Gear = null; bp.Job = new Core.Bosses.MechFight(true); int k = 0, low = 999; bool got = false; var walk = new Walker(tx + 45); bp.Job = walk; for (; k < 60 * 90 && !p.dead && !walk.Finished; k++) { Tick(); low = Math.Min(low, p.breath); got |= p.ConsumedLifeCrystals > 0; }
+                Console.WriteLine($"RESULT dip {deep}: crystal there {there}, eaten {got}, dead {p.dead}, across {walk.Finished}, {k / 60} s, lowest air {low}, life {p.statLife}, errors {errs}"); return;
             }
             if (a[0] == "puddle")
             {
