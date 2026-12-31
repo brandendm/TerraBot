@@ -196,7 +196,7 @@ namespace TerraBot.Core
             return false;
         }
         /// <summary>Where a hook thrown that way takes hold.</summary>
-        static bool Hit(Vector2 from, Vector2 ray, float range, out Vector2 at)
+        internal static bool Hit(Vector2 from, Vector2 ray, float range, out Vector2 at)
         {
             at = default;
             for (float d = Tune.Route > 0f ? 0f : 12f; d < range; d += 6f)

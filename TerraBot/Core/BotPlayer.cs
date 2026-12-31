@@ -692,7 +692,7 @@ namespace TerraBot.Core
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
-                if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Legs.zip.Busy) return io;   // nothing breaks into a swing
+                if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Legs.zip.Busy || Legs.rungs.Busy) return io;   // nothing breaks into a swing
                 if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
@@ -725,7 +725,7 @@ namespace TerraBot.Core
             Player.controlUp = io.Up;
             Player.controlDown = io.Down;
             // Whatever took over from the hook, a dodge say, does not want to be tied to the ceiling.
-            if (Player.grappling[0] >= 0 && !Line.Busy && Legs.zip.Loose(Player)) { Legs.zip.Drop(); io.Jump = Player.releaseJump; }
+            if (Player.grappling[0] >= 0 && !Line.Busy && !Legs.rungs.Busy && Legs.zip.Loose(Player)) { Legs.zip.Drop(); io.Jump = Player.releaseJump; }
             // A bottled jump is kept for landing: everything else that plans a jump counts on one press being one jump.
             if (io.Jump && !springing && Tune.Hurry > 0f && Player.velocity.Y != 0f && Player.jump == 0 && Player.releaseJump && !Player.wet && Player.grappling[0] < 0 && Stash.Spring(Player)) io.Jump = false;
             if (springing && Player.releaseJump && io.Jump) BotLog.Write($"soft landing after {(int)(Player.position.Y / 16f) - Player.fallStart} tiles");

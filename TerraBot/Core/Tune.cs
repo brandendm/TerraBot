@@ -62,6 +62,8 @@ namespace TerraBot.Core
         public static float Cap = 1f;
         /// <summary>Climbing with the hook: up the wall, a block underfoot, and again.</summary>
         public static float Climb = 1f;
+        /// <summary>1: up a building it hooks the platform overhead and jumps up through it, where it would stack blocks. Seen from Branden, who was faster that way.</summary>
+        public static float Rungs = 0f;
         /// <summary>Longest dive it plans, in ticks of real time. A full breath lasts 1400.</summary>
         public static float Dive = 850f;
         /// <summary>Bombs and a rope straight down to hell.</summary>

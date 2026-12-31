@@ -476,6 +476,14 @@ namespace TerraBot
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
             }
+            if (a[0] == "tower")
+            {
+                // tower GAP: a building of six floors of platforms, GAP blocks apart, with walls; to the top of it.
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; int gap = int.Parse(a[1]), tx = Main.spawnTileX, ty = 150; p.miscEquips[4] = new Item(ItemID.AmethystHook); for (int i = 0; i < 30; i++) if (!p.inventory[i].IsAir && i > 2) p.inventory[i].TurnToAir(); p.GetItem(0, new Item(ItemID.StoneBlock, 300), GetItemSettings.InventoryUIToInventorySettings);
+                for (int x = tx - 9; x <= tx + 9; x++) for (int y = ty - 6 * gap - 8; y <= ty; y++) { Tile tt = Main.tile[x, y]; tt.ClearEverything(); bool wall = Math.Abs(x - tx) == 9 || y == ty, floor = (ty - y) % gap == 0 && y >= ty - 6 * gap; if (wall || floor) { tt.HasTile = true; tt.TileType = wall || Math.Abs(x - tx) > 5 ? TileID.ObsidianBrick : TileID.Platforms; } if (!wall) tt.WallType = WallID.ObsidianBrickUnsafe; } WorldGen.RangeFrame(tx - 11, ty - 6 * gap - 10, tx + 11, ty + 2);
+                p.position = new Vector2(tx * 16, ty * 16 - 42); p.velocity = default; bp.Start(new SpotGoal(tx, ty - 6 * gap - 1, 2)); bp.Gear = null; int k = 0; for (; k < 60 * 120 && bp.Mode == BotMode.Running; k++) { p.statLife = p.statLifeMax2; Tick(); }
+                Console.WriteLine($"RESULT tower {gap}: {k / 60f:0.0}s, at {Runner.Where(p)}, top {ty - 6 * gap - 1}, climbs {Rungs.Climbs}, missed {Rungs.Misses}, blocks left {Pack.FillerCount(p)}"); return;
+            }
             if (a[0] == "hop")
             {
                 // hop GAP: how high does the person's body get in the arena, with one press held, and pressing again and again?

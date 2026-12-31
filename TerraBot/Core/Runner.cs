@@ -207,6 +207,14 @@ namespace TerraBot.Core
             return false;
         }
 
+        public readonly Rungs rungs = new();
+        /// <summary>The same for going up a building from platform to platform.</summary>
+        bool Rung(Player p, ref Inputs io)
+        {
+            var mine = io; if (!rungs.Tick(p, Steps, Index, ref mine, out int land) && land == -1) return false; io = mine; Doing = "up through the platforms"; idleTicks = stepTicks = offTicks = 0;
+            if (land >= 0) { Index = land + 1; fails = runUp = 0; jumping = landed = false; } else if (land == -2) Rejoin(); return true;
+        }
+
         public Inputs Tick(Player p)
         {
             var io = new Inputs();
@@ -215,6 +223,7 @@ namespace TerraBot.Core
             Spot here = Where(p);
             CollectPlan(p, here);
             if (zip.Busy && Swing(p, ref io)) return io;
+            if (rungs.Busy && Rung(p, ref io)) return io;
             bool noAir = Grid.HeadUnder(p);
             if (Goal is not AirGoal && noAir && NeedsAir(p))
             {
@@ -271,6 +280,7 @@ namespace TerraBot.Core
             if (!noAir && Harvest(p, here, ref io)) { Doing = "gathering blocks"; return io; }
             if (Lid(p, here, ref io)) { if (lidTicks == 1) BotLog.Write($"a lid on the hole at {here}"); Doing = "closing the hole overhead"; return io; }
             Follow(p, here, ref io);
+            if (Rung(p, ref io)) return io;
             if (Swing(p, ref io)) return io;
             Watch(p, here);
             if (p.statLife < p.statLifeMax2 * 0.4f && p.potionDelay == 0) io.Heal = true;
