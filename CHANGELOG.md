@@ -41,6 +41,11 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.14 (31 December): recordings
+
+- Every turn of a challenge is written down tick by tick, the person's and the bot's: place, speed, keys, mouse, what is in the hand, hook, air, life, every hit and by whom, and what the boss does. Each turn is a file of its own in "TerraBot duels", with YOU or BOT in the name, plus the land, and a line for each in `summary.txt`. Practice alone too. It all stays on your computer.
+- No side trips to chests and life crystals during a challenge.
+
 ## 0.26.13 (31 December)
 
 - The Twins and Prime: you stand in the arena in full gear, and the boss comes when you call it, with "SUMMON THE BOSS" or the item in your bag. The clock starts then.

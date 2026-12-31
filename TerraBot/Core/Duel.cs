@@ -57,7 +57,7 @@ namespace TerraBot.Core
         public static int Clock { get; private set; } public static int Count { get; private set; }
         public static readonly List<Vector2> Trail = new();
         /// <summary>For tests: the same place every time.</summary>
-        public static int Seed; static Setup setup; static Land land; static int life, taken, flag; static Random dice;
+        public static int Seed; static bool ground; static Setup setup; static Land land; static int life, taken, flag; static Random dice;
 
         // ---- what there is to do ----
         static void Give(int type, int n = 1) { while (n > 0) { var it = new Item(type); it.stack = Math.Min(n, it.maxStack); n -= it.stack; Buddy.Me.GetItem(Buddy.Me.whoAmI, it, GetItemSettings.NPCEntityToPlayerInventorySettings); } }
@@ -225,13 +225,14 @@ namespace TerraBot.Core
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
             Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; Place = place; Solo = solo; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
             BotLog.Open(); land = new Land(setup.Area); setup.Fill?.Invoke();
-            Trail.Clear(); Result = ""; Bots = Yours = default; Try = solo ? 1 : 0; Ready(solo);
+            Trail.Clear(); Result = ""; Bots = Yours = default; Try = solo ? 1 : 0; ground = false; Ready(solo);
         }
 
         /// <summary>A new body with the bag of this test, at the start.</summary>
         static void Ready(bool you)
         {
             person = you; Clear(); Calm = false; if (you) { land.Back(); setup.Fill?.Invoke(); }
+            Tape.End("stopped or started over"); if (!ground) { ground = true; Tape.Ground(What.Key, setup.Area); }
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
             Buddy.Host(b); Buddy.As(setup.Bag); b.selectedItem = 0; b.statLife = b.statLifeMax; Put(b); flag = 0; Clock = 0; taken = 0; Count = 180; Now = you ? Phase.YouCount : Phase.BotCount; UI.Viewer.Follow = !you;
@@ -258,10 +259,11 @@ namespace TerraBot.Core
                 Main.dayTime = false; Main.time = 0; if (setup.There()) { Calm = false; Clock = 0; taken = 0; life = b.statLife; return; }
                 if (b.dead) { Ready(true); return; } foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC) n.active = false; return;
             }
-            setup.Each?.Invoke(); Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
+            setup.Each?.Invoke(); if (!Tape.Runs) Tape.Begin(Hands, Try, $"{What.Name}{(Armed(Array.IndexOf(Tests, What)) ? ", " + Weapons[Hands || Weapons[Weapon].Same ? Weapon : 0].Name + ", " + Arenas[Place].Name : "")}{(Solo ? ", practice" : "")} | start {setup.At.X:0},{setup.At.Y:0} | flags {string.Join(" ", Flag.Select(q => q.X + "," + q.Y))}"); Tape.Tick(Clock); Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
             if (flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
             bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
             var score = new Score { Won = won, Dead = b.dead, Ticks = Clock, Taken = taken, Part = won ? 1f : setup.Part() };
+            Tape.End(Say(score));
             if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; Clear(); }
             else
             {
@@ -288,7 +290,7 @@ namespace TerraBot.Core
 
         public static void Quit()
         {
-            if (!On) return; Now = Phase.Off; Clear(); UI.Viewer.Follow = false; Buddy.Leave(); land?.Back(); land?.Rest(); land = null; setup = null; Flag = Array.Empty<Point>(); Trail.Clear();
+            if (!On) return; Tape.End("gave up"); Now = Phase.Off; Clear(); UI.Viewer.Follow = false; Buddy.Leave(); land?.Back(); land?.Rest(); land = null; setup = null; Flag = Array.Empty<Point>(); Trail.Clear();
         }
         public override void PreSaveAndQuit() => Quit();
         public override void OnWorldUnload() => Quit();

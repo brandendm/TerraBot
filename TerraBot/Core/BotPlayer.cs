@@ -532,7 +532,7 @@ namespace TerraBot.Core
         bool Grab(ref Inputs io)
         {
             // The caves have their own way of picking what to go for; a boss or a doll doesn't wait.
-            bool may = Job is not Caver and not Bosses.EyeFight and not PickUp && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer;
+            bool may = !Duel.On && Job is not Caver and not Bosses.EyeFight and not PickUp && Wall == null && Main.wofNPCIndex < 0 && Player.position.Y / 16f < Main.UnderworldLayer;
             bool was = snatch.Busy, has = may && snatch.Tick(Player, seen, Runner.Synchronous, ref io);
             if (!may) snatch.Stop();
             if (was && !snatch.Busy) Legs.Rejoin();
@@ -702,7 +702,8 @@ namespace TerraBot.Core
             return io;
         }
 
-        int realX, realY;
+        /// <summary>Where it last pointed the mouse, for the recording of a challenge.</summary>
+        public Vector2 Aimed; int realX, realY;
         bool borrowed;
 
         /// <summary>Give the real cursor back once the tick is over, so menus and buttons still work.</summary>
@@ -741,6 +742,7 @@ namespace TerraBot.Core
             Player.delayUseItem = false;
             if (io.Aim is Vector2 a)
             {
+                Aimed = a;
                 realX = Main.mouseX; realY = Main.mouseY; borrowed = true;
                 Main.mouseX = (int)(a.X - Main.screenPosition.X);
                 Main.mouseY = (int)(a.Y - Main.screenPosition.Y);
@@ -763,7 +765,7 @@ namespace TerraBot.Core
         /// <summary>A chest up top, while nothing more pressing is on.</summary>
         bool Fetch(ref Inputs io)
         {
-            bool may = Job is Chop or DirtRun or Walk && Wall == null && Main.wofNPCIndex < 0 && !snatch.Busy && !tomb.Busy && !glass.Busy && !pail.Busy && (Main.dayTime || Player.position.Y / 16f > Main.worldSurface);
+            bool may = !Duel.On && Job is Chop or DirtRun or Walk && !Duel.On && Wall == null && Main.wofNPCIndex < 0 && !snatch.Busy && !tomb.Busy && !glass.Busy && !pail.Busy && (Main.dayTime || Player.position.Y / 16f > Main.worldSurface);
             bool was = crate.Busy, has = may && crate.Tick(Player, seen, Runner.Synchronous, ref io); if (!may) crate.Stop(); if (was && !crate.Busy) Legs.Rejoin(); if (!has) io = new Inputs(); return has;
         }
     }

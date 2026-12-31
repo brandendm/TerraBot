@@ -511,6 +511,7 @@ namespace TerraBot
                     for (k = 0; k < 60 * 700 && Core.Duel.Now != Core.Duel.Phase.Done; k++) { Core.Duel.Summon(); Tick(); }
                     Console.WriteLine($"RESULT you {Core.Duel.Say(Core.Duel.Yours)}: {Core.Duel.Result}, clock {Core.Duel.Clock}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                     Console.WriteLine($"RESULT after: my {Main.myPlayer}, ghost {p.ghost}, bag {p.inventory.Count(i => !i.IsAir)}, moved {(p.position - at0).Length():0}, day {Main.dayTime} {Main.time:0}, second player {Main.player[1].active}, bosses {Main.npc.Count(n => n.active && n.boss)}, errors {errs}, wins {Core.Duel.Wins(Core.Duel.Tests[which].Key)}");
+                    foreach (var tf in System.IO.Directory.GetFiles(Core.Tape.Folder)) { Console.WriteLine($"RESULT tape {System.IO.Path.GetFileName(tf)} {new System.IO.FileInfo(tf).Length / 1024} KB"); if (tf.EndsWith("csv")) { var tl = System.IO.File.ReadAllLines(tf); foreach (var q in tl.Take(5).Concat(tl.Where(z => z.StartsWith("N,") || z.StartsWith("HURT")).Take(2)).Concat(tl.Skip(tl.Length / 2).Take(1))) Console.WriteLine("RESULT   " + q); } }
                 } return;
             }
             if (a[0] == "buddy")
