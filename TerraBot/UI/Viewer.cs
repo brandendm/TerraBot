@@ -58,7 +58,7 @@ namespace TerraBot.UI
 
         public override void ModifyScreenPosition()
         {
-            if (Follow && !FreeCam && Buddy.On && !Main.gameMenu) { Main.screenPosition = Buddy.Me.Center - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
+            if (Follow && !Buddy.Driving && !FreeCam && Buddy.On && !Main.gameMenu) { Main.screenPosition = Buddy.Me.Center - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
             if (!FreeCam || Main.gameMenu) return;
             // Drawing can run more often than the game ticks; move once per tick so the speed stays the same.
             if (lastMove != Main.GameUpdateCount) { lastMove = Main.GameUpdateCount; Move(); }

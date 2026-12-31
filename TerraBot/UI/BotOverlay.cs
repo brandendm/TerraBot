@@ -31,7 +31,7 @@ namespace TerraBot.UI
         {
             if (Main.gameMenu) return;
             var bot = Buddy.Bot;
-            if (control.JustPressed) { bot.ToggleControl(); if (Buddy.On) Viewer.Follow = Buddy.Driving; }
+            if (control.JustPressed) bot.ToggleControl();
             if (stop.JustPressed && bot.Mode != BotMode.Off) bot.Stop();
             if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
@@ -126,7 +126,7 @@ namespace TerraBot.UI
         /// <summary>Which way the second character is, in blocks.</summary>
         static string Where()
         {
-            Vector2 d = (Buddy.Me.Center - Main.LocalPlayer.Center) / 16f; return Buddy.Me.dead ? "(dead)" : d.Length() < 40f ? "(here)" : $"({Math.Abs(d.X):0} {(d.X < 0f ? "left" : "right")}, {Math.Abs(d.Y):0} {(d.Y < 0f ? "up" : "down")})";
+            Vector2 d = (Buddy.Me.Center - Buddy.You.Center) / 16f; return Buddy.Me.dead ? "(dead)" : d.Length() < 40f ? "(here)" : $"({Math.Abs(d.X):0} {(d.X < 0f ? "left" : "right")}, {Math.Abs(d.Y):0} {(d.Y < 0f ? "up" : "down")})";
         }
 
         void Go(Action trip) { picking = false; menuOpen = false; Buddy.As(trip); }
@@ -158,7 +158,7 @@ namespace TerraBot.UI
 
             var time = TimeSpan.FromSeconds(bot.RunTicks / 60.0);
             Color head = bot.Mode == BotMode.Running ? Color.LimeGreen : bot.Mode == BotMode.PlayerControl ? Color.Orange : Color.White;
-            Text(bot.Mode switch { BotMode.Running => Buddy.On ? "BOT PLAYING " + Where() : "BOT PLAYING", BotMode.PlayerControl => "YOU HAVE CONTROL", _ => "TERRABOT" }, x + 10, y + (Buddy.On ? 11 : 8), head, Buddy.On ? 0.7f : 0.9f);
+            Text(bot.Mode switch { BotMode.Running => Buddy.On ? "BOT PLAYING " + Where() : "BOT PLAYING", BotMode.PlayerControl => Buddy.On ? "YOU ARE THE BOT" : "YOU HAVE CONTROL", _ => "TERRABOT" }, x + 10, y + (Buddy.On ? 11 : 8), head, Buddy.On ? 0.7f : 0.9f);
             if (bot.RunTicks > 0) Text($"{(int)time.TotalMinutes:00}:{time.Seconds:00}", x + (Buddy.On ? 214 : 205), y + (Buddy.On ? 11 : 8), Color.White, Buddy.On ? 0.7f : 0.9f);
             Button(x + w - 110, y + 8, 100, menuOpen ? "Hide menu (O)" : "Menu (O)", menuOpen, () => { menuOpen = !menuOpen; picking = false; });
             Text(picking ? "Click where the bot should go"
@@ -188,7 +188,7 @@ namespace TerraBot.UI
                 y += goalH;
             }
 
-            if (!off) Button(x + 10, y + 50, 130, bot.Mode == BotMode.Running ? "Take control (F6)" : "Give it back (F6)", false, () => { bot.ToggleControl(); if (Buddy.On) Viewer.Follow = Buddy.Driving; });
+            if (!off) Button(x + 10, y + 50, 130, bot.Mode == BotMode.Running ? "Take control (F6)" : "Give it back (F6)", false, bot.ToggleControl);
             Slider(x + 10, y + 74, w - 20);
             Button(x + 216, y + 50, 74, "Camera (V)", Viewer.FreeCam, Viewer.ToggleCam);
             Button(x + 296, y + 50, 64, "Light (N)", Viewer.NightVision, () => Viewer.NightVision = !Viewer.NightVision);
@@ -227,7 +227,7 @@ namespace TerraBot.UI
                 Button(l, my + 192, 350, "Practice: jump ahead in the run...", false, () => { jumping = true; asked = -1; });
                 if (!off) Button(l, my + 216, 350, "Stop the bot (F7)", false, bot.Stop);
                 if (!Buddy.On) Button(l, my + 240, 350, "Play with the bot: it joins as a second character", false, () => { if (Buddy.Join()) Go(Trips.UpToTheWall); });
-                else { Button(l, my + 240, 172, Viewer.Follow ? "Back to me" : "Watch the bot", Viewer.Follow, Viewer.ToggleFollow); Button(rr, my + 240, 172, "Send the bot away", false, Buddy.Leave); }
+                else { Button(l, my + 240, 112, Viewer.Follow ? "Back to me" : "Watch the bot", Viewer.Follow, Viewer.ToggleFollow); Button(l + 118, my + 240, 112, "Go to the bot", false, Buddy.GoTo); Button(l + 236, my + 240, 114, "Send it away", false, Buddy.Leave); }
                 Text($"TerraBot version {Mod.Version}", l + 2, my + 264, Color.Silver, 0.7f);
             }
             for (int i = 0; i < lines; i++)
