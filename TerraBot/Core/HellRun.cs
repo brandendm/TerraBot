@@ -635,7 +635,7 @@ namespace TerraBot.Core
             {
                 Finished = true; BotLog.Write($"early: the bridge is there and so is the Demolitionist, home for dynamite", true);
                 var bot1 = p.GetModPlayer<BotPlayer>();
-                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = Tune.Bunk > 0f ? camp is { Slept: false } : camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot1.Later.Enqueue(j);
                 return default;
             }
             // Everything but the dynamite, and that can be had: go and get it. Hunting for a doll it doesn't need took one game twenty minutes.
@@ -643,7 +643,7 @@ namespace TerraBot.Core
             {
                 Finished = true; BotLog.Write($"the Guide is in his room and only {Dynamite(p)} dynamite: home for more", true);
                 var bot3 = p.GetModPlayer<BotPlayer>();
-                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot3.Later.Enqueue(j);
+                foreach (var j in new IJob[] { Trips.WalkHome(), new Market(15), new HellRun { done = done, lodge = lodge, camp = camp, camped = Tune.Bunk > 0f ? camp is { Slept: false } : camp is not { Slept: true }, column = column, errands = errands + 1 } }) bot3.Later.Enqueue(j);
                 return default;
             }
             if (HasDoll(p) && on && (Dynamite(p) < Needed(p) || !NPC.AnyNPCs(NPCID.Guide)))
@@ -657,7 +657,7 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(Trips.WalkHome());
                 bot0.Later.Enqueue(new Market(15));
                 bot0.Later.Enqueue(new AwaitGuide());
-                bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, camp = camp, camped = camp is not { Slept: true }, column = column, errands = errands + 1 });
+                bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, camp = camp, camped = Tune.Bunk > 0f ? camp is { Slept: false } : camp is not { Slept: true }, column = column, errands = errands + 1 });
                 return default;
             }
             // A lost fight costs the Guide his life, and somebody else may have his old room by now. Without him the Wall can't be woken at all, doll or no doll, and he only comes by day, to a room of his own.
@@ -706,6 +706,7 @@ namespace TerraBot.Core
             // Back from a trip home, which took a hole in the bedroom wall: mend it.
             if (camp is { Slept: true, Finished: true } && on && Main.wofNPCIndex < 0 && ticks % 60 == 0 && camp.Mends < 5 && !camp.Works(p)) { camp.Mend(); camped = false; BotLog.Write("the bedroom has a hole in it, mending", true); }
             // Set up camp first. After that, dying only costs a few seconds.
+            if (Tune.Bunk > 0f && camp == null && Carpenter.HasBed(p) && ticks % 1800 == 0) BotLog.Write($"a bed in the bag and no room for it yet: camped {camped}, ready {Camp.Ready(p)}, {Pack.Count(p, i => i.createWall > 0)} walls, {Pack.FillerCount(p)} blocks, on the bridge {on}, wall {Main.wofNPCIndex}", true);
             if (camp == null && !camped && Camp.Ready(p) && Main.wofNPCIndex < 0 && on)
             {
                 camp = Camp.Plan(done, here);

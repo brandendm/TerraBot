@@ -60,6 +60,7 @@ namespace TerraBot.Core
             foreach (var (t, i) in new[] { (TileID.Copper, ItemID.CopperOre), (TileID.Tin, ItemID.TinOre), (TileID.Iron, ItemID.IronOre), (TileID.Lead, ItemID.LeadOre) }) Dig(t, i, 0, Biome.Any, Layer.Under, 4f);
             foreach (var (t, i) in new[] { (TileID.Silver, ItemID.SilverOre), (TileID.Tungsten, ItemID.TungstenOre), (TileID.Gold, ItemID.GoldOre), (TileID.Platinum, ItemID.PlatinumOre) }) Dig(t, i, 0, Biome.Any, Layer.Cavern, 5f);
             Dig(TileID.Demonite, ItemID.DemoniteOre, 55, Biome.Any, Layer.Cavern, 30f); Dig(TileID.Crimtane, ItemID.CrimtaneOre, 55, Biome.Any, Layer.Cavern, 30f);
+            Dig(TileID.Ash, ItemID.AshBlock, 0, Biome.Any, Layer.Hell, 0.5f, 10);
             // Hellstone gives in to dynamite once the Wall is dead. Obsidian lies about in the lower caves, 150 to 500 pieces a world, a dozen or more in one place.
             Dig(TileID.Hellstone, ItemID.Hellstone, 65, Biome.Any, Layer.Hell, 3f); Dig(TileID.Obsidian, ItemID.Obsidian, 55, Biome.Any, Layer.Cavern, 12f, 200); Dig(TileID.Hellforge, ItemID.Hellforge, 65, Biome.Any, Layer.Hell, 120f);
             Ways[ItemID.Obsidian][0].Blast = true;

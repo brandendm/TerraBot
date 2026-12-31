@@ -12,6 +12,8 @@ namespace TerraBot.Core
     /// </summary>
     public class Nest : IJob
     {
+        /// <summary>The Guide's room over the lava takes some thirty of them.</summary>
+        const int Walls = 88;
         readonly int limit; int step, ticks; Quest now; readonly Runner idle = new(); public Nest(int seconds) => limit = seconds;
         public Runner Legs => now?.Legs ?? idle; public bool Finished { get; private set; } public string Doing => now == null ? "a bed for hell" : "a bed for hell: " + now.Doing;
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
@@ -20,11 +22,37 @@ namespace TerraBot.Core
             if (now == null || now.Finished)
             {
                 if (step == 0 && !Carpenter.HasBed(p)) now = new Quest(ItemID.Bed) { Limit = limit };
-                else if (step <= 1 && Carpenter.HasBed(p) && Pack.Count(p, i => i.createWall > 0) < Carpenter.WallsWanted) now = new Quest(ItemID.WoodWall, Carpenter.WallsWanted) { Limit = 150 };
+                else if (step <= 1 && Carpenter.HasBed(p) && Pack.Count(p, i => i.createWall > 0) < Walls) now = new Quest(ItemID.WoodWall, Walls) { Limit = 150 };
                 else { Finished = true; BotLog.Write($"nest: bed {Carpenter.HasBed(p)}, {Pack.Count(p, i => i.createWall > 0)} walls, {ticks / 60}s", true); return default; }
                 step++; return default;
             }
             return now.Tick(p, stats, sync);
+        }
+    }
+
+    /// <summary>After the Wall: the room with the bed at the end of the bridge, if it isn't there yet. From then on a death costs seconds.</summary>
+    public class Roost : IJob
+    {
+        readonly Runner legs = new(); Quest ash; public Runner Legs => ash is { Finished: false } ? ash.Legs : legs; public bool Finished { get; private set; } public string Doing { get; private set; } = "a bedroom in hell"; int ticks, deaths, plans; Camp camp; bool dead;
+        void End(string why, Player p) { Finished = true; legs.Forget(); BotLog.Write($"roost: {why}, {ticks / 60}s, {deaths} deaths, {Pack.Count(p, i => i.createWall > 0)} walls, {Pack.FillerCount(p)} blocks, me at {Runner.Where(p)}", true); }
+        public Inputs Tick(Player p, in MoveStats stats, bool sync)
+        {
+            legs.Stats = stats; legs.Synchronous = sync; if (p.dead) { if (!dead) { dead = true; deaths++; legs.Forget(); } return default; } dead = false; Spot here = Runner.Where(p);
+            if (ticks++ == 0) { p.FindSpawn(); if (p.SpawnY > Main.UnderworldLayer && Player.CheckSpawn(p.SpawnX, p.SpawnY)) { End("wakes up here already", p); return default; } }
+            if (!Carpenter.HasBed(p) && camp == null) { End("no bed", p); return default; } if (WorldNotes.Bridge == null) { End("no bridge", p); return default; }
+            if (ticks > 60 * 600 || deaths > 3) { End("not worth more", p); return default; }
+            if (camp == null || camp.Finished && !camp.Slept)
+            {
+                // The fight eats them up: ash, there is plenty all around.
+                if (camp == null && Pack.FillerCount(p) < 60 && here.Y > Main.UnderworldLayer && ash is not { Finished: true }) ash ??= new Quest(ItemID.AshBlock, Pack.Count(p, i => i.type == ItemID.AshBlock) + 75 - Pack.FillerCount(p)) { Limit = 100 };
+                if (ash is { Finished: false }) { Doing = "ash for the bedroom"; return ash.Tick(p, stats, sync); }
+                if (camp == null && !Camp.Ready(p)) { End("walls or blocks are missing", p); return default; }
+                if (++plans > 3 || (camp = Camp.Plan(WorldNotes.Bridge, here)) == null) { End("no room for it", p); return default; }
+                BotLog.Write($"a bedroom at {camp.Site}, me {here}", true);
+            }
+            if (camp.Slept) { WorldNotes.Camped = true; End("bed is ready", p); return default; }
+            if (camp.Near(here)) { legs.Forget(); var io = camp.Tick(p, stats); Doing = camp.Doing; return io; }
+            Doing = "going to the camp site"; if (legs.Want is not SpotGoal cg || !cg.Target.Equals(camp.Site) || legs.Finished) legs.Begin(new SpotGoal(camp.Site.X, camp.Site.Y, 3)); return legs.Tick(p);
         }
     }
 

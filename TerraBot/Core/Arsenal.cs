@@ -15,7 +15,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Chest);
         /// <summary>What a Destroyer trip takes, one after the other, from wherever it stands.</summary>
         /// <summary>The whole way on from the Wall.</summary>
-        public static System.Collections.Generic.IEnumerable<IJob> Onward() { yield return new Quest(ItemID.MoltenPickaxe); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; }
+        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; }
         public static IJob[] Destroyer() => new IJob[] { new Quest(ItemID.Chest, 3), new Fund(75), Trips.WalkHome(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {

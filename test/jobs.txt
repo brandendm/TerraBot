@@ -1,4 +1,4 @@
-# whole games from nothing, and on past the Wall; now with a bed for hell (Bunk). The same worlds as 52855477569 (15 Molten Pickaxes)
+# whole games from nothing, past the Wall, with the bedroom in hell (Bunk: Nest before, Roost after the Wall). Same worlds as 52855477569 (15 Molten Pickaxes, none with a bed)
 o-27881|27881|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27882|27882|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27883|27883|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
@@ -71,3 +71,4 @@ o-27949|27949|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=
 o-27950|27950|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27951|27951|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
 o-27952|27952|all 200|3600|Beyond=1;Bunk=420;Bed=1;Bombard=1;Glaze=420;Obsidian=24;Pails=7;Pour=1|
+# done

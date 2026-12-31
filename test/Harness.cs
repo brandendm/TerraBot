@@ -475,6 +475,13 @@ namespace TerraBot
                 }
                 Console.WriteLine($"RESULT quest {(kill?.Won == true ? "GOT DESTROYER" : queued || p.HasItem(id) ? "GOT" : "no")} {k / 60}s,{marks}, {falls} deaths{how}, at {Runner.Where(p)}, {(bp.Job ?? job).Doing}, planning at most {worst}ms | {job.Plan}"); Console.WriteLine($"RESULT stood {idle / 60}s: {string.Join(" | ", spots.Take(8))}"); foreach (var (n, v) in job.Spent) Console.WriteLine($"RESULT spent {n}: {v.All / 60}s, there {v.There / 60}s, got {v.Got}"); return;
             }
+            if (a[0] == "roost")
+            {
+                // roost snapshot seconds: right after the Wall, bed and walls in the bag (given): does the bedroom get built?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; Tune.Bed = Tune.Bunk = 1f; After(p, bp, a[1], true); foreach (var (gi, gn) in new[] { ((int)ItemID.Bed, 1), (ItemID.WoodWall, 60) }) { Stash.TossOne(p); p.GetItem(0, new Item(gi, gn), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+                var job = new Core.Roost(); bp.Job = job; int d0 = bp.Runner.Deaths, k = 0; for (; k < int.Parse(a[2]) * 60 && !job.Finished; k++) { Tick(); if (k % 1200 == 0) Console.WriteLine($"RESULT   {k / 60}s {job.Doing} at {Runner.Where(p)}"); }
+                Console.WriteLine($"RESULT roost {(BotLog.Recent.Any(l => l.Contains("roost: bed is ready")) ? "BED" : "no")} {k / 60}s, {bp.Runner.Deaths - d0} deaths | {BotLog.Recent.LastOrDefault(l => l.Contains("roost:"))}"); return;
+            }
             if (a[0] == "nest")
             {
                 // nest snapshot seconds: a bed and forty walls, from the moment it goes down to hell.
