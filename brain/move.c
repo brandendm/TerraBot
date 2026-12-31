@@ -14,20 +14,20 @@
 #define EVERY 4
 typedef struct { const uint8_t *t; int w, h; } Land; static Land L[64]; static int NL;
 void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h = h; }
-enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON };
+enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN };
 typedef struct { float run, acc, js; int jh, wings; float wup; float hr, hs, hp; int hn, cloud; float ds; int dd, nofall, pick, swing, blocks; } Gear;
 typedef struct {
-    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm; uint8_t t0[CW * CH];
+    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe; uint8_t t0[CW * CH];
 } M;
 static unsigned rnd(M *m) { m->r ^= m->r << 13; m->r ^= m->r >> 17; m->r ^= m->r << 5; return m->r; }
 static float u(M *m) { return (rnd(m) & 0xffffff) / 16777216.f; }
 static int R(M *m, int a, int b) { return a + (int)(u(m) * (b - a + 1)); }
 static int at(const M *m, int x, int y) { if (x < 1 || y < 1 || x >= CW - 1 || y >= CH - 1) return SOLID; return m->t0[y * CW + x]; }
-#define FULL(t) ((t) == SOLID || (t) == SOFT || (t) == IRON)
+#define FULL(t) ((t) == SOLID || (t) == SOFT || (t) == IRON || (t) == SPIKE)
 #define HARD(t) (FULL(t) || (t) == HALF || (t) == TOP)
 static void copy(M *m) { const Land *l = L + m->l; for (int y = 0; y < CH; y++) { int Y = y + m->y0; for (int x = 0; x < CW; x++) { int X = x + m->x0; m->t0[y * CW + x] = X < 0 || Y < 0 || X >= l->w || Y >= l->h ? SOLID : l->t[(size_t)Y * l->w + X]; } } }
 // Ticks to dig one tile, 0 for nothing there, -1 for never.
-static int work(const M *m, int t) { if (!HARD(t)) return t == LAVA ? -1 : 0; if (!m->g.pick || t == IRON) return -1; int p = t == SOFT ? m->g.pick * 2 : m->g.pick; return (99 / p + 1) * m->g.swing; }
+static int work(const M *m, int t) { if (!HARD(t)) return t == LAVA ? -1 : 0; if (!m->g.pick || t == IRON || t == SPIKE) return -1; int p = t == SOFT ? m->g.pick * 2 : m->g.pick; return (99 / p + 1) * m->g.swing; }
 static int digs(const M *m, int x, int y, int t) { if (HARD(t) && (at(m, x, y - 1) == LAVA || at(m, x - 1, y) == LAVA || at(m, x + 1, y) == LAVA)) return -1; return work(m, t); }
 static int room(const M *m, int x, int y) { for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) { int t = at(m, x + i, y + j); if (FULL(t) || t == TOP || t == LAVA || (t == HALF && j < 2)) return 0; } return 1; }
 // How far every place is from the goal for somebody two wide and three high, in steps of a walk (five ticks): through the air, and with a pick also through the ground, for what the digging takes.
@@ -35,14 +35,17 @@ static int room(const M *m, int x, int y) { for (int i = 0; i < 2; i++) for (int
 static void flood(M *m)
 {
     static _Thread_local int nxt[4 * CW * CH + 1], who[4 * CW * CH + 1], head[RING]; int e_ = 0; memset(m->d, 255, sizeof m->d); memset(head, 255, sizeof head); int g = m->gy * CW + m->gx, left = 1, up = !m->g.hr && !m->g.wings ? 3 : 0; m->d[g] = 0; who[0] = g; nxt[0] = -1; head[0] = e_++;
-    static _Thread_local uint8_t done[CW * CH]; memset(done, 0, sizeof done);
+    static _Thread_local uint8_t done[CW * CH], hot[CW * CH]; memset(done, 0, sizeof done); memset(hot, 0, sizeof hot);
+    // Within reach of lava every step counts as nine: rather a detour than a way along its shore.
+    for (int y = 1; y < CH - 1; y++) for (int x = 1; x < CW - 1; x++) if (m->t0[y * CW + x] == LAVA && !(m->t0[(y - 1) * CW + x] == LAVA && m->t0[y * CW + x - 1] == LAVA && m->t0[y * CW + x + 1] == LAVA)) for (int j = y - 6 < 0 ? 0 : y - 6; j <= y + 1; j++) for (int i = x - 3 < 0 ? 0 : x - 3; i <= x + 2 && i < CW; i++) hot[j * CW + i] = 1;
+    for (int y = 1; y < CH - 1; y++) for (int x = 1; x < CW - 1; x++) if (m->t0[y * CW + x] >= SPIKE) for (int j = y - 3 < 0 ? 0 : y - 3; j <= y + 1; j++) for (int i = x - 2 < 0 ? 0 : x - 2; i <= x + 1 && i < CW; i++) hot[j * CW + i] = 1;
     for (int at_ = 0; left > 0; at_++) for (int e; (e = head[at_ % RING]) >= 0;)
     {
         int c = who[e]; head[at_ % RING] = nxt[e]; left--; if (done[c] || m->d[c] != at_) continue; done[c] = 1; int x = c % CW, y = c / CW;
         for (int k = 0; k < 4; k++)
         {
             static const int dx[] = { 1, -1, 0, 0 }, dy[] = { 0, 0, 1, -1 }; int nx = x + dx[k], ny = y + dy[k], n = ny * CW + nx; if (nx < 1 || ny < 1 || nx >= CW - 2 || ny >= CH - 3 || done[n]) continue;
-            int cost = 1, no = 0; if (k == 2) cost += up;   // from below: upwards
+            int cost = hot[n] ? 9 : 1, no = 0; if (k == 2) cost += up;   // from below: upwards
             // what is new in the way on the step from there to here
             if (k < 2) { int X = k == 0 ? x : x + 1; for (int j = 0; j < 3; j++) { int t = at(m, X, y + j), w = t == HALF && j == 2 ? 0 : digs(m, X, y + j, t); if (w < 0) { no = 1; break; } cost += (w + 4) / 5; } } else { int Y = k == 2 ? y : y + 2; for (int i = 0; i < 2; i++) { int t = at(m, x + i, Y), w = t == HALF && k == 3 ? 0 : digs(m, x + i, Y, t); if (w < 0) { no = 1; break; } cost += (w + 4) / 5; } }
             if (no || at_ + cost >= FAR) continue; if (cost >= RING) cost = RING - 1; if (!m->g.pick && !room(m, nx, ny)) continue; if (at_ + cost < m->d[n]) { m->d[n] = at_ + cost; int h = (at_ + cost) % RING; who[e_] = n; nxt[e_] = head[h]; head[h] = e_++; left++; }
@@ -67,7 +70,7 @@ static void start(M *m)
         for (int k = 0; k < 60 && !ok; k++) { m->gx = R(m, 3, CW - 6); m->gy = R(m, 3, CH - 8); ok = stand(m, m->gx, m->gy); } if (!ok) continue; flood(m);
         ok = 0; for (int k = 0; k < 80 && !ok; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y)) { ok = 1; m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; } } if (ok) break;
     }
-    m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = 200; m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->limit = 60 * (12 + m->d0 / 5);
+    m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = 200; m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->limit = 60 * (12 + m->d0 / 5);
 }
 // The game's TileCollision
 static void collide(M *m, float *VX, float *VY, int down)
@@ -102,8 +105,8 @@ static void hands(M *m, int what)
     if (what < 3) { for (int k = 1; k <= 2 && x < 0; k++) { int c = what == 1 ? l - k : r + k; for (int j = t; j <= b; j++) if (HARD(at(m, c, j))) { x = c; y = j; break; } } }
     else if (what == 3) { for (int k = 1; k <= 3 && x < 0; k++) for (int i = l; i <= r; i++) if (HARD(at(m, i, t - k))) { x = i; y = t - k; break; } }
     else for (int k = 1; k <= 2 && x < 0; k++) for (int i = l; i <= r; i++) if (HARD(at(m, i, b + k))) { x = i; y = b + k; break; }
-    if (x < 2 || y < 2 || x >= CW - 2 || y >= CH - 2) return; int c = y * CW + x, k = m->t0[c]; m->cool = m->g.swing - 1; if (k == IRON) return; if (c != m->dug) { m->dug = c; m->harm = 0; } m->harm += k == SOFT ? m->g.pick * 2 : m->g.pick; if (m->harm < 100) return;
-    m->dug = -1; m->harm = 0; if (k == SOLID || k == SOFT) m->blocks++; int wet = AIR; static const int nx[] = { 0, 1, -1 }, ny[] = { -1, 0, 0 }; for (int i = 0; i < 3; i++) { int q = at(m, x + nx[i], y + ny[i]); if (q == LAVA) wet = LAVA; else if (q == WATER && wet != LAVA) wet = WATER; } m->t0[c] = wet;   // what stands beside it runs in
+    if (x < 2 || y < 2 || x >= CW - 2 || y >= CH - 2) return; int c = y * CW + x, k = m->t0[c]; m->cool = m->g.swing - 1; if (k == IRON || k == SPIKE) return; if (c != m->dug) { m->dug = c; m->harm = 0; } m->harm += k == SOFT ? m->g.pick * 2 : m->g.pick; if (m->harm < 100) return;
+    m->dug = -1; m->harm = 0; if (k == SOLID || k == SOFT) m->blocks++; int wet = AIR; static const int nx[] = { 0, 1, -1 }, ny[] = { -1, 0, 0 }; for (int i = 0; i < 3; i++) { int q = at(m, x + nx[i], y + ny[i]); if (q == LAVA) wet = LAVA; else if (q == WATER && wet != LAVA) wet = WATER; } m->t0[c] = wet; if (wet == LAVA) for (int j = y + 1; j < CH - 2 && j < y + 14 && m->t0[j * CW + x] == AIR; j++) m->t0[j * CW + x] = LAVA;   // what stands beside it runs in
     for (int i = 0; i < 3; i++) if (m->hs[i] && (int)(m->hx[i] / 16) == x && (int)(m->hy[i] / 16) == y) m->hs[i] = 0;
 }
 static void tick(M *m, int dir, int up, int down, int throw, int dash, int hand)
@@ -160,6 +163,7 @@ static void tick(M *m, int dir, int up, int down, int throw, int dash, int hand)
             if (got) m->shot = 0; else if (dd > g->hr) m->shot = 2;
         }
     }
+    if (m->safe > 0) m->safe--; else { int hit = 0; for (int i = (int)floorf((m->x - 2) / 16); i <= (int)floorf((m->x + 22) / 16) && !hit; i++) for (int j = (int)floorf((m->y - 2) / 16); j <= (int)floorf((m->y + 44) / 16); j++) { int t = at(m, i, j); if (t == SPIKE || t == THORN) { hit = 1; break; } } if (hit) { m->life -= 45; m->safe = 40; } }
     if (touches(m, LAVA) || m->life <= 0) m->over = 1; else { float dx = m->x + 10 - (m->gx * 16 + 16), dy = m->y + 42 - (m->gy + 3) * 16; if (fabsf(dx) < 24 && fabsf(dy) < 26) m->over = 2; else if (m->t >= m->limit) m->over = 3; }
 }
 static void look(M *m, float *o)
@@ -173,7 +177,7 @@ static void look(M *m, float *o)
     int cx = (int)floorf(m->x / 16), cy = (int)floorf((m->y + 41) / 16) - 2, bx = cx, by = cy, bd = FAR; for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int x = cx + i, y = cy + j; if (x > 0 && y > 0 && x < CW - 2 && y < CH - 3 && m->d[y * CW + x] < bd) { bd = m->d[y * CW + x]; bx = x; by = y; } }
     o[n++] = bd == FAR ? 2 : bd / 100.f; for (int k = 1, w = 0; k <= 25 && bd != FAR; k++) { static const int dx[] = { 1, -1, 0, 0 }, dy[] = { 0, 0, 1, -1 }; for (int z = 0; z < 4; z++) { int q = (z + k) & 3, i = (by + dy[q]) * CW + bx + dx[q]; if (m->d[i] < bd) { bd = m->d[i]; bx += dx[q]; by += dy[q]; break; } } if (k == 5 || k == 12 || k == 25) { o[n + w] = (bx * 16 + 16 - X) / 200; o[n + w + 1] = (by * 16 + 27 - Y) / 200; w += 2; } } n += 6;
     o[42] = g->pick ? (99 / g->pick + 1) * g->swing / 60.f : 0; o[43] = g->pick ? (99 / (g->pick * 2) + 1) * g->swing / 60.f : 0; o[44] = m->blocks > 100 ? 2 : m->blocks / 50.f; o[45] = m->harm / 100.f;
-    n = 46; int px = (int)floorf(X / 16) - PX / 2, py = (int)floorf(Y / 16) - PY / 2 - 1; static const float V[] = { 0, 1, .4f, .8f, -1, -.2f, 1, -.4f, .9f, 1.3f }; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) o[n++] = V[at(m, px + i, py + j)];
+    n = 46; int px = (int)floorf(X / 16) - PX / 2, py = (int)floorf(Y / 16) - PY / 2 - 1; static const float V[] = { 0, 1, .4f, .8f, -1, -.2f, 1, -.4f, .9f, 1.3f, -.7f, -.6f }; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) o[n++] = V[at(m, px + i, py + j)];
 }
 static Gear gearof(const float *g) { return (Gear){ .run = g[0], .acc = .08f, .js = g[1], .jh = (int)g[2], .hr = g[3], .hs = g[4], .hp = 11, .hn = (int)g[5], .wings = (int)g[6], .wup = 7.5f, .cloud = (int)g[7], .ds = g[8], .dd = (int)g[9], .nofall = (int)g[10], .pick = (int)g[11], .swing = (int)g[12], .blocks = (int)g[13] }; }
 int size(void) { return sizeof(M); } int obs(void) { return OBS; }
@@ -188,7 +192,7 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
     {
         M *q = m + i; const int *k = a + i * 5; int was = nearest(q, q->x, q->y); int life = q->life; for (int t = 0; t < EVERY && !q->over; t++) tick(q, k[0] - 1, k[1] == 1, k[1] == 2, t ? 0 : k[2], t ? 0 : k[3], k[4]);
         int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) q->best = now;
-        r[i] = .02f * (was - now) - .008f - (life - q->life) / 200.f * .5f; if (q->over == 1) r[i] -= 1; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
+        r[i] = .02f * (was - now) - .008f - (life - q->life) / 200.f * .5f; if (q->over == 1) r[i] -= 3; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
         st[i * 4] = q->over; st[i * 4 + 1] = q->over == 2 ? 1 : 1 - (float)q->best / q->d0; st[i * 4 + 2] = q->t / 60.f; st[i * 4 + 3] = q->d0; if (q->over) start(q); look(q, o + i * OBS);
     }
 }

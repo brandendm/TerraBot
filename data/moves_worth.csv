@@ -1,20 +1,20 @@
 set,there,died,way,blocks_a_second
-"on foot",0.41,0.125,0.673,12.74
-"Hermes Boots",0.412,0.14,0.67,14.2
-"Cloud in a Bottle",0.607,0.122,0.807,13.44
-"Shiny Red Balloon",0.517,0.145,0.754,13.45
-"Lucky Horseshoe",0.422,0.113,0.674,13.36
-"Amethyst Hook",0.63,0.163,0.792,9.71
-"Diamond-class Hook",0.742,0.15,0.858,11.49
-"Ivy Whip",0.75,0.147,0.86,11.51
-"Tabi",0.528,0.14,0.759,22.06
-"Shield of Cthulhu",0.5,0.14,0.74,20.82
-"Wings",0.86,0.078,0.924,12.04
-"Boots and Amethyst Hook",0.647,0.163,0.801,9.8
-"Boots, Ivy Whip, Cloud",0.835,0.117,0.909,12.69
-"Boots and Wings",0.86,0.068,0.923,12.54
-"Boots, Dual Hook, Wings, Tabi",0.937,0.037,0.973,20.68
-"Iron pickaxe",0.702,0.155,0.852,9.18
-"Pickaxe, Boots, Hook",0.768,0.145,0.892,9.42
-"Molten Pickaxe, Boots, Hook",0.798,0.148,0.888,11.57
-"Molten Pickaxe, everything",0.933,0.038,0.971,21.72
+"on foot",0.447,0.14,0.68,11.29
+"Hermes Boots",0.427,0.147,0.673,13.19
+"Cloud in a Bottle",0.633,0.107,0.814,13.12
+"Shiny Red Balloon",0.56,0.16,0.759,11.96
+"Lucky Horseshoe",0.487,0.1,0.69,12.65
+"Amethyst Hook",0.633,0.14,0.8,10.79
+"Diamond-class Hook",0.8,0.1,0.884,12.01
+"Ivy Whip",0.8,0.133,0.883,11.77
+"Tabi",0.553,0.167,0.789,18.08
+"Shield of Cthulhu",0.513,0.193,0.758,18.16
+"Wings",0.893,0.067,0.945,11.5
+"Boots and Amethyst Hook",0.667,0.147,0.803,10.3
+"Boots, Ivy Whip, Cloud",0.867,0.1,0.932,13.52
+"Boots and Wings",0.907,0.027,0.955,11.72
+"Boots, Dual Hook, Wings, Tabi",0.927,0.033,0.969,19.7
+"Iron pickaxe",0.727,0.153,0.871,9.3
+"Pickaxe, Boots, Hook",0.827,0.127,0.91,10.16
+"Molten Pickaxe, Boots, Hook",0.873,0.1,0.932,11.85
+"Molten Pickaxe, everything",1.0,0.0,1.0,21.86

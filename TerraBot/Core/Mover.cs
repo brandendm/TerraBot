@@ -25,15 +25,15 @@ namespace TerraBot.Core
         /// <summary>And from there on to the next place.</summary>
         public void Then(int x, int y) => next.Enqueue(new Point(x, y));
 
-        /// <summary>One number a tile: 0 air, 1 solid, 2 platform, 3 half block or floor slope, 4 lava, 5 water, 6 ceiling slope, 7 web, 8 soft ground, 9 can't or mustn't be dug.</summary>
+        /// <summary>One number a tile: 0 air, 1 solid, 2 platform, 3 half block or floor slope, 4 lava, 5 water, 6 ceiling slope, 7 web, 8 soft ground, 9 can't or mustn't be dug, 10 hurts and is solid (spikes, rolling cactus), 11 hurts (thorns).</summary>
         public static byte Kind(int x, int y, int pick = 40)
         {
-            Tile q = Main.tile[x, y];
+            Tile q = Main.tile[x, y]; if (q.HasTile && !q.IsActuated && (TileID.Sets.TouchDamageImmediate[q.TileType] > 0 || q.TileType == TileID.RollingCactus)) return (byte)(Main.tileSolid[q.TileType] ? 10 : 11);
             if (q.HasTile && !q.IsActuated && Main.tileSolid[q.TileType]) { if (TileID.Sets.Platforms[q.TileType]) return 2; if (!Main.tileSolidTop[q.TileType]) return (byte)(q.IsHalfBlock || q.Slope is SlopeType.SlopeDownLeft or SlopeType.SlopeDownRight ? 3 : q.Slope != SlopeType.Solid ? 6 : Grid.DigTicks(x, y, pick, 10) < 0 ? 9 : Grid.PickDamage(q.TileType, x, y, pick) > pick ? 8 : 1); }
-            if (q.HasTile && q.TileType == TileID.Cobweb) return 7; return (byte)(q.LiquidAmount > 64 ? q.LiquidType == LiquidID.Lava ? 4 : 5 : 0);
+            if (q.HasTile && q.TileType == TileID.Cobweb) return 7; return (byte)(q.LiquidAmount > 0 && q.LiquidType == LiquidID.Lava ? 4 : q.LiquidAmount > 64 ? 5 : 0);
         }
         int At(int x, int y) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? 1 : ground[y * W + x];
-        bool Room(int x, int y) { for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) { int t = At(x + i, y + j); if (t is 1 or 6 or 4 or 8 or 9 || t == 3 && j < 2) return false; } return true; }
+        bool Room(int x, int y) { for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) { int t = At(x + i, y + j); if (t is 1 or 6 or 4 or 8 or 9 or 10 || t == 3 && j < 2) return false; } return true; }
 
         /// <summary>The ground round the trip, and how far every place in it is from the goal through the air.</summary>
         public void Map(Player p)
@@ -43,20 +43,23 @@ namespace TerraBot.Core
         /// <summary>What digging a tile takes in steps of a walk, five ticks each; -1 never.</summary>
         int Work(int x, int y, int t)
         {
-            if (t is not (1 or 3 or 6 or 8 or 9)) return t == 4 ? -1 : 0; if (pick <= 0 || t == 9 || At(x, y - 1) == 4 || At(x - 1, y) == 4 || At(x + 1, y) == 4) return -1; return ((99 / (t == 8 ? pick * 2 : pick) + 1) * swing + 4) / 5;
+            if (t is not (1 or 3 or 6 or 8 or 9)) return t is 4 or 10 ? -1 : 0; if (pick <= 0 || t == 9 || At(x, y - 1) == 4 || At(x - 1, y) == 4 || At(x + 1, y) == 4) return -1; return ((99 / (t == 8 ? pick * 2 : pick) + 1) * swing + 4) / 5;
         }
-        const int Ring = 512; static readonly int[] head = new int[Ring], after = new int[4 * W * H + 1], who = new int[4 * W * H + 1]; static readonly bool[] done = new bool[W * H];
+        const int Ring = 512; static readonly int[] head = new int[Ring], after = new int[4 * W * H + 1], who = new int[4 * W * H + 1]; static readonly bool[] done = new bool[W * H], hot = new bool[W * H];
         void Fill(Player p)
         {
             int b = Pack.BestPick(p); pick = b < 0 ? 0 : p.inventory[b].pick; swing = b < 0 ? 0 : Math.Max(4, (int)(p.inventory[b].useTime * p.pickSpeed)); climbs = Zip.Reach(p.miscEquips[4]) > 0f || p.wingsLogic > 0;
             mapped = Main.GameUpdateCount; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) ground[y * W + x] = Kind(x + x0, y + y0, pick > 0 ? pick : 40);
-            Array.Fill(d, (ushort)Far); int g = (gy - y0) * W + gx - x0; if (gx - x0 < 1 || gy - y0 < 1 || gx - x0 >= W - 2 || gy - y0 >= H - 3) return; Array.Fill(head, -1); Array.Clear(done); int e = 0, left = 1, high = climbs ? 0 : 3; d[g] = 0; who[0] = g; after[0] = -1; head[0] = e++;
+            Array.Fill(d, (ushort)Far); int g = (gy - y0) * W + gx - x0; if (gx - x0 < 1 || gy - y0 < 1 || gx - x0 >= W - 2 || gy - y0 >= H - 3) return; Array.Fill(head, -1); Array.Clear(done); Array.Clear(hot);
+            for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) if (ground[y * W + x] == 4 && !(ground[(y - 1) * W + x] == 4 && ground[y * W + x - 1] == 4 && ground[y * W + x + 1] == 4)) for (int j = Math.Max(0, y - 6); j <= y + 1; j++) for (int i = Math.Max(0, x - 3); i <= x + 2 && i < W; i++) hot[j * W + i] = true;
+            for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) if (ground[y * W + x] >= 10) for (int j = Math.Max(0, y - 3); j <= y + 1; j++) for (int i = Math.Max(0, x - 2); i <= x + 1 && i < W; i++) hot[j * W + i] = true;
+            int e = 0, left = 1, high = climbs ? 0 : 3; d[g] = 0; who[0] = g; after[0] = -1; head[0] = e++;
             for (int now = 0; left > 0; now++) for (int c; (c = head[now % Ring]) >= 0;)
             {
                 int n0 = who[c]; head[now % Ring] = after[c]; left--; if (done[n0] || d[n0] != now) continue; done[n0] = true; int x = n0 % W, y = n0 / W;
                 for (int k = 0; k < 4; k++)
                 {
-                    int nx = x + DX[k], ny = y + DY[k], n = ny * W + nx; if (nx < 1 || ny < 1 || nx >= W - 2 || ny >= H - 3 || done[n]) continue; int cost = k == 2 ? 1 + high : 1; bool no = false;
+                    int nx = x + DX[k], ny = y + DY[k], n = ny * W + nx; if (nx < 1 || ny < 1 || nx >= W - 2 || ny >= H - 3 || done[n]) continue; int cost = (hot[n] ? 9 : 1) + (k == 2 ? high : 0); bool no = false;
                     if (k < 2) { int u = k == 0 ? x : x + 1; for (int j = 0; j < 3; j++) { int t = At(u, y + j), w = t == 3 && j == 2 ? 0 : Work(u, y + j, t); if (w < 0) { no = true; break; } cost += w; } }
                     else { int v = k == 2 ? y : y + 2; for (int i = 0; i < 2; i++) { int t = At(x + i, v), w = t == 3 && k == 3 ? 0 : Work(x + i, v, t); if (w < 0) { no = true; break; } cost += w; } }
                     if (no || now + cost >= Far) continue; if (cost >= Ring) cost = Ring - 1; if (pick <= 0 && !Room(nx, ny)) continue; if (now + cost < d[n]) { d[n] = (ushort)(now + cost); int h = (now + cost) % Ring; who[e] = n; after[e] = head[h]; head[h] = e++; left++; }
@@ -65,7 +68,7 @@ namespace TerraBot.Core
         }
         static readonly int[] DX = { 1, -1, 0, 0 }, DY = { 0, 0, 1, -1 };
         public int Way(int x, int y) { x -= x0; y -= y0; return x < 1 || y < 1 || x >= W - 2 || y >= H - 3 ? Far : d[y * W + x]; }
-        static readonly float[] Worth = { 0f, 1f, .4f, .8f, -1f, -.2f, 1f, -.4f, .9f, 1.3f };
+        static readonly float[] Worth = { 0f, 1f, .4f, .8f, -1f, -.2f, 1f, -.4f, .9f, 1.3f, -.7f, -.6f };
         int harm;
         static bool Single(int t) => t >= 0 && ProjectileID.Sets.SingleGrappleHook[t];
 
@@ -121,6 +124,8 @@ namespace TerraBot.Core
             float ex = p.position.X + 10f - (gx * 16 + 16), ey = p.position.Y + 42f - (gy + 3) * 16; if (Math.Abs(ex) < 24f && Math.Abs(ey) < 26f) { if (next.Count == 0) { Finished = There = true; return default; } (gx, gy) = next.Dequeue(); Map(p); }
             bool first = tick % 4 == 0; if (tick++ % 4 == 0)
             {
+                // What is on the screen right round it is looked at anew each time: lava runs, blocks go. New lava in there means finding the way again.
+                { int cx = (int)(p.Center.X / 16f) - x0, cy = (int)(p.Center.Y / 16f) - y0; bool ran = false; for (int j = Math.Max(1, cy - PY / 2 - 1); j <= Math.Min(H - 2, cy + PY / 2 + 1); j++) for (int i = Math.Max(1, cx - PX / 2 - 1); i <= Math.Min(W - 2, cx + PX / 2 + 1); i++) { byte k = Kind(i + x0, j + y0, pick > 0 ? pick : 40); ran |= k == 4 && ground[j * W + i] != 4; ground[j * W + i] = k; } if (ran && Main.GameUpdateCount - mapped > 20) Fill(p); }
                 Look(p); int at = Layer(Net, 0, see, Seen, a, H1, true); at = Layer(Net, at, a, H1, b, H2, true); Layer(Net, at, b, H2, o, Out, false); if (see[3] == 0f) for (int i = 7; i < 16; i++) o[i] = -1e9f; if (see[8] == 0f) o[17] = -1e9f; if (see[42] == 0f) for (int i = 19; i < 23; i++) o[i] = -1e9f; if (see[44] == 0f) o[23] = -1e9f;
                 way = Draw(0, 3); up = Draw(3, 3); hook = Draw(6, 10); dash = Draw(16, 2); hand = Draw(18, 6); if (way != 1) face = way - 1; if (dash == 1 && p.dashDelay == 0 && dashing == 0 && p.grappling[0] < 0) dashing = 4;
             }

@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.26 (31 December): the movement network, hours later
+
+- **The movement network after three more hours of practice**, and now it knows lava shores, spikes, thorns and rolling cactus. In practice: hook 63% of the trips (45 before), wings 89% (73), Molten Pickaxe with boots and hook 87% (68).
+- It looks at the lava round it all the time instead of every three seconds.
+- Past the Wall it digs a tunnel to a Pwnhammer that lies under lava, or dives for it, and keeps at it until the Destroyer is dead.
+
 ## 0.26.25 (31 December)
 
 - Past the Wall it no longer stands still "making Lead Bar" when the only furnace it knows is a far Hellforge.
