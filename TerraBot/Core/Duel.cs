@@ -18,7 +18,7 @@ namespace TerraBot.Core
         public enum Phase { Off, BotCount, BotPlays, Between, YouCount, YouPlay, Done }
         public sealed class Test { public string Key, Name, Rule; public int Limit; public Func<Setup> Make; }
         /// <summary>Where it begins, what is in the bag, what the bot does about it, and how far one has come.</summary>
-        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Fill, Start = () => { }, Bot, Each; public Func<float> Part; public Func<bool> Won; }
+        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Fill, Start = () => { }, Bot, Each, Call; public Func<float> Part; public Func<bool> Won, There; }
         public struct Score { public bool Won, Dead; public int Ticks, Taken; public float Part; }
 
         public static readonly Test[] Tests =
@@ -48,6 +48,11 @@ namespace TerraBot.Core
         public static Test What { get; private set; } public static Score Bots, Yours; public static string Result { get; private set; } = "";
         /// <summary>Nobody moves before the count is over.</summary>
         public static bool Still => Now is Phase.BotCount or Phase.YouCount or Phase.Between or Phase.Done;
+        /// <summary>In the arena, in gear, and no boss yet: the person calls it when ready, and only then the clock starts.</summary>
+        public static bool Calm { get; private set; }
+        /// <summary>Without the bot: for practice, nothing is counted.</summary>
+        public static bool Solo;
+        public static void Summon() { if (Now == Phase.YouPlay && Calm) Buddy.As(setup.Call); }
         public static bool Hands => Now is Phase.YouCount or Phase.YouPlay;
         public static int Clock { get; private set; } public static int Count { get; private set; }
         public static readonly List<Vector2> Trail = new();
@@ -154,18 +159,20 @@ namespace TerraBot.Core
             int last = 1; int Left() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) n += q.life; if (n > 0) last = n; return last; }
             // Outrun by more than its sight it would give up and fly away: it comes back into reach instead.
             void Keep() { var me = Buddy.Me.Center; foreach (NPC q in Main.ActiveNPCs) if (q.type == kind || twins && q.type == NPCID.Retinazer) { Vector2 d = q.Center - me; if (d.Length() > 3200f) q.Center = me + Vector2.Normalize(d) * 1800f; } }
+            void Come() { var p = Buddy.Me; foreach (int k in twins ? new[] { (int)NPCID.Retinazer, NPCID.Spazmatism } : new[] { (int)NPCID.SkeletronPrime }) NPC.NewNPC(p.GetSource_Misc("TerraBot"), (int)p.Center.X + (k == NPCID.Retinazer ? -900 : 900), (int)p.Center.Y - 500, k, 0, 0f, 0f, 0f, 0f, p.whoAmI); }
             return new Setup
             {
+                Call = Come, There = () => { bool b = false; foreach (NPC q in Main.ActiveNPCs) b |= q.type == kind || twins && q.type == NPCID.Retinazer; if (b) all = Math.Max(1, Left()); return b; },
                 Area = new Rectangle(c - Half - 30, Math.Max(10, row - 110), 2 * Half + 60, 150), At = Feet(c, row),
                 Bag = () =>
                 {
                     Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook); if (Place is 2 or 4) p.miscEquips[2].SetDefaults(ItemID.Minecart);
-                    foreach (var (t, n) in arms.Bag) Give(t, n); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
+                    foreach (var (t, n) in arms.Bag) Give(t, n); if (person) Give(twins ? ItemID.MechanicalEye : ItemID.MechanicalSkull); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
                 },
                 Start = () =>
                 {
                     Switch(); NPC.downedMechBoss2 = NPC.downedMechBoss3 = false; Main.dayTime = false; Main.time = 0; var p = Buddy.Me;
-                    foreach (int k in twins ? new[] { (int)NPCID.Retinazer, NPCID.Spazmatism } : new[] { (int)NPCID.SkeletronPrime }) NPC.NewNPC(p.GetSource_Misc("TerraBot"), (int)p.Center.X + (k == NPCID.Retinazer ? -900 : 900), (int)p.Center.Y - 500, k, 0, 0f, 0f, 0f, 0f, p.whoAmI); all = Math.Max(1, Left());
+                    if (!person) { Come(); all = Math.Max(1, Left()); }
                 },
                 Bot = () => { Buddy.Bot.Start(new ColumnGoal(c, 100000)); Buddy.Bot.Job = new Bosses.MechFight(twins) { Arena = c }; }, Part = () => 1f - Left() / (float)all, Won = () => twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3,
                 Fill = () => Arena(c, row), Each = Keep
@@ -213,18 +220,18 @@ namespace TerraBot.Core
         internal static string Counted => setup == null ? "" : Stock(setup.Area);
 
         // ---- the course of it ----
-        public static void Begin(int k, int weapon = 0, int place = 0)
+        public static void Begin(int k, int weapon = 0, int place = 0, bool solo = false)
         {
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
-            Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; Place = place; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
+            Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; Place = place; Solo = solo; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
             BotLog.Open(); land = new Land(setup.Area); setup.Fill?.Invoke();
-            Trail.Clear(); Result = ""; Bots = Yours = default; Try = 0; Ready(false);
+            Trail.Clear(); Result = ""; Bots = Yours = default; Try = solo ? 1 : 0; Ready(solo);
         }
 
         /// <summary>A new body with the bag of this test, at the start.</summary>
         static void Ready(bool you)
         {
-            person = you; Clear(); if (you) { land.Back(); setup.Fill?.Invoke(); }
+            person = you; Clear(); Calm = false; if (you) { land.Back(); setup.Fill?.Invoke(); }
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
             Buddy.Host(b); Buddy.As(setup.Bag); b.selectedItem = 0; b.statLife = b.statLifeMax; Put(b); flag = 0; Clock = 0; taken = 0; Count = 180; Now = you ? Phase.YouCount : Phase.BotCount; UI.Viewer.Follow = !you;
@@ -242,9 +249,15 @@ namespace TerraBot.Core
             if (Now is Phase.BotCount or Phase.YouCount)
             {
                 Put(b); if (--Count > 0) return; life = b.statLife; Buddy.As(setup.Start);
-                if (Now == Phase.BotCount) { Now = Phase.BotPlays; Buddy.As(setup.Bot); } else Now = Phase.YouPlay; return;
+                if (Now == Phase.BotCount) { Now = Phase.BotPlays; Buddy.As(setup.Bot); } else { Now = Phase.YouPlay; Calm = setup.There != null; } return;
             }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
+            if (Calm)
+            {
+                // Night stays night, nothing else comes, and nothing can go wrong yet.
+                Main.dayTime = false; Main.time = 0; if (setup.There()) { Calm = false; Clock = 0; taken = 0; life = b.statLife; return; }
+                if (b.dead) { Ready(true); return; } foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC) n.active = false; return;
+            }
             setup.Each?.Invoke(); Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
             if (flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
             bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
@@ -252,7 +265,8 @@ namespace TerraBot.Core
             if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; Clear(); }
             else
             {
-                Yours = score; int w = Better(Yours, Bots); Result = w > 0 ? "YOU WIN" : w < 0 ? "THE BOT WINS" : "A TIE"; BotLog.Write($"duel {What.Key}: you {Say(score)}, {Result}", true); Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear();
+                Yours = score; if (Solo) { Result = won ? "YOU WIN" : b.dead ? "YOU DIED" : "TIME IS UP"; Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear(); return; }
+                int w = Better(Yours, Bots); Result = w > 0 ? "YOU WIN" : w < 0 ? "THE BOT WINS" : "A TIE"; BotLog.Write($"duel {What.Key}: you {Say(score)}, {Result}", true); Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear();
                 try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}|{(What.Key is "twins" or "prime" ? Weapons[Weapon].Name + ", " + Arenas[Place].Name : "")}\n"); } catch (IOException) { } wins = null;
             }
         }
