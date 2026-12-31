@@ -502,6 +502,13 @@ namespace TerraBot
                 bp.Start(new ColumnGoal(tx + 45, 100000)); bp.Gear = null; bp.Job = new Core.Bosses.MechFight(true); int k = 0, low = 999; bool got = false; var walk = new Walker(tx + 45); bp.Job = walk; for (; k < 60 * 90 && !p.dead && !walk.Finished; k++) { Tick(); low = Math.Min(low, p.breath); got |= p.ConsumedLifeCrystals > 0; }
                 Console.WriteLine($"RESULT dip {deep}: crystal there {there}, eaten {got}, dead {p.dead}, across {walk.Finished}, {k / 60} s, lowest air {low}, life {p.statLife}, errors {errs}"); return;
             }
+            if (a[0] == "worth")
+            {
+                foreach (int it0 in new[] { ItemID.CopperShortsword, ItemID.IronPickaxe, ItemID.GoldBow, ItemID.AmethystHook, ItemID.GrapplingHook, ItemID.MoltenPickaxe, ItemID.Megashark, ItemID.HallowedRepeater, ItemID.AngelWings, ItemID.DaedalusStormbow, ItemID.AdamantiteMask, ItemID.HallowedPlateMail, ItemID.ShroomiteBreastplate, ItemID.Tsunami, ItemID.Phantasm, ItemID.VortexBreastplate, ItemID.Zenith, ItemID.SDMG, ItemID.TerrasparkBoots, ItemID.AnkhShield, ItemID.HolyArrow, ItemID.IronskinPotion, ItemID.Minishark, ItemID.RangerEmblem, ItemID.TerraBlade }) Console.WriteLine($"RESULT {Lang.GetItemNameValue(it0)}: {string.Join(" / ", Core.Worth.Say(it0))} | now {Core.Worth.Now(it0):0.0}");
+                for (int tb = 1; tb < 6; tb++) { var l = Core.Own.All(tb); var no = l.Where(q1 => Core.Worth.Of(q1) == null).ToList(); Console.WriteLine($"RESULT tab {tb}: {no.Count} of {l.Count} without a price: {string.Join(", ", no.Take(45).Select(q1 => Lang.GetItemNameValue(q1)))}"); }
+                System.IO.File.WriteAllText("/tmp/items.csv", Core.Worth.Table()); foreach (var f in Core.Fights.Ready) { var z = Core.Worth.Sum(f.Armor.Concat(f.Arms).Concat(f.Worn).Concat(f.Ammo)); Console.WriteLine($"RESULT set {f.Name}: ready {z.Ready:0} work {z.Work:0} unknown {z.Unknown}, latest {string.Join(" ", f.Armor.Concat(f.Arms).Concat(f.Worn).Concat(f.Ammo).Where(q1 => Core.Worth.Of(q1) != null).OrderByDescending(q1 => Core.Worth.Of(q1).Minutes).Take(3).Select(q1 => Lang.GetItemNameValue(q1) + " " + Core.Worth.Of(q1).Step))}"); }
+                var bk = Core.Deaths.Tests; Console.WriteLine($"RESULT deaths {bk.Games} games {bk.All}: {string.Join(", ", bk.Causes.Take(12).Select(c => $"{c.Name} {c.Count} [{c.Foe}]"))}"); return;
+            }
             if (a[0] == "puddle")
             {
                 // puddle DEPTH AMOUNT: in a pit with a thin film of lava on its floor. Does it get out?

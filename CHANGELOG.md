@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.19 (31 December): what kills it, what things cost
+
+- **What kills the bot** (O, "What kills the bot"): causes of death with pictures, how often, at which minute and during what. From 240 test games, and beside it the bot's deaths on this computer. Yours are never counted.
+- **What things cost**: every item in "Build your own fight" shows how far into a run it can be had. The tooltip says what it needs and how much work it is. Sort by cost, or show only what is possible at a stage: the impossible is left out. The same prices are there for the planner and for networks, by stage, in `data/items.csv`; impossible counts as a million minutes.
+- **Your turns in challenges are no longer recorded**, only the bot's.
+
 ## 0.26.18 (31 December): watch the neural network
 
 - **Neural network page** (O, "NEURAL NETWORK"): watch the network that taught itself the Twins fight them in your game, with the speed slider, again and again. Pick the best one or one of the three that are learning right now, and the gear. Take your own turn with the same gear if you like.

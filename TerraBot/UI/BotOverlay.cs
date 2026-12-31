@@ -33,7 +33,7 @@ namespace TerraBot.UI
             var bot = Buddy.Bot;
             if (control.JustPressed && !Duel.On) bot.ToggleControl();
             if (stop.JustPressed) { if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
-            if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed && Lab.Open) Lab.Open = false; else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
+            if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed && (Lab.Open || Morgue.Open)) Lab.Open = Morgue.Open = false; else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
 
@@ -176,7 +176,8 @@ if (Duel.Next is Point f)
 
         void DrawPanel()
         {
-            overPanel = false; if (Duel.On) { Picker.Stop(); Lab.Open = false; DrawDuel(); return; }
+            overPanel = false; if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = false; DrawDuel(); return; }
+            if (Morgue.Open) { if (Main.playerInventory || Main.mapFullscreen) Morgue.Open = false; else { Haven.Hold(); try { Morgue.Draw(); } catch (Exception e) { Morgue.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of deaths could not be drawn", e); } return; } }
             if (Lab.Open) { if (Main.playerInventory || Main.mapFullscreen) Lab.Open = false; else { Haven.Hold(); try { Lab.Draw(); } catch (Exception e) { Lab.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of the network could not be drawn", e); } return; } }
             if (Picker.Open) { if (Main.playerInventory || Main.mapFullscreen) Picker.Stop(); else { Haven.Hold(); try { Picker.Draw(); } catch (Exception e) { Picker.Stop(); ModContent.GetInstance<TerraBot>().Logger.Warn("the picker could not be drawn", e); } return; } }
             if (Main.playerInventory || Main.mapFullscreen) return;
@@ -292,7 +293,7 @@ if (Duel.Next is Point f)
                 Button(rr, my + 144, 172, "Everything up to the Wall", false, () => Go(Trips.UpToTheWall));
                 Button(l, my + 168, 350, "New: on past the Wall, to the Destroyer", false, () => Go(Trips.PastTheWall));
                 Button(rr, my + 192, 172, "Challenge the bot...", false, () => daring = true); Button(l, my + 192, 172, "Practice: jump ahead...", false, () => { jumping = true; asked = -1; });
-                Button(l, my + 264, 350, "NEURAL NETWORK: watch it, charts", true, () => { menuOpen = false; Lab.Open = true; });
+                Button(l + 178, my + 264, 172, "What kills the bot", true, () => { menuOpen = false; Morgue.Open = true; }); Button(l, my + 264, 172, "Neural network: watch it", true, () => { menuOpen = false; Lab.Open = true; });
                 if (!off) Button(l, my + 216, 350, "Stop the bot (F7)", false, bot.Stop);
                 if (!Buddy.On) Button(l, my + 240, 350, "Play with the bot: it joins as a second character", false, () => { if (Buddy.Join()) Go(Trips.UpToTheWall); });
                 else { Button(l, my + 240, 112, Viewer.Follow ? "Back to me" : "Watch the bot", Viewer.Follow, Viewer.ToggleFollow); Button(l + 118, my + 240, 112, "Go to the bot", false, Buddy.GoTo); Button(l + 236, my + 240, 114, "Send it away", false, Buddy.Leave); }

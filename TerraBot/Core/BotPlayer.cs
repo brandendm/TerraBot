@@ -55,7 +55,7 @@ namespace TerraBot.Core
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
