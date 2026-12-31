@@ -30,6 +30,19 @@ namespace TerraBot.Core
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
         };
 
+        /// <summary>What one can have once the Destroyer is dead, which is when these two come. Same: the bot can use it too; if not, it takes the repeater.</summary>
+        public sealed record Arms(string Name, string What, bool Same, int Head, (int Type, int Count)[] Bag);
+        public static readonly Arms[] Weapons =
+        {
+            new("Hallowed Repeater", "unholy arrows, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.HallowedRepeater, 1), (ItemID.UnholyArrow, 1998) }),
+            new("Daedalus Stormbow", "unholy arrows from the sky, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.DaedalusStormbow, 1), (ItemID.UnholyArrow, 5000) }),
+            new("Megashark", "crystal bullets, both of you", true, ItemID.AdamantiteMask, new[] { ((int)ItemID.Megashark, 1), (ItemID.CrystalBullet, 5000) }),
+            new("Excalibur and Light Disc", "melee for you, repeater for the bot", false, ItemID.AdamantiteHelmet, new[] { ((int)ItemID.Excalibur, 1), (ItemID.LightDisc, 1) }),
+            new("Golden Shower and Crystal Storm", "magic for you, repeater for the bot", false, ItemID.AdamantiteHeadgear, new[] { ((int)ItemID.GoldenShower, 1), (ItemID.CrystalStorm, 1), (ItemID.GreaterManaPotion, 60) }),
+        };
+        public static int Weapon { get; private set; } static bool person;
+        public static bool Armed(int k) => Tests[k].Key is "twins" or "prime";
+
         public static Phase Now { get; private set; } public static bool On => Now != Phase.Off;
         public static Test What { get; private set; } public static Score Bots, Yours; public static string Result { get; private set; } = "";
         /// <summary>Nobody moves before the count is over.</summary>
@@ -37,7 +50,8 @@ namespace TerraBot.Core
         public static bool Hands => Now is Phase.YouCount or Phase.YouPlay;
         public static int Clock { get; private set; } public static int Count { get; private set; }
         public static readonly List<Vector2> Trail = new();
-        static Setup setup; static Land land; static int life, taken, flag; static Random dice;
+        /// <summary>For tests: the same place every time.</summary>
+        public static int Seed; static Setup setup; static Land land; static int life, taken, flag; static Random dice;
 
         // ---- what there is to do ----
         static void Give(int type, int n = 1) { while (n > 0) { var it = new Item(type); it.stack = Math.Min(n, it.maxStack); n -= it.stack; Buddy.Me.GetItem(Buddy.Me.whoAmI, it, GetItemSettings.NPCEntityToPlayerInventorySettings); } }
@@ -111,8 +125,8 @@ namespace TerraBot.Core
                 Area = new Rectangle(c - 140, row - 60, 280, 100), At = Feet(c, row),
                 Bag = () =>
                 {
-                    Life(400); var p = Buddy.Me; int[] set = { ItemID.AdamantiteMask, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook);
-                    Give(ItemID.HallowedRepeater); Give(ItemID.UnholyArrow, 999); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
+                    Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook);
+                    foreach (var (t, n) in arms.Bag) Give(t, n); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
                 },
                 Start = () =>
                 {
@@ -123,13 +137,15 @@ namespace TerraBot.Core
                 Goals = new Goal[] { new ColumnGoal(row) }   // tells Land to put the platforms there
             };
         }
-        static void Arena(int c, int row) { for (int k = 0; k < 3; k++) for (int x = c - 95; x <= c + 95; x++) { int y = row - k * 9; Tile t = Main.tile[x, y]; t.ClearEverything(); t.HasTile = true; t.TileType = TileID.Platforms; } WorldGen.RangeFrame(c - 97, row - 20, c + 97, row + 2); }
+        /// <summary>Floors so close that a plain jump reaches the next one (it goes six and a half blocks).</summary>
+        public static int Floors = 4, Gap = 6;
+        static void Arena(int c, int row) { for (int k = 0; k < Floors; k++) for (int x = c - 95; x <= c + 95; x++) { int y = row - k * Gap; Tile t = Main.tile[x, y]; t.ClearEverything(); t.HasTile = true; t.TileType = TileID.Platforms; } WorldGen.RangeFrame(c - 97, row - 32, c + 97, row + 2); }
 
         // ---- the course of it ----
-        public static void Begin(int k)
+        public static void Begin(int k, int weapon = 0)
         {
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
-            What = Tests[k]; dice = new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
+            What = Tests[k]; Weapon = weapon; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
             BotLog.Open(); land = new Land(setup.Area); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f));
             Trail.Clear(); Result = ""; Bots = Yours = default; Try = 0; Ready(false);
         }
@@ -137,7 +153,7 @@ namespace TerraBot.Core
         /// <summary>A new body with the bag of this test, at the start.</summary>
         static void Ready(bool you)
         {
-            Clear(); if (you) { land.Back(); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f)); }
+            person = you; Clear(); if (you) { land.Back(); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f)); }
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
             Buddy.Host(b); Buddy.As(setup.Bag); b.selectedItem = 0; b.statLife = b.statLifeMax; Put(b); flag = 0; Clock = 0; taken = 0; Count = 180; Now = you ? Phase.YouCount : Phase.BotCount; UI.Viewer.Follow = !you;
@@ -166,7 +182,7 @@ namespace TerraBot.Core
             else
             {
                 Yours = score; int w = Better(Yours, Bots); Result = w > 0 ? "YOU WIN" : w < 0 ? "THE BOT WINS" : "A TIE"; BotLog.Write($"duel {What.Key}: you {Say(score)}, {Result}", true); Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear();
-                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}\n"); } catch (IOException) { } wins = null;
+                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}|{(What.Key is "twins" or "prime" ? Weapons[Weapon].Name : "")}\n"); } catch (IOException) { } wins = null;
             }
         }
 

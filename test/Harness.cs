@@ -466,15 +466,32 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "cross")
+            {
+                // cross TRIES: only the bot's turns, through hell, always the same places in a world.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop();
+                for (int go = 1; go <= int.Parse(a[1]); go++)
+                {
+                    Core.Duel.Seed = go * 101 + Main.ActiveWorldFileData.Seed; Core.Duel.Begin(2); if (!Core.Duel.On) continue; int k = 0, pillar = 0; for (; k < 60 * 300 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); if (Core.Buddy.Bot.Legs.Current?.Kind == Move.Pillar) pillar++; }
+                    var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
+                } return;
+            }
+            if (a[0] == "hop")
+            {
+                // hop GAP: how high does the person's body get in the arena, with one press held, and pressing again and again?
+                Runner.ThinkTicks = 1f / 2600f; Mobs = false; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); Core.Duel.Gap = int.Parse(a[1]); Core.Duel.Begin(3); for (int k = 0; k < 40000 && Core.Duel.Now < Core.Duel.Phase.Between; k++) Tick(); Core.Duel.YourTurn(); for (int k = 0; k < 200; k++) Tick();
+                void Jump(bool d) => Terraria.GameInput.PlayerInput.Triggers.Current.KeyStatus["Jump"] = d; var b = Core.Buddy.Me; Console.WriteLine($"RESULT worn {string.Join(", ", b.armor.Take(8).Select(i => i.Name))}, rocket {b.rocketBoots}, my {Main.myPlayer}, {Core.Duel.Now}");
+                foreach (int way in new[] { 0, 1 }) { Jump(false); for (int k = 0; k < 240; k++) { b.statLife = 400; b.immune = true; b.immuneTime = 60; Tick(); } float y0 = b.Bottom.Y, top = y0; for (int k = 0; k < 200; k++) { Jump(way == 0 || k % 30 < 26); b.statLife = 400; b.immune = true; b.immuneTime = 60; Tick(); top = Math.Min(top, b.Bottom.Y); } Console.WriteLine($"RESULT {(way == 0 ? "one press held" : "pressing again")}: {(y0 - top) / 16f:0.0} blocks up, stands {(y0 - b.Bottom.Y) / 16f:0.0} up, {Core.Duel.Now}"); } return;
+            }
             if (a[0] == "duel")
             {
                 // duel K: the bot's turn, then a person who only stands there; is everything put back afterwards?
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); p.inventory[5].SetDefaults(ItemID.Wood); p.inventory[5].stack = 7; var at0 = p.position; double t0 = Main.time;
-                foreach (int which in a[1].Split(',').Select(int.Parse))
+                if (a.Length > 3) { Core.Duel.Gap = int.Parse(a[2]); Core.Duel.Floors = int.Parse(a[3]); } foreach (int which in a[1].Split(',').Select(int.Parse))
                 {
-                    for (int q = 0; q < 200; q++) Tick(); Core.Duel.Begin(which); if (!Core.Duel.On) { Console.WriteLine($"RESULT duel {which}: no place"); continue; } long sum = Core.Duel.Sum; int k = 0; for (; k < 60 * 700 && Core.Duel.Now < Core.Duel.Phase.Between; k++) Tick();
+                    for (int q = 0; q < 200; q++) Tick(); Core.Duel.Begin(which, int.Parse(Environment.GetEnvironmentVariable("TB_DEMONS") ?? "0")); if (!Core.Duel.On) { Console.WriteLine($"RESULT duel {which}: no place"); continue; } long sum = Core.Duel.Sum; int k = 0; for (; k < 60 * 700 && Core.Duel.Now < Core.Duel.Phase.Between; k++) Tick();
                     Console.WriteLine($"RESULT duel {Core.Duel.What.Name}: bot {Core.Duel.Say(Core.Duel.Bots)}, trail {Core.Duel.Trail.Count}, land changed {Core.Duel.Sum != sum}, at {Core.Buddy.Me.position / 16}, bag {Core.Buddy.Me.inventory.Count(i => !i.IsAir)}"); Core.Duel.YourTurn(); for (int q = 0; q < 5; q++) Tick();
-                    Console.WriteLine($"RESULT land put back {Core.Duel.Sum == sum}, my {Main.myPlayer}, bag {Main.LocalPlayer.inventory.Count(i => !i.IsAir)}, life {Main.LocalPlayer.statLife}"); for (k = 0; k < 800; k++) Tick(); Core.Duel.YourTurn(); Tick(); Console.WriteLine($"RESULT again: try {Core.Duel.Try}, {Core.Duel.Now}, clock {Core.Duel.Clock}, land put back {Core.Duel.Sum == sum}, my {Main.myPlayer}, life {Main.LocalPlayer.statLife}, bag {Main.LocalPlayer.inventory.Count(i => !i.IsAir)}");
+                    Console.WriteLine($"RESULT land put back {Core.Duel.Sum == sum}, {string.Join(" ", Main.LocalPlayer.inventory.Where(i => !i.IsAir).Select(i => i.Name + "x" + i.stack))}, head {Main.LocalPlayer.armor[0].Name}, my {Main.myPlayer}, bag {Main.LocalPlayer.inventory.Count(i => !i.IsAir)}, life {Main.LocalPlayer.statLife}"); for (k = 0; k < 800; k++) Tick(); Core.Duel.YourTurn(); Tick(); Console.WriteLine($"RESULT again: try {Core.Duel.Try}, {Core.Duel.Now}, clock {Core.Duel.Clock}, land put back {Core.Duel.Sum == sum}, my {Main.myPlayer}, life {Main.LocalPlayer.statLife}, bag {Main.LocalPlayer.inventory.Count(i => !i.IsAir)}");
                     for (k = 0; k < 60 * 700 && Core.Duel.Now != Core.Duel.Phase.Done; k++) Tick();
                     Console.WriteLine($"RESULT you {Core.Duel.Say(Core.Duel.Yours)}: {Core.Duel.Result}, clock {Core.Duel.Clock}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                     Console.WriteLine($"RESULT after: my {Main.myPlayer}, ghost {p.ghost}, bag {p.inventory.Count(i => !i.IsAir)}, moved {(p.position - at0).Length():0}, day {Main.dayTime} {Main.time:0}, second player {Main.player[1].active}, bosses {Main.npc.Count(n => n.active && n.boss)}, errors {errs}, wins {Core.Duel.Wins(Core.Duel.Tests[which].Key)}");
