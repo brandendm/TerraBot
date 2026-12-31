@@ -16,3 +16,18 @@ Today's numbers: score 49.4 on 45 worlds.
 - AltarFirst=-91: -5.2 +-3.7 on 45 worlds
 
 None of them better. New ones next time.
+
+## Round 3 (eight changes)
+
+Today's numbers: score 50.2 on 45 worlds.
+
+- WayCost=0.078: -0.2 +-0.5 on 45 worlds
+- HuntDeep=33: -1.1 +-3.0 on 45 worlds
+- Pace=14: -1.7 +-2.5 on 45 worlds
+- AltarFirst=-157;MeatFirst=213;Loyal=1: -2.3 +-4.0 on 45 worlds
+- Loyal=0.813: -2.3 +-2.1 on 45 worlds
+- Pace=11: -2.8 +-2.5 on 45 worlds
+- WayCost=0.223;Aside=52;HuntDeep=40: -3.7 +-3.7 on 45 worlds
+- WayCost=0.174;Pace=20;Aside=42: -7.0 +-3.3 on 45 worlds
+
+None of them better. New ones next time.
