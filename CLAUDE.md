@@ -43,6 +43,7 @@ Used seeds: up to 27952. Take new ones above that, but not the gym's 26001 to 26
 ## Where it stands (29 December 2026, 0.25.3)
 
 - 0.25.2, 120 worlds: 113 won, typical win 52 minutes, 1.57 deaths a game. With `Cash=50000` (5 gold before leaving the caves): 119 won, 48.6 minutes, 1.22 deaths. All games counted, unfinished ones as 130 minutes: 8.4 +-3.2 minutes better. A shorter-bridge test pointed the same way. It is on in 0.25.3.
+- **0.26.0 (installed 31 Dec 3:02 AM, sha256 d690ce44; 0.25.7 kept in `_to_delete/TerraBot 0.25.7` on his PC):** menu button on past the Wall, speed slider up to 64x, five practice starts later in the run (`Practice.cs`, gifts, no real run; add one with every boss that gets built).
 - **0.25.8 (built, not installed):** `Flinch=2`, the freeze fix. 117 of 120 won, median 44.8, 1.94 deaths.
 - **0.25.7 (30 Dec, installed 30 Dec 8:30 AM, built again from 72e4571, sha256 d7d01650; 0.25.4 kept in `_to_delete/TerraBot 0.25.4` on his PC):** `Refill=450`, digs up ash in hell when it is short of blocks for a bridge: -4.1 +-1.5 minutes on 100 worlds, 98 won against 97, 1.87 deaths, typical win 45.5 minutes. Also has `Sink=160`, `Blocks=650` and what 0.25.6 had. Goal times from this run.
 - **0.25.5 (built, not installed; sha256 0be06f54):** `Yank=30` and `Poise=1` on, neither proven faster, nothing worse. The two together are first played in the run on worlds 26221 to 26340 (`b` new, `o` 0.25.4, `s` `Supply=1`, `c` `Bed=1`).
