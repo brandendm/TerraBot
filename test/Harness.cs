@@ -495,7 +495,20 @@ namespace TerraBot
             {
                 // own list | own Name:n,Name:n armor,armor weapon,weapon : what the lists hold; or such a fight, bot first, and does a person's turn end well?
                 if (a[1] == "list") { for (int tb = 0; tb < 6; tb++) { var l = Core.Own.All(tb); Console.WriteLine($"RESULT tab {tb}: {l.Count}: {string.Join(", ", l.Take(tb == 0 ? 70 : 12).Select(q => Core.Own.Name(tb, q)))} ... {string.Join(", ", l.TakeLast(tb == 0 ? 40 : 5).Select(q => Core.Own.Name(tb, q)))}"); } return; }
+                if (a[1] == "safe")
+                {
+                    // Does the shelter hold? Zombies and an Eye around a standing player, with and without.
+                    Settings(); Mobs = true; bp.Stop(); Player me = Main.player[0]; me.statLifeMax = 400;
+                    foreach (bool on in new[] { true, false }) { foreach (NPC n in Main.npc) n.active = false; me.statLife = 400; me.breath = 5; foreach (int kind in new[] { NPCID.Zombie, NPCID.Zombie, NPCID.EyeofCthulhu, NPCID.DemonEye }) NPC.NewNPC(me.GetSource_Misc("t"), (int)me.Center.X + 40, (int)me.Center.Y - 20, kind, 0, 0, 0, 0, 0, 0); int left = 400; for (int q = 0; q < 900 && !me.dead; q++) { if (on) Core.Haven.Hold(); Tick(); left = Math.Min(left, me.statLife); } Console.WriteLine($"RESULT shelter {on}: lowest life {left}, dead {me.dead}, enemies {Main.npc.Count(n => n.active && !n.friendly)}"); }
+                    return;
+                }
+                if (a[1] == "sets")
+                {
+                    foreach (var f in Core.Fights.Ready) { Core.Own.Load(f); string l = string.Join("|", Core.Own.Lines()); var g = Core.Own.Parse(Core.Own.Lines()); Core.Own.Load(g); bool same = l == string.Join("|", Core.Own.Lines()); var odd = f.Foes.Where(q => !Core.Own.All(0).Contains(q.Type)).Select(q => "foe " + q.Type).Concat(new[] { f.Armor, f.Arms, f.Ammo, f.Worn, f.Extra }.SelectMany((z, i) => z.Where(tt => !Core.Own.All(i + 1).Contains(tt)).Select(tt => ItemID.Search.GetName(tt)))); Console.WriteLine($"RESULT set {f.Name}: same {same}, not in the lists: {string.Join(" ", odd)}"); }
+                    Console.WriteLine("RESULT blasts " + string.Join(", ", Core.Own.All(2).Where(tt => ContentSamples.ItemsByType[tt].damage <= 0).Select(tt => Core.Own.Name(2, tt)))); Console.WriteLine($"RESULT saving: {Core.Fights.Save()}, {Core.Fights.Save()}, mine {Core.Fights.Mine.Count}, first {Core.Fights.All("")[0].Name}"); Core.Fights.Drop(Core.Fights.Mine[0]); Console.WriteLine($"RESULT after delete {Core.Fights.Mine.Count}"); return;
+                }
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); int I(string n) => ItemID.Search.GetId(n);
+                if (a[1].StartsWith("set")) { var f = Core.Fights.Ready[int.Parse(a[1][3..])]; a = new[] { "own", string.Join(",", f.Foes.Select(q => NPCID.Search.GetName(q.Type) + ":" + q.Many)), string.Join(",", f.Armor.Select(tt => ItemID.Search.GetName(tt))), string.Join(",", f.Arms.Select(tt => ItemID.Search.GetName(tt))) }; }
                 foreach (string foes in a[1].Split('/'))
                 {
                     Core.Own.Clear(); foreach (var q in foes.Split(',')) { var z = q.Split(':'); for (int i = 0; i < int.Parse(z[1]); i++) Core.Own.Pick(0, NPCID.Search.GetId(z[0])); } foreach (var q in a[2].Split(',')) Core.Own.Pick(1, I(q)); foreach (var q in a[3].Split(',')) Core.Own.Pick(2, I(q)); int down = (NPC.downedMoonlord ? 1 : 0) + (NPC.downedPlantBoss ? 1 : 0) + (NPC.downedBoss1 ? 1 : 0);

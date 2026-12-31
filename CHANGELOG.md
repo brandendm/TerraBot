@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.16 (31 December): ready-made fights
+
+- **Templates** in "Build your own fight": 23 fights to load with one click, every boss with gear one has at that point, and a few silly ones. "Save" keeps your own there, right click deletes it.
+- **Safe in the menu**: while you build a fight or look through challenges and practice starts, nothing can hurt your character and enemies near it stand still. Not for a character the bot is playing.
+- **Bombs and dynamite** are in the list of weapons now, 14 kinds.
+
 ## 0.26.15 (31 December): build your own fight
 
 - **Build your own fight**: O, "Challenge the bot", then "BUILD YOUR OWN FIGHT". Every boss and enemy, armor, weapon, ammo, accessory and potion in slots with pictures, with a search bar. Up to 20 of a kind. The bot fights with bows and guns only; if you pick none it gets a Hallowed Repeater. The Wall of Flesh is missing, it needs hell.

@@ -16,8 +16,8 @@ namespace TerraBot.UI
     /// <summary>Everything in the game in slots with pictures, by kind, to scroll and search through: put together your own fight. Left click takes something, right click puts it back.</summary>
     public static class Picker
     {
-        public static bool Open; static int tab, top, place; static bool alone, typing, dragging; static string find = ""; static List<int> shown; static string shownFor;
-        static readonly string[] Tabs = { "Enemies", "Armor", "Weapons", "Ammo", "Accessories", "Potions, hooks" };
+        public static bool Open; static int tab = -1, top, place; static bool alone, typing, dragging; static string find = "", said = ""; static uint saidAt; static List<int> shown; static string shownFor;
+        static readonly string[] Tabs = { "Templates", "Enemies", "Armor", "Weapons", "Ammo", "Accessories", "Potions, hooks" };
         const int Cell = 44, Wide = 14;
         static string tip; static int tipItem, tipFoe;
 
@@ -79,18 +79,24 @@ namespace TerraBot.UI
             }
             Text(find == "" && !typing ? "Search..." : find + (typing && Main.GameUpdateCount / 20 % 2 == 0 ? "|" : ""), sx + 8, y + 14, find == "" && !typing ? Color.Gray : Color.White, 0.8f, sw - 14); if (find != "" && Button(sx + sw + 4, y + 10, 24, "x")) find = "";
 
-            int tx = x + 14, each = (w - 28) / Tabs.Length; for (int i = 0; i < Tabs.Length; i++) if (Button(tx + i * each, y + 42, each - 4, Tabs[i], tab == i)) { tab = i; find = ""; typing = false; }
+            int tx = x + 14, each = (w - 28) / Tabs.Length; for (int i = 0; i < Tabs.Length; i++) if (Button(tx + i * each, y + 42, each - 4, Tabs[i], tab == i - 1)) { tab = i - 1; top = 0; find = ""; typing = false; }
 
             // The slots, with a bar to scroll.
-            var list = List(); int gx = x + 14, gy = y + 76, lines = (list.Count + Wide - 1) / Wide, most = Math.Max(0, lines - rows); if (inside && PlayerInput.ScrollWheelDeltaForUI != 0) { top -= Math.Sign(PlayerInput.ScrollWheelDeltaForUI); PlayerInput.ScrollWheelDeltaForUI = 0; } top = Math.Clamp(top, 0, most);
-            for (int r = 0; r < rows; r++) for (int c = 0; c < Wide; c++)
+            bool sets = tab < 0; var fights = sets ? Fights.All(find.Trim()) : null; var list = sets ? none : List(); int gx = x + 14, gy = y + 76, lines = sets ? fights.Count : (list.Count + Wide - 1) / Wide, most = Math.Max(0, lines - rows); if (inside && PlayerInput.ScrollWheelDeltaForUI != 0) { top -= Math.Sign(PlayerInput.ScrollWheelDeltaForUI); PlayerInput.ScrollWheelDeltaForUI = 0; } top = Math.Clamp(top, 0, most);
+            if (sets) for (int r = 0; r < rows && top + r < fights.Count; r++)
+            {
+                var f = fights[top + r]; int ry = gy + r * Cell, rw = Wide * Cell - 2; bool on = Over(gx, ry, rw, Cell - 2); Box(gx, ry, rw, Cell - 2, (on ? new Color(90, 110, 200) : f.Mine ? new Color(45, 95, 75) : new Color(50, 58, 115)) * 0.95f);
+                for (int i = 0; i < Math.Min(3, f.Foes.Length); i++) Picture(0, f.Foes[i].Type, gx + i * 40, ry); Text((f.Mine ? "Yours: " : "") + f.Name, gx + 130, ry + 12, Color.White, 0.85f, 226); int ix = gx + 362; foreach (int id in f.Arms.Take(2).Concat(f.Ammo.Take(1)).Concat(f.Armor.Take(3))) { Picture(1, id, ix, ry); ix += 41; }
+                if (!on) continue; tip = f.Mine ? "Left click: load it. Right click: delete it." : "Left click: load it. Then change what you like."; if (Click()) { Own.Load(f); Say("loaded: " + f.Name); } else if (f.Mine && RightClick()) { Fights.Drop(f); Say("deleted"); }
+            }
+            else for (int r = 0; r < rows; r++) for (int c = 0; c < Wide; c++)
             {
                 int k = (top + r) * Wide + c, id = k < list.Count ? list[k] : 0; if (!Slot(tab == 0 ? 0 : 1, id, gx + c * Cell, gy + r * Cell, id > 0 && Own.Has(tab, id), tab == 0 && id > 0 ? Own.Foes.GetValueOrDefault(id) : 0)) continue;
                 if (Click()) Own.Pick(tab, id); else if (RightClick()) Own.Unpick(tab, id);
             }
             int bx = gx + Wide * Cell + 2, bh = rows * Cell - 2; Box(bx, gy, 14, bh, new Color(40, 47, 90)); int knob = most == 0 ? bh : Math.Max(24, bh * rows / lines), at = most == 0 ? 0 : (bh - knob) * top / most; Box(bx + 1, gy + at, 12, knob, dragging ? Color.Gold : new Color(170, 180, 220));
             if (Over(bx, gy, 14, bh) && Main.mouseLeft && Main.mouseLeftRelease) dragging = true; if (!Main.mouseLeft) dragging = false; if (dragging && most > 0) top = Math.Clamp((int)Math.Round((Main.mouseY - gy - knob / 2f) / (bh - knob) * most), 0, most);
-            if (list.Count == 0) Text("Nothing by that name here.", gx + 8, gy + 10, Color.Gray, 0.9f);
+            if (lines == 0) Text("Nothing by that name here.", gx + 8, gy + 10, Color.Gray, 0.9f);
 
             // What is chosen: a click takes it out again.
             int cy = gy + rows * Cell + 8; Text("Against", gx, cy, Color.OrangeRed, 0.75f); int cx = gx; foreach (var foe in Own.Foes.ToArray()) { if (cx > gx + 9 * Cell) break; if (Slot(0, foe.Key, cx, cy + 18, false, foe.Value) && (Click() || RightClick())) Own.Unpick(0, foe.Key); cx += Cell; } if (Own.Foes.Count == 0) Text("pick at least one enemy or boss; more clicks, more of them", gx, cy + 28, Color.Gray, 0.75f);
@@ -98,14 +104,15 @@ namespace TerraBot.UI
             int ly = cy + 18 + Cell + 6; Text("You carry", gx, ly, Color.LightGreen, 0.75f); cx = gx; for (int t = 1; t < 6; t++) foreach (int id in (t == 1 ? Own.Armor.Where(q => q > 0) : t == 2 ? Own.Arms : t == 3 ? Own.Ammo : t == 4 ? Own.Worn : Own.Extra).ToArray()) { if (cx > gx + (Wide - 1) * Cell + 10) break; if (Slot(1, id, cx, ly + 18, false) && (Click() || RightClick())) Own.Unpick(t, id); cx += Cell; }
 
             int by = ly + 18 + Cell + 8; if (Button(gx, by, 200, "Arena: " + Duel.Arenas[place].Name)) place = (place + 1) % Duel.Arenas.Length; if (Over(gx, by, 200, 24)) tip = Duel.Arenas[place].What;
-            if (Button(gx + 206, by, 180, alone ? "Who: just me" : "Who: bot first, then me")) alone = !alone; if (Button(gx + 392, by, 90, "Clear all")) Own.Clear();
+            if (Button(gx + 206, by, 180, alone ? "Who: just me" : "Who: bot first, then me")) alone = !alone; if (Button(gx + 392, by, 44, "Clear")) Own.Clear(); if (Button(gx + 440, by, 44, "Save") && Own.Foes.Count > 0) Say(Fights.Save()); if (Over(gx + 440, by, 44, 24)) tip = "Keep this fight under Templates";
             bool ready = Own.Foes.Count > 0 && Own.Arms.Count > 0; if (Button(gx + 488, by, w - 28 - 488, ready ? "GO TO THE ARENA" : "enemy and weapon needed", ready) && ready) { int k = Array.FindIndex(Duel.Tests, q => q.Key == "own"); Stop(); Duel.Begin(k, 0, place, alone); return; }
-            Text(!alone && Own.Arms.Count > 0 && !Own.BotShoots ? "The bot only handles bows and guns: it gets a Hallowed Repeater, you get what you picked." : "Left click takes, right click puts back. Weapons without ammo get some that fits. The boss comes when you call it.", gx, by + 30, Color.Silver, 0.7f, w - 28);
+            Text(Main.GameUpdateCount - saidAt < 150 && said != "" ? said : !alone && Own.Arms.Count > 0 && !Own.BotShoots ? "The bot only handles bows and guns: it gets a Hallowed Repeater, you get what you picked." : "Left click takes, right click puts back. Weapons without ammo get some that fits. The boss comes when you call it.", gx, by + 30, Color.Silver, 0.7f, w - 28);
 
             if (tipItem > 0) { Main.HoverItem = ContentSamples.ItemsByType[tipItem].Clone(); Main.hoverItemName = Main.HoverItem.Name; Main.instance.MouseText("", Main.HoverItem.rare, 0); }
             else if (tipFoe > 0) { NPC n = ContentSamples.NpcsByNetId[tipFoe]; Main.instance.MouseText($"{Lang.GetNPCNameValue(tipFoe)}\n{n.lifeMax} life, {n.damage} damage, {n.defense} defense" + (Own.Boss(tipFoe) ? "\nBoss" : ""), Own.Boss(tipFoe) ? 4 : 0, 0); }
             else if (tip != null) Main.instance.MouseText(tip);
         }
+        static readonly List<int> none = new(); static void Say(string s) { said = s; saidAt = Main.GameUpdateCount; }
         public static void Stop() { Open = typing = dragging = false; }
     }
 }

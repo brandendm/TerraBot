@@ -176,7 +176,7 @@ if (Duel.Next is Point f)
         void DrawPanel()
         {
             overPanel = false; if (Duel.On) { Picker.Stop(); DrawDuel(); return; }
-            if (Picker.Open) { if (Main.playerInventory || Main.mapFullscreen) Picker.Stop(); else { try { Picker.Draw(); } catch (Exception e) { Picker.Stop(); ModContent.GetInstance<TerraBot>().Logger.Warn("the picker could not be drawn", e); } return; } }
+            if (Picker.Open) { if (Main.playerInventory || Main.mapFullscreen) Picker.Stop(); else { Haven.Hold(); try { Picker.Draw(); } catch (Exception e) { Picker.Stop(); ModContent.GetInstance<TerraBot>().Logger.Warn("the picker could not be drawn", e); } return; } }
             if (Main.playerInventory || Main.mapFullscreen) return;
             var bot = Buddy.Bot;
             Runner r = bot.Runner;
@@ -237,6 +237,7 @@ if (Duel.Next is Point f)
             Button(x + 296, y + 50, 64, "Light (N)", Viewer.NightVision, () => Viewer.NightVision = !Viewer.NightVision);
 
             y += 24;
+            if (menuOpen && (daring || jumping)) Haven.Hold();
             if (menuOpen && daring && arming >= 0 && armed >= 0)
             {
                 int l = x + 10, my = y + 80; Text("Pick the arena", l + 2, my, Color.Gold, 0.78f); Text("All are 600 blocks long with seven floors.", l + 2, my + 18, Color.Silver, 0.72f);

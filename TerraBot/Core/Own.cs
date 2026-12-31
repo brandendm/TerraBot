@@ -30,8 +30,10 @@ namespace TerraBot.Core
         public static List<int> AllFoes => foes ??= ContentSamples.NpcsByNetId.Where(q => q.Key > 0 && q.Value is { friendly: false, townNPC: false } n && n.lifeMax > 5 && n.damage > 0 | Boss(q.Key) && n.aiStyle != 9 && n.aiStyle != 0 | Boss(q.Key) && !n.CountsAsACritter && !part.IsMatch(NPCID.Search.GetName(q.Key))).Select(q => q.Key).OrderByDescending(Boss).ThenBy(t => ContentSamples.NpcsByNetId[t].lifeMax).ThenBy(t => t).ToList();
         static List<int> Items(Func<Item, bool> which) => ContentSamples.ItemsByType.Where(q => q.Key > 0 && !ItemID.Sets.Deprecated[q.Key] && which(q.Value)).Select(q => q.Key).OrderBy(t => ContentSamples.ItemsByType[t].rare).ThenBy(t => t).ToList();
         public static List<int> AllArmor => armor ??= Items(i => (i.headSlot >= 0 || i.bodySlot >= 0 || i.legSlot >= 0) && i.defense > 0 && !i.accessory);
-        public static List<int> AllArms => arms ??= Items(i => i.damage > 0 && i.ammo == 0 && i.useStyle != ItemUseStyleID.None && !i.accessory && i.pick == 0 && i.axe == 0 && i.hammer == 0).OrderBy(t => Kind(ContentSamples.ItemsByType[t])).ThenBy(t => ContentSamples.ItemsByType[t].rare).ThenBy(t => t).ToList();
-        static int Kind(Item i) => i.CountsAsClass(DamageClass.Ranged) ? 0 : i.CountsAsClass(DamageClass.Melee) ? 1 : i.CountsAsClass(DamageClass.Magic) ? 2 : 3;
+        public static List<int> AllArms => arms ??= Items(i => (i.damage > 0 || Blast(i)) && i.ammo == 0 && i.useStyle != ItemUseStyleID.None && !i.accessory && i.pick == 0 && i.axe == 0 && i.hammer == 0).OrderBy(t => Kind(ContentSamples.ItemsByType[t])).ThenBy(t => ContentSamples.ItemsByType[t].rare).ThenBy(t => t).ToList();
+        /// <summary>Bombs and dynamite do their harm through what they throw; the item itself says 0 damage.</summary>
+        static bool Blast(Item i) => i.shoot > 0 && i.shoot < ProjectileID.Sets.Explosive.Length && ProjectileID.Sets.Explosive[i.shoot] || i.type is ItemID.Bomb or ItemID.Dynamite or ItemID.StickyBomb or ItemID.StickyDynamite or ItemID.BouncyBomb or ItemID.BouncyDynamite or ItemID.BombFish or ItemID.ScarabBomb or ItemID.DirtBomb or ItemID.DirtStickyBomb or ItemID.WetBomb or ItemID.LavaBomb or ItemID.HoneyBomb or ItemID.DryBomb;
+        static int Kind(Item i) => i.damage <= 0 ? 4 : i.CountsAsClass(DamageClass.Ranged) ? 0 : i.CountsAsClass(DamageClass.Melee) ? 1 : i.CountsAsClass(DamageClass.Magic) ? 2 : 3;
         public static List<int> AllAmmo => ammo ??= Items(i => i.ammo > 0 && i.damage > 0 || i.type is ItemID.Gel or ItemID.FallenStar or ItemID.Snowball).OrderBy(t => ContentSamples.ItemsByType[t].ammo).ThenBy(t => ContentSamples.ItemsByType[t].rare).ToList();
         public static List<int> AllWorn => worn ??= Items(i => i.accessory && !i.vanity);
         public static List<int> AllExtra => extra ??= Items(i => i.healLife > 0 && i.potion || i.healMana > 0 || i.buffType > 0 && i.consumable && i.useStyle != ItemUseStyleID.None && !i.accessory || i.shoot > 0 && Main.projHook[i.shoot] || i.mountType >= 0);
@@ -109,15 +111,25 @@ namespace TerraBot.Core
 
         // ---- kept between games, by name so that a new version doesn't mix them up ----
         static string Book => Path.Combine(Main.SavePath, "TerraBot-own-fight.txt"); static bool read;
-        static void Keep() { try { string N(IEnumerable<int> l) => string.Join(",", l.Where(t => t > 0).Select(t => ItemID.Search.GetName(t))); File.WriteAllLines(Book, new[] { string.Join(",", Foes.Select(f => NPCID.Search.GetName(f.Key) + ":" + f.Value)), N(Armor), N(Arms), N(Ammo), N(Worn), N(Extra), Life.ToString() }); } catch (Exception) { } }
+        static string Items(IEnumerable<int> l) => string.Join(",", l.Where(t => t > 0).Select(t => ItemID.Search.GetName(t)));
+        public static string[] Lines() => new[] { string.Join(",", Foes.Select(f => NPCID.Search.GetName(f.Key) + ":" + f.Value)), Items(Armor), Items(Arms), Items(Ammo), Items(Worn), Items(Extra), Life.ToString() };
+        static void Keep() { try { File.WriteAllLines(Book, Lines()); } catch (Exception) { } }
+        public static Fights.Fight Parse(string[] l)
+        {
+            if (l.Length < 7) return null; try
+            {
+                int[] I(string s) => s.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(n => ItemID.Search.ContainsName(n)).Select(n => ItemID.Search.GetId(n)).ToArray();
+                return new Fights.Fight { Foes = l[0].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Split(':')).Where(q => NPCID.Search.TryGetId(q[0], out int t) && t > 0).Select(q => (NPCID.Search.GetId(q[0]), int.Parse(q[1]))).ToArray(), Armor = I(l[1]), Arms = I(l[2]), Ammo = I(l[3]), Worn = I(l[4]), Extra = I(l[5]), Life = int.Parse(l[6]) };
+            }
+            catch (Exception) { return null; }
+        }
+        public static void Load(Fights.Fight f)
+        {
+            Clear(); foreach (var (t, n) in f.Foes) Foes[t] = n; foreach (int t in f.Armor) Armor[Place(ContentSamples.ItemsByType[t])] = t; Arms.AddRange(f.Arms); Ammo.AddRange(f.Ammo); Worn.AddRange(f.Worn); Extra.AddRange(f.Extra); Life = f.Life; Keep();
+        }
         public static void Remember()
         {
-            if (read) return; read = true; try
-            {
-                if (!File.Exists(Book)) return; var l = File.ReadAllLines(Book); if (l.Length < 7) return; foreach (var f in l[0].Split(',', StringSplitOptions.RemoveEmptyEntries)) { var q = f.Split(':'); if (NPCID.Search.TryGetId(q[0], out int t) && t > 0) Foes[t] = int.Parse(q[1]); }
-                IEnumerable<int> I(string s) => s.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(n => ItemID.Search.ContainsName(n)).Select(n => ItemID.Search.GetId(n)); foreach (int t in I(l[1])) Armor[Place(ContentSamples.ItemsByType[t])] = t; Arms.AddRange(I(l[2])); Ammo.AddRange(I(l[3])); Worn.AddRange(I(l[4])); Extra.AddRange(I(l[5])); Life = int.Parse(l[6]);
-            }
-            catch (Exception) { Foes.Clear(); }
+            if (read) return; read = true; try { if (File.Exists(Book) && Parse(File.ReadAllLines(Book)) is Fights.Fight f) Load(f); } catch (IOException) { }
         }
 
         // ---- nothing of it stays in the world ----
