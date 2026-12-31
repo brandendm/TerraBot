@@ -12,6 +12,7 @@ namespace TerraBot.Core
         static int Worth(int type) => type switch
         {
             ItemID.HermesBoots or ItemID.FlurryBoots or ItemID.SailfishBoots or ItemID.SandBoots => 100,
+            ItemID.RangerEmblem when Tune.Badge > 0f => 92,
             ItemID.BandofRegeneration => 90,
             // A second jump. The planner never counts on it for getting up, only for landing softly.
             ItemID.FlyingCarpet when Tune.Hurry > 0f => 95,
