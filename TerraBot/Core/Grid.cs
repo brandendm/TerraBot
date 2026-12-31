@@ -79,6 +79,8 @@ namespace TerraBot.Core
         }
 
         /// <summary>Shimmer drops you through the floor, so it is treated like lava.</summary>
+        /// <summary>Lava that hurts right now. The game's own mark is off in a shallow puddle although it burns all the same: one stood in it until it was dead.</summary>
+        public static bool InLava(Player p) => p.lavaWet || Tune.Puddle > 0f && !p.lavaImmune && Collision.LavaCollision(p.position, p.width, p.height);
         public static bool BadLiquid(int x, int y)
         {
             Tile t = Main.tile[x, y];

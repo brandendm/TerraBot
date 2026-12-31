@@ -278,7 +278,7 @@ namespace TerraBot.Core
         {
             Player p = Player;
             Spot s = Runner.Where(p);
-            if (!p.lavaWet) { burning = false; return false; }
+            if (!Grid.InLava(p)) { burning = false; return false; }
             if (!burning)
             {
                 burning = true;
@@ -558,7 +558,7 @@ namespace TerraBot.Core
         /// </summary>
         Inputs Unweb(Inputs io)
         {
-            Player p = Player; if (Tune.Unweb <= 0f || p.dead || Line.Busy || p.lavaWet || Fighter.Nearest is not NPC foe || Fighter.NearestDistance > 500f || !Fighter.InWeb(p)) return io;
+            Player p = Player; if (Tune.Unweb <= 0f || p.dead || Line.Busy || Grid.InLava(p) || Fighter.Nearest is not NPC foe || Fighter.NearestDistance > 500f || !Fighter.InWeb(p)) return io;
             int slot = -1; float best = 0f;
             for (int i = 0; i < 50; i++) { Item it = p.inventory[i]; if (it.IsAir || it.noMelee || it.damage <= 0 || it.useStyle != Terraria.ID.ItemUseStyleID.Swing || it.useAmmo > 0) continue; float v = (it.damage + 6f) * (it.width + 20f) / Math.Max(8, it.useAnimation); if (v > best) { best = v; slot = i; } }
             if (slot < 0) return io;
@@ -574,7 +574,7 @@ namespace TerraBot.Core
         /// </summary>
         Inputs Disarm(Inputs io)
         {
-            Player p = Player; if (Tune.Disarm <= 0f || p.dead || Line.Busy || p.lavaWet || p.itemAnimation > 0 && p.HeldItem.pick <= 0 || Main.GameUpdateCount % 2 != 0 && p.HeldItem.pick <= 0) return io;
+            Player p = Player; if (Tune.Disarm <= 0f || p.dead || Line.Busy || Grid.InLava(p) || p.itemAnimation > 0 && p.HeldItem.pick <= 0 || Main.GameUpdateCount % 2 != 0 && p.HeldItem.pick <= 0) return io;
             int cx = (int)(p.Center.X / 16f), cy = (int)(p.Center.Y / 16f), pick = -1; Point at = default; float best = 1e9f; Vector2 to = p.Center + p.velocity * 10f;
             for (int x = cx - 8; x <= cx + 8; x++) for (int y = cy - 7; y <= cy + 8; y++)
             {
@@ -635,7 +635,7 @@ namespace TerraBot.Core
             Trail();
             if (Line.Busy && Line.Tick(Player, seen, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (Buried(ref io)) { Doing = "digging itself out"; wasInterrupted = true; return io; }
-            if (Player.lavaWet && Line.Start(Player, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
+            if (Grid.InLava(Player) && Line.Start(Player, ref io)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (LeaveLava(ref io)) { Doing = "getting out of lava"; wasInterrupted = true; return io; }
             if (HotFeet(ref io)) { if (Tune.HotFight > 0f && !io.Use && !(Tune.Cool > 0f && hotHands)) Fighter.Attack(Player, ref io, false); Doing = "off the hot floor"; wasInterrupted = true; return io; }
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }

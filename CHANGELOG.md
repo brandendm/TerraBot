@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.17 (31 December)
+
+- **The boss comes every time**: after starting a turn over, a zombie could be taken for the boss, the button went away and nobody came.
+- No zombies or slimes from outside in the boss fights any more, only what you called.
+- **"Through hell" sends the bot through hell.** It had been told to reach a column at the surface, so it climbed out through the caves. 23 of 24 across instead of 15, in typically 85 seconds.
+
 ## 0.26.16 (31 December): ready-made fights
 
 - **Templates** in "Build your own fight": 23 fights to load with one click, every boss with gear one has at that point, and a few silly ones. "Save" keeps your own there, right click deletes it.

@@ -76,7 +76,7 @@ namespace TerraBot.Core
         // ---- the fight ----
         static int killed; static bool begun; public static int Killed => killed;
         internal static void Death(NPC n) { if (Is(n)) killed++; mine.Remove(n.whoAmI); }
-        public static bool Is(NPC n) => Foes.ContainsKey(n.type) || mine.ContainsKey(n.whoAmI) || n.type is NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail && Foes.ContainsKey(NPCID.EaterofWorldsHead);
+        public static bool Is(NPC n) => Foes.ContainsKey(n.type) || mine.TryGetValue(n.whoAmI, out var m) && m.Type == n.type || n.type is NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail && Foes.ContainsKey(NPCID.EaterofWorldsHead);
         internal static void AtHome(Player p)
         {
             if (Foes.ContainsKey(NPCID.BrainofCthulhu)) p.ZoneCrimson = true; if (Foes.ContainsKey(NPCID.EaterofWorldsHead)) p.ZoneCorrupt = true; if (Foes.ContainsKey(NPCID.Plantera) || Foes.ContainsKey(NPCID.QueenBee)) p.ZoneJungle = true; if (Foes.ContainsKey(NPCID.Deerclops)) p.ZoneSnow = true;
@@ -96,6 +96,8 @@ namespace TerraBot.Core
             NPC s = ContentSamples.NpcsByNetId[t]; int side = k % 2 == 0 ? 1 : -1; float x = p.Center.X + side * (Boss(t) ? 900 : 620 + 40 * (k % 8)), y = s.noGravity || s.noTileCollide ? p.Center.Y - 420 : p.Center.Y - 30;
             return NPC.NewNPC(p.GetSource_Misc("TerraBot"), (int)x, (int)y, t, 0, 0f, 0f, 0f, 0f, p.whoAmI);
         }
+        /// <summary>A new turn: nobody is there yet, and whoever gets an old place is not one of them.</summary>
+        public static void Fresh() { killed = fled = 0; begun = false; mine.Clear(); }
         public static void Begin() { killed = fled = 0; mine.Clear(); begun = true; }
         public static int Left() { int n = 0; foreach (NPC q in Main.ActiveNPCs) if (Is(q) && (q.realLife < 0 || q.realLife == q.whoAmI)) n += q.life; return n; }
         public static bool There() { foreach (NPC q in Main.ActiveNPCs) if (Is(q)) return true; return false; }

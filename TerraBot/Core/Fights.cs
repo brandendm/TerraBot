@@ -91,7 +91,7 @@ namespace TerraBot.Core
 
     public class Unseen : GlobalNPC
     {
-        public override void EditSpawnRate(Player p, ref int rate, ref int most) { if (Haven.For(p)) most = 0; }
+        public override void EditSpawnRate(Player p, ref int rate, ref int most) { if (Haven.For(p) || Duel.Quiet) most = 0; }
         /// <summary>Whoever was after the sheltered one goes for somebody else close by, or waits.</summary>
         public override bool PreAI(NPC n)
         {

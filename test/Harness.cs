@@ -472,9 +472,17 @@ namespace TerraBot
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop();
                 for (int go = 1; go <= int.Parse(a[1]); go++)
                 {
-                    Core.Duel.Seed = go * 101 + Main.ActiveWorldFileData.Seed; Core.Duel.Begin(a.Length > 2 ? int.Parse(a[2]) : 2); if (!Core.Duel.On) continue; int k = 0, pillar = 0; for (; k < 60 * 300 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); if (Core.Buddy.Bot.Legs.Current?.Kind == Move.Pillar) pillar++; }
-                    var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
+                    Core.Duel.Seed = go * 101 + Main.ActiveWorldFileData.Seed; Core.Duel.Begin(a.Length > 2 ? int.Parse(a[2]) : 2); if (!Core.Duel.On) continue; int k = 0, pillar = 0, high = 9999; for (; k < 60 * 300 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); if (Core.Buddy.Bot.Legs.Current?.Kind == Move.Pillar) pillar++; high = Math.Min(high, (int)(Core.Buddy.Me.position.Y / 16f)); }
+                    var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar} high {high - Main.UnderworldLayer}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
+            }
+            if (a[0] == "puddle")
+            {
+                // puddle DEPTH AMOUNT: in a pit with a thin film of lava on its floor. Does it get out?
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; int tx = Main.spawnTileX, ty = 200, deep = int.Parse(a[1]); p.statLifeMax = 400; p.ConsumedLifeCrystals = 15; p.statLife = 400; if (a.Length > 3) p.miscEquips[4] = new Item(ItemID.AmethystHook); p.GetItem(0, new Item(ItemID.StoneBlock, 200), GetItemSettings.InventoryUIToInventorySettings);
+                for (int x = tx - 40; x <= tx + 40; x++) for (int y = ty - 30; y <= ty + 12; y++) { Tile tt = Main.tile[x, y]; tt.ClearEverything(); bool pit = a.Length > 4 ? x == tx || x == tx + 1 : Math.Abs(x - tx) <= 2; if (y > ty + (pit ? deep : 0)) { tt.HasTile = true; tt.TileType = TileID.ObsidianBrick; } else if (pit && y == ty + deep) { tt.LiquidType = LiquidID.Lava; tt.LiquidAmount = byte.Parse(a[2]); } }
+                WorldGen.RangeFrame(tx - 41, ty - 31, tx + 41, ty + 13); p.position = new Vector2(tx * 16, (ty + deep + 1) * 16 - 42); p.velocity = Vector2.Zero; bp.Start(new ColumnGoal(tx + 25, 2)); int k = 0; for (; k < 60 * 30 && !p.dead && p.Bottom.Y > (ty + 1) * 16 + 4; k++) { Tick(); if (k % 40 == 5) Console.WriteLine($"at {k} {Runner.Where(p)} life {p.statLife} lavaWet {p.lavaWet} wet {p.wet} in {Grid.InLava(p)} {bp.Doing} step {bp.Legs.Current?.Kind} dir {p.controlLeft}{p.controlRight} jump {p.controlJump} use {p.controlUseItem} {p.HeldItem.Name} hook {p.grappling[0]}"); }
+                Console.WriteLine($"RESULT puddle: out {!p.dead && p.Bottom.Y <= (ty + 1) * 16 + 4}, dead {p.dead}, life {p.statLife}, {k} ticks, {bp.Doing}"); return;
             }
             if (a[0] == "tower")
             {
@@ -501,6 +509,17 @@ namespace TerraBot
                     Settings(); Mobs = true; bp.Stop(); Player me = Main.player[0]; me.statLifeMax = 400;
                     foreach (bool on in new[] { true, false }) { foreach (NPC n in Main.npc) n.active = false; me.statLife = 400; me.breath = 5; foreach (int kind in new[] { NPCID.Zombie, NPCID.Zombie, NPCID.EyeofCthulhu, NPCID.DemonEye }) NPC.NewNPC(me.GetSource_Misc("t"), (int)me.Center.X + 40, (int)me.Center.Y - 20, kind, 0, 0, 0, 0, 0, 0); int left = 400; for (int q = 0; q < 900 && !me.dead; q++) { if (on) Core.Haven.Hold(); Tick(); left = Math.Min(left, me.statLife); } Console.WriteLine($"RESULT shelter {on}: lowest life {left}, dead {me.dead}, enemies {Main.npc.Count(n => n.active && !n.friendly)}"); }
                     return;
+                }
+                if (a[1] == "again")
+                {
+                    // His bug: summon, start over, wait with a zombie in the old boss's place. Is the button still there and does the boss come?
+                    Settings(); Mobs = true; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); Core.Own.Load(Core.Fights.Ready[0]); Core.Duel.Begin(Core.Duel.Tests.Length - 1, 0, 0, true); int bad = 0, came = 0;
+                    for (int go = 0; go < 6; go++)
+                    {
+                        int q = 0; for (; q < 600 && !Core.Duel.Calm; q++) Tick(); for (q = 0; q < 300; q++) { if (q % 50 == 10) for (int z = 0; z < 3; z++) NPC.NewNPC(Core.Buddy.Me.GetSource_Misc("t"), (int)Core.Buddy.Me.Center.X + 500, (int)Core.Buddy.Me.Center.Y - 40, NPCID.Zombie); Tick(); if (!Core.Duel.Calm) { bad++; break; } }
+                        Core.Duel.Summon(); for (q = 0; q < 120; q++) Tick(); if (NPC.AnyNPCs(NPCID.KingSlime) && !Core.Duel.Calm) came++; Core.Duel.YourTurn();
+                    }
+                    Console.WriteLine($"RESULT again: button gone by itself {bad} of 6, boss came {came} of 6, errors {errs}"); Core.Duel.Quit(); return;
                 }
                 if (a[1] == "sets")
                 {

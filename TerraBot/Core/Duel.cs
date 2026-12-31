@@ -117,7 +117,7 @@ namespace TerraBot.Core
                 return new Setup
                 {
                     Area = new Rectangle(x - 450, Main.UnderworldLayer - 120, 900, Main.maxTilesY - Main.UnderworldLayer + 110), At = Feet(x, y + 1),
-                    Bag = () => { Practice.Become("bridge"); Give(ItemID.StoneBlock, 250); Give(ItemID.FlamingArrow, 200); }, Bot = () => Buddy.Bot.Start(new ColumnGoal(x + dir * 303, 1)),
+                    Bag = () => { Practice.Become("bridge"); Give(ItemID.StoneBlock, 250); Give(ItemID.FlamingArrow, 200); }, Bot = () => Buddy.Bot.Start(Tune.Below > 0f ? new CaveGoal(x + dir * 308, y) : new ColumnGoal(x + dir * 303, 1)),
                     Part = () => Math.Clamp((Buddy.Me.Center.X / 16f - x) * dir / 300f, 0f, 1f), Won = () => (Buddy.Me.Center.X / 16f - x) * dir >= 300f
                 };
             }
@@ -234,7 +234,7 @@ namespace TerraBot.Core
         /// <summary>A new body with the bag of this test, at the start.</summary>
         static void Ready(bool you)
         {
-            person = you; Clear(); Calm = false; if (you) { land.Back(); setup.Fill?.Invoke(); }
+            person = you; Own.Fresh(); Clear(); Calm = false; if (you) { land.Back(); setup.Fill?.Invoke(); }
             Tape.End("stopped or started over"); if (!ground) { ground = true; Tape.Ground(What.Key, setup.Area); }
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
@@ -248,6 +248,8 @@ namespace TerraBot.Core
         public static void YourTurn() { if (Now is Phase.Between or Phase.Done || Hands) { Try++; Ready(true); } }
 
         /// <summary>Some bosses give up or go mad away from home: for the fight one's place counts as theirs.</summary>
+        /// <summary>In the boss fights only what was called comes.</summary>
+        public static bool Quiet => On && setup?.There != null;
         public override void PreUpdateNPCs() { if (!On || !Mine || !Buddy.On) return; Own.AtHome(Buddy.Me); if (Now == Phase.BotPlays || Now == Phase.YouPlay && !Calm) Own.Stay(Buddy.Me); }
         public override void PostUpdatePlayers()
         {
@@ -266,7 +268,7 @@ namespace TerraBot.Core
             }
             setup.Each?.Invoke(); if (Clock < 240) setup.Part(); if (!Tape.Runs) Tape.Begin(Hands, Try, $"{What.Name}{(Armed(Array.IndexOf(Tests, What)) ? ", " + Weapons[Hands || Weapons[Weapon].Same ? Weapon : 0].Name + ", " + Arenas[Place].Name : Mine ? ": " + Own.Title + ", " + Arenas[Place].Name : "")}{(Solo ? ", practice" : "")} | start {setup.At.X:0},{setup.At.Y:0} | flags {string.Join(" ", Flag.Select(q => q.X + "," + q.Y))}"); Tape.Tick(Clock); Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
             if (flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
-            bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (Mine) { away = Own.There() ? 0 : away + 1; gone |= away > 240; } if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
+            bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (Mine) { away = Own.There() ? 0 : away + 1; gone |= away > 240; } if (What.Key == "cross" && Clock > 60 && !setup.Area.Contains(b.Center.ToTileCoordinates())) gone = true; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
             var score = new Score { Won = won, Dead = b.dead, Ticks = Clock, Taken = taken, Part = won ? 1f : setup.Part() };
             Tape.End(Say(score));
             if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; Clear(); }

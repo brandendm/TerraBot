@@ -74,9 +74,9 @@ namespace TerraBot.Core
             if (Tune.Widow > 0f || Tune.Knot > 0f)
             {
                 saved.RemoveAll(q => Main.GameUpdateCount - q.When > 60 * 60 * 4); int same = 0; foreach (var q in saved) if (Math.Abs(q.At.X - here.X) < 9 && Math.Abs(q.At.Y - here.Y) < 9) same++;
-                if (same >= 3 && !p.lavaWet) { rest = Main.GameUpdateCount + 60 * 6; if (same < 5) { Deathbed.Add(here); Deathbed.Add(here); saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); BotLog.Write($"lifeline: here again at {here}, letting it be", true); } return false; }
+                if (same >= 3 && !Grid.InLava(p)) { rest = Main.GameUpdateCount + 60 * 6; if (same < 5) { Deathbed.Add(here); Deathbed.Add(here); saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); BotLog.Write($"lifeline: here again at {here}, letting it be", true); } return false; }
             }
-            float shot = Math.Max(6f, hook.shootSpeed), best = 1e9f; bool wet = p.lavaWet; Vector2 c = p.Center; Vector2 pick = default;
+            float shot = Math.Max(6f, hook.shootSpeed), best = 1e9f; bool wet = Grid.InLava(p); Vector2 c = p.Center; Vector2 pick = default;
             for (int k = 0; k < 48; k++)
             {
                 double a = -Math.PI / 2 + Math.PI * 2 * (k / 48.0 - 0.5); Vector2 ray = new((float)Math.Cos(a), (float)Math.Sin(a)); if (ray.Y > 0.45f) continue;
@@ -109,15 +109,15 @@ namespace TerraBot.Core
                     io.Aim = aim; if (ticks <= 2) io.Hook = p.releaseHook;
                     if (tied) { state = At.Hang; ticks = still = 0; steps = null; Held++; return true; }
                     if (ticks > 45) { End(false); return false; }
-                    if (p.velocity.Y == 0f && ticks > 4 && !p.lavaWet && !air) { End(true); return false; }
+                    if (p.velocity.Y == 0f && ticks > 4 && !Grid.InLava(p) && !air) { End(true); return false; }
                     return true;
                 case At.Hang:
                     if (!tied) { End(p.velocity.Y == 0f); return false; }
                     // In cobweb already: that holds it, no fall starts here, and no block goes in between. Let go.
-                    if (Tune.Knot > 0f && !air && Fighter.InWeb(p) && !p.lavaWet) { io.Jump = p.releaseJump; if (io.Jump) End(true); return true; }
+                    if (Tune.Knot > 0f && !air && Fighter.InWeb(p) && !Grid.InLava(p)) { io.Jump = p.releaseJump; if (io.Jump) End(true); return true; }
                     if (Vector2.DistanceSquared(was, p.position) < 0.3f) still++; else still = 0; was = p.position;
                     if (still < 4) { if (ticks > 240) { io.Jump = p.releaseJump; End(false); } return true; }
-                    if (p.lavaWet) { io.Jump = p.releaseJump; End(false); return true; }
+                    if (Grid.InLava(p)) { io.Jump = p.releaseJump; End(false); return true; }
                     if (air)
                     {
                         if (Collision.DrownCollision(p.position, p.width, p.height, p.gravDir)) { wet[aim.ToTileCoordinates()] = Main.GameUpdateCount + 900; io.Jump = p.releaseJump; state = At.Off; rest = Main.GameUpdateCount + (airFrom - p.position.Y > 60f ? 2u : 90u); return true; }   // from here on up again, or, if that didn't get it anywhere, by hand
