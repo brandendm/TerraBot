@@ -1,0 +1,1 @@
+Make, reset and delete worlds and characters from the main menu, one or many at a time, and get into a fresh world with one click.
