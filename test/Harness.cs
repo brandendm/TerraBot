@@ -58,6 +58,7 @@ namespace TerraBot
             Prof.start = Prof.N;
             try { upd.Invoke(Main.instance, new object[] { Stopwatch.StartNew() }); if (Prof.On) { Prof.Mark("l looks of tiles, rest", Prof.at); Prof.Mark("= whole update", Prof.start); } }
             catch (TargetInvocationException e) { errs++; var l = e.InnerException.ToString().Split((char)10); string k = l.Length > 1 ? l[1] : l[0]; if (seenErr.Add(k)) Console.WriteLine("ERR " + e.InnerException.GetType().Name + string.Join(" <", l.Skip(1).Take(4).Select(q => q.Trim().Split(" in ")[0]))); }
+            if (global::TerraBot.Stubs.Convert) { global::TerraBot.Stubs.Convert = false; WorldGen.smCallBack(1); }
             if (!Mobs) foreach (var n in Main.npc) if (n.active && !n.friendly) n.active = false;
         }
 
@@ -1587,9 +1588,12 @@ namespace TerraBot { using Terraria; public class Prof : Terraria.ModLoader.ModS
    Terraria.ModLoader.MonoModHooks.Add(typeof(global::TerraBot.Core.BotPlayer).GetMethod("SetControls"), (System.Action<System.Action<global::TerraBot.Core.BotPlayer>, global::TerraBot.Core.BotPlayer>)((o, s) => { long t = N; o(s); Add("Bot", t); }));
   } }
  class NoSky : Terraria.Graphics.Effects.CustomSky { bool on; public override void Update(Microsoft.Xna.Framework.GameTime t) { } public override void Draw(Microsoft.Xna.Framework.Graphics.SpriteBatch b, float min, float max) { } public override bool IsActive() => on; public override void Reset() => on = false; public override void Activate(Microsoft.Xna.Framework.Vector2 p, params object[] a) => on = true; public override void Deactivate(params object[] a) => on = false; }
- public class Stubs : Terraria.ModLoader.ModSystem { public override void Load() {
+ public class Stubs : Terraria.ModLoader.ModSystem { public static bool Convert; public override void Load() {
   // Nobody connects from outside: looking for a router to open a port in took ten seconds of every start.
   Terraria.Netplay.UseUPNP = false; global::TerraBot.Core.Fighter.Unhurried = true;
+  // The Wall falls and the game converts the world on a thread of its own, with the same dice the running game uses. In the real game that takes 7 seconds; in the rig,
+  // where ticks fly by, 98 to 181 seconds of game, depending on how busy the machine was: from there on no game could be repeated. Here: in one piece, at the end of that tick.
+  Terraria.On_WorldGen.StartHardmode += o => { if (Terraria.Main.netMode != 1 && !Terraria.Main.hardMode) { Terraria.Main.hardMode = true; Convert = true; } };
   if (System.Environment.GetEnvironmentVariable("TB_FAST") != null)
   {
    // Growing plants everywhere is half the work once the houses stand. Then all of it runs every tick, as people move in through it, but what grows does so

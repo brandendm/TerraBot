@@ -49,6 +49,14 @@ namespace TerraBot
                 case "planks": { var b = (Core.Bosses.WallBridge)typeof(HellRun).GetField("done", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(bp.Job); int n = 0; for (int x = Math.Min(b.From, b.To) + 12; x < Math.Max(b.From, b.To) - 12; x++) { int g = (int)F(1, 1); if ((x % 10) < g) { int y = b.DeckAt(x); Main.tile[x, y].ClearTile(); WorldGen.PlaceTile(x, y, TileID.Platforms, true, true); n++; } } Say($"{n} planks"); break; }
                 case "hands": { NPC z = Main.npc.Where(n => n.active && n.type == NPCID.VoodooDemon).OrderBy(n => Vector2.Distance(n.Center, p.Center)).FirstOrDefault(); Say($"   {p.HeldItem.Name} anim {p.itemAnimation} use {p.controlUseItem} aim {(Main.MouseWorld.X - p.Center.X) / 16:0},{(Main.MouseWorld.Y - p.Center.Y) / 16:0} arrows {Pack.Count(p, i => i.ammo == AmmoID.Arrow)} flying {Main.projectile.Count(q => q.active && q.arrow && q.friendly)} long {bp.Fighter.LongShots} near {bp.Fighter.Nearest?.TypeName} {(z == null ? "" : $"demon {Where(p, z)} life {z.life} safe {HellRun.DollSafe(z)} shoot {HellRun.Shoot(z)} line {Collision.CanHitLine(p.position, p.width, p.height, z.position, z.width, z.height)}")} hurt {p.statLife}"); break; }
                 case "spawn": Say("spawned #" + NPC.NewNPC(null, (int)p.Center.X + (int)(F(2, 0) * 16), (int)p.Center.Y + (int)(F(3, 0) * 16), (int)F(1, 66))); break;
+                // hard: what the game does the moment the Wall falls. The conversion of the world runs on a thread of its own: how many ticks pass until it is through?
+                case "hard":
+                {
+                    int hallow() { int c = 0; for (int x = 0; x < Main.maxTilesX; x += 4) for (int y = 0; y < Main.maxTilesY; y += 4) if (Main.tile[x, y].HasTile && TileID.Sets.Hallow[Main.tile[x, y].TileType]) c++; return c; }
+                    Main.hardMode = false; var w = System.Diagnostics.Stopwatch.StartNew(); int gap = (int)F(1, 0), seenGo = -1, k = 0; WorldGen.StartHardmode();
+                    for (; k < 200000 && (k < 3 || WorldGen.IsGeneratingHardMode); k++) { if (WorldGen.IsGeneratingHardMode && seenGo < 0) seenGo = k; if (k < 4 || k % 200 == 0) Say($"  +{k}: converting {WorldGen.IsGeneratingHardMode}, {w.ElapsedMilliseconds} ms, hallow {hallow()}"); Step(p, bp, t); if (gap > 0) System.Threading.Thread.Sleep(gap); }
+                    Say($"  began at +{seenGo}, through at +{k}, {w.ElapsedMilliseconds} ms, hallow {hallow()}, next dice {Main.rand.Next(100000)} {WorldGen.genRand.Next(100000)}"); break;
+                }
                 case "quit": File.WriteAllText(dir + "/out.ready", "end"); return false;
                 case "look": Look(p, bp, (int)F(1, 40), (int)F(2, 18)); break;
                 case "foes": Foes(p, F(1, 2500)); break;
