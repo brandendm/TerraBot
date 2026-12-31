@@ -87,6 +87,8 @@ namespace TerraBot.Core
                     blind = dry > 9999 ? blind + 1 : 0; if (Tune.Dive > 0f && legs.Through(p, dry)) return false;
                     if (dry * 1.3f + 100f < left && (Tune.Dive > 0f || dry < cost * 60 + 240) || !hurry && blind < 90) return false;
                 }
+                // It knows a way out that the air lasts for: no digging up through the roof.
+                if (Tune.Lungs > 0f && best >= 0 && legs != null) { int left = Runner.AirLeft(p), dry = legs.DryIn(); blind = dry > 9999 ? blind + 1 : 0; if (!legs.NeedsAir(p) && left > cost * 60 + 120 || dry <= 9999 && dry * 1.15f + 60f < left || dry > 9999 && blind < 60 && left > cost * 60 + 300) return false; }
                 if (best < 0) { again = Main.GameUpdateCount + 60; return false; }
                 active = true; column = best; ticks = quiet = 0; lowest = here.Y;
                 BotLog.Write($"out of breath at {here}, going straight up, {cost} to go", true);

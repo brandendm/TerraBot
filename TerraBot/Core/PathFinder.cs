@@ -147,7 +147,8 @@ namespace TerraBot.Core
         /// <summary>Ends of partial paths that only led back again.</summary>
         public List<Spot> Stale;
         /// <summary>Ticks already spent without air.</summary>
-        public int AirUsed;
+        public int AirUsed; /// <summary>How much longer under water a way may take, beyond what is used up already.</summary>
+        public int AirMore = 200;
         /// <summary>A path that only gets part of the way must not end under water: that is a dive to nowhere, and then back up for air.</summary>
         public bool StayDry;
         /// <summary>How strongly to favour heading for the goal over finding the very fastest way.</summary>
@@ -664,7 +665,7 @@ namespace TerraBot.Core
             int depth = to.Y - from.Spot.Y;
             if (depth > 6 && kind is Move.Fall or Move.Drop or Move.Jump && depth > 6 && from.Blocks < depth) cost += 250f;
             int under = deep ? from.Under + (int)(Tune.Dive > 0f ? real : cost) : 0;
-            if (under > (Tune.Dive > 0f ? (int)Tune.Dive : MaxUnderwater) && under > rq.AirUsed + 200) return;
+            if (under > (Tune.Dive > 0f ? (int)Tune.Dive : MaxUnderwater) && under > rq.AirUsed + rq.AirMore) return;
             if (rq.Penalties.TryGetValue((from.Spot, to), out float extra)) cost += extra;
             if (rq.Outside > 0f && to.Y < Main.worldSurface && Main.tile[to.X, to.Y - 1].WallType == 0) cost += rq.Outside * Math.Max(1, Math.Abs(to.X - from.Spot.X));
             // A spider nest: webs to get stuck in and what lives there. Only when there is no way around.

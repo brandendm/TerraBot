@@ -1,144 +1,216 @@
-o-28221|28221|cross 3|600||
-r-28221|28221|cross 3|600|Rungs=1|
-o-28222|28222|cross 3|600||
-r-28222|28222|cross 3|600|Rungs=1|
-o-28223|28223|cross 3|600||
-r-28223|28223|cross 3|600|Rungs=1|
-o-28224|28224|cross 3|600||
-r-28224|28224|cross 3|600|Rungs=1|
-o-28225|28225|cross 3|600||
-r-28225|28225|cross 3|600|Rungs=1|
-o-28226|28226|cross 3|600||
-r-28226|28226|cross 3|600|Rungs=1|
-o-28227|28227|cross 3|600||
-r-28227|28227|cross 3|600|Rungs=1|
-o-28228|28228|cross 3|600||
-r-28228|28228|cross 3|600|Rungs=1|
-o-28229|28229|cross 3|600||
-r-28229|28229|cross 3|600|Rungs=1|
-o-28230|28230|cross 3|600||
-r-28230|28230|cross 3|600|Rungs=1|
-o-28231|28231|cross 3|600||
-r-28231|28231|cross 3|600|Rungs=1|
-o-28232|28232|cross 3|600||
-r-28232|28232|cross 3|600|Rungs=1|
-o-28233|28233|cross 3|600||
-r-28233|28233|cross 3|600|Rungs=1|
-o-28234|28234|cross 3|600||
-r-28234|28234|cross 3|600|Rungs=1|
-o-28235|28235|cross 3|600||
-r-28235|28235|cross 3|600|Rungs=1|
-o-28236|28236|cross 3|600||
-r-28236|28236|cross 3|600|Rungs=1|
-o-28237|28237|cross 3|600||
-r-28237|28237|cross 3|600|Rungs=1|
-o-28238|28238|cross 3|600||
-r-28238|28238|cross 3|600|Rungs=1|
-o-28239|28239|cross 3|600||
-r-28239|28239|cross 3|600|Rungs=1|
-o-28240|28240|cross 3|600||
-r-28240|28240|cross 3|600|Rungs=1|
-o-28241|28241|cross 3|600||
-r-28241|28241|cross 3|600|Rungs=1|
-o-28242|28242|cross 3|600||
-r-28242|28242|cross 3|600|Rungs=1|
-o-28243|28243|cross 3|600||
-r-28243|28243|cross 3|600|Rungs=1|
-o-28244|28244|cross 3|600||
-r-28244|28244|cross 3|600|Rungs=1|
-o-28245|28245|cross 3|600||
-r-28245|28245|cross 3|600|Rungs=1|
-o-28246|28246|cross 3|600||
-r-28246|28246|cross 3|600|Rungs=1|
-o-28247|28247|cross 3|600||
-r-28247|28247|cross 3|600|Rungs=1|
-o-28248|28248|cross 3|600||
-r-28248|28248|cross 3|600|Rungs=1|
-o-28249|28249|cross 3|600||
-r-28249|28249|cross 3|600|Rungs=1|
-o-28250|28250|cross 3|600||
-r-28250|28250|cross 3|600|Rungs=1|
-o-28251|28251|cross 3|600||
-r-28251|28251|cross 3|600|Rungs=1|
-o-28252|28252|cross 3|600||
-r-28252|28252|cross 3|600|Rungs=1|
-o-28253|28253|cross 3|600||
-r-28253|28253|cross 3|600|Rungs=1|
-o-28254|28254|cross 3|600||
-r-28254|28254|cross 3|600|Rungs=1|
-o-28255|28255|cross 3|600||
-r-28255|28255|cross 3|600|Rungs=1|
-o-28256|28256|cross 3|600||
-r-28256|28256|cross 3|600|Rungs=1|
-o-28257|28257|cross 3|600||
-r-28257|28257|cross 3|600|Rungs=1|
-o-28258|28258|cross 3|600||
-r-28258|28258|cross 3|600|Rungs=1|
-o-28259|28259|cross 3|600||
-r-28259|28259|cross 3|600|Rungs=1|
-o-28260|28260|cross 3|600||
-r-28260|28260|cross 3|600|Rungs=1|
-o-28261|28261|cross 3|600||
-r-28261|28261|cross 3|600|Rungs=1|
-o-28262|28262|cross 3|600||
-r-28262|28262|cross 3|600|Rungs=1|
-o-28263|28263|cross 3|600||
-r-28263|28263|cross 3|600|Rungs=1|
-o-28264|28264|cross 3|600||
-r-28264|28264|cross 3|600|Rungs=1|
-o-28265|28265|cross 3|600||
-r-28265|28265|cross 3|600|Rungs=1|
-o-28266|28266|cross 3|600||
-r-28266|28266|cross 3|600|Rungs=1|
-o-28267|28267|cross 3|600||
-r-28267|28267|cross 3|600|Rungs=1|
-o-28268|28268|cross 3|600||
-r-28268|28268|cross 3|600|Rungs=1|
-o-28269|28269|cross 3|600||
-r-28269|28269|cross 3|600|Rungs=1|
-o-28270|28270|cross 3|600||
-r-28270|28270|cross 3|600|Rungs=1|
-o-28271|28271|cross 3|600||
-r-28271|28271|cross 3|600|Rungs=1|
-o-28272|28272|cross 3|600||
-r-28272|28272|cross 3|600|Rungs=1|
-o-28273|28273|cross 3|600||
-r-28273|28273|cross 3|600|Rungs=1|
-o-28274|28274|cross 3|600||
-r-28274|28274|cross 3|600|Rungs=1|
-o-28275|28275|cross 3|600||
-r-28275|28275|cross 3|600|Rungs=1|
-o-28276|28276|cross 3|600||
-r-28276|28276|cross 3|600|Rungs=1|
-o-28277|28277|cross 3|600||
-r-28277|28277|cross 3|600|Rungs=1|
-o-28278|28278|cross 3|600||
-r-28278|28278|cross 3|600|Rungs=1|
-o-28279|28279|cross 3|600||
-r-28279|28279|cross 3|600|Rungs=1|
-o-28280|28280|cross 3|600||
-r-28280|28280|cross 3|600|Rungs=1|
-o-28281|28281|cross 3|600||
-r-28281|28281|cross 3|600|Rungs=1|
-o-28282|28282|cross 3|600||
-r-28282|28282|cross 3|600|Rungs=1|
-o-28283|28283|cross 3|600||
-r-28283|28283|cross 3|600|Rungs=1|
-o-28284|28284|cross 3|600||
-r-28284|28284|cross 3|600|Rungs=1|
-o-28285|28285|cross 3|600||
-r-28285|28285|cross 3|600|Rungs=1|
-o-28286|28286|cross 3|600||
-r-28286|28286|cross 3|600|Rungs=1|
-o-28287|28287|cross 3|600||
-r-28287|28287|cross 3|600|Rungs=1|
-o-28288|28288|cross 3|600||
-r-28288|28288|cross 3|600|Rungs=1|
-o-28289|28289|cross 3|600||
-r-28289|28289|cross 3|600|Rungs=1|
-o-28290|28290|cross 3|600||
-r-28290|28290|cross 3|600|Rungs=1|
-o-28291|28291|cross 3|600||
-r-28291|28291|cross 3|600|Rungs=1|
-o-28292|28292|cross 3|600||
-r-28292|28292|cross 3|600|Rungs=1|
+o-28413|28413|cross 4 5|700|Lungs=0|
+n-28413|28413|cross 4 5|700|Lungs=1|
+u-28413|28413|cross 4 5|700|Lungs=2|
+o-28414|28414|cross 4 5|700|Lungs=0|
+n-28414|28414|cross 4 5|700|Lungs=1|
+u-28414|28414|cross 4 5|700|Lungs=2|
+o-28415|28415|cross 4 5|700|Lungs=0|
+n-28415|28415|cross 4 5|700|Lungs=1|
+u-28415|28415|cross 4 5|700|Lungs=2|
+o-28416|28416|cross 4 5|700|Lungs=0|
+n-28416|28416|cross 4 5|700|Lungs=1|
+u-28416|28416|cross 4 5|700|Lungs=2|
+o-28417|28417|cross 4 5|700|Lungs=0|
+n-28417|28417|cross 4 5|700|Lungs=1|
+u-28417|28417|cross 4 5|700|Lungs=2|
+o-28418|28418|cross 4 5|700|Lungs=0|
+n-28418|28418|cross 4 5|700|Lungs=1|
+u-28418|28418|cross 4 5|700|Lungs=2|
+o-28419|28419|cross 4 5|700|Lungs=0|
+n-28419|28419|cross 4 5|700|Lungs=1|
+u-28419|28419|cross 4 5|700|Lungs=2|
+o-28420|28420|cross 4 5|700|Lungs=0|
+n-28420|28420|cross 4 5|700|Lungs=1|
+u-28420|28420|cross 4 5|700|Lungs=2|
+o-28421|28421|cross 4 5|700|Lungs=0|
+n-28421|28421|cross 4 5|700|Lungs=1|
+u-28421|28421|cross 4 5|700|Lungs=2|
+o-28422|28422|cross 4 5|700|Lungs=0|
+n-28422|28422|cross 4 5|700|Lungs=1|
+u-28422|28422|cross 4 5|700|Lungs=2|
+o-28423|28423|cross 4 5|700|Lungs=0|
+n-28423|28423|cross 4 5|700|Lungs=1|
+u-28423|28423|cross 4 5|700|Lungs=2|
+o-28424|28424|cross 4 5|700|Lungs=0|
+n-28424|28424|cross 4 5|700|Lungs=1|
+u-28424|28424|cross 4 5|700|Lungs=2|
+o-28425|28425|cross 4 5|700|Lungs=0|
+n-28425|28425|cross 4 5|700|Lungs=1|
+u-28425|28425|cross 4 5|700|Lungs=2|
+o-28426|28426|cross 4 5|700|Lungs=0|
+n-28426|28426|cross 4 5|700|Lungs=1|
+u-28426|28426|cross 4 5|700|Lungs=2|
+o-28427|28427|cross 4 5|700|Lungs=0|
+n-28427|28427|cross 4 5|700|Lungs=1|
+u-28427|28427|cross 4 5|700|Lungs=2|
+o-28428|28428|cross 4 5|700|Lungs=0|
+n-28428|28428|cross 4 5|700|Lungs=1|
+u-28428|28428|cross 4 5|700|Lungs=2|
+o-28429|28429|cross 4 5|700|Lungs=0|
+n-28429|28429|cross 4 5|700|Lungs=1|
+u-28429|28429|cross 4 5|700|Lungs=2|
+o-28430|28430|cross 4 5|700|Lungs=0|
+n-28430|28430|cross 4 5|700|Lungs=1|
+u-28430|28430|cross 4 5|700|Lungs=2|
+o-28431|28431|cross 4 5|700|Lungs=0|
+n-28431|28431|cross 4 5|700|Lungs=1|
+u-28431|28431|cross 4 5|700|Lungs=2|
+o-28432|28432|cross 4 5|700|Lungs=0|
+n-28432|28432|cross 4 5|700|Lungs=1|
+u-28432|28432|cross 4 5|700|Lungs=2|
+o-28433|28433|cross 4 5|700|Lungs=0|
+n-28433|28433|cross 4 5|700|Lungs=1|
+u-28433|28433|cross 4 5|700|Lungs=2|
+o-28434|28434|cross 4 5|700|Lungs=0|
+n-28434|28434|cross 4 5|700|Lungs=1|
+u-28434|28434|cross 4 5|700|Lungs=2|
+o-28435|28435|cross 4 5|700|Lungs=0|
+n-28435|28435|cross 4 5|700|Lungs=1|
+u-28435|28435|cross 4 5|700|Lungs=2|
+o-28436|28436|cross 4 5|700|Lungs=0|
+n-28436|28436|cross 4 5|700|Lungs=1|
+u-28436|28436|cross 4 5|700|Lungs=2|
+o-28437|28437|cross 4 5|700|Lungs=0|
+n-28437|28437|cross 4 5|700|Lungs=1|
+u-28437|28437|cross 4 5|700|Lungs=2|
+o-28438|28438|cross 4 5|700|Lungs=0|
+n-28438|28438|cross 4 5|700|Lungs=1|
+u-28438|28438|cross 4 5|700|Lungs=2|
+o-28439|28439|cross 4 5|700|Lungs=0|
+n-28439|28439|cross 4 5|700|Lungs=1|
+u-28439|28439|cross 4 5|700|Lungs=2|
+o-28440|28440|cross 4 5|700|Lungs=0|
+n-28440|28440|cross 4 5|700|Lungs=1|
+u-28440|28440|cross 4 5|700|Lungs=2|
+o-28441|28441|cross 4 5|700|Lungs=0|
+n-28441|28441|cross 4 5|700|Lungs=1|
+u-28441|28441|cross 4 5|700|Lungs=2|
+o-28442|28442|cross 4 5|700|Lungs=0|
+n-28442|28442|cross 4 5|700|Lungs=1|
+u-28442|28442|cross 4 5|700|Lungs=2|
+o-28443|28443|cross 4 5|700|Lungs=0|
+n-28443|28443|cross 4 5|700|Lungs=1|
+u-28443|28443|cross 4 5|700|Lungs=2|
+o-28444|28444|cross 4 5|700|Lungs=0|
+n-28444|28444|cross 4 5|700|Lungs=1|
+u-28444|28444|cross 4 5|700|Lungs=2|
+o-28445|28445|cross 4 5|700|Lungs=0|
+n-28445|28445|cross 4 5|700|Lungs=1|
+u-28445|28445|cross 4 5|700|Lungs=2|
+o-28446|28446|cross 4 5|700|Lungs=0|
+n-28446|28446|cross 4 5|700|Lungs=1|
+u-28446|28446|cross 4 5|700|Lungs=2|
+o-28447|28447|cross 4 5|700|Lungs=0|
+n-28447|28447|cross 4 5|700|Lungs=1|
+u-28447|28447|cross 4 5|700|Lungs=2|
+o-28448|28448|cross 4 5|700|Lungs=0|
+n-28448|28448|cross 4 5|700|Lungs=1|
+u-28448|28448|cross 4 5|700|Lungs=2|
+o-28449|28449|cross 4 5|700|Lungs=0|
+n-28449|28449|cross 4 5|700|Lungs=1|
+u-28449|28449|cross 4 5|700|Lungs=2|
+o-28450|28450|cross 4 5|700|Lungs=0|
+n-28450|28450|cross 4 5|700|Lungs=1|
+u-28450|28450|cross 4 5|700|Lungs=2|
+o-28451|28451|cross 4 5|700|Lungs=0|
+n-28451|28451|cross 4 5|700|Lungs=1|
+u-28451|28451|cross 4 5|700|Lungs=2|
+o-28452|28452|cross 4 5|700|Lungs=0|
+n-28452|28452|cross 4 5|700|Lungs=1|
+u-28452|28452|cross 4 5|700|Lungs=2|
+o-28453|28453|cross 4 5|700|Lungs=0|
+n-28453|28453|cross 4 5|700|Lungs=1|
+u-28453|28453|cross 4 5|700|Lungs=2|
+o-28454|28454|cross 4 5|700|Lungs=0|
+n-28454|28454|cross 4 5|700|Lungs=1|
+u-28454|28454|cross 4 5|700|Lungs=2|
+o-28455|28455|cross 4 5|700|Lungs=0|
+n-28455|28455|cross 4 5|700|Lungs=1|
+u-28455|28455|cross 4 5|700|Lungs=2|
+o-28456|28456|cross 4 5|700|Lungs=0|
+n-28456|28456|cross 4 5|700|Lungs=1|
+u-28456|28456|cross 4 5|700|Lungs=2|
+o-28457|28457|cross 4 5|700|Lungs=0|
+n-28457|28457|cross 4 5|700|Lungs=1|
+u-28457|28457|cross 4 5|700|Lungs=2|
+o-28458|28458|cross 4 5|700|Lungs=0|
+n-28458|28458|cross 4 5|700|Lungs=1|
+u-28458|28458|cross 4 5|700|Lungs=2|
+o-28459|28459|cross 4 5|700|Lungs=0|
+n-28459|28459|cross 4 5|700|Lungs=1|
+u-28459|28459|cross 4 5|700|Lungs=2|
+o-28460|28460|cross 4 5|700|Lungs=0|
+n-28460|28460|cross 4 5|700|Lungs=1|
+u-28460|28460|cross 4 5|700|Lungs=2|
+o-28461|28461|cross 4 5|700|Lungs=0|
+n-28461|28461|cross 4 5|700|Lungs=1|
+u-28461|28461|cross 4 5|700|Lungs=2|
+o-28462|28462|cross 4 5|700|Lungs=0|
+n-28462|28462|cross 4 5|700|Lungs=1|
+u-28462|28462|cross 4 5|700|Lungs=2|
+o-28463|28463|cross 4 5|700|Lungs=0|
+n-28463|28463|cross 4 5|700|Lungs=1|
+u-28463|28463|cross 4 5|700|Lungs=2|
+o-28464|28464|cross 4 5|700|Lungs=0|
+n-28464|28464|cross 4 5|700|Lungs=1|
+u-28464|28464|cross 4 5|700|Lungs=2|
+o-28465|28465|cross 4 5|700|Lungs=0|
+n-28465|28465|cross 4 5|700|Lungs=1|
+u-28465|28465|cross 4 5|700|Lungs=2|
+o-28466|28466|cross 4 5|700|Lungs=0|
+n-28466|28466|cross 4 5|700|Lungs=1|
+u-28466|28466|cross 4 5|700|Lungs=2|
+o-28467|28467|cross 4 5|700|Lungs=0|
+n-28467|28467|cross 4 5|700|Lungs=1|
+u-28467|28467|cross 4 5|700|Lungs=2|
+o-28468|28468|cross 4 5|700|Lungs=0|
+n-28468|28468|cross 4 5|700|Lungs=1|
+u-28468|28468|cross 4 5|700|Lungs=2|
+o-28469|28469|cross 4 5|700|Lungs=0|
+n-28469|28469|cross 4 5|700|Lungs=1|
+u-28469|28469|cross 4 5|700|Lungs=2|
+o-28470|28470|cross 4 5|700|Lungs=0|
+n-28470|28470|cross 4 5|700|Lungs=1|
+u-28470|28470|cross 4 5|700|Lungs=2|
+o-28471|28471|cross 4 5|700|Lungs=0|
+n-28471|28471|cross 4 5|700|Lungs=1|
+u-28471|28471|cross 4 5|700|Lungs=2|
+o-28472|28472|cross 4 5|700|Lungs=0|
+n-28472|28472|cross 4 5|700|Lungs=1|
+u-28472|28472|cross 4 5|700|Lungs=2|
+o-28473|28473|cross 4 5|700|Lungs=0|
+n-28473|28473|cross 4 5|700|Lungs=1|
+u-28473|28473|cross 4 5|700|Lungs=2|
+o-28474|28474|cross 4 5|700|Lungs=0|
+n-28474|28474|cross 4 5|700|Lungs=1|
+u-28474|28474|cross 4 5|700|Lungs=2|
+o-28475|28475|cross 4 5|700|Lungs=0|
+n-28475|28475|cross 4 5|700|Lungs=1|
+u-28475|28475|cross 4 5|700|Lungs=2|
+o-28476|28476|cross 4 5|700|Lungs=0|
+n-28476|28476|cross 4 5|700|Lungs=1|
+u-28476|28476|cross 4 5|700|Lungs=2|
+o-28477|28477|cross 4 5|700|Lungs=0|
+n-28477|28477|cross 4 5|700|Lungs=1|
+u-28477|28477|cross 4 5|700|Lungs=2|
+o-28478|28478|cross 4 5|700|Lungs=0|
+n-28478|28478|cross 4 5|700|Lungs=1|
+u-28478|28478|cross 4 5|700|Lungs=2|
+o-28479|28479|cross 4 5|700|Lungs=0|
+n-28479|28479|cross 4 5|700|Lungs=1|
+u-28479|28479|cross 4 5|700|Lungs=2|
+o-28480|28480|cross 4 5|700|Lungs=0|
+n-28480|28480|cross 4 5|700|Lungs=1|
+u-28480|28480|cross 4 5|700|Lungs=2|
+o-28481|28481|cross 4 5|700|Lungs=0|
+n-28481|28481|cross 4 5|700|Lungs=1|
+u-28481|28481|cross 4 5|700|Lungs=2|
+o-28482|28482|cross 4 5|700|Lungs=0|
+n-28482|28482|cross 4 5|700|Lungs=1|
+u-28482|28482|cross 4 5|700|Lungs=2|
+o-28483|28483|cross 4 5|700|Lungs=0|
+n-28483|28483|cross 4 5|700|Lungs=1|
+u-28483|28483|cross 4 5|700|Lungs=2|
+o-28484|28484|cross 4 5|700|Lungs=0|
+n-28484|28484|cross 4 5|700|Lungs=1|
+u-28484|28484|cross 4 5|700|Lungs=2|

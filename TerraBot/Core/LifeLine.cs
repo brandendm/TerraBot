@@ -48,20 +48,22 @@ namespace TerraBot.Core
         {
             if (Tune.Line <= 0f || state != At.Off || Main.GameUpdateCount < rest || p.dead || p.grappling[0] >= 0) return false;
             Item hook = p.miscEquips[4]; float range = Zip.Reach(hook), pull = Zip.Speed(hook), shot = Math.Max(6f, hook.shootSpeed), best = 1e9f; if (range <= 0f) return false; Vector2 pick = default, c = p.Center; bool out1 = false;
+            // Up to the ceiling and back down again is no way out: it did that fifteen times and drowned three blocks below the air. Twice without getting any higher, and only a throw that ends in the air will do.
+            if (Main.GameUpdateCount - vainAt > 1500 || Math.Abs(p.Center.X - vain.X) > 320f || p.velocity.Y == 0f && p.Center.Y < vain.Y - 64f) { vains = 0; } bool only = Tune.Lungs > 0f && vains >= 2;
             for (int k = 0; k < 64; k++)
             {
                 double a = -Math.PI / 2 + Math.PI * 1.1 * (k / 63.0 - 0.5); Vector2 ray = new((float)Math.Cos(a), (float)Math.Sin(a));
                 if (!Cast(c, ray, range - 30f, out Vector2 at, out float far) || !Hangs(p.position, at, pull, false, out Vector2 end, out int bad) || bad > 0) continue;
                 if (wet.TryGetValue(at.ToTileCoordinates(), out uint till) && Main.GameUpdateCount < till) continue;
-                bool dry = !Collision.DrownCollision(end, 20, 42, 1f) && !Collision.DrownCollision(end + new Vector2(0f, 10f), 20, 42, 1f); float up = p.position.Y - end.Y; if (!dry && up < 90f) continue;
+                bool dry = !Collision.DrownCollision(end, 20, 42, 1f) && !Collision.DrownCollision(end + new Vector2(0f, 10f), 20, 42, 1f); float up = p.position.Y - end.Y; if (!dry && (only || up < 90f)) continue;
                 float cost = far / shot + Vector2.Distance(p.position, end) / pull + (dry ? 0f : 400f - up); if (cost < best) { best = cost; pick = at; out1 = dry; }
             }
             if (best >= 1e9f) { rest = Main.GameUpdateCount + 15; return false; }
-            aim = pick; state = At.Thrown; ticks = still = 0; air = true; airFrom = p.position.Y; if (wet.Count > 60) wet.Clear(); Thrown++;
+            if (!out1) { if (vains++ == 0) vain = p.Center; vainAt = Main.GameUpdateCount; } aim = pick; state = At.Thrown; ticks = still = 0; air = true; airFrom = p.position.Y; if (wet.Count > 60) wet.Clear(); Thrown++;
             BotLog.Write($"lifeline: hook to {(int)(aim.X / 16)},{(int)(aim.Y / 16)} from {Runner.Where(p)}, {(out1 ? "to the air" : "up through the water")}, breath {p.breath}", true);
             return Tick(p, MoveStats.Default, ref io);
         }
-        bool air; float airFrom; readonly Dictionary<Point, uint> wet = new();
+        int vains; uint vainAt; Vector2 vain; bool air; float airFrom; readonly Dictionary<Point, uint> wet = new();
 
         public bool Start(Player p, ref Inputs io, bool fall = false)
         {

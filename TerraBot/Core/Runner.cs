@@ -325,6 +325,14 @@ namespace TerraBot.Core
         }
         public bool NeedsAir(Player p)
         {
+            if (Tune.Lungs > 0f)
+            {
+                if (p.breath >= p.breathMax * 0.75f) return false; int out_ = DryIn(), air = AirLeft(p); if (Steps.Count <= Index && planning != null && air > 700) return false;   // thinking
+                if (out_ <= 9999) return out_ * 1.15f + 60f > air && !Through(p, out_);
+                // The goal itself is under water: there, and some way up again.
+                if (pathReachesGoal && Steps.Count > Index) { float t = 0f; for (int k = Index; k < Steps.Count; k++) t += Steps[k].Time; return t * 1.15f + 360f > air; }
+                return air < 850;
+            }
             if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
             if (p.breath >= p.breathMax * 0.75f) return false;
             int dry = DryIn();
@@ -346,6 +354,7 @@ namespace TerraBot.Core
                 DigTime = pick < 0 ? 15 : Math.Max(3, (int)(p.inventory[pick].useTime * p.pickSpeed)),
                 Blocks = Pack.FillerCount(p), Reach = Tune.Route > 0f && Tune.Hook > 0f ? Math.Max(0f, Zip.Reach(p.miscEquips[4]) - 16f) : 0f, Shot = Math.Max(6f, p.miscEquips[4].shootSpeed), Pull = Zip.Speed(p.miscEquips[4]),
                 Rough = emptyPlans == 0, Stale = Pacing > 0 ? new List<Spot>(stale) : null,
+                AirMore = Tune.Lungs > 1f ? Math.Max(200, AirLeft(p) + Math.Max(0, p.statLife - 60) / 2 * 7) : 200,
                 AirUsed = Goal is AirGoal ? 0 : Grid.HeadUnder(from.X, from.Y) ? Tune.Dive > 0f ? (append ? 560 : Math.Max(0, 1400 - AirLeft(p))) : (append ? 200 : Math.Max(0, 500 - p.breath * 5 / 2)) : 0,
                 StayDry = Goal is not AirGoal && emptyPlans < 3 && !Grid.HeadUnder(from.X, from.Y),
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
