@@ -41,6 +41,13 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.23 (31 December): the network learns to move
+
+- **Movement is in the neural network page.** Pick "Movement", what it carries (nothing, boots, hooks, wings, dash...) and "Watch it move": five flags in the caves of your world, somewhere else each time, no monsters. Your turn after it, if you like.
+- Charts of its training, how it does in your game, and what each item is worth: the share of trips it finishes with it.
+- Nobody told it what a hook or wings are for. It has only just begun: a round of training every six hours.
+- A network's key presses are no longer changed by the bot's own safety rules.
+
 ## 0.26.22 (31 December): bombs that reach
 
 - **Bombs go where they reach the ore.** The bot now knows the exact circle a bomb or dynamite clears, stands where it takes the most, never uses a spot again that took nothing, and doesn't blast where lava would run down on it. In the drill about 8 pieces of hellstone a bomb instead of 1.

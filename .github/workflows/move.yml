@@ -13,8 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}" }
-        run: cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o; python3 movelearn.py ${{ inputs.minutes || '200' }} ~/o/m${{ matrix.seed }}.pt move.pt
+      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
+        run: |
+          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o
+          (while sleep 60; do [ -f /tmp/live/curve.csv ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv || continue; cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/push; date -u +%s > /tmp/push/when.txt
+            (cd /tmp/push; git init -q -b live; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The mover, live"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} live:move-live-$SEED || true); done) &
+          python3 movelearn.py ${{ inputs.minutes || '200' }} ~/o/m${{ matrix.seed }}.pt move.pt
       - uses: actions/upload-artifact@v4
         with: { name: "move-${{ matrix.seed }}", path: ~/o, retention-days: 7 }
   keep:
@@ -27,4 +31,4 @@ jobs:
         with: { pattern: move-*, path: /tmp/nets, merge-multiple: true }
       - run: |
           git config user.name github-actions; git config user.email actions@github.com; pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; python3 movekeep.py /tmp/nets; cd ..; git add brain data; git commit -qm "The mover practised: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
+          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; python3 movekeep.py /tmp/nets; cd ..; git add brain data TerraBot/Brain; git commit -qm "The mover practised: another round"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done

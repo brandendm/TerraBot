@@ -29,6 +29,7 @@ namespace TerraBot.Core
             new() { Key = "twins", Name = "The Twins", Rule = "Kill them, or take more of their life than the other.", Limit = 300, Make = () => Mech(true) },
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
             new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Follow the arrow to the flag before the air runs out.", Limit = 240, Make = Water },
+            new() { Key = "move", Name = "The movement network: five flags", Rule = "It taught itself to get about with whatever it carries. It can't dig or build, and there are no monsters.", Limit = 240, Make = Travel },
             new() { Key = "net", Name = "The network against the Twins", Rule = "It taught itself. Nobody showed it anything, and no code of the bot helps it here.", Limit = 540, Make = () => Mech(true) },
             new() { Key = "own", Name = "Your own fight", Rule = "Kill all of them, or take more of their life than the other.", Limit = 600, Make = () => Mech(false, true) },
         };
@@ -44,7 +45,7 @@ namespace TerraBot.Core
             new("Golden Shower and Crystal Storm", "magic for you, repeater for the bot", false, ItemID.AdamantiteHeadgear, new[] { ((int)ItemID.GoldenShower, 1), (ItemID.CrystalStorm, 1), (ItemID.GreaterManaPotion, 60) }),
         };
         public static int Weapon { get; private set; } static bool person;
-        public static bool Armed(int k) => Tests[k].Key is "twins" or "prime"; public static bool Mine => What?.Key == "own"; public static bool Netted => What?.Key == "net";
+        public static bool Armed(int k) => Tests[k].Key is "twins" or "prime"; public static bool Mine => What?.Key == "own"; public static bool Netted => What?.Key == "net"; public static bool Moving => What?.Key == "move";
 
         public static Phase Now { get; private set; } public static bool On => Now != Phase.Off;
         public static Test What { get; private set; } public static Score Bots, Yours; public static string Result { get; private set; } = "";
@@ -82,6 +83,29 @@ namespace TerraBot.Core
         {
             if (!Grid.InBounds(x, y) || !Grid.Solid(x, y + 1) || !Grid.Solid(x + 1, y + 1) || Grid.Hurts(x, y + 1) || Grid.Hurts(x + 1, y + 1)) return false;
             for (int h = 0; h < 5; h++) for (int i = -2; i < 4; i++) { Tile t = Main.tile[x + i, y - h]; if (t.HasTile && Main.tileSolid[t.TileType] || t.LiquidAmount > 0) return false; } return true;
+        }
+
+        /// <summary>Five places one can get to through the air, one after the other, for somebody who can't dig.</summary>
+        static Setup Travel()
+        {
+            int top = (int)Main.worldSurface + 30, low = Main.UnderworldLayer - 90; int maps = 0; var probe = new Player(); for (int k = 0; k < 200000 && maps < 400; k++)
+            {
+                int x = Main.spawnTileX + dice.Next(-1200, 1201), y = dice.Next(top, low); if (!Good(x, y)) continue; Point start = new(x, y), at = start; var goals = new List<Point>(); if (x < 300 || x > Main.maxTilesX - 300) continue;
+                while (goals.Count < 5)
+                {
+                    var look = new Mover(at.X, at.Y - 2); probe.position = new Vector2(at.X * 16, at.Y * 16); look.Map(probe); maps++; Point to = default;
+                    for (int t = 0; t < 1500 && to == default; t++) { int u = at.X + dice.Next(-90, 91), v = Math.Clamp(at.Y + dice.Next(-45, 46), top, low); if (look.Way(u, v - 2) is int d && d >= 35 && d <= 150 && Good(u, v)) to = new Point(u, v); } if (to == default) break; goals.Add(at = to);
+                }
+                if (goals.Count < 5) continue; var all = goals.Append(start).ToList(); int l = all.Min(g => g.X), r = all.Max(g => g.X), u0 = all.Min(g => g.Y), d0 = all.Max(g => g.Y); Flag = goals.ToArray(); flag = 0;
+                return new Setup
+                {
+                    Area = new Rectangle(l - 60, u0 - 60, r - l + 120, d0 - u0 + 120), At = Feet(start.X, start.Y + 1),
+                    Bag = () => { Life(200); var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) Buddy.Me.armor[3 + i].SetDefaults(g.Worn[i]); if (g.Hook > 0) Buddy.Me.miscEquips[4].SetDefaults(g.Hook); Give(ItemID.Torch, 99); },
+                    Bot = () => { var m = new Mover(goals[0].X, goals[0].Y - 2, dice.Next()); foreach (var g in goals.Skip(1)) m.Then(g.X, g.Y - 2); Buddy.Bot.Start(new ColumnGoal(goals[0].X, 100000)); Buddy.Bot.Gear = null; Buddy.Bot.Job = m; },
+                    Each = () => { foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC && !n.boss) n.active = false; }, Part = () => flag / 5f, Won = () => flag >= 5
+                };
+            }
+            return null;
         }
 
         static Setup Flags()
@@ -258,7 +282,7 @@ namespace TerraBot.Core
 
         /// <summary>Some bosses give up or go mad away from home: for the fight one's place counts as theirs.</summary>
         /// <summary>In the boss fights only what was called comes.</summary>
-        public static bool Quiet => On && setup?.There != null;
+        public static bool Quiet => On && (setup?.There != null || Moving);
         public override void PreUpdateNPCs() { if (!On || !Mine || !Buddy.On) return; Own.AtHome(Buddy.Me); if (Now == Phase.BotPlays || Now == Phase.YouPlay && !Calm) Own.Stay(Buddy.Me); }
         public override void PostUpdatePlayers()
         {
@@ -270,6 +294,11 @@ namespace TerraBot.Core
             }
             // The network goes again by itself, with whatever it has learnt since.
             if (Now == Phase.Between && Netted && Brain.Again && ++rested > 150) { rested = 0; land.Back(); setup.Fill?.Invoke(); Ready(false); return; }
+            if (Now == Phase.Between && Moving && Brain.Again && ++rested > 150)
+            {
+                // Somewhere else each time.
+                rested = 0; var before = (setup, Flag); setup = Travel(); land.Back(); if (setup == null) (setup, Flag) = before; else { land = new Land(setup.Area); ground = false; } Trail.Clear(); Ready(false); return;
+            }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
             if (Calm)
             {
@@ -282,7 +311,7 @@ namespace TerraBot.Core
             bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (Mine) { away = Own.There() ? 0 : away + 1; gone |= away > 240; } if (What.Key == "cross" && Clock > 60 && !setup.Area.Contains(b.Center.ToTileCoordinates())) gone = true; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
             var score = new Score { Won = won, Dead = b.dead, Ticks = Clock, Taken = taken, Part = won ? 1f : setup.Part() };
             Tape.End(Say(score));
-            if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; if (Netted) Brain.Count(Brain.Label, won, score.Part); rested = 0; Clear(); }
+            if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; if (Netted) Brain.Count(Brain.Label, won, score.Part); if (Moving) Moves.Count(Moves.Label, flag, won); rested = 0; Clear(); }
             else
             {
                 Yours = score; if (Solo) { Result = won ? "YOU WIN" : b.dead ? "YOU DIED" : "TIME IS UP"; Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear(); return; }

@@ -498,6 +498,29 @@ namespace TerraBot
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT net gear {a[1]}{(a.Length > 3 ? " hand" : "")}: won {sc.Won} part {sc.Part:0.00} seconds {sc.Ticks / 60} hits {hits} taken {sc.Taken} air {100 * air / Math.Max(1, k)}% top {top:0.0} errors {errs}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
             }
+            if (a[0] == "watch")
+            {
+                // watch GEAR TIMES: the movement network as one sees it from the page of the networks, five flags, again and again.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Core.Moves.Gear = int.Parse(a[1]); Core.Brain.Again = true; var w0 = p.position; var sw5 = Stopwatch.StartNew(); Core.Duel.Begin(Array.FindIndex(Core.Duel.Tests, q => q.Key == "move")); Console.WriteLine($"RESULT begin took {sw5.ElapsedMilliseconds} ms"); if (!Core.Duel.On) { Console.WriteLine("RESULT watch: no place"); return; }
+                for (int k = 0; k < 60 * 1500 && (!Core.Moves.Here.TryGetValue(Core.Moves.Label, out var tl) || tl.Fights < int.Parse(a[2])); k++) { Tick(); if (Core.Duel.Now == Core.Duel.Phase.BotPlays && Core.Duel.Clock % 1800 == 1) Console.WriteLine($"RESULT  clock {Core.Duel.Clock / 60} flag {Core.Duel.Got} at {Core.Buddy.Me.position / 16f} hook {Core.Buddy.Me.miscEquips[4].Name} boots {Core.Buddy.Me.armor[3].Name}"); }
+                foreach (var q in Core.Moves.Here) Console.WriteLine($"RESULT watch {q.Key}: all five {q.Value.Won} of {q.Value.Fights}, {5 * q.Value.Gone / q.Value.Fights:0.0} flags"); Core.Duel.Quit(); for (int k = 0; k < 5; k++) Tick(); Console.WriteLine($"RESULT home again {Vector2.Distance(p.position, w0):0}, errors {errs}"); return;
+            }
+            if (a[0] == "go")
+            {
+                // go GEAR TRIPS: the movement network on random trips in the real game, as in practice (movelearn.py worth). Nobody else about. Same sets as there.
+                Settings(); Mobs = false; int kit = int.Parse(a[1]), many = int.Parse(a[2]), good = 0, bad = 0; double secs = 0, blocks = 0; bp.Start(new ColumnGoal(100, 100000)); bp.Gear = null; for (int i = 0; i < p.armor.Length; i++) p.armor[i].TurnToAir(); int slot = 3; void Put(int item) => p.armor[slot++] = new Item(item);
+                if ((kit & 1) != 0) Put(ItemID.HermesBoots); if ((kit & 8) != 0) Put(ItemID.AngelWings); if ((kit & 16) != 0) Put(ItemID.CloudinaBottle); if ((kit & 32) != 0) Put(ItemID.Tabi); if ((kit & 64) != 0) Put(ItemID.LuckyHorseshoe); p.miscEquips[4] = new Item((kit & 2) != 0 ? ItemID.IvyWhip : (kit & 4) != 0 ? ItemID.AmethystHook : 0);
+                var rnd5 = new Random(kit * 31 + 7); var say5 = new System.Text.StringBuilder(); for (int go5 = 0; go5 < many;)
+                {
+                    int cx5 = rnd5.Next(45, Main.maxTilesX - 265), cy5 = rnd5.Next((int)(Main.maxTilesY * .22f), Main.maxTilesY - 195); bool Stand(int x, int y) { for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) { int k5 = Core.Mover.Kind(x + i, y + j); if (k5 is 1 or 6 or 4 || k5 == 3 && j < 2) return false; } return Core.Mover.Kind(x, y + 3) is 1 or 2 or 3 || Core.Mover.Kind(x + 1, y + 3) is 1 or 2 or 3; }
+                    int gx5 = 0, gy5 = 0, sx5 = 0, sy5 = 0; bool ok5 = false; for (int k = 0; k < 60 && !ok5; k++) { gx5 = cx5 + rnd5.Next(3, 215); gy5 = cy5 + rnd5.Next(3, 143); ok5 = Stand(gx5, gy5); } if (!ok5) continue;
+                    var mover = new Core.Mover(gx5, gy5, go5 + 1); ok5 = false; int far5 = 0; for (int k = 0; k < 80 && !ok5; k++) { sx5 = cx5 + rnd5.Next(3, 215); sy5 = cy5 + rnd5.Next(3, 143); if (!Stand(sx5, sy5) || Math.Abs(sx5 - gx5) + Math.Abs(sy5 - gy5) > 180) continue; p.position = new Vector2(sx5 * 16 + 6, (sy5 + 3) * 16 - 42); mover.Map(p); far5 = mover.Way(sx5, sy5); ok5 = far5 is >= 25 and <= 180; } if (!ok5) continue;
+                    go5++; bp.Job = null; p.RemoveAllGrapplingHooks(); foreach (Projectile q in Main.projectile) q.active = false; p.velocity = Vector2.Zero; p.jump = 0; p.dashDelay = 0; p.fallStart = p.fallStart2 = sy5; p.statLifeMax = 200; p.ConsumedLifeCrystals = 5; p.statLife = p.statLifeMax2; p.ClearBuff(BuffID.Burning); p.ClearBuff(BuffID.OnFire); p.breath = p.breathMax; bp.Job = mover; int t5 = 0, limit5 = 60 * (12 + far5 / 5); 
+                    for (; t5 < limit5 && !p.dead && !mover.Finished; t5++) { Tick(); if (t5 == 0) say5.AppendLine(FormattableString.Invariant($"{kit} {mover.Corner.X} {mover.Corner.Y} {sx5 * 16 + 6} {(sy5 + 3) * 16 - 42} {gx5} {gy5} ") + string.Join(' ', mover.LastLook.Select(v => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)))); }
+                    if (mover.There) { good++; secs += t5 / 60.0; blocks += far5; } else if (p.dead) bad++; if (go5 <= 12) Console.WriteLine($"RESULT  trip {go5}: {far5} blocks, {(mover.There ? "there" : p.dead ? "dead" : "too slow")} in {t5 / 60.0:0.0} s, {mover.Way((int)(p.position.X / 16), (int)((p.position.Y + 41) / 16) - 2)} left"); for (int i = 0; i < 1200 && p.dead; i++) Tick();
+                }
+                System.IO.Directory.CreateDirectory("/tmp/land"); System.IO.File.WriteAllText($"/tmp/land/{Main.ActiveWorldFileData.Seed}.look{kit}", say5.ToString()); Console.WriteLine($"RESULT go kit {kit}: {good} of {many} there, {bad} dead, {blocks / Math.Max(.01, secs):0.0} blocks a second, run {p.accRunSpeed} wings {p.wingTimeMax} dash {p.dashType}, errors {errs}"); return;
+            }
             if (a[0] == "land" || a[0] == "body")
             {
                 // land: the ground of this test world as one number a tile, for brain/move.c.  body GEAR: the real body with random keys from many places, written down tick by tick, to check the copy against.

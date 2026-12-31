@@ -110,7 +110,8 @@ static void tick(M *m, int dir, int up, int down, int throw, int dash)
     if (m->y < m->fall || wet) m->fall = m->y;
     if (floor_) { float n = (m->y - m->fall) / 16; if (n > 25 && !g->nofall && !g->wings) m->life -= (int)((n - 25) * 10); m->fall = m->y; m->wing = g->wings; }
     // the hook
-    if (throw && g->hr && !m->shot) { static const float an[] = { 0, 25, 50, 70, 90, -25, -50, -70, -90 }; float q = an[throw - 1] * .0174533f; m->shot = 3; m->sx = m->x + 10; m->sy = m->y + 21; m->hvx = sinf(q) * g->hs; m->hvy = -cosf(q) * g->hs; }
+    if (throw && g->hr && !m->shot) { if (g->hn == 1) unhook(m);   // a single hook lets go of the old place as it is thrown
+        static const float an[] = { 0, 25, 50, 70, 90, -25, -50, -70, -90 }; float q = an[throw - 1] * .0174533f; m->shot = 3; m->sx = m->x + 10; m->sy = m->y + 21; m->hvx = sinf(q) * g->hs; m->hvy = -cosf(q) * g->hs; }
     if (m->shot > 2) { if (--m->shot == 2) m->shot = 1; } else if (m->shot)
     {
         m->sx += m->hvx; m->sy += m->hvy; float dx = m->sx - m->x - 10, dy = m->sy - m->y - 21, dd = sqrtf(dx * dx + dy * dy); 
@@ -154,3 +155,5 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
 }
 /// For checking against the real game: one body, keys for every tick, where it is after each.
 void trace(M *m, int l, int x0, int y0, float x, float y, const float *g, const int *a, int n, float *out) { memset(m, 0, sizeof *m); m->l = l; m->x0 = x0; m->y0 = y0; m->x = x - x0 * 16; m->y = y - y0 * 16; m->fall = m->y; m->life = 9999; m->limit = 1 << 30; m->gx = m->gy = -999; m->face = 1; m->g = (Gear){ g[0], .08f, g[1], (int)g[2], (int)g[6], 7.5f, g[3], g[4], 11, (int)g[5], (int)g[7], g[8], (int)g[9], (int)g[10] }; for (int i = 0; i < n; i++) { tick(m, a[i * 4] - 1, a[i * 4 + 1] == 1, a[i * 4 + 1] == 2, a[i * 4 + 2], a[i * 4 + 3]); out[i * 4] = m->x + x0 * 16; out[i * 4 + 1] = m->y + y0 * 16; out[i * 4 + 2] = m->vx; out[i * 4 + 3] = m->vy; } }
+/// The first look of a trip, to compare with the game's side of it (Mover.cs).
+void peek(M *m, int l, int x0, int y0, float x, float y, int gx, int gy, const float *g, float *o) { memset(m, 0, sizeof *m); m->l = l; m->x0 = x0; m->y0 = y0; m->x = x - x0 * 16; m->y = y - y0 * 16; m->fall = m->y; m->life = 200; m->face = 1; m->gx = gx - x0; m->gy = gy - y0; m->g = (Gear){ g[0], .08f, g[1], (int)g[2], (int)g[6], 7.5f, g[3], g[4], 11, (int)g[5], (int)g[7], g[8], (int)g[9], (int)g[10] }; m->wing = m->g.wings; m->clouds = m->g.cloud; flood(m); look(m, o); }

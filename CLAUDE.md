@@ -40,7 +40,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, add it to `CHANGELOG.md` (a line in plain words, and a row in the table once it has played 100 whole games; README has the newest numbers too), build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 29020. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 29030. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
@@ -58,6 +58,7 @@ Used seeds: up to 29020. Take new ones above that, but not the gym's 26001 to 26
 - **Gym, down to the finished bridge** (run 52547511680): `Blocks=650` -2.0 +-1.5 minutes but more deaths (0.45 against 0.27 a play), `550` -0.8 +-1.9. Whole games: 650 won fewer in both runs (115:117, 114:117). Stays at 850.
 - **31 Dec, 0.26.15:** `Lungs=1` on (water caves). Challenges (`Duel.cs`), build your own fight (`Own.cs`, `UI/Picker.cs`), recordings (`Tape.cs`). **When his PC can be reached, read `TerraBot-review.txt` in his save folder**: OPEN lines are challenges he won with the same gear; compare the two recordings in `TerraBot duels/`, fix, mark DONE. Never upload them.
 - **31 Dec, 0.26.18: the network beats the real Twins** (METHODS, "The network against the real Twins"): `brain/` learns on GitHub every 6 hours, `Brain.cs` + `Bosses/NetFight.cs` play it, page `UI/Lab.cs`. Next: wings on the route, the network into the real run, then a fast copy of Prime and the Destroyer.
+- **31 Dec, 0.26.23: the mover** (`brain/move.c`, `movelearn.py`, workflow `move`; `Mover.cs` plays it, `Moves.cs` and `UI/Lab.cs` show it). Agreed order: mover into real runs (needs enemies, digging), real success rates into the board game `brain/run.py`, then the board game chooses the goals after the Wall.
 - Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
 
 Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.

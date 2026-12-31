@@ -19,6 +19,7 @@ def parts(q): return [x.log_softmax(-1) for x in q.split(HEADS,-1)]
 FOOT=[3,5.01,15,0,0,0,0,0,0,0,0]
 def wear(**k): g=list(map(float,FOOT)); names=['run','js','jh','hr','hs','hn','wings','cloud','ds','dd','nofall']; [g.__setitem__(names.index(a),b) for a,b in k.items()]; return g
 SETS={'on foot':wear(),'Hermes Boots':wear(run=6),'Cloud in a Bottle':wear(cloud=1),'Shiny Red Balloon':wear(js=6.51,jh=20),'Lucky Horseshoe':wear(nofall=1),'Amethyst Hook':wear(hr=300,hs=10,hn=1),'Diamond-class Hook':wear(hr=440,hs=15,hn=1),'Ivy Whip':wear(hr=400,hs=14,hn=3),'Tabi':wear(ds=16.9,dd=20),'Shield of Cthulhu':wear(ds=14.5,dd=30),'Wings':wear(wings=100),'Boots and Amethyst Hook':wear(run=6,hr=300,hs=10,hn=1),'Boots, Ivy Whip, Cloud':wear(run=6,hr=400,hs=14,hn=3,cloud=1),'Boots and Wings':wear(run=6,wings=100),'Boots, Dual Hook, Wings, Tabi':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1)}
+def flat(net): return np.concatenate([np.concatenate([m.weight.detach().numpy().ravel(),m.bias.detach().numpy().ravel()]) for m in net.p if isinstance(m,nn.Linear)]).astype('<f4').tobytes()   # as Mover.cs reads it
 def play(net):
     def act(o):
         with torch.no_grad(): x=torch.from_numpy(o); return torch.stack([torch.distributions.Categorical(logits=p).sample() for p in parts(mask(x,net.p(x)))],-1).numpy()
@@ -31,12 +32,13 @@ def exam(net,n=300,seed=99,sets=SETS):
         there=res[:,0]==2; out[k]=[round(float(there.mean()),3),round(float((res[:,0]==1).mean()),3),round(float(res[:,1].mean()),3),round(float(res[there,3].sum()/max(1,res[there,2].sum())),2)]
     return out
 def main():
+    if sys.argv[1]=='flat': net=Net(); net.load_state_dict(torch.load(sys.argv[2])); open(sys.argv[3],'wb').write(flat(net)); return
     if sys.argv[1]=='worth':
         lands('test'); net=Net(); net.load_state_dict(torch.load(sys.argv[2])); print('share that got there, died, share of the way, blocks a second (of those that got there)'); [print(f'{k:32}',v) for k,v in exam(net,800).items()]; return
     lands('practice'); mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(); trips=steps=0
     for s in sys.argv[3:]:
         if os.path.exists(s): net.load_state_dict(torch.load(s)); print('goes on from',s)
-    N,T=1024,64; GAM,LAM=.99,.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; rows=['minute,trips,there,died,way,speed']
+    N,T=1024,64; GAM,LAM=.99,.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
     while (used:=time.time()-t0)<mins*60:
         for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
         X=torch.empty(T,N,OBS); Ac=torch.empty(T,N,4,dtype=torch.long); Lp=torch.empty(T,N); V=torch.empty(T+1,N); R=torch.empty(T,N); D=torch.empty(T,N); St=[]
@@ -53,5 +55,6 @@ def main():
                 loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent; opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),.5); opt.step()
         steps+=N*T; k+=1; S=np.concatenate(St); trips+=len(S); roll=np.concatenate([roll,S])[-4000:]
         if k%15==0 and len(roll): w=roll[:,0]==2; rows.append(f'{used/60:.1f},{trips},{w.mean():.3f},{(roll[:,0]==1).mean():.3f},{roll[:,1].mean():.3f},{roll[w,3].sum()/max(1,roll[w,2].sum()):.2f}'); print(rows[-1],f'ent {ent.item():.2f}',flush=True); torch.save(net.state_dict(),out)
+        if live and used-sent>=600 and len(rows)>1: sent=used; open(live+'/net.tmp','wb').write(flat(net)); os.replace(live+'/net.tmp',live+'/net.bin'); r=rows[1:]; open(live+'/curve.tmp','w').write('\n'.join(rows[:1]+r[::max(1,len(r)//40)])+'\n'); os.replace(live+'/curve.tmp',live+'/curve.csv')
     torch.save(net.state_dict(),out); open(out+'.csv','w').write('\n'.join(rows)+'\n'); keep.clear(); print(json.dumps(exam(net)))
 if __name__=='__main__': main()
