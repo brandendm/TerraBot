@@ -1,95 +1,64 @@
 [
  {
   "what": "Slow: hunting for a Voodoo Demon (Get the Guide Voodoo Doll)",
-  "cost": 4.36,
-  "times": 26,
+  "cost": 3.998,
+  "times": 23,
   "worst": [
    [
-    42.7,
-    "g-181798",
-    494520
+    68.2,
+    "g-181865",
+    540120
    ],
    [
-    37.7,
-    "g-181799",
-    363720
+    53.8,
+    "g-181827",
+    540120
    ],
    [
-    34.3,
-    "g-181725",
-    502920
+    36.2,
+    "g-181833",
+    372120
    ]
   ],
   "before": [
-   "[500371] hook: 30->35 of 69, 52 ticks, saved 112, hoped 105; 315 thrown, 10 missed, 207s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168205 over 2; let go after 19 at 2346.0,8",
-   "[500597] hook: 41->52 of 89, 106 ticks, saved 249, hoped 129; 316 thrown, 10 missed, 211s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168431 over 2; let go after 16 at 2368.8,",
-   "[500688] hook: 56->59 of 89, 15 ticks, saved 36, hoped 31; 317 thrown, 10 missed, 212s saved so far, 0.004 ms a tick, worst 7.2, 12 of 168522 over 2; let go after 5 at 2386.1,914.",
-   "[500987] replan: taking too long; at (2376,924) pos=(38022.3,14758.0) vel=(0.00,0.00) step=Drop (2376,924)->(2376,931) ticks=215 hold=Stone Block/0 aim=(2317,889) place= dig=-",
-   "[501440] the Guide: no Guide, 32 dynamite of 20, 132 silver",
-   "[501635] remembering the way down: 437 points from {X:2100 Y:217} to {X:2372 Y:1011}",
-   "[501883] soft landing after 20 tiles"
+   "[262346] replan: off the path; at (2216,1039) pos=(35455.6,16598.0) vel=(2.00,0.00) step=Jump (2214,1039)->(2206,1041) ticks=41 hold=Gold Bow/0 aim=(2156,1004) place= dig=-",
+   "[263091] the Guide: no room, 35 dynamite of 20, 295 silver",
+   "[263482] carrier gone after 62s: last life 140, near 45s, in sight 0s, below 0s, closest 210 px, player alive 62s, last at dx 3047 dy -659, doll near False, wall False, doing hunt",
+   "[264120] countdown 4399s: goal 6 left -1333s, run 2:10, spent 0/130/127/1451/14/846/1809/0 of 4380",
+   "[264891] the Guide: no room, 35 dynamite of 20, 310 silver",
+   "[265160] carrier born at dx -1070 dy -355 while hunting for a Voodoo Demon",
+   "[265213] Voodoo Demon, over the bridge"
   ]
  },
  {
-  "what": "Slow: looking for solid ground in hell (Build a bridge in hell)",
-  "cost": 2.447,
-  "times": 10,
-  "worst": [
-   [
-    55.7,
-    "g-181711",
-    408120
-   ],
-   [
-    38.3,
-    "g-181755",
-    310920
-   ],
-   [
-    37.0,
-    "g-181738",
-    405720
-   ]
-  ],
-  "before": [
-   "[307564] replan: off the path; at (2301,1069) pos=(36816.0,17078.0) vel=(0.00,0.00) step=Bridge (2299,1067)->(2300,1067) ticks=14 hold=Lead Pickaxe/0 aim=(2241,1034) place={X:2300",
-   "[308538] found nothing to restock with",
-   "[308771] replan: no jump works from here; at (2303,1062) pos=(36853.1,16966.0) vel=(1.25,0.00) step=Jump (2302,1062)->(2303,1058) ticks=40 hold=Ice Block/0 aim=(2243,1027) place= ",
-   "[308782] replan: off the path; at (2304,1063) pos=(36864.4,16982.0) vel=(0.66,0.00) step=Walk (2303,1062)->(2302,1062) ticks=9 hold=Lead Pickaxe/9 aim=(2301,1062) place= dig=-",
-   "[309376] no good spot around here, heading for column 2670",
-   "[310302]   HOPPING: Jump (2316,1053)->(2318,1049) pos=(37068.0,16822.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Lead Bow foe=Fire Imp/71 next=Walk",
-   "[310578] drank a potion, 76 -> 176 hp"
-  ]
- },
- {
-  "what": "Slow: digging down to hell (Build a bridge in hell)",
-  "cost": 1.51,
+  "what": "Slow: going back to the bridge (Get the Guide Voodoo Doll)",
+  "cost": 1.297,
   "times": 12,
   "worst": [
    [
-    31.3,
-    "g-181700",
-    492120
-   ],
-   [
     26.7,
-    "g-181757",
-    536520
+    "g-181827",
+    516120
    ],
    [
-    12.7,
-    "g-181770",
-    124920
+    22.7,
+    "g-181812",
+    273720
+   ],
+   [
+    17.7,
+    "g-181865",
+    320520
    ]
   ],
   "before": [
-   "[488958] out of breath at (1822,872), going straight up, 1 to go",
-   "[489026] got its breath back",
-   "[489660] low on air, heading up",
-   "[489933] out of breath at (1824,876), going straight up, 1 to go",
-   "[489980] got its breath back",
-   "[490734] a lid on the hole at (1800,881)",
-   "[492120] countdown 8199s: goal 5 left -5106s, run 12:55, spent 0/62/303/1294/22/6135/0/322 of 8140"
+   "[198000] hands: 79170 ticks of work, 1009 of them spent shooting: [Hellbat, 161], [Antlion Swarmer, 96], [Black Slime, 86], [Blue Jellyfish, 82], [Lava Slime, 74], [Antlion Charge",
+   "[198434] hurt (101 hp), walling in to heal",
+   "[200019] healed to 151 hp in 26s",
+   "[200202] replan: taking too long; at (1754,827) pos=(28064.0,13206.0) vel=(0.00,0.00) step=Fall (1754,827)->(1753,829) ticks=184 hold=Dirt Block/0 aim=(1694,792) place= dig=-",
+   "[200526] replan: taking too long; at (1751,829) pos=(28022.5,13238.0) vel=(0.00,0.00) step=Drop (1751,829)->(1751,836) ticks=215 hold=Lead Pickaxe/0 aim=(1692,794) place= dig=-",
+   "[200689] the Guide: room 1701, his False, in False, he is at 2218,230 home 2199,232, me 1749, day, off False, 0 dynamite of 20, 35 silver",
+   "[201211] replan: off the path; at (1715,875) pos=(27451.1,13974.0) vel=(-1.14,0.00) step=Fall (1717,876)->(1718,895) ticks=25 hold=Lead Bow/23 aim=(1721,871) place= dig=-"
   ]
  },
  {
@@ -99,1012 +68,1030 @@
   "worst": [
    [
     60.0,
-    "g-181798",
+    "g-181865",
     540120
    ],
    [
     60.0,
-    "g-181700",
+    "g-181827",
     540120
    ]
   ],
   "before": [
-   "[539253] no room for the Guide, 0 wood",
-   "[539659] stopped short of lava at (1704,1082) while going back to the bridge",
-   "[539684] died at (1705,1097) while off the hot floor: fall (day), 138 arrows, max 240",
-   "[539684] FELL",
-   "[539684] map around 1705,1052: fall top",
-   "[539684] map around 1705,1087: fall end",
-   "[540120] countdown 8999s: goal 6 left -4172s, run 4:09, spent 0/47/163/846/1017/1035/4698/1105 of 8912"
-  ]
- },
- {
-  "what": "Slow: recovering (Build a bridge in hell)",
-  "cost": 1.133,
-  "times": 1,
-  "worst": [
-   [
-    113.3,
-    "g-181776",
-    540120
-   ]
-  ],
-  "before": [
-   "[516120] countdown 8599s: goal 5 left -5950s, run 12:55, spent 0/91/451/1078/0/6979/0/0 of 8600",
-   "[520763] census: 110.0 min in hell, 96 births (0.9/min), load 10.1 of 10, born: Burning Sphere 63, Hellbat 5, Blue Fairy 5, Pink Fairy 4, Demon 3, Lava Slime 3, Fire Imp 2, Lavafl",
-   "[522000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], ",
-   "[528120] countdown 8799s: goal 5 left -6150s, run 12:55, spent 0/91/451/1078/0/7179/0/0 of 8800",
-   "[531408] supplies: 264 arrows, 100 wood, 482 stone, 5 potions, 607 blocks",
-   "[540000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], ",
-   "[540120] countdown 8999s: goal 5 left -6350s, run 12:55, spent 0/91/451/1078/0/7379/0/0 of 9000"
-  ]
- },
- {
-  "what": "Slow: going back to the bridge (Get the Guide Voodoo Doll)",
-  "cost": 0.847,
-  "times": 9,
-  "worst": [
-   [
-    17.3,
-    "g-181798",
-    534120
-   ],
-   [
-    17.3,
-    "g-181725",
-    540120
-   ],
-   [
-    11.0,
-    "g-181733",
-    367320
-   ]
-  ],
-  "before": [
-   "[532208] replan: taking too long; at (2286,763) pos=(36582.5,12182.0) vel=(0.00,0.00) step=Drop (2286,763)->(2286,781) ticks=268 hold=Stone Block/0 aim=(2227,728) place= dig=-",
-   "[532269] hook: 0->4 of 40, 37 ticks, saved 37, hoped 33; 719 thrown, 26 missed, 499s saved so far, 0.005 ms a tick, worst 32.6, 1 of 226803 over 2; let go after 4 at 2286.5,776.2 ",
-   "[532606] hook: 15->20 of 40, 45 ticks, saved 92, hoped 91; 720 thrown, 26 missed, 501s saved so far, 0.005 ms a tick, worst 32.6, 1 of 227140 over 2; let go after 14 at 2317.9,831",
-   "[532844] soft landing after 26 tiles",
-   "[533057] soft landing after 28 tiles",
-   "[533338] remembering the way down: 422 points from {X:2100 Y:243} to {X:2288 Y:1011}",
-   "[533567] the Guide: room 1638, his False, in False, he is at 2248,237 home 2248,239, me 2261, day, off False, 28 dynamite of 20, 5 silver"
-  ]
- },
- {
-  "what": "Slow: dodging (Build a bridge in hell)",
-  "cost": 0.62,
-  "times": 6,
-  "worst": [
-   [
-    20.7,
-    "g-181738",
-    420120
-   ],
-   [
-    12.0,
-    "g-181711",
-    435720
-   ],
-   [
-    9.0,
-    "g-181757",
-    525720
-   ]
-  ],
-  "before": [
-   "[434167] crafted Wooden Arrow x25",
-   "[434179] crafted Wooden Arrow x25",
-   "[434191] crafted Wooden Arrow x25",
-   "[434203] crafted Wooden Arrow x25",
-   "[434234] gear: Pack",
-   "[434307] gear: Done",
-   "[434828] supplies: 394 arrows, 19 wood, 10 stone, 7 potions, 254 blocks"
-  ]
- },
- {
-  "what": "Slow: quarrying blocks (Build a bridge in hell)",
-  "cost": 0.617,
-  "times": 6,
-  "worst": [
-   [
-    20.2,
-    "g-181700",
-    465720
-   ],
-   [
-    16.5,
-    "g-181736",
-    374520
-   ],
-   [
-    6.5,
-    "g-181760",
-    190920
-   ]
-  ],
-  "before": []
- },
- {
-  "what": "Lost: gave up",
-  "cost": 0.6,
-  "times": 1,
-  "worst": [
-   [
-    60.0,
-    "g-181755",
-    312023
-   ]
-  ],
-  "before": [
-   "[310302]   HOPPING: Jump (2316,1053)->(2318,1049) pos=(37068.0,16822.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Lead Bow foe=Fire Imp/71 next=Walk",
-   "[310578] drank a potion, 76 -> 176 hp",
-   "[311840] building the bridge, try 20, 8 blocks, life 183/220",
-   "[311841] Bridge start 2444,1057 direction -1 deck 1045",
-   "[312023] Bridge 0 tiles, out of stone",
-   "[312023] twenty bridges failed, giving up",
-   "[312023] finished in 26:28, deaths 1, replans 0, stuck 0"
-  ]
- },
- {
-  "what": "Lost: still at \"Build a bridge in hell\", Looking for a good spot",
-  "cost": 0.6,
-  "times": 1,
-  "worst": [
-   [
-    60.0,
-    "g-181757",
-    540120
-   ]
-  ],
-  "before": [
-   "[537559] replan: off the path; at (1505,1035) pos=(24091.8,16534.0) vel=(-0.22,0.00) step=Bridge (1503,1035)->(1502,1035) ticks=49 hold=Wooden Bow/12 aim=(1503,1032) place={X:1503",
-   "[538214] replan: off the path; at (1495,1068) pos=(23932.7,17062.0) vel=(0.22,0.00) step=Walk (1498,1068)->(1499,1068) ticks=26 hold=Wooden Bow/20 aim=(1436,1033) place= dig=-",
-   "[538340] replan: no hole to drop into; at (1499,1067) pos=(23989.6,17046.0) vel=(0.00,0.00) step=Fall (1498,1067)->(1499,1068) ticks=69 hold=Wooden Bow/26 aim=(1439,1032) place= d",
-   "[538696] drank a potion, 100 -> 115 hp",
-   "[538917] replan: no hole to drop into; at (1531,1069) pos=(24501.6,17078.0) vel=(0.00,0.00) step=Fall (1530,1069)->(1531,1070) ticks=69 hold=Dirt Block/0 aim=(1471,1034) place= di",
-   "[539629] stopped short of lava at (1570,1067) while looking for solid ground in hell",
-   "[540120] countdown 8999s: goal 5 left -4903s, run 12:55, spent 0/104/109/2724/18/5932/0/0 of 8890"
-  ]
- },
- {
-  "what": "Lost: still at \"Build a bridge in hell\", ",
-  "cost": 0.6,
-  "times": 1,
-  "worst": [
-   [
-    60.0,
-    "g-181776",
-    540120
-   ]
-  ],
-  "before": [
-   "[516120] countdown 8599s: goal 5 left -5950s, run 12:55, spent 0/91/451/1078/0/6979/0/0 of 8600",
-   "[520763] census: 110.0 min in hell, 96 births (0.9/min), load 10.1 of 10, born: Burning Sphere 63, Hellbat 5, Blue Fairy 5, Pink Fairy 4, Demon 3, Lava Slime 3, Fire Imp 2, Lavafl",
-   "[522000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], ",
-   "[528120] countdown 8799s: goal 5 left -6150s, run 12:55, spent 0/91/451/1078/0/7179/0/0 of 8800",
-   "[531408] supplies: 264 arrows, 100 wood, 482 stone, 5 potions, 607 blocks",
-   "[540000] hands: 85110 ticks of work, 858 of them spent shooting: [Black Slime, 283], [Slime, 144], [Giant Worm, 104], [Green Slime, 82], [Bone Serpent, 55], [Burning Sphere, 52], ",
-   "[540120] countdown 8999s: goal 5 left -6350s, run 12:55, spent 0/91/451/1078/0/7379/0/0 of 9000"
-  ]
- },
- {
-  "what": "Lost: still at \"Get the Guide Voodoo Doll\", Bridge is done, going back down to it",
-  "cost": 0.6,
-  "times": 1,
-  "worst": [
-   [
-    60.0,
-    "g-181725",
-    540120
-   ]
-  ],
-  "before": [
-   "[539532] soft landing after 34 tiles",
-   "[539642] hook: 2->8 of 69, 47 ticks, saved 46, hoped 40; 422 thrown, 12 missed, 290s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193683 over 2; let go after 17 at 2308.8,857.4",
-   "[539687] hook: 10->24 of 69, 43 ticks, saved 38, hoped 32; 423 thrown, 12 missed, 290s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193728 over 2; let go after 16 at 2324.8,857",
-   "[539787] hook: 30->35 of 69, 52 ticks, saved 112, hoped 105; 424 thrown, 12 missed, 292s saved so far, 0.003 ms a tick, worst 7.2, 12 of 193828 over 2; let go after 19 at 2346.0,8",
-   "[540000] hands: 94068 ticks of work, 2278 of them spent shooting: [Hellbat, 624], [Burning Sphere, 294], [Slime, 248], [Fire Imp, 237], [Lava Slime, 235], [Baby Slime, 185], [Red ",
-   "[540042] hook: 42->48 of 98, 45 ticks, saved 131, hoped 138; 425 thrown, 12 missed, 295s saved so far, 0.004 ms a tick, worst 7.2, 12 of 194083 over 2; let go after 13 at 2341.3,9",
-   "[540120] countdown 8999s: goal 6 left -4640s, run 4:09, spent 0/95/341/1388/102/768/5166/1038 of 8900"
+   "[533717] carrier gone after 141s: last life 140, near 115s, in sight 0s, below 141s, closest 384 px, player alive 141s, last at dx -3138 dy 488, doll near False, wall False, doing",
+   "[535354] the Guide: room 1819, his False, in False, he is at 1920,223 home 1946,225, me 1941, day, off True, 0 dynamite of 20, 248 silver",
+   "[537154] the Guide: room 1819, his False, in False, he is at 1927,222 home 1946,225, me 2115, day, off True, 0 dynamite of 20, 253 silver",
+   "[538954] the Guide: room 1819, his False, in False, he is at 1943,223 home 1946,225, me 2036, day, off True, 0 dynamite of 20, 253 silver",
+   "[538955] supplies: 138 arrows, 55 wood, 26 stone, 0 potions, 32 blocks",
+   "[540000] hands: 86186 ticks of work, 1451 of them spent shooting: [Hellbat, 318], [Lava Slime, 248], [Mother Slime, 164], [Skeleton, 140], [Baby Slime, 135], [Antlion Charger, 107",
+   "[540120] countdown 8999s: goal 6 left -5318s, run 2:10, spent 0/51/138/751/68/624/5794/1489 of 8920"
   ]
  },
  {
   "what": "Slow: exploring the caves (Get stronger in the caves)",
-  "cost": 0.577,
-  "times": 8,
+  "cost": 1.103,
+  "times": 12,
   "worst": [
    [
-    10.3,
-    "g-181704",
-    135720
+    17.8,
+    "g-181803",
+    172920
    ],
    [
-    7.7,
-    "g-181711",
-    82920
+    14.5,
+    "g-181808",
+    158520
    ],
    [
-    7.3,
-    "g-181757",
+    13.5,
+    "g-181898",
     164520
    ]
   ],
   "before": [
-   "[132987] ore at {X:3043 Y:485} would take 22 s, not worth it",
-   "[132991] ore at {X:3059 Y:472} would take 38 s, not worth it",
-   "[132995] ore at {X:3051 Y:451} would take 35 s, not worth it",
-   "[134378] ore at {X:3095 Y:461} would take 26 s, not worth it",
-   "[134525] ore at {X:3060 Y:472} would take 11 s, not worth it",
-   "[134699] hook: climbed to (3057,454), 46 ticks for 222 of the way, 18 climbs",
-   "[135553] ore at {X:3043 Y:485} would take 23 s, not worth it"
+   "[171565] ore at {X:3352 Y:451} would take 28 s, not worth it",
+   "[171704] ore at {X:3362 Y:432} would take 35 s, not worth it",
+   "[171733] ore at {X:3360 Y:426} would take 35 s, not worth it",
+   "[171736] ore at {X:3314 Y:424} would take 14 s, not worth it",
+   "[171886] hook: 4->off the path of 56, 64 ticks, saved -64, hoped 163; 669 thrown, 10 missed, 273s saved so far, 0.015 ms a tick, worst 48.3, 60 of 118117 over 2; let go after 1 at",
+   "[172006] ore at {X:3313 Y:418} would take 23 s, not worth it",
+   "[172822] ore at {X:3393 Y:421} would take 63 s, not worth it"
   ]
  },
  {
-  "what": "Slow: heading home (Buy dynamite)",
-  "cost": 0.55,
-  "times": 4,
+  "what": "Slow: digging down to hell (Build a bridge in hell)",
+  "cost": 1.02,
+  "times": 9,
   "worst": [
    [
-    27.3,
-    "g-181766",
-    445320
+    34.0,
+    "g-181897",
+    414120
    ],
    [
-    16.7,
-    "g-181733",
-    306120
-   ],
-   [
-    5.7,
-    "g-181783",
-    94920
-   ]
-  ],
-  "before": [
-   "[444359] hook: 64->off the path of 110, 78 ticks, saved -78, hoped 404; 947 thrown, 15 missed, 507s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290594 over 2; let go after 12",
-   "[444527] hook: 1->off the path of 32, 102 ticks, saved -102, hoped 53; 948 thrown, 15 missed, 505s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290760 over 2; let go after 1 a",
-   "[444651] hook: 2->8 of 38, 61 ticks, saved 48, hoped 48; 949 thrown, 15 missed, 506s saved so far, 0.004 ms a tick, worst 13.0, 22 of 290882 over 2; let go after 3 at 2103.1,329.6",
-   "[444742] replan: the floor there is gone; at (2096,322) pos=(33541.8,5126.0) vel=(0.00,0.00) step=Ascend (2096,322)->(2095,321) ticks=1 hold=Stone Block/0 aim=(2036,287) place= di",
-   "[444803] hook: 1->8 of 26, 37 ticks, saved 163, hoped 162; 950 thrown, 15 missed, 509s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291032 over 2; let go after 2 at 2093.2,320",
-   "[444850] hook: 10->off the path of 26, 41 ticks, saved -41, hoped 285; 951 thrown, 15 missed, 508s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291079 over 2; let go after 2 a",
-   "[444969] hook: 12->off the path of 26, 58 ticks, saved -58, hoped 215; 952 thrown, 15 missed, 507s saved so far, 0.004 ms a tick, worst 13.0, 22 of 291198 over 2; let go after 2 a"
-  ]
- },
- {
-  "what": "Slow: waiting for the Demolitionist to move in (Buy dynamite)",
-  "cost": 0.45,
-  "times": 5,
-  "worst": [
-   [
-    13.7,
-    "g-181706",
-    181320
-   ],
-   [
-    9.3,
-    "g-181718",
-    103320
-   ],
-   [
-    8.3,
-    "g-181799",
-    97320
-   ]
-  ],
-  "before": [
-   "[72000] hands: 48224 ticks of work, 37 of them spent shooting: [Green Slime, 25], [Black Slime, 7], [Yellow Slime, 4], [Slime, 1]",
-   "[72120] countdown 1199s: goal 4 left 358s, run 36:02, spent 0/95/198/765/140/0/0/0 of 1200",
-   "[84120] countdown 1399s: goal 4 left 158s, run 32:42, spent 0/95/198/765/340/0/0/0 of 1400",
-   "[85081] FIRST Merchant at 23.6 day",
-   "[90000] hands: 48224 ticks of work, 37 of them spent shooting: [Green Slime, 25], [Black Slime, 7], [Yellow Slime, 4], [Slime, 1]",
-   "[96120] countdown 1599s: goal 4 left -42s, run 30:04, spent 0/95/198/765/540/0/0/0 of 1600",
-   "[99781] FIRST Nurse at 27.7 day"
-  ]
- },
- {
-  "what": "Slow: heading down to the caves (Get stronger in the caves)",
-  "cost": 0.407,
-  "times": 3,
-  "worst": [
-   [
-    23.7,
-    "g-181722",
-    138120
-   ],
-   [
-    9.3,
-    "g-181789",
-    105720
-   ],
-   [
-    7.7,
-    "g-181757",
+    13.3,
+    "g-181884",
     175320
+   ],
+   [
+    13.3,
+    "g-181803",
+    307320
    ]
   ],
   "before": [
-   "[103341] trashed Hardened Sand Block x16",
-   "[103341] trashed Cobweb x11",
-   "[103341] trashed Mud Block x1",
-   "[103341] trashed Sapphire x2",
-   "[103921] FIRST Demolitionist at 28.8 day",
-   "[105523] ore at {X:1942 Y:472} would take 14 s, not worth it",
-   "[105526] ore at {X:1948 Y:473} would take 21 s, not worth it"
+   "[405248] dug straight down from 895 to 911, 32 blocks",
+   "[407554] dug straight down from 912 to 930, 36 blocks",
+   "[408119] census m110|far=0|t=6600|life=180|hp=180|mana=20|def=6|deaths=20|coins=5720|dx=-526|y=930|hell=-70|day=0|clock=22010|armor=727,728|wears=54,53,216|hook=0|altars=0|houses=",
+   "[408120] countdown 6799s: goal 5 left -4947s, run 10:06, spent 0/56/249/396/0/5898/0/0 of 6600",
+   "[413680] soft landing after 22 tiles",
+   "[413785] replan: landed in the wrong place; at (1576,965) pos=(25224.3,15414.0) vel=(-1.98,0.00) step=Jump (1579,963)->(1575,965) ticks=25 hold=Wooden Bow/16 aim=(1579,948) place=",
+   "[414000] hands: 105808 ticks of work, 2425 of them spent shooting: [Antlion Charger, 613], [Antlion, 458], [Lava Slime, 401], [Tomb Crawler, 209], [Fire Imp, 101], [Demon Eye, 99]"
   ]
  },
  {
   "what": "Slow: going back to the bridge (Beat the Wall of Flesh)",
-  "cost": 0.363,
-  "times": 5,
-  "worst": [
-   [
-    10.7,
-    "g-181762",
-    158520
-   ],
-   [
-    7.0,
-    "g-181798",
-    517320
-   ],
-   [
-    7.0,
-    "g-181725",
-    530520
-   ]
-  ],
-  "before": [
-   "[529857] soft landing after 34 tiles",
-   "[529967] hook: 2->8 of 69, 47 ticks, saved 46, hoped 40; 385 thrown, 11 missed, 262s saved so far, 0.003 ms a tick, worst 7.2, 12 of 186705 over 2; let go after 17 at 2308.8,857.4",
-   "[530012] hook: 10->24 of 69, 43 ticks, saved 38, hoped 32; 386 thrown, 11 missed, 262s saved so far, 0.003 ms a tick, worst 7.2, 12 of 186750 over 2; let go after 16 at 2324.8,857",
-   "[530112] hook: 30->35 of 69, 52 ticks, saved 112, hoped 105; 387 thrown, 11 missed, 264s saved so far, 0.003 ms a tick, worst 7.2, 12 of 186850 over 2; let go after 19 at 2346.0,8",
-   "[530241] hook: 38->47 of 69, 60 ticks, saved 148, hoped 145; 388 thrown, 11 missed, 267s saved so far, 0.003 ms a tick, worst 7.2, 12 of 186979 over 2; let go after 6 at 2361.3,87",
-   "[530333] hook: 49->54 of 89, 51 ticks, saved 93, hoped 89; 389 thrown, 11 missed, 268s saved so far, 0.003 ms a tick, worst 7.2, 12 of 187071 over 2; let go after 20 at 2384.9,902",
-   "[530382] hook: 56->59 of 89, 15 ticks, saved 36, hoped 31; 390 thrown, 11 missed, 269s saved so far, 0.003 ms a tick, worst 7.2, 12 of 187120 over 2; let go after 5 at 2386.1,914."
-  ]
- },
- {
-  "what": "Death: Hellbat, while dodging (Build a bridge in hell)",
-  "cost": 0.328,
-  "times": 5,
-  "worst": [
-   [
-    11.3,
-    "g-181711",
-    367681
-   ],
-   [
-    10.5,
-    "g-181760",
-    164757
-   ],
-   [
-    4.5,
-    "g-181757",
-    296642
-   ]
-  ],
-  "before": [
-   "[361793] carrier gone after 104s: last life 4, near 103s, in sight 22s, below 9s, closest 17 px, player alive 104s, last at dx -219 dy -105, doll near True, wall False, doing look",
-   "[365728] drank a potion, 62 -> 112 hp",
-   "[365744] lifeline: hook to 1956,1066 from (1963,1063), over lava, life 112",
-   "[365774] lifeline: safe at (1959,1067), life 112",
-   "[366256] stopped short of lava at (1958,1066) while dodging Hellbat",
-   "[367669] stopped short of lava at (1963,1061) while dodging Hellbat",
-   "[367681] died at (1963,1063) while dodging Hellbat: Hellbat (day), 0 arrows, max 160"
-  ]
- },
- {
-  "what": "Slow: dodging (Get the Guide Voodoo Doll)",
-  "cost": 0.323,
-  "times": 2,
-  "worst": [
-   [
-    26.3,
-    "g-181725",
-    493320
-   ],
-   [
-    6.0,
-    "g-181799",
-    358920
-   ]
-  ],
-  "before": [
-   "[489774] crafted Flaming Arrow x10",
-   "[489804] crafted Flaming Arrow x10",
-   "[490033] the Guide: no Guide, 32 dynamite of 20, 257 silver",
-   "[490944] drank a potion, 86 -> 136 hp",
-   "[491833] the Guide: no Guide, 32 dynamite of 20, 261 silver",
-   "[492120] countdown 8199s: goal 6 left -4353s, run 4:09, spent 0/95/341/1388/5/768/4879/661 of 8140",
-   "[493271] died at (1968,1042) while dodging Burning Sphere: Burning Sphere (night), 700 arrows, max 260"
-  ]
- },
- {
-  "what": "Slow: building (Build a bridge in hell)",
-  "cost": 0.32,
-  "times": 5,
-  "worst": [
-   [
-    7.3,
-    "g-181700",
-    506520
-   ],
-   [
-    6.7,
-    "g-181738",
-    426120
-   ],
-   [
-    6.3,
-    "g-181766",
-    498120
-   ]
-  ],
-  "before": [
-   "[504120] countdown 8399s: goal 5 left -5306s, run 12:55, spent 0/62/303/1294/22/6335/0/322 of 8340",
-   "[504249] Bridge 350 edge 1813,1043 hp 280",
-   "[504499] Bridge 375 edge 1838,1043 hp 280",
-   "[505547] Bridge 400 edge 1863,1043 hp 280",
-   "[505798] Bridge 425 edge 1888,1043 hp 280",
-   "[506048] Bridge 450 edge 1913,1043 hp 280",
-   "[506401] Bridge 475 edge 1938,1043 hp 280"
-  ]
- },
- {
-  "what": "Death: poison or burning, while dodging (Build a bridge in hell)",
-  "cost": 0.304,
-  "times": 4,
-  "worst": [
-   [
-    12,
-    "g-181757",
-    451116
-   ],
-   [
-    12,
-    "g-181738",
-    333365
-   ],
-   [
-    3.4,
-    "g-181757",
-    264108
-   ]
-  ],
-  "before": [
-   "[441358] map around 1994,1045: no progress for a while, healing 107, edge 2026,1045, rising False",
-   "[444120] countdown 7399s: goal 5 left -3333s, run 12:55, spent 0/104/109/2724/18/4362/0/0 of 7320",
-   "[446359] Bridge 107 tiles, no way on from 2026,1045",
-   "[446359] trying again around column 2400",
-   "[449977] replan: off the path; at (2494,1044) pos=(39907.6,16678.0) vel=(-0.54,0.00) step=Ascend (2492,1044)->(2491,1043) ticks=44 hold=Wooden Bow/6 aim=(2491,1041) place= dig=-",
-   "[450000] hands: 152450 ticks of work, 1231 of them spent shooting: [Lava Slime, 275], [Vulture, 191], [Hellbat, 145], [Giant Worm, 103], [Skeleton, 92], [Cave Bat, 81], [Mother Sl",
-   "[451116] died at (2483,1053) while dodging Bone Serpent: poison or burning (day), 68 arrows, max 240"
-  ]
- },
- {
-  "what": "Death: lava, while getting out of lava (Build a bridge in hell)",
-  "cost": 0.302,
-  "times": 5,
-  "worst": [
-   [
-    12,
-    "g-181700",
-    386395
-   ],
-   [
-    6.5,
-    "g-181700",
-    472978
-   ],
-   [
-    4.9,
-    "g-181700",
-    454349
-   ]
-  ],
-  "before": [
-   "[386358] map around 1645,1052: in lava while looking for solid ground in hell, step  ->, v {X:0 Y:2.828125}",
-   "[386358] before the lava: | 1645,1050 v0.0,3.8 looking for solid ground in hell | 1645,1051 v0.0,5.8 looking for solid ground in hell | 1645,1051 v0.2,-5.8 getting out of lava | 1",
-   "[386358] in lava at (1645,1052), life 3, swimming right",
-   "[386395] map around 1645,1052: in lava while dodging Hellbat, step  ->, v {X:0 Y:2.828125}",
-   "[386395] before the lava: | 1645,1050 v0.0,5.0 looking for solid ground in hell | 1645,1052 v0.1,0.0 getting out of lava | 1645,1051 v0.5,-5.8 getting out of lava | 1645,1049 v0.0",
-   "[386395] in lava at (1645,1052), life 1, swimming right",
-   "[386395] died at (1645,1052) while getting out of lava: lava (night), 91 arrows, max 220"
-  ]
- },
- {
-  "what": "Death: poison or burning, while off the hot floor (Build a bridge in hell)",
-  "cost": 0.285,
-  "times": 4,
-  "worst": [
-   [
-    12,
-    "g-181747",
-    165303
-   ],
-   [
-    8.7,
-    "g-181751",
-    128819
-   ],
-   [
-    4.8,
-    "g-181705",
-    89670
-   ]
-  ],
-  "before": [
-   "[162374] trashed Obsidian Door x1",
-   "[162374] trashed Obsidian Brick x11",
-   "[162374] trashed Hellstone Brick x6",
-   "[162374] trashed Silt Block x11",
-   "[164616] supplies: 177 arrows, 34 wood, 24 stone, 21 potions, 14 blocks",
-   "[165109]   HOPPING: Jump (1976,1056)->(1974,1051) pos=(31628.2,16870.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Ash Block foe=Hellbat/94 next=Walk",
-   "[165303] died at (1974,1048) while off the hot floor: poison or burning (day), 175 arrows, max 200"
-  ]
- },
- {
-  "what": "Slow: heading down to the caves (Buy dynamite)",
-  "cost": 0.28,
-  "times": 1,
-  "worst": [
-   [
-    28.0,
-    "g-181722",
-    363720
-   ]
-  ],
-  "before": [
-   "[362444] ore at {X:2089 Y:346} would take 21 s, not worth it",
-   "[362482] ore at {X:2069 Y:358} would take 18 s, not worth it",
-   "[363254] ore at {X:2010 Y:378} would take 13 s, not worth it",
-   "[363649] ore at {X:1939 Y:386} would take 12 s, not worth it",
-   "[363706] ore at {X:1963 Y:423} would take 22 s, not worth it",
-   "[363709] ore at {X:1980 Y:409} would take 18 s, not worth it",
-   "[363713] ore at {X:2000 Y:397} would take 27 s, not worth it"
-  ]
- },
- {
-  "what": "Death: fall, while looking for solid ground in hell (Build a bridge in hell)",
-  "cost": 0.269,
-  "times": 4,
-  "worst": [
-   [
-    12,
-    "g-181722",
-    195558
-   ],
-   [
-    6.8,
-    "g-181752",
-    148124
-   ],
-   [
-    4.1,
-    "g-181752",
-    157823
-   ]
-  ],
-  "before": [
-   "[192120] countdown 3199s: goal 5 left 606s, run 23:01, spent 0/104/148/2504/0/423/0/0 of 3180",
-   "[195344] remembering the way down: 265 points from {X:2311 Y:460} to {X:2459 Y:1011}",
-   "[195502] stopped short of lava at (2462,1040) while catching a fall",
-   "[195558] died at (2457,1074) while looking for solid ground in hell: fall (day), 308 arrows, max 120",
-   "[195558] FELL",
-   "[195558] map around 2456,1030: fall top",
-   "[195558] map around 2456,1064: fall end"
-  ]
- },
- {
-  "what": "Slow: going back to the bridge (Build a bridge in hell)",
-  "cost": 0.25,
-  "times": 2,
-  "worst": [
-   [
-    14.3,
-    "g-181757",
-    338520
-   ],
-   [
-    10.7,
-    "g-181751",
-    195720
-   ]
-  ],
-  "before": [
-   "[331415] replan: taking too long; at (2351,455) pos=(37621.6,7254.0) vel=(0.00,0.00) step=Drop (2351,455)->(2351,457) ticks=182 hold=Mud Block/0 aim=(2291,420) place= dig=-",
-   "[333159] replan: off the path; at (2484,625) pos=(39757.0,9987.0) vel=(-1.12,0.00) step=Jump (2485,626)->(2489,631) ticks=30 hold=Wooden Bow/0 aim=(2425,591) place= dig=-",
-   "[334372] replan: landed in the wrong place; at (2464,744) pos=(39437.7,11876.4) vel=(1.34,0.00) step=Jump (2460,742)->(2465,743) ticks=34 hold=Mud Block/0 aim=(2405,709) place= di",
-   "[335204] stopped short of lava at (2425,865) while going back to the bridge",
-   "[336120] countdown 5599s: goal 5 left -1543s, run 12:55, spent 0/104/109/2724/18/2572/0/0 of 5530",
-   "[336176] replan: taking too long; at (2409,943) pos=(38549.6,15062.0) vel=(0.00,0.00) step=Drop (2409,943)->(2409,951) ticks=220 hold=Clay Block/0 aim=(2349,908) place= dig=-",
-   "[336619] remembering the way down: 492 points from {X:2096 Y:206} to {X:2385 Y:1010}"
-  ]
- },
- {
-  "what": "Death: lava, while looking for solid ground in hell (Build a bridge in hell)",
-  "cost": 0.24,
-  "times": 2,
-  "worst": [
-   [
-    12,
-    "g-181704",
-    311534
-   ],
-   [
-    12,
-    "g-181700",
-    137032
-   ]
-  ],
-  "before": [
-   "[310952] replan: landed in the wrong place; at (2628,1024) pos=(42058.9,16358.0) vel=(1.04,0.00) step=Jump (2628,1024)->(2637,1031) ticks=44 hold=Gold Bow/3 aim=(2630,1017) place=",
-   "[311155] soft landing after 23 tiles",
-   "[311272]   HOPPING: Pillar (2644,1061)->(2644,1060) pos=(42309.7,16950.0) ticks=79 idle=1 dig={X:0 Y:0} place={X:2645 Y:1061} digs=0 hold=Mud Block foe=Lava Slime/138 next=Bridge",
-   "[311418] stopped short of lava at (2634,1060) while looking for solid ground in hell",
-   "[311464] lifeline: hook to 2641,1061 from (2634,1058), over lava, life 71",
-   "[311494] lifeline: safe at (2638,1060), life 69",
-   "[311534] died at (2635,1060) while looking for solid ground in hell: lava (night), 371 arrows, max 220"
-  ]
- },
- {
-  "what": "Death: fall, while going back to the bridge (Get the Guide Voodoo Doll)",
-  "cost": 0.24,
-  "times": 2,
-  "worst": [
-   [
-    12,
-    "g-181798",
-    216077
-   ],
-   [
-    12,
-    "g-181712",
-    105136
-   ]
-  ],
-  "before": [
-   "[216000] hands: 87735 ticks of work, 1423 of them spent shooting: [Fire Imp, 615], [Hellbat, 286], [Black Slime, 115], [Demon, 71], [Skeleton, 66], [Cave Bat, 58], [Lava Slime, 51",
-   "[216010] lifeline: here again at (1699,1045), letting it be",
-   "[216018] stopped short of lava at (1698,1049) while hunting for a Voodoo Demon",
-   "[216077] died at (1704,1085) while going back to the bridge: fall (night), 233 arrows, max 200",
-   "[216077] FELL",
-   "[216077] map around 1704,1056: fall top",
-   "[216077] map around 1704,1075: fall end"
-  ]
- },
- {
-  "what": "Dies again and again in the same place",
-  "cost": 0.238,
-  "times": 14,
-  "worst": [
-   [
-    6.5,
-    "g-181700",
-    472978
-   ],
-   [
-    4.5,
-    "g-181757",
-    296642
-   ],
-   [
-    2.5,
-    "g-181725",
-    216280
-   ]
-  ],
-  "before": []
- },
- {
-  "what": "Death: Dynamite, while waiting for the last dynamite (waiting for the last dynamite)",
-  "cost": 0.229,
-  "times": 3,
-  "worst": [
-   [
-    9.8,
-    "g-181750",
-    158090
-   ],
-   [
-    6.7,
-    "g-181758",
-    198924
-   ],
-   [
-    6.4,
-    "g-181737",
-    191520
-   ]
-  ],
-  "before": [
-   "[157896] stick hit 2 Wall of Flesh 274",
-   "[157898] stick blast 2 pos 34783,16716 p 33790,16699 wall 34687,16691 hp 236",
-   "[157900] stick spawn 2 pos 33781,16699 vel -3.63,1.68 p 33781,16699 wall 34681,16690 hp 236",
-   "[157918] fight 25s wall 236 gap 891 at (2107,1044) v -3.0,0.0 life 112 sticks 8 deck 1045",
-   "[157937] Wall defeated",
-   "[157938] Wall of Flesh defeated after 13 min, fight 1, dynamite left 8, life 112",
-   "[158090] died at (2119,1044) while waiting for the last dynamite: Dynamite (night), 222 arrows, max 180"
-  ]
- },
- {
-  "what": "Slow: waiting for the Guide to move back in (Beat the Wall of Flesh)",
-  "cost": 0.217,
-  "times": 2,
-  "worst": [
-   [
-    15.0,
-    "g-181733",
-    438120
-   ],
-   [
-    6.7,
-    "g-181702",
-    171720
-   ]
-  ],
-  "before": [
-   "[396000] hands: 118905 ticks of work, 1793 of them spent shooting: [Black Slime, 447], [Hellbat, 431], [Cave Bat, 246], [Burning Sphere, 128], [Lava Slime, 115], [Demon, 95], [Ske",
-   "[396120] countdown 6599s: goal 7 left -385s, run 0:00, spent 8/90/154/544/2119/720/2278/634 of 6550",
-   "[408120] countdown 6799s: goal 7 left -585s, run 0:00, spent 8/90/154/544/2119/720/2278/834 of 6750",
-   "[414000] hands: 118905 ticks of work, 1793 of them spent shooting: [Black Slime, 447], [Hellbat, 431], [Cave Bat, 246], [Burning Sphere, 128], [Lava Slime, 115], [Demon, 95], [Ske",
-   "[420120] countdown 6999s: goal 7 left -785s, run 0:00, spent 8/90/154/544/2119/720/2278/1034 of 6950",
-   "[432000] hands: 118905 ticks of work, 1793 of them spent shooting: [Black Slime, 447], [Hellbat, 431], [Cave Bat, 246], [Burning Sphere, 128], [Lava Slime, 115], [Demon, 95], [Ske",
-   "[432120] countdown 7199s: goal 7 left -985s, run 0:00, spent 8/90/154/544/2119/720/2278/1234 of 7150"
-  ]
- },
- {
-  "what": "Death: Voodoo Demon, while dodging (Build a bridge in hell)",
-  "cost": 0.212,
-  "times": 2,
-  "worst": [
-   [
-    12,
-    "g-181700",
-    222674
-   ],
-   [
-    9.2,
-    "g-181793",
-    125016
-   ]
-  ],
-  "before": [
-   "[217858] replan: no hole to drop into; at (2246,1043) pos=(35941.7,16662.0) vel=(0.00,0.00) step=Fall (2245,1043)->(2246,1044) ticks=68 hold=Lead Bow/24 aim=(2255,1043) place= dig",
-   "[218030] replan: taking too long; at (2246,1043) pos=(35941.7,16662.0) vel=(0.00,0.00) step=Bridge (2246,1043)->(2247,1043) ticks=170 hold=Lead Bow/20 aim=(2257,1043) place={X:224",
-   "[219825] restocked to 45 blocks, back to the trip",
-   "[221016]   HOPPING: Jump (2179,1042)->(2180,1037) pos=(34869.7,16646.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Lead Bow foe=Hellbat/83 next=Walk",
-   "[221481] carrier born at dx 1163 dy 77 while looking for solid ground in hell",
-   "[221491] no good spot around here, heading for column 2450",
-   "[222674] died at (2195,1042) while dodging Voodoo Demon: Voodoo Demon (night), 58 arrows, max 220"
-  ]
- },
- {
-  "what": "Death: Dynamite, while healing in shelter (healing in shelter)",
-  "cost": 0.204,
-  "times": 3,
-  "worst": [
-   [
-    7.5,
-    "g-181707",
-    149546
-   ],
-   [
-    7.4,
-    "g-181763",
-    134133
-   ],
-   [
-    5.6,
-    "g-181790",
-    146177
-   ]
-  ],
-  "before": []
- },
- {
-  "what": "Death: The Hungry, while dodging (Get the Guide Voodoo Doll)",
-  "cost": 0.2,
+  "cost": 0.513,
   "times": 8,
   "worst": [
    [
-    3.0,
-    "g-181798",
-    149102
+    8.7,
+    "g-181827",
+    416520
    ],
    [
-    2.9,
-    "g-181774",
-    210571
+    6.7,
+    "g-181865",
+    240120
    ],
    [
-    2.7,
-    "g-181719",
-    193646
+    6.7,
+    "g-181825",
+    223320
+   ]
+  ],
+  "before": []
+ },
+ {
+  "what": "Slow: looking for solid ground in hell (Build a bridge in hell)",
+  "cost": 0.487,
+  "times": 6,
+  "worst": [
+   [
+    11.7,
+    "g-181886",
+    272520
+   ],
+   [
+    10.0,
+    "g-181864",
+    192120
+   ],
+   [
+    7.3,
+    "g-181898",
+    241320
    ]
   ],
   "before": [
-   "[210529] stick hit 2 Wall of Flesh 258",
-   "[210531] stick blast 2 pos 31597,16716 p 32104,16699 wall 31570,16620 hp 5039",
-   "[210531] wall hurt 45 by The Hungry, life 64",
-   "[210570] stick hit 3 Wall of Flesh 232",
-   "[210570] stick spawn 1 pos 32087,16699 vel -3.29,2.28 p 32087,16699 wall 31638,16632 hp 4807",
-   "[210571] wall hurt 37 by The Hungry, life 19",
-   "[210571] died at (2004,1044) while dodging The Hungry: The Hungry (day), 115 arrows, max 200"
+   "[184847]   HOPPING: Pillar (2421,1061)->(2421,1060) pos=(38741.9,16950.0) ticks=79 idle=0 dig={X:0 Y:0} place={X:2422 Y:1061} digs=0 hold=Platinum Bow foe=Demon/161 next=Bridge",
+   "[185254] replan: off the path; at (2428,1044) pos=(38860.1,16678.0) vel=(0.08,0.00) step=Bridge (2428,1051)->(2429,1051) ticks=12 hold=Platinum Bow/10 aim=(2410,1042) place={X:242",
+   "[185331] replan: nothing to put a block against; at (2430,1051) pos=(38879.2,16790.0) vel=(1.22,0.00) step=Bridge (2431,1051)->(2432,1051) ticks=1 hold=Platinum Bow/23 aim=(2418,1",
+   "[187502] enough for a bridge: 192 blocks more in 93s, 600 now, at (2409,1034)",
+   "[188491] supplies: 478 arrows, 113 wood, 24 stone, 22 potions, 581 blocks",
+   "[189493] census: 30.0 min in hell, 312 births (10.4/min), load 3.8 of 10, born: Hellbat 99, Burning Sphere 57, Lava Slime 47, Demon 26, Lavafly 16, Fire Imp 13, Magma Snail 13, He",
+   "[192120] countdown 3199s: goal 5 left -1093s, run 10:06, spent 0/125/142/549/3/2044/0/335 of 3200"
   ]
  },
  {
-  "what": "Death: lava, while dodging (Build a bridge in hell)",
-  "cost": 0.192,
-  "times": 2,
+  "what": "Slow: waiting for the Demolitionist to move in (Buy dynamite)",
+  "cost": 0.383,
+  "times": 5,
   "worst": [
    [
-    12,
-    "g-181736",
-    193024
+    11.0,
+    "g-181875",
+    166920
    ],
    [
-    7.2,
-    "g-181757",
-    353681
+    7.7,
+    "g-181896",
+    166920
+   ],
+   [
+    7.7,
+    "g-181877",
+    183720
    ]
   ],
   "before": [
-   "[189337] trashed Obsidian Dresser x1",
-   "[189337] trashed Obsidian Lantern x1",
-   "[189415] replan: the floor there is gone; at (2286,1060) pos=(36575.5,16934.0) vel=(-1.84,0.00) step=Ascend (2286,1060)->(2287,1059) ticks=1 hold=Stone Block/12 aim=(2286,1061) pl",
-   "[192120] countdown 3199s: goal 5 left -680s, run 12:55, spent 0/85/180/1215/0/1709/0/0 of 3190",
-   "[192425]   HOPPING: Jump (2366,1060)->(2369,1057) pos=(37856.0,16934.0) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Tungsten Bow foe=Bone Serpent/144 next=Pillar",
-   "[192867] replan: no jump works from here; at (2368,1054) pos=(37895.9,16838.0) vel=(-1.44,0.00) step=Jump (2369,1054)->(2367,1049) ticks=36 hold=Stone Block/0 aim=(2309,1019) plac",
-   "[193024] died at (2382,1066) while dodging Bone Serpent: lava (day), 196 arrows, max 120"
+   "[157577] crafted Wooden Arrow x25",
+   "[157589] crafted Wooden Arrow x25",
+   "[157601] crafted Wooden Arrow x25",
+   "[157613] crafted Wooden Arrow x25",
+   "[157644] gear: Pack",
+   "[157705] gear: Done",
+   "[162000] hands: 74050 ticks of work, 319 of them spent shooting: [Yellow Slime, 117], [Salamander, 77], [Slime, 50], [Skeleton, 35], [Black Slime, 25], [Cave Bat, 7], [Voodoo Demo"
+  ]
+ },
+ {
+  "what": "Death: Burning Sphere, while dodging (Build a bridge in hell)",
+  "cost": 0.356,
+  "times": 5,
+  "worst": [
+   [
+    12,
+    "g-181898",
+    253467
+   ],
+   [
+    9.4,
+    "g-181886",
+    178024
+   ],
+   [
+    5.9,
+    "g-181897",
+    314362
+   ]
+  ],
+  "before": [
+   "[248619] trashed Obsidian Brick x1",
+   "[249099] trashed Obsidian Brick x2",
+   "[249219] trashed Obsidian Brick x1",
+   "[250229] drank a potion, 78 -> 178 hp",
+   "[252120] countdown 4199s: goal 5 left -446s, run 10:06, spent 0/108/179/2505/0/1397/0/0 of 4190",
+   "[252719] census m70|far=0|t=4200|life=240|hp=7|mana=20|def=9|deaths=1|coins=62346|dx=-362|y=1121|hell=121|day=1|clock=7013|armor=91,81,78|wears=987|hook=1236|altars=0|houses=1|peo",
+   "[253467] died at (1737,1120) while dodging Burning Sphere: Burning Sphere (day), 222 arrows, max 240"
+  ]
+ },
+ {
+  "what": "Death: Wall Creeper, while going for a chest (Get stronger in the caves)",
+  "cost": 0.292,
+  "times": 5,
+  "worst": [
+   [
+    12,
+    "g-181890",
+    82442
+   ],
+   [
+    10.0,
+    "g-181881",
+    51656
+   ],
+   [
+    4.3,
+    "g-181862",
+    33032
+   ]
+  ],
+  "before": [
+   "[77267] ore at {X:2030 Y:585} would take 50 s, not worth it",
+   "[77366] ore at {X:1970 Y:606} would take 28 s, not worth it",
+   "[77370] ore at {X:1948 Y:593} would take 50 s, not worth it",
+   "[77969] spotted a chest at {X:1914 Y:605}",
+   "[81567] hook: 43->52 of 65, 34 ticks, saved 205, hoped 197; 5 thrown, 0 missed, 7s saved so far, 0.000 ms a tick, worst 0.7, 0 of 55747 over 2; let go after 1 at 1940.4,608.7 v 0",
+   "[82323] drank a potion, 17 -> 67 hp",
+   "[82442] died at (1917,605) while going for a chest: Wall Creeper (day), 410 arrows, max 100"
   ]
  },
  {
   "what": "Slow: exploring the caves (Buy dynamite)",
+  "cost": 0.273,
+  "times": 4,
+  "worst": [
+   [
+    10.0,
+    "g-181814",
+    132120
+   ],
+   [
+    6.3,
+    "g-181896",
+    138120
+   ],
+   [
+    5.7,
+    "g-181858",
+    123720
+   ]
+  ],
+  "before": [
+   "[130573] hook: climbed to (1453,537), 67 ticks for 326 of the way, 19 climbs",
+   "[130853] replan: off the path; at (1435,528) pos=(22974.0,8422.0) vel=(-1.38,0.00) step=Pillar (1437,528)->(1437,527) ticks=16 hold=Stone Block/0 aim=(1376,493) place={X:1437 Y:52",
+   "[130947] hook: 0->5 of 10, 70 ticks, saved 75, hoped 60; 178 thrown, 6 missed, 125s saved so far, 0.007 ms a tick, worst 3.2, 2 of 94494 over 2; let go after 5 at 1436.9,523.6 v -",
+   "[130950] replan: nothing to put a block against; at (1439,515) pos=(23037.9,8222.0) vel=(1.98,0.00) step=Bridge (1439,515)->(1438,515) ticks=1 hold=Stone Block/13 aim=(1440,516) p",
+   "[131566] hook: 0->3 of 15, 78 ticks, saved -24, hoped 46; 179 thrown, 6 missed, 125s saved so far, 0.007 ms a tick, worst 3.2, 2 of 94824 over 2; let go after 12 at 1428.2,510.3 v",
+   "[131805] replan: taking too long; at (1425,514) pos=(22806.0,8198.0) vel=(0.00,0.00) step=Ascend (1425,514)->(1424,513) ticks=141 hold=Lead Pickaxe/16 aim=(1424,513) place= dig={X",
+   "[132120] countdown 2199s: goal 4 left -517s, run 25:57, spent 0/104/122/1244/718/0/0/0 of 2190"
+  ]
+ },
+ {
+  "what": "Death: Bone Serpent, while dodging (Build a bridge in hell)",
+  "cost": 0.272,
+  "times": 6,
+  "worst": [
+   [
+    11.2,
+    "g-181897",
+    374614
+   ],
+   [
+    4.7,
+    "g-181883",
+    95918
+   ],
+   [
+    3.2,
+    "g-181884",
+    164382
+   ]
+  ],
+  "before": [
+   "[95317] replan: nothing to put a block against; at (2201,1075) pos=(35229.3,17174.0) vel=(0.00,0.00) step=Pillar (2200,1075)->(2200,1074) ticks=1 hold=Lead Bow/22 aim=(2191,1075)",
+   "[95380] replan: nothing to put a block against; at (2202,1073) pos=(35245.2,17142.0) vel=(1.96,0.00) step=Bridge (2201,1073)->(2200,1073) ticks=1 hold=Lead Bow/15 aim=(2199,1076)",
+   "[95413] replan: nothing to put a block against; at (2203,1073) pos=(35253.6,17142.0) vel=(0.00,0.00) step=Bridge (2202,1073)->(2201,1073) ticks=1 hold=Lead Bow/10 aim=(2200,1076)",
+   "[95418] replan: nothing to put a block against; at (2203,1073) pos=(35253.6,17142.0) vel=(0.00,0.00) step=Pillar (2202,1073)->(2202,1072) ticks=1 hold=Lead Bow/5 aim=(2199,1076) ",
+   "[95905] forgetting the old way down: off to another place",
+   "[95905] no good spot around here, heading for column 1750",
+   "[95918] died at (2203,1070) while dodging Bone Serpent: Bone Serpent (day), 390 arrows, max 200"
+  ]
+ },
+ {
+  "what": "Death: The Hungry, while dodging (Beat the Wall of Flesh)",
+  "cost": 0.263,
+  "times": 7,
+  "worst": [
+   [
+    7.3,
+    "g-181810",
+    148802
+   ],
+   [
+    5.9,
+    "g-181857",
+    156874
+   ],
+   [
+    4.5,
+    "g-181873",
+    137546
+   ]
+  ],
+  "before": [
+   "[148600] drank a potion, 85 -> 185 hp",
+   "[148642] wall hurt 58 by The Hungry, life 185",
+   "[148682] wall hurt 59 by The Hungry, life 127",
+   "[148722] wall hurt 21 by Leech, life 68",
+   "[148762] wall hurt 26 by Leech, life 47",
+   "[148802] wall hurt 63 by The Hungry, life 21",
+   "[148802] died at (2112,1039) while dodging The Hungry: The Hungry (night), 34 arrows, max 220"
+  ]
+ },
+ {
+  "what": "Slow: dodging (Build a bridge in hell)",
+  "cost": 0.24,
+  "times": 2,
+  "worst": [
+   [
+    18.0,
+    "g-181897",
+    426120
+   ],
+   [
+    6.0,
+    "g-181809",
+    247320
+   ]
+  ],
+  "before": [
+   "[423194] Bridge 300 edge 1871,1045 hp 170",
+   "[423444] Bridge 325 edge 1896,1045 hp 174",
+   "[423694] Bridge 350 edge 1921,1045 hp 178",
+   "[423944] Bridge 375 edge 1946,1045 hp 180",
+   "[424275] Bridge 400 edge 1971,1045 hp 180",
+   "[424525] Bridge 425 edge 1996,1045 hp 180",
+   "[425724] carrier born at dx -1296 dy -3 while healing 431"
+  ]
+ },
+ {
+  "what": "Death: Antlion Charger, while dodging (Get the Guide Voodoo Doll)",
+  "cost": 0.24,
+  "times": 2,
+  "worst": [
+   [
+    12,
+    "g-181861",
+    130565
+   ],
+   [
+    12,
+    "g-181861",
+    117964
+   ]
+  ],
+  "before": [
+   "[129034] shelter failed",
+   "[129182] replan: off the path; at (2451,824) pos=(39215.6,13158.0) vel=(0.72,0.00) step=Fall (2450,827)->(2451,847) ticks=17 hold=Iron Bow/10 aim=(2391,789) place= dig=-",
+   "[129611] replan: landed in the wrong place; at (2453,868) pos=(39252.3,13866.3) vel=(0.30,0.00) step=Jump (2453,868)->(2456,868) ticks=53 hold=Iron Bow/6 aim=(2393,834) place= dig",
+   "[129634] hurt (28 hp), walling in to heal",
+   "[129954] shelter failed",
+   "[130050] the Guide: room 2373, his True, in True, he is at 2377,1043 home 2376,1045, me 2454, night, off False, 24 dynamite of 20, 2 silver",
+   "[130565] died at (2492,902) while dodging Antlion Charger: Antlion Charger (night), 103 arrows, max 180"
+  ]
+ },
+ {
+  "what": "Slow: heading home (Buy dynamite)",
+  "cost": 0.237,
+  "times": 2,
+  "worst": [
+   [
+    18.0,
+    "g-181879",
+    409320
+   ],
+   [
+    5.7,
+    "g-181871",
+    147720
+   ]
+  ],
+  "before": [
+   "[408120] countdown 6799s: goal 6 left -1854s, run 2:10, spent 0/103/210/884/2083/767/2330/379 of 6760",
+   "[408161] no place for a window near (1986,1040), Voodoo Demon at 1969,1041, 101 fit, 0 open, air 3152, blind 0, over 1986",
+   "[408880] drank a potion, 91 -> 141 hp",
+   "[408916] carrier gone after 18s: last life 8, near 17s, in sight 5s, below 0s, closest 23 px, player alive 18s, last at dx 144 dy 34, doll near True, wall False, doing hunting for",
+   "[408916] a doll dropped, going for it",
+   "[408998] got the Guide Voodoo Doll",
+   "[408998] doll and bridge are ready but only 15 dynamite: going home for it"
+  ]
+ },
+ {
+  "what": "Slow: digging straight down (Build a bridge in hell)",
+  "cost": 0.237,
+  "times": 4,
+  "worst": [
+   [
+    6.7,
+    "g-181897",
+    406920
+   ],
+   [
+    6.3,
+    "g-181886",
+    208920
+   ],
+   [
+    5.3,
+    "g-181863",
+    94920
+   ]
+  ],
+  "before": [
+   "[203900] dug straight down from 746 to 782, 72 blocks",
+   "[204120] countdown 3399s: goal 5 left -872s, run 10:06, spent 0/81/224/758/47/1823/95/359 of 3390",
+   "[205642] low on air, heading up",
+   "[206616] no blocks coming in at (1989,774), going further down first",
+   "[206616] taking the known way down from (1989,774)",
+   "[207194] low on air, heading up",
+   "[207986] supplies: 554 arrows, 84 wood, 391 stone, 17 potions, 627 blocks"
+  ]
+ },
+ {
+  "what": "Dies again and again in the same place",
+  "cost": 0.221,
+  "times": 9,
+  "worst": [
+   [
+    7.1,
+    "g-181827",
+    506690
+   ],
+   [
+    2.7,
+    "g-181865",
+    293519
+   ],
+   [
+    2.4,
+    "g-181829",
+    195992
+   ]
+  ],
+  "before": [
+   "[292615] stood around at (2122,1064) for 90 seconds while going back to the bridge (step  ->, threat Fire Imp at 443), trying something else",
+   "[292622] stopped short of lava at (2122,1064) while wriggling free",
+   "[292899] lifeline: hook to 2135,1061 from (2126,1065), over lava, life 235",
+   "[293303] drank a potion, 109 -> 159 hp",
+   "[293395] lifeline: nowhere to go from here",
+   "[293401] lifeline: hook to 2135,1061 from (2133,1063), over lava, life 90",
+   "[293519] died at (2133,1062) while on the lifeline: Hellbat (day), 316 arrows, max 260"
+  ]
+ },
+ {
+  "what": "Death: lava, while getting out of lava (Get the Guide Voodoo Doll)",
+  "cost": 0.219,
+  "times": 5,
+  "worst": [
+   [
+    7.1,
+    "g-181827",
+    506690
+   ],
+   [
+    6.7,
+    "g-181868",
+    138159
+   ],
+   [
+    3.7,
+    "g-181873",
+    166668
+   ]
+  ],
+  "before": [
+   "[165190] no way on from (1764,1044), clearing what I thought was impossible",
+   "[165844] the Guide: no Guide, 0 dynamite of 20, 31 silver",
+   "[166590] map around 1770,1075: in lava while going back to the bridge, step  ->, v {X:1.6600015 Y:10.01}",
+   "[166590] before the lava: | 1764,1044 v0.0,0.0 hunting for a Voodoo Demon | 1764,1044 v-0.4,0.0 dodging Mother Slime | 1764,1042 v0.0,-4.6 dodging Mother Slime | 1764,1041 v-0.2,-",
+   "[166590] in lava at (1770,1075), life 84, swimming right",
+   "[166609] drank a potion, 83 -> 133 hp",
+   "[166668] died at (1777,1087) while getting out of lava: lava (day), 328 arrows, max 200"
+  ]
+ },
+ {
+  "what": "Slow: digging up ash for the bridge (Build a bridge in hell)",
+  "cost": 0.217,
+  "times": 3,
+  "worst": [
+   [
+    10.0,
+    "g-181864",
+    187320
+   ],
+   [
+    6.3,
+    "g-181886",
+    265320
+   ],
+   [
+    5.3,
+    "g-181825",
+    169320
+   ]
+  ],
+  "before": [
+   "[180694] stopped short of lava at (2416,1053) while looking for solid ground in hell",
+   "[181891] only 408 blocks for a bridge, digging up some ground at (2415,1047)",
+   "[184070] no good spot around here, heading for column 1530",
+   "[184721]   HOPPING: Pillar (2421,1062)->(2421,1061) pos=(38741.9,16966.0) ticks=79 idle=0 dig={X:0 Y:0} place={X:2422 Y:1062} digs=0 hold=Platinum Bow foe=Demon/173 next=Pillar",
+   "[184847]   HOPPING: Pillar (2421,1061)->(2421,1060) pos=(38741.9,16950.0) ticks=79 idle=0 dig={X:0 Y:0} place={X:2422 Y:1061} digs=0 hold=Platinum Bow foe=Demon/161 next=Bridge",
+   "[185254] replan: off the path; at (2428,1044) pos=(38860.1,16678.0) vel=(0.08,0.00) step=Bridge (2428,1051)->(2429,1051) ticks=12 hold=Platinum Bow/10 aim=(2410,1042) place={X:242",
+   "[185331] replan: nothing to put a block against; at (2430,1051) pos=(38879.2,16790.0) vel=(1.22,0.00) step=Bridge (2431,1051)->(2432,1051) ticks=1 hold=Platinum Bow/23 aim=(2418,1"
+  ]
+ },
+ {
+  "what": "Slow: going back to the bridge (Build a bridge in hell)",
+  "cost": 0.213,
+  "times": 3,
+  "worst": [
+   [
+    8.3,
+    "g-181829",
+    250920
+   ],
+   [
+    6.7,
+    "g-181897",
+    358920
+   ],
+   [
+    6.3,
+    "g-181809",
+    156120
+   ]
+  ],
+  "before": [
+   "[248512] soft landing after 26 tiles",
+   "[249575] replan: no hole to drop into; at (2156,819) pos=(34502.4,13078.0) vel=(0.00,0.00) step=Fall (2157,819)->(2156,823) ticks=73 hold=Ash Block/0 aim=(2097,784) place= dig=-",
+   "[249671] soft landing after 20 tiles",
+   "[250009] soft landing after 21 tiles",
+   "[250219] soft landing after 26 tiles",
+   "[250775] replan: landed in the wrong place; at (2211,964) pos=(35382.3,15398.0) vel=(0.00,0.00) step=Jump (2210,959)->(2214,968) ticks=41 hold=Gold Bow/16 aim=(2152,929) place= di",
+   "[250907] stopped short of lava at (2220,968) while going back to the bridge"
+  ]
+ },
+ {
+  "what": "Death: Hellbat, while dodging (Build a bridge in hell)",
+  "cost": 0.202,
+  "times": 2,
+  "worst": [
+   [
+    11.8,
+    "g-181861",
+    105202
+   ],
+   [
+    8.4,
+    "g-181850",
+    111006
+   ]
+  ],
+  "before": [
+   "[108000] hands: 65755 ticks of work, 432 of them spent shooting: [Wall Creeper, 129], [Skeleton, 90], [Slime, 52], [Blue Slime, 47], [Giant Worm, 33], [Cave Bat, 33], [Green Slime",
+   "[108120] countdown 1799s: goal 5 left 506s, run 18:32, spent 0/83/231/1029/0/445/0/0 of 1790",
+   "[108719] census m30|far=0|t=1800|life=200|hp=200|mana=20|def=5|deaths=1|coins=26821|dx=49|y=1047|hell=47|day=1|clock=35817|armor=690,728,411|wears=53|hook=939|altars=0|houses=1|bf",
+   "[109200] Bridge quick heal to 200 HP at 361",
+   "[109292] carrier born at dx -1333 dy -3 while dodging Bone Serpent",
+   "[109292] a Voodoo Demon while building: back onto the deck for it",
+   "[111006] died at (2146,1045) while dodging Hellbat: Hellbat (day), 315 arrows, max 200"
+  ]
+ },
+ {
+  "what": "Death: fall, while looking for solid ground in hell (Build a bridge in hell)",
   "cost": 0.187,
   "times": 3,
   "worst": [
    [
-    7.0,
-    "g-181716",
-    307320
+    8.1,
+    "g-181884",
+    92352
    ],
    [
-    6.0,
-    "g-181798",
-    363720
+    8.1,
+    "g-181873",
+    83873
    ],
    [
-    5.7,
-    "g-181719",
-    248520
+    2.6,
+    "g-181884",
+    126558
    ]
   ],
   "before": [
-   "[305722] ore at {X:982 Y:567} would take 41 s, not worth it",
-   "[305817] ore at {X:969 Y:565} would take 32 s, not worth it",
-   "[305871] ore at {X:952 Y:617} would take 5 s, not worth it",
-   "[305925] ore at {X:943 Y:619} would take 3 s, not worth it",
-   "[306000] hands: 106262 ticks of work, 1151 of them spent shooting: [Skeleton, 165], [Slime, 122], [Piranha, 111], [Cave Bat, 108], [Black Slime, 108], [Green Slime, 99], [Demon Ey",
-   "[306234] out of breath at (946,594), going straight up, 1 to go",
-   "[306403] got its breath back"
+   "[82828]   HOPPING: Walk (1797,1019)->(1796,1019) pos=(28752.0,16278.0) ticks=1 idle=0 dig={X:1796 Y:1018} place= digs=3 hold=Lead Pickaxe foe=Burning Sphere/300 next=DigDown",
+   "[83269] replan: nothing to put a block against; at (1791,1021) pos=(28669.8,16310.0) vel=(-1.24,0.00) step=Bridge (1790,1021)->(1789,1021) ticks=1 hold=Dirt Block/9 aim=(1781,103",
+   "[83747] stopped short of lava at (1763,1021) while dodging Cave Bat",
+   "[83873] died at (1759,1073) while looking for solid ground in hell: fall (day), 345 arrows, max 140",
+   "[83873] FELL",
+   "[83873] map around 1758,1033: fall top",
+   "[83873] map around 1758,1063: fall end"
   ]
  },
  {
-  "what": "Death: Wall Creeper, while dodging (Get stronger in the caves)",
-  "cost": 0.186,
+  "what": "Death: Skeleton, while dodging (Get stronger in the caves)",
+  "cost": 0.184,
   "times": 3,
   "worst": [
    [
-    12,
-    "g-181789",
-    65324
+    9.4,
+    "g-181861",
+    39636
    ],
    [
-    5.1,
-    "g-181791",
-    36481
+    7.3,
+    "g-181870",
+    54382
    ],
    [
-    1.5,
-    "g-181750",
-    74021
+    1.7,
+    "g-181823",
+    67489
    ]
   ],
   "before": [
-   "[62285] ore at {X:1818 Y:698} would take 23 s, not worth it",
-   "[62359] hook: 2->9 of 211, 23 ticks, saved 52, hoped 48; 3 thrown, 0 missed, 3s saved so far, 0.001 ms a tick, worst 1.0, 0 of 44175 over 2; let go after 1 at 1850.9,695.1 v 1.5,",
-   "[62574] spotted a life crystal at {X:1835 Y:714}",
-   "[62586] replan: off the path; at (1867,690) pos=(29875.5,11017.5) vel=(-0.16,0.00) step=Walk (1866,688)->(1865,688) ticks=9 hold=Dirt Block/0 aim=(1807,656) place= dig=-",
-   "[63581] a lid on the hole at (1853,705)",
-   "[65205] drank a potion, 33 -> 83 hp",
-   "[65324] died at (1846,713) while dodging Wall Creeper: Wall Creeper (night), 408 arrows, max 140"
+   "[50939] not enough blocks for what's ahead, going to get some",
+   "[52729] restocked to 46 blocks, back to the trip",
+   "[53943] replan: off the path; at (2222,627) pos=(35562.8,10006.0) vel=(-2.40,0.00) step=Ascend (2225,631)->(2224,630) ticks=22 hold=Wooden Bow/9 aim=(2228,632) place= dig=-",
+   "[54000] hands: 30773 ticks of work, 130 of them spent shooting: [Skeleton, 45], [Green Slime, 42], [Slime, 16], [Tomb Crawler, 16], [Giant Shelly, 11]",
+   "[54210] drank a potion, 36 -> 86 hp",
+   "[54239] replan: nothing to put a block against; at (2208,624) pos=(35326.1,9958.0) vel=(1.02,0.00) step=Bridge (2209,624)->(2210,624) ticks=1 hold=Wooden Bow/7 aim=(2209,624) pla",
+   "[54382] died at (2207,624) while dodging Antlion Swarmer: Skeleton (night), 331 arrows, max 120"
   ]
  },
  {
-  "what": "Slow: dodging (Get stronger in the caves)",
-  "cost": 0.183,
-  "times": 3,
+  "what": "Slow: getting ready for the Wall (Beat the Wall of Flesh)",
+  "cost": 0.163,
+  "times": 2,
   "worst": [
    [
-    6.3,
-    "g-181722",
-    151320
+    9.7,
+    "g-181827",
+    447720
    ],
    [
-    6.0,
-    "g-181777",
-    115320
-   ],
-   [
-    6.0,
-    "g-181752",
-    99720
-   ]
-  ],
-  "before": [
-   "[146774] replan: the floor there is gone; at (2059,488) pos=(32949.7,7782.0) vel=(-1.56,0.00) step=Walk (2060,488)->(2061,488) ticks=1 hold=Copper Pickaxe/0 aim=(2000,453) place= ",
-   "[146948] replan: off the path; at (2057,489) pos=(32916.9,7798.0) vel=(-1.20,0.00) step=Walk (2059,488)->(2060,488) ticks=7 hold=Copper Pickaxe/0 aim=(1998,454) place= dig=-",
-   "[149495] ore at {X:2036 Y:485} would take 20 s, not worth it",
-   "[149637] enough ore for better armor, setting up to smith",
-   "[149939] replan: off the path; at (2041,508) pos=(32655.1,8101.1) vel=(-2.80,0.00) step=Walk (2041,500)->(2040,500) ticks=47 hold=Lead Bow/0 aim=(1981,473) place= dig=-",
-   "[150322] drank a potion, 50 -> 65 hp",
-   "[150436]   HOPPING: Pillar (2041,500)->(2041,499) pos=(32662.5,7974.0) ticks=90 idle=0 dig={X:0 Y:0} place={X:2041 Y:500} digs=0 hold=Lead Bow foe=Skeleton/101 next=Fall"
-  ]
- },
- {
-  "what": "Death: Dynamite, while healing in shelter (going for the Pwnhammer)",
-  "cost": 0.182,
-  "times": 4,
-  "worst": [
-   [
-    5.9,
-    "g-181753",
-    136877
-   ],
-   [
-    5.2,
-    "g-181711",
-    456060
-   ],
-   [
-    4.6,
-    "g-181717",
-    119130
+    6.7,
+    "g-181885",
+    276120
    ]
   ],
   "before": []
  },
  {
-  "what": "Death: Wall Creeper, while going for a chest (Get stronger in the caves)",
-  "cost": 0.149,
-  "times": 3,
+  "what": "Death: poison or burning, while dodging (Build a bridge in hell)",
+  "cost": 0.162,
+  "times": 4,
   "worst": [
    [
-    7.9,
-    "g-181742",
-    51091
+    7.3,
+    "g-181898",
+    197523
    ],
    [
-    4.1,
-    "g-181732",
-    90471
+    5.6,
+    "g-181829",
+    124798
    ],
    [
-    2.9,
-    "g-181756",
-    62778
+    1.9,
+    "g-181829",
+    176168
    ]
   ],
   "before": [
-   "[89401] chest: Snowball Cannon, Ice Mirror, Recall Potion x3",
-   "[89402] spotted a chest at {X:2581 Y:607}",
-   "[89437] trashed Cobweb x13",
-   "[90000] hands: 51428 ticks of work, 868 of them spent shooting: [Skeleton, 295], [Wall Creeper, 146], [Crawdad, 110], [Cave Bat, 99], [Blue Jellyfish, 87], [Giant Worm, 59], [Sli",
-   "[90037] trashed Cobweb x1",
-   "[90397] trashed Cobweb x1",
-   "[90471] died at (2578,606) while going for a chest: Wall Creeper (day), 255 arrows, max 200"
+   "[122972] forgetting the old way down: off to another place",
+   "[122972] no good spot around here, heading for column 2450",
+   "[123299] replan: off the path; at (1920,1057) pos=(30734.0,16900.0) vel=(-1.12,0.00) step=Jump (1921,1058)->(1925,1054) ticks=30 hold=Stone Block/0 aim=(1861,1023) place= dig=-",
+   "[123361] FIRST Demolitionist at 34.2 day",
+   "[123744] supplies: 654 arrows, 124 wood, 448 stone, 19 potions, 627 blocks",
+   "[124228] drank a potion, 42 -> 142 hp",
+   "[124798] died at (1958,1033) while dodging Skeleton: poison or burning (day), 650 arrows, max 160"
+  ]
+ },
+ {
+  "what": "Death: Hellbat, while dodging (going for the Pwnhammer)",
+  "cost": 0.154,
+  "times": 3,
+  "worst": [
+   [
+    7.1,
+    "g-181809",
+    309811
+   ],
+   [
+    5.1,
+    "g-181828",
+    111939
+   ],
+   [
+    3.2,
+    "g-181843",
+    208114
+   ]
+  ],
+  "before": [
+   "[308844] gear: Done",
+   "[308845] map around 1930,1062: the Pwnhammer is at 1930,1062, v {X:0 Y:0}, me (2012,1044)",
+   "[309445] map around 1930,1062: the Pwnhammer is at 1930,1062, v {X:0 Y:0}, me (1984,1051)",
+   "[309476] drank a potion, 43 -> 93 hp",
+   "[309650] replan: off the path; at (1995,1053) pos=(31921.7,16822.0) vel=(-1.66,0.00) step=Walk (1992,1053)->(1991,1053) ticks=33 hold=Wooden Bow/6 aim=(1995,1049) place= dig=-",
+   "[309791] stopped short of lava at (1983,1049) while dodging Hellbat",
+   "[309811] died at (1983,1050) while dodging Hellbat: Hellbat (night), 311 arrows, max 180"
+  ]
+ },
+ {
+  "what": "Death: The Hungry, while dodging (Get the Guide Voodoo Doll)",
+  "cost": 0.146,
+  "times": 6,
+  "worst": [
+   [
+    3.2,
+    "g-181827",
+    450636
+   ],
+   [
+    3.1,
+    "g-181879",
+    152818
+   ],
+   [
+    2.3,
+    "g-181878",
+    159004
+   ]
+  ],
+  "before": [
+   "[244125] fight 21s wall 1485 gap 851 at (2003,1041) v -3.1,0.0 life 58 sticks 0 deck 1042",
+   "[244165] wall hurt 22 by Leech, life 58",
+   "[244199] stick hit 0 Wall of Flesh 269",
+   "[244199] stick hit 0 Wall of Flesh 230",
+   "[244201] stick blast 0 pos 32906,16716 p 31892,16583 wall 32719,16583 hp 986",
+   "[244227] wall hurt 54 by The Hungry, life 36",
+   "[244227] died at (1991,1033) while dodging The Hungry: The Hungry (night), 258 arrows, max 260"
+  ]
+ },
+ {
+  "what": "Slow: building (Build a bridge in hell)",
+  "cost": 0.133,
+  "times": 2,
+  "worst": [
+   [
+    7.0,
+    "g-181885",
+    273720
+   ],
+   [
+    6.3,
+    "g-181864",
+    218520
+   ]
+  ],
+  "before": [
+   "[271761] Bridge 325 edge 2143,1040 hp 160",
+   "[272257] Bridge 350 edge 2168,1040 hp 160",
+   "[272507] Bridge 375 edge 2193,1040 hp 160",
+   "[272757] Bridge 400 edge 2218,1040 hp 160",
+   "[273007] Bridge 425 edge 2243,1040 hp 160",
+   "[273262] Bridge 450 edge 2268,1040 hp 160",
+   "[273512] Bridge 475 edge 2293,1040 hp 160"
+  ]
+ },
+ {
+  "what": "Death: poison or burning, while dodging (going for the Pwnhammer)",
+  "cost": 0.13,
+  "times": 3,
+  "worst": [
+   [
+    5.4,
+    "g-181809",
+    316135
+   ],
+   [
+    5.0,
+    "g-181893",
+    141689
+   ],
+   [
+    2.7,
+    "g-181863",
+    147955
+   ]
+  ],
+  "before": []
+ },
+ {
+  "what": "Slow: heading down to the caves (Get stronger in the caves)",
+  "cost": 0.13,
+  "times": 2,
+  "worst": [
+   [
+    7.0,
+    "g-181846",
+    96120
+   ],
+   [
+    6.0,
+    "g-181890",
+    100920
+   ]
+  ],
+  "before": [
+   "[94896] trashed Red Pressure Plate x1",
+   "[94896] trashed Glowstick x3",
+   "[94896] trashed Copper Ore x38",
+   "[95816] ore at {X:2087 Y:490} would take 9 s, not worth it",
+   "[95821] ore at {X:2038 Y:503} would take 36 s, not worth it",
+   "[95980] ore at {X:2105 Y:517} would take 20 s, not worth it",
+   "[96120] countdown 1599s: goal 3 left -208s, run 29:18, spent 0/121/189/1279/0/0/0/0 of 1590"
+  ]
+ },
+ {
+  "what": "Death: Demon, while dodging (Build a bridge in hell)",
+  "cost": 0.121,
+  "times": 2,
+  "worst": [
+   [
+    9.1,
+    "g-181839",
+    86612
+   ],
+   [
+    3.0,
+    "g-181809",
+    124972
+   ]
+  ],
+  "before": [
+   "[84634] Bridge fall at (2384,1047) edge 2388,1046",
+   "[84691] Bridge recovered at (2386,1045)",
+   "[85446] Bridge fall at (2391,1047) edge 2388,1046",
+   "[85572]   HOPPING: Pillar (2389,1050)->(2389,1049) pos=(38230.1,16774.0) ticks=79 idle=0 dig={X:0 Y:0} place={X:2389 Y:1050} digs=0 hold=Platinum Bow foe=Hellbat/80 next=Pillar",
+   "[85732] Bridge recovered at (2388,1045)",
+   "[86268] Bridge fall at (2384,1047) edge 2388,1046",
+   "[86612] died at (2375,1048) while dodging Hellbat: Demon (day), 283 arrows, max 200"
+  ]
+ },
+ {
+  "what": "Death: Man Eater, while dodging (Build a bridge in hell)",
+  "cost": 0.12,
+  "times": 1,
+  "worst": [
+   [
+    12,
+    "g-181897",
+    56833
+   ]
+  ],
+  "before": [
+   "[51264] drank a potion, 54 -> 104 hp",
+   "[51737]   HOPPING: Fall (2873,584)->(2874,585) pos=(45966.7,9316.7) ticks=1 idle=1 dig={X:0 Y:0} place= digs=0 hold=Wooden Bow foe=Spiked Jungle Slime/203 next=Fall",
+   "[53861] a lid on the hole at (2870,594)",
+   "[54309]   HOPPING: DigDown (2870,597)->(2870,598) pos=(45926.6,9526.0) ticks=20 idle=0 dig={X:2871 Y:598} place= digs=2 hold=Lead Pickaxe foe=Man Eater/243 next=DigDown",
+   "[54863] drank a potion, 11 -> 61 hp",
+   "[55786]   HOPPING: Ascend (2868,615)->(2867,614) pos=(45896.4,9814.0) ticks=1 idle=0 dig={X:2867 Y:614} place= digs=1 hold=Lead Pickaxe foe=Jungle Bat/69 next=Ascend",
+   "[56833] died at (2874,613) while dodging Man Eater: Man Eater (night), 335 arrows, max 140"
+  ]
+ },
+ {
+  "what": "Death: Tomb Crawler, while dodging (Build a bridge in hell)",
+  "cost": 0.12,
+  "times": 1,
+  "worst": [
+   [
+    12,
+    "g-181897",
+    161023
+   ]
+  ],
+  "before": [
+   "[158489] replan: no hole to drop into; at (2394,725) pos=(38309.7,11574.0) vel=(0.00,0.00) step=Fall (2393,725)->(2394,735) ticks=70 hold=Lead Pickaxe/0 aim=(2334,690) place= dig=",
+   "[158841] soft landing after 26 tiles",
+   "[158939] replan: off the path; at (2399,779) pos=(38385.8,12448.2) vel=(-3.13,0.00) step=Walk (2405,777)->(2404,777) ticks=37 hold=Wooden Bow/12 aim=(2339,745) place= dig=-",
+   "[159430] soft landing after 32 tiles",
+   "[160558] replan: off the path; at (2406,914) pos=(38495.6,14610.4) vel=(3.15,0.00) step=Ascend (2402,918)->(2403,917) ticks=28 hold=Wooden Bow/8 aim=(2402,910) place= dig=-",
+   "[160884] replan: off the path; at (2406,914) pos=(38494.8,14611.2) vel=(3.13,0.00) step=Walk (2400,917)->(2401,917) ticks=24 hold=Wooden Bow/14 aim=(2400,911) place= dig=-",
+   "[161023] died at (2417,908) while dodging Tomb Crawler: Tomb Crawler (day), 253 arrows, max 140"
+  ]
+ },
+ {
+  "what": "Death: Hellbat, while off the hot floor (Build a bridge in hell)",
+  "cost": 0.12,
+  "times": 1,
+  "worst": [
+   [
+    12,
+    "g-181897",
+    207058
+   ]
+  ],
+  "before": [
+   "[198000] hands: 53272 ticks of work, 1233 of them spent shooting: [Antlion, 403], [Antlion Charger, 327], [Tomb Crawler, 129], [Demon Eye, 99], [Cave Bat, 70], [Black Slime, 67], ",
+   "[201482] map around 2441,1045: no progress for a while, defending 139, edge 2416,1038, rising False",
+   "[204120] countdown 3399s: goal 5 left -1637s, run 10:06, spent 0/56/249/396/0/2588/0/0 of 3290",
+   "[206483] Bridge 139 tiles, no way on from 2416,1038",
+   "[206483] trying again around column 2326",
+   "[206744] replan: off the path; at (2432,1042) pos=(38915.5,16646.0) vel=(-0.36,0.00) step=Ascend (2428,1038)->(2427,1037) ticks=16 hold=Wooden Sword/12 aim=(2372,1007) place= dig=",
+   "[207058] died at (2420,1037) while off the hot floor: Hellbat (day), 0 arrows, max 140"
+  ]
+ },
+ {
+  "what": "Death: Skeleton, while dodging (Beat the Wall of Flesh)",
+  "cost": 0.12,
+  "times": 1,
+  "worst": [
+   [
+    12,
+    "g-181809",
+    274085
+   ]
+  ],
+  "before": [
+   "[272256] the Guide: room 2186, his True, in True, he is at 2191,1043 home 2189,1045, me 2320, day, off False, 33 dynamite of 20, 1 silver",
+   "[272371] replan: off the path; at (2319,752) pos=(37117.9,12004.1) vel=(2.10,0.00) step=Walk (2319,759)->(2320,759) ticks=13 hold=Wooden Bow/29 aim=(2318,758) place= dig=-",
+   "[272918] hurt (32 hp), walling in to heal",
+   "[272920] shelter failed",
+   "[273373] replan: landed in the wrong place; at (2339,855) pos=(37423.0,13653.0) vel=(0.06,0.00) step=Jump (2339,857)->(2343,861) ticks=48 hold=Wooden Bow/8 aim=(2341,858) place= d",
+   "[274073] the Guide: room 2186, his True, in True, he is at 2191,1043 home 2189,1045, me 2358, day, off False, 33 dynamite of 20, 1 silver",
+   "[274085] died at (2357,934) while dodging Skeleton: Skeleton (day), 338 arrows, max 180"
+  ]
+ },
+ {
+  "what": "Death: Poison Spit, while dodging (Get stronger in the caves)",
+  "cost": 0.117,
+  "times": 2,
+  "worst": [
+   [
+    8.6,
+    "g-181846",
+    79035
+   ],
+   [
+    3.2,
+    "g-181807",
+    92668
+   ]
+  ],
+  "before": []
+ },
+ {
+  "what": "Death: fall, while grabbing a life crystal (Buy dynamite)",
+  "cost": 0.113,
+  "times": 1,
+  "worst": [
+   [
+    11.3,
+    "g-181803",
+    184080
+   ]
+  ],
+  "before": [
+   "[183950] replan: nothing to put a block against; at (3054,569) pos=(48874.7,9078.0) vel=(0.00,0.00) step=Bridge (3053,569)->(3052,569) ticks=1 hold=Dirt Block/0 aim=(2995,534) pla",
+   "[183984] lifeline: hook to 3055,571 from (3052,571), a deadly drop, life 119",
+   "[184035] lifeline: hook to 3056,598 from (3050,601), a deadly drop, life 120",
+   "[184080] died at (3050,629) while grabbing a life crystal: fall (day), 0 arrows, max 160",
+   "[184080] FELL",
+   "[184080] map around 3050,581: fall top",
+   "[184080] map around 3050,619: fall end"
+  ]
+ },
+ {
+  "what": "Slow: healing (Build a bridge in hell)",
+  "cost": 0.113,
+  "times": 2,
+  "worst": [
+   [
+    5.7,
+    "g-181886",
+    290520
+   ],
+   [
+    5.7,
+    "g-181829",
+    243720
+   ]
+  ],
+  "before": []
+ },
+ {
+  "what": "Death: lava, while dodging (Build a bridge in hell)",
+  "cost": 0.107,
+  "times": 3,
+  "worst": [
+   [
+    4.4,
+    "g-181897",
+    271428
+   ],
+   [
+    4.3,
+    "g-181829",
+    145162
+   ],
+   [
+    1.9,
+    "g-181829",
+    166258
+   ]
+  ],
+  "before": [
+   "[265706] gear: Done",
+   "[265736] dug straight down from 646 to 675, -8 blocks",
+   "[265880] replan: off the path; at (2411,687) pos=(38584.0,10970.1) vel=(0.51,0.00) step=Drop (2413,686)->(2413,689) ticks=7 hold=Wooden Bow/7 aim=(2415,686) place= dig=-",
+   "[266506] soft landing after 22 tiles",
+   "[270992] supplies: 376 arrows, 82 wood, 23 stone, 0 potions, 555 blocks",
+   "[271348] stopped short of lava at (2343,819) while dodging Antlion Charger",
+   "[271428] died at (2346,821) while dodging Tomb Crawler: lava (day), 375 arrows, max 140"
   ]
  }
 ]
