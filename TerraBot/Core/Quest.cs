@@ -88,7 +88,7 @@ namespace TerraBot.Core
             if (shopping.Count == 0 && Dig(p, here, ground, ref io)) return io;
             Choose(p, here);
             // At the shop the plan is made anew as soon as the sticks are in the bag, and then there is no errand for them any more. The trip still has to be finished:
-            // as long as it is open nothing else gets chosen, and it stood there for the rest of the game (a quarter of all games past the Wall, 31 December).
+            // as long as it is open nothing else gets chosen, and it stood there for the rest of the game (26 of 100 games past the Wall, 31 December).
             if (now == null && (Tune.Basket <= 0f || shopping.Count == 0)) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
             if (now != null && since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }

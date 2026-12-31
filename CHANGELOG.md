@@ -45,6 +45,8 @@ How to read this:
 
 Every test game now writes down what the bot has at each step (life, bag, armor, money, where the bridge is), and [docs/AVERAGES.md](docs/AVERAGES.md) is renewed after every test. A jump swaps the bag for exactly that, and builds the bridge where it usually stands. Seven jump points instead of five. The bot can also join your own world as a second player from a second game window (see the README); first version, not tried out yet.
 
+Also fixed: past the Wall the bot could stand still for the rest of the run after buying dynamite, in 26 of 100 test games. On 100 new worlds, old against new: Molten Pickaxe 44 and 57, Mechanical Worm 6 and 15, Destroyer dead 1 and 6.
+
 ## 0.26.0 (31 December): past the Wall
 
 A button in the menu, "New: on past the Wall, to the Destroyer". "Everything up to the Wall" plays as before. Rough: about 4 in 10 games get the Molten Pickaxe, 1 in 8 the Mechanical Worm, and the Destroyer has died in 4 of 144. It takes until minute 130 to 180. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.
