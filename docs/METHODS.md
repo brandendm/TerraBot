@@ -417,3 +417,11 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 - **What stops the dying after the pickaxe** (52919840014, 45 worlds, 60 minutes, own gear, only pickaxe and hammer given): 27.6 deaths an hour. Staying out of fights (`Meek` 1 and 2) +0.4 +-1.6 and -0.5 +-1.8, platinum armor -2.1 +-1.9, molten armor -4.6 +-1.6, **Molten Fury -16.5 +-1.7 (11.2 an hour)**. It is the weapon, not the armor. Worms in that run mean nothing: a mistake of the same night counted each altar twice, so only one was broken and there was no mythril or orichalcum. Fixed; run 52921356499 was stopped for it.
 - `Arm` (off): a cobalt or palladium repeater (10 or 12 bars) right after the first altar, before the rest of the worm. Three local worlds: made in 268, 541 and 277 seconds, damage 35 to 37.
 
+### A real bow after the first altar: the first Destroyers from nothing (31 December)
+
+- **Drill** (52924233848, 45 worlds, 60 minutes, only pickaxe and hammer given): 0 worms without, **22 with the repeater** (`Arm=900`), 24 with a Molten Fury as a gift. Deaths an hour 28.1, 14.1 (-14.0 +-2.4), 12.1. It is made at minute 8.
+- **Whole games from an empty character** (52924233939, 72 worlds, 200 minutes): 27 and 29 Molten Pickaxes, so the same as before (28). Self-made worms 0 before, 3 with `Encore` alone (altars counted right), **9 with `Arm` and `Badge` as well**. **Four games killed the Destroyer**, two in each arm, at minutes 132 to 181: 27881, 27938, 27902, 27907. First times ever with nothing given. Deaths an hour after the pickaxe 25.1, 23.9, 18.7.
+- `Encore` itself fetched the hammer in only 2 games; most still give up after ten minutes. All three are on now; they only matter past the Wall.
+- What the other 20 with a pickaxe lack: 8 have the hardmode anvil and miss only souls or chunks, 5 have no hammer, 7 never got two altars.
+- `Meat` (off): six chunks before hell (`Butcher`). Three local worlds: enough after 233 and 305 seconds, none in 480 in the third. In test with 27881 to 27952.
+

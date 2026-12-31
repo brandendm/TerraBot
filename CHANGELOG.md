@@ -45,11 +45,12 @@ How to read this:
 
 Built, but switched off. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.
 
-| Whole games, nothing given (72 worlds) | 30 Dec, morning | 30 Dec, evening |
-|---|---|---|
-| Beat the Wall | 68 | 68 |
-| Molten Pickaxe | 0 | 28 |
-| Mechanical Worm | 0 | 1 |
+| Whole games, nothing given (72 worlds) | 30 Dec, morning | 30 Dec, evening | 31 Dec, 2:30 AM |
+|---|---|---|---|
+| Beat the Wall | 68 | 68 | 68 |
+| Molten Pickaxe | 0 | 28 | 29 |
+| Mechanical Worm made | 0 | 0 (one lucky drop) | 9 |
+| Destroyer killed | 0 | 0 | 2 |
 
 | From right after the Wall, molten gear and Pwnhammer given (72 worlds, 90 minutes) | Hand-written, 70 minutes | Planner |
 |---|---|---|
