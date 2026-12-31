@@ -26,24 +26,26 @@ namespace TerraBot.UI
         public override void Unload() { key = null; Speed = 1; }
         public override void OnWorldLoad() => Speed = 1;
 
-        public static void Next() => Speed = Speed >= 8 ? 1 : Speed * 2;
+        public const int Most = 64;
+        /// <summary>1, 2, 4 and so on up to 64, then back to 1.</summary>
+        public static void Next() { int n = 1; while (n <= Speed) n *= 2; Speed = n > Most ? 1 : n; }
+
+        /// <summary>Set once a frame is on the screen: only then are more ticks added, or a slow computer would never get to draw one.</summary>
+        static bool drawn; static readonly Stopwatch since = Stopwatch.StartNew(), second = Stopwatch.StartNew(); static int ticks;
+        public override void PostDrawInterface(Microsoft.Xna.Framework.Graphics.SpriteBatch spriteBatch) { drawn = true; since.Restart(); }
 
         public override void PostUpdateInput() { if (!Main.gameMenu && key.JustPressed) Next(); }
 
         static void Extra(On_Main.orig_DoUpdateInWorld orig, Main self, Stopwatch sw)
         {
-            orig(self, sw);
-            if (Speed <= 1 || Main.gameMenu || Main.netMode != Terraria.ID.NetmodeID.SinglePlayer) { Actual = 1f; return; }
+            orig(self, sw); ticks++;
+            if (second.ElapsedMilliseconds >= 1000) { Actual = ticks / 60f / (second.ElapsedMilliseconds / 1000f); ticks = 0; second.Restart(); }
+            if (Speed <= 1 || Main.gameMenu || Main.netMode != Terraria.ID.NetmodeID.SinglePlayer) return;
+            if (!drawn && since.ElapsedMilliseconds < 200) return; drawn = false;
             var bot = Main.LocalPlayer.GetModPlayer<BotPlayer>();
-            var clock = Stopwatch.StartNew();
-            int done = 1;
+            var clock = Stopwatch.StartNew(); double room = Speed <= 8 ? 11 : Math.Min(40, 11 + (Speed - 8) * 0.8);
             // Leave time to draw, and don't race ahead while the bot is still thinking: that would waste game time.
-            while (done < Speed && clock.Elapsed.TotalMilliseconds < 11 && bot.Mode == BotMode.Running && !bot.Runner.Waiting)
-            {
-                orig(self, sw);
-                done++;
-            }
-            Actual += (done - Actual) * 0.05f;
+            for (int done = 1; done < Speed && clock.Elapsed.TotalMilliseconds < room && bot.Mode == BotMode.Running && !bot.Runner.Waiting; done++) { orig(self, sw); ticks++; }
         }
     }
 }

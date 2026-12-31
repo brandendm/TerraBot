@@ -752,7 +752,7 @@ namespace TerraBot.Core
                 else
                 {
                     Mode = BotMode.Off;
-                    if (FullRun) Outcome = Main.hardMode ? "Goal reached: Wall of Flesh beaten!" : "Run over: the Wall of Flesh was not beaten";
+                    if (FullRun) Outcome = Main.hardMode && NPC.downedMechBoss1 ? "Goal reached: the Destroyer is dead!" : Main.hardMode ? "Goal reached: Wall of Flesh beaten!" : "Run over: the Wall of Flesh was not beaten";
                     BotLog.Write($"finished in {TimeSpan.FromSeconds(RunTicks / 60.0):mm\\:ss}, deaths {Runner.Deaths}, replans {Runner.Replans}, stuck {Runner.Stuck}", true);
                 }
             }

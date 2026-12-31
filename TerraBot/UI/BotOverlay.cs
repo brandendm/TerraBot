@@ -104,6 +104,25 @@ namespace TerraBot.UI
             Trips.To(t.X, t.Y);
         }
 
+        bool jumping; int asked = -1; uint askedAt; bool sliding;
+
+        /// <summary>1x on the left, 64x on the right, each doubling the same distance. What it really gets depends on the computer.</summary>
+        void Slider(int x, int y, int w)
+        {
+            const int label = 150; int bx = x + label, bw = w - label; float steps = (float)Math.Log2(FastForward.Most);
+            string got = FastForward.Speed > 1 ? $"  (gets {FastForward.Actual:0.#}x)" : "";
+            Text($"Speed {FastForward.Speed}x (F){got}", x, y + 2, Color.White, 0.68f);
+            Box(new Rectangle(bx, y + 8, bw, 4), new Color(55, 65, 130));
+            int at = bx + (int)(Math.Log2(FastForward.Speed) / steps * (bw - 8));
+            Box(new Rectangle(bx, y + 8, at - bx + 4, 4), new Color(40, 160, 90));
+            Box(new Rectangle(at, y + 2, 8, 16), sliding ? Color.Gold : Color.White);
+            bool over = new Rectangle(bx - 4, y, bw + 8, 20).Contains(Main.mouseX, Main.mouseY);
+            if (over && Main.mouseLeft && Main.mouseLeftRelease) sliding = true;
+            if (!Main.mouseLeft) sliding = false;
+            if (over || sliding) Main.LocalPlayer.mouseInterface = true;
+            if (sliding) FastForward.Speed = Math.Clamp((int)Math.Round(Math.Pow(2, Math.Clamp((Main.mouseX - bx - 4f) / (bw - 8), 0f, 1f) * steps)), 1, FastForward.Most);
+        }
+
         void Go(Action trip) { picking = false; menuOpen = false; trip(); }
 
         void DrawPanel()
@@ -125,7 +144,7 @@ namespace TerraBot.UI
                 return;
             }
 
-            int timed = !off && bot.FullRun ? 20 : 0, goalH = off ? 0 : 66 + timed, menuH = menuOpen ? 214 : 0, h = 78 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
+            int timed = !off && bot.FullRun ? 20 : 0, goalH = off ? 0 : 66 + timed, menuH = menuOpen ? 262 : 0, h = 102 + goalH + menuH + lines * 17, y = Main.screenHeight - h - 40;
             var panel = new Rectangle(x, y, w, h);
             overPanel = panel.Contains(Main.mouseX, Main.mouseY);
             if (overPanel) Main.LocalPlayer.mouseInterface = true;
@@ -164,11 +183,24 @@ namespace TerraBot.UI
             }
 
             if (!off) Button(x + 10, y + 50, 130, bot.Mode == BotMode.Running ? "Take control (F6)" : "Give it back (F6)", false, bot.ToggleControl);
-            Button(x + 146, y + 50, 64, $">> {FastForward.Speed}x (F)", FastForward.Speed > 1, FastForward.Next);
+            Slider(x + 10, y + 74, w - 20);
             Button(x + 216, y + 50, 74, "Camera (V)", Viewer.FreeCam, Viewer.ToggleCam);
             Button(x + 296, y + 50, 64, "Light (N)", Viewer.NightVision, () => Viewer.NightVision = !Viewer.NightVision);
 
-            if (menuOpen)
+            y += 24;
+            if (menuOpen && jumping)
+            {
+                int l = x + 10, my = y + 80;
+                Text("Practice. Gives the gear a run has by then.", l + 2, my, Color.Gold, 0.72f);
+                Text("Changes this world and character for good: use new ones.", l + 2, my + 18, Color.Orange, 0.72f);
+                for (int i = 0; i < Practice.Points.Length; i++)
+                {
+                    int k = i; bool sure = asked == i && Main.GameUpdateCount - askedAt < 240 * (uint)Math.Max(1, FastForward.Speed);
+                    Button(l, my + 42 + i * 24, 350, sure ? "Sure? Click again" : Practice.Points[i].Name, sure, () => { if (sure) { asked = -1; jumping = false; Go(Practice.Points[k].Jump); } else { asked = k; askedAt = Main.GameUpdateCount; } });
+                }
+                Button(l, my + 216, 350, "Back", false, () => jumping = false);
+            }
+            else if (menuOpen)
             {
                 int l = x + 10, rr = x + 188, my = y + 80;
                 Button(l, my, 172, "Loot the caves", false, () => Go(Trips.Loot));
@@ -184,9 +216,11 @@ namespace TerraBot.UI
                 Button(l, my + 120, 172, "Beat the Eye, then toughen up", false, () => Go(Trips.EyeAndOn));
                 Button(rr, my + 120, 172, "Toughen up for hell", false, () => Go(Trips.Strong));
                 Button(l, my + 144, 172, "Hell: bridge and guide doll", false, () => Go(Trips.Hell));
-                Button(rr, my + 144, 172, "Everything so far", false, () => Go(Trips.Everything));
-                if (!off) Button(l, my + 168, 350, "Stop the bot (F7)", false, bot.Stop);
-                Text($"TerraBot version {Mod.Version}", l + 2, my + 192, Color.Silver, 0.7f);
+                Button(rr, my + 144, 172, "Everything up to the Wall", false, () => Go(Trips.UpToTheWall));
+                Button(l, my + 168, 350, "New: on past the Wall, to the Destroyer", false, () => Go(Trips.PastTheWall));
+                Button(l, my + 192, 350, "Practice: jump ahead in the run...", false, () => { jumping = true; asked = -1; });
+                if (!off) Button(l, my + 216, 350, "Stop the bot (F7)", false, bot.Stop);
+                Text($"TerraBot version {Mod.Version}", l + 2, my + 240, Color.Silver, 0.7f);
             }
             for (int i = 0; i < lines; i++)
             {

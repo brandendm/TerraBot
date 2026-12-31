@@ -41,9 +41,9 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
-## Not released yet: past the Wall
+## 0.26.0 (31 December): past the Wall
 
-Built, but switched off. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.
+A button in the menu, "New: on past the Wall, to the Destroyer". "Everything up to the Wall" plays as before. Rough: about 4 in 10 games get the Molten Pickaxe, 1 in 8 the Mechanical Worm, and the Destroyer has died in 4 of 144. It takes until minute 130 to 180. Since 30 December a planner works out the steps by itself: it is told an item, and goes through the game's own recipes and drops back to what it can do now.
 
 | Whole games, nothing given (72 worlds) | 30 Dec, morning | 30 Dec, evening | 31 Dec, 2:30 AM |
 |---|---|---|---|

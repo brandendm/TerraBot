@@ -44,6 +44,19 @@ namespace TerraBot.Core
             Eye(); Bot.Later.Enqueue(new PickUp()); Bot.Later.Enqueue(Toughen);
         }
 
+        /// <summary>The run ends when the Wall is dead: the settings that make it fastest.</summary>
+        public static void UpToTheWall() { Far(false); Everything(); }
+        /// <summary>Goes on in hardmode: Molten Pickaxe, altars, Mechanical Worm, the Destroyer. It prepares longer before the Wall, so that part takes about a quarter of an hour more.</summary>
+        public static void PastTheWall() { Far(true); Everything(); }
+        /// <summary>What the test games past the Wall are played with, and the usual values to go back to.</summary>
+        static float[] usual;
+        internal static void Far(bool on)
+        {
+            usual ??= new[] { Tune.Beyond, Tune.Cash, Tune.Bunk, Tune.Bed, Tune.Bombard, Tune.Glaze, Tune.Obsidian, Tune.Pails, Tune.Pour };
+            float[] v = on ? new[] { 1f, 100000f, 420f, 1f, 1f, 600f, 24f, 7f, 1f } : usual;
+            Tune.Beyond = v[0]; Tune.Cash = v[1]; Tune.Bunk = v[2]; Tune.Bed = v[3]; Tune.Bombard = v[4]; Tune.Glaze = v[5]; Tune.Obsidian = v[6]; Tune.Pails = v[7]; Tune.Pour = v[8];
+        }
+
         /// <summary>
         /// Everything it can do so far, in order. The houses go up first, so that people move in while it is underground.
         /// </summary>
