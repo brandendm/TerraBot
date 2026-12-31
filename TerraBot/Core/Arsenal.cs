@@ -15,7 +15,7 @@ namespace TerraBot.Core
         static int Have(Player p) => Pack.Count(p, i => i.type == ItemID.Chest);
         /// <summary>What a Destroyer trip takes, one after the other, from wherever it stands.</summary>
         /// <summary>The whole way on from the Wall.</summary>
-        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); if (Tune.Encore > 0f) yield return new Spoils(true); yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; if (Tune.Stubborn > 0f) yield return new Again(); }
+        public static System.Collections.Generic.IEnumerable<IJob> Onward() { if (Tune.Bunk > 0f) yield return new Roost(); yield return new Quest(ItemID.MoltenPickaxe); if (Tune.Encore > 0f) yield return new Spoils(true); if (Tune.Stubborn > 1f) { yield return new Again(); yield break; } yield return new Unbed(); yield return new Quest(ItemID.MechanicalWorm); foreach (var j in Destroyer()) yield return j; if (Tune.Stubborn > 0f) yield return new Again(); }
         public static IJob[] Destroyer() => new IJob[] { new Quest(ItemID.Chest, 3), new Fund(75), Trips.WalkHome(), new DirtRun(140), new Market(12), new Bosses.DestroyerFight() };
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
@@ -36,21 +36,23 @@ namespace TerraBot.Core
     }
 
     /// <summary>
-    /// The end of the list, and the Destroyer still lives: fight lost, killed on the way there with the worm in the bag, or no hammer and so no altar. It used to stop there for good.
-    /// Whatever is missing once more, and then this again.
+    /// From the Molten Pickaxe on: whatever is missing next, and then this again, until the Destroyer is dead. It used to be a list, and at the end of it the bot stopped for good:
+    /// fight lost, killed on the way there with the worm in the bag, or no hammer and so no altar.
     /// </summary>
     public class Again : IJob
     {
         readonly int round, quick, began; public Again(int round = 1, int quick = 0, int began = -1) { this.round = round; this.quick = quick; this.began = began; }
-        public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "once more";
+        public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "deciding what is missing";
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             if (p.dead) return default; Finished = true; var bot = p.GetModPlayer<BotPlayer>(); if (NPC.downedMechBoss1 || !Main.hardMode) return default;
             // Rounds that end at once, one after the other: what is missing can't be had.
             int fast = began >= 0 && bot.RunTicks - began < 60 * 240 ? quick + 1 : 0; bool worm = Pack.Count(p, i => i.type == ItemID.MechanicalWorm) > 0, hammer = Spoils.Has(p);
-            BotLog.Write($"once more, round {round}: worm {worm}, hammer {hammer}, {fast} quick ones", true); if (fast >= 6) return default;
-            if (!worm) { if (!hammer) bot.Later.Enqueue(new Spoils(true)); bot.Later.Enqueue(new Quest(ItemID.MechanicalWorm)); }
-            foreach (var j in Coffers.Destroyer()) bot.Later.Enqueue(j); bot.Later.Enqueue(new Again(round + 1, fast, (int)bot.RunTicks)); return default;
+            BotLog.Write($"on to the Destroyer, round {round}: worm {worm}, hammer {hammer}, {fast} quick ones", true); if (fast >= 6) return default;
+            // No hammer, no altar, no worm: only that then, and the bed stays in hell as long as it has to go back there.
+            if (!worm && !hammer) bot.Later.Enqueue(new Spoils(true));
+            if (worm || hammer || Tune.Stubborn < 2f) { if (Tune.Stubborn > 1f) bot.Later.Enqueue(new Unbed()); if (!worm) bot.Later.Enqueue(new Quest(ItemID.MechanicalWorm)); foreach (var j in Coffers.Destroyer()) bot.Later.Enqueue(j); }
+            bot.Later.Enqueue(new Again(round + 1, fast, (int)bot.RunTicks)); return default;
         }
     }
 

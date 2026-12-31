@@ -107,7 +107,7 @@ namespace TerraBot.Core
         public static float Spoils = 1f;
         /// <summary>1: with the Molten Pickaxe made it goes for the Pwnhammer again, if it gave up on it right after the Wall (15 of 72 games).</summary>
         public static float Encore = 1f;
-        /// <summary>1: past the Wall it goes again for whatever is missing until the Destroyer is dead. 0: it stops after the first try.</summary>
+        /// <summary>1: past the Wall it goes again for whatever is missing until the Destroyer is dead. 0: it stops after the first try. 2: without a hammer only that, with the bed left in hell until it has it.</summary>
         public static float Stubborn = 1f;
         /// <summary>From so many rows of lava over the Pwnhammer on it digs a tunnel through the rock to within reach of it. 0: never, as before; then half of those were never picked up.</summary>
         public static float Sunk = 3f;
