@@ -110,7 +110,7 @@ namespace TerraBot.UI
         void Slider(int x, int y, int w)
         {
             const int label = 150; int bx = x + label, bw = w - label; float steps = (float)Math.Log2(FastForward.Most);
-            string got = FastForward.Speed > 1 ? $"  (gets {FastForward.Actual:0.#}x)" : "";
+            string got = Main.netMode != 0 ? "  only alone" : FastForward.Speed > 1 ? $"  (gets {FastForward.Actual:0.#}x)" : "";
             Text($"Speed {FastForward.Speed}x (F){got}", x, y + 2, Color.White, 0.68f);
             Box(new Rectangle(bx, y + 8, bw, 4), new Color(55, 65, 130));
             int at = bx + (int)(Math.Log2(FastForward.Speed) / steps * (bw - 8));

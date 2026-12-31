@@ -43,7 +43,7 @@ How to read this:
 
 ## 0.26.1 (31 December): jumps that match real runs
 
-Every test game now writes down what the bot has at each step (life, bag, armor, money, where the bridge is), and [docs/AVERAGES.md](docs/AVERAGES.md) is renewed after every test. A jump swaps the bag for exactly that, and builds the bridge where it usually stands. Seven jump points instead of five.
+Every test game now writes down what the bot has at each step (life, bag, armor, money, where the bridge is), and [docs/AVERAGES.md](docs/AVERAGES.md) is renewed after every test. A jump swaps the bag for exactly that, and builds the bridge where it usually stands. Seven jump points instead of five. The bot can also join your own world as a second player from a second game window (see the README); first version, not tried out yet.
 
 ## 0.26.0 (31 December): past the Wall
 

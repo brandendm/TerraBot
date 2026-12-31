@@ -56,3 +56,13 @@ To run them yourself: put a tModLoader release in `~/tml`, then `bash test/build
 Branden's project. Written by Claude and ChatGPT. Rules for changes are in `TerraBot/AGENTS.md`.
 
 Not affiliated with Re-Logic or the tModLoader team.
+
+## Playing together with the bot (new, not tried out yet)
+
+Two copies of the game on one computer, two characters: you host, the bot is your guest.
+
+1. Start tModLoader, choose your own character, Multiplayer, Host & Play, make a new world.
+2. Start a second copy with `start-tModLoader.bat` in the tModLoader folder. Choose the bot's character, Multiplayer, Join via IP, `127.0.0.1`, port 7777.
+3. In that window open the menu (O) and pick what the bot should do. Then go back to your own.
+
+In the bot's window you can take control (F6) and look around with the free camera (V) at any time. Fast forward only works alone.

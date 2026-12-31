@@ -20,7 +20,7 @@ namespace TerraBot.Core
             Close();
             Recent.Clear();
             Deathbed.Clear();
-            try { file = new StreamWriter(FilePath, false) { AutoFlush = !Quiet }; } catch (IOException) { file = null; }
+            try { file = new StreamWriter(FilePath, false) { AutoFlush = !Quiet }; } catch (IOException) { try { file = new StreamWriter(FilePath.Replace(".txt", " 2.txt"), false) { AutoFlush = !Quiet }; } catch (IOException) { file = null; } }   // the other window has it
         }
 
         public static void Close() { file?.Dispose(); file = null; }
