@@ -1,73 +1,144 @@
-# whole games past the Wall, today's version: fills the averages (tools/census.py)
-b-27881|27881|all 200 far|3600||
-b-27882|27882|all 200 far|3600||
-b-27883|27883|all 200 far|3600||
-b-27884|27884|all 200 far|3600||
-b-27885|27885|all 200 far|3600||
-b-27886|27886|all 200 far|3600||
-b-27887|27887|all 200 far|3600||
-b-27888|27888|all 200 far|3600||
-b-27889|27889|all 200 far|3600||
-b-27890|27890|all 200 far|3600||
-b-27891|27891|all 200 far|3600||
-b-27892|27892|all 200 far|3600||
-b-27893|27893|all 200 far|3600||
-b-27894|27894|all 200 far|3600||
-b-27895|27895|all 200 far|3600||
-b-27896|27896|all 200 far|3600||
-b-27897|27897|all 200 far|3600||
-b-27898|27898|all 200 far|3600||
-b-27899|27899|all 200 far|3600||
-b-27900|27900|all 200 far|3600||
-b-27901|27901|all 200 far|3600||
-b-27902|27902|all 200 far|3600||
-b-27903|27903|all 200 far|3600||
-b-27904|27904|all 200 far|3600||
-b-27905|27905|all 200 far|3600||
-b-27906|27906|all 200 far|3600||
-b-27907|27907|all 200 far|3600||
-b-27908|27908|all 200 far|3600||
-b-27909|27909|all 200 far|3600||
-b-27910|27910|all 200 far|3600||
-b-27911|27911|all 200 far|3600||
-b-27912|27912|all 200 far|3600||
-b-27913|27913|all 200 far|3600||
-b-27914|27914|all 200 far|3600||
-b-27915|27915|all 200 far|3600||
-b-27916|27916|all 200 far|3600||
-b-27917|27917|all 200 far|3600||
-b-27918|27918|all 200 far|3600||
-b-27919|27919|all 200 far|3600||
-b-27920|27920|all 200 far|3600||
-b-27921|27921|all 200 far|3600||
-b-27922|27922|all 200 far|3600||
-b-27923|27923|all 200 far|3600||
-b-27924|27924|all 200 far|3600||
-b-27925|27925|all 200 far|3600||
-b-27926|27926|all 200 far|3600||
-b-27927|27927|all 200 far|3600||
-b-27928|27928|all 200 far|3600||
-b-27929|27929|all 200 far|3600||
-b-27930|27930|all 200 far|3600||
-b-27931|27931|all 200 far|3600||
-b-27932|27932|all 200 far|3600||
-b-27933|27933|all 200 far|3600||
-b-27934|27934|all 200 far|3600||
-b-27935|27935|all 200 far|3600||
-b-27936|27936|all 200 far|3600||
-b-27937|27937|all 200 far|3600||
-b-27938|27938|all 200 far|3600||
-b-27939|27939|all 200 far|3600||
-b-27940|27940|all 200 far|3600||
-b-27941|27941|all 200 far|3600||
-b-27942|27942|all 200 far|3600||
-b-27943|27943|all 200 far|3600||
-b-27944|27944|all 200 far|3600||
-b-27945|27945|all 200 far|3600||
-b-27946|27946|all 200 far|3600||
-b-27947|27947|all 200 far|3600||
-b-27948|27948|all 200 far|3600||
-b-27949|27949|all 200 far|3600||
-b-27950|27950|all 200 far|3600||
-b-27951|27951|all 200 far|3600||
-b-27952|27952|all 200 far|3600||
+o-26955|26955-after|nap 26955-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26955|26955-after|nap 26955-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-26960|26960-after|nap 26960-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26960|26960-after|nap 26960-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-26970|26970-after|nap 26970-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26970|26970-after|nap 26970-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-26975|26975-after|nap 26975-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26975|26975-after|nap 26975-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-26990|26990-after|nap 26990-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26990|26990-after|nap 26990-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-26995|26995-after|nap 26995-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-26995|26995-after|nap 26995-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27005|27005-after|nap 27005-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27005|27005-after|nap 27005-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27010|27010-after|nap 27010-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27010|27010-after|nap 27010-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27015|27015-after|nap 27015-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27015|27015-after|nap 27015-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27025|27025-after|nap 27025-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27025|27025-after|nap 27025-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27030|27030-after|nap 27030-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27030|27030-after|nap 27030-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27045|27045-after|nap 27045-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27045|27045-after|nap 27045-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27050|27050-after|nap 27050-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27050|27050-after|nap 27050-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27060|27060-after|nap 27060-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27060|27060-after|nap 27060-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27065|27065-after|nap 27065-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27065|27065-after|nap 27065-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27080|27080-after|nap 27080-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27080|27080-after|nap 27080-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27085|27085-after|nap 27085-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27085|27085-after|nap 27085-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27095|27095-after|nap 27095-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27095|27095-after|nap 27095-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27100|27100-after|nap 27100-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27100|27100-after|nap 27100-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27105|27105-after|nap 27105-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27105|27105-after|nap 27105-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27115|27115-after|nap 27115-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27115|27115-after|nap 27115-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27120|27120-after|nap 27120-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27120|27120-after|nap 27120-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27125|27125-after|nap 27125-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27125|27125-after|nap 27125-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27130|27130-after|nap 27130-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27130|27130-after|nap 27130-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27135|27135-after|nap 27135-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27135|27135-after|nap 27135-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27140|27140-after|nap 27140-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27140|27140-after|nap 27140-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27145|27145-after|nap 27145-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27145|27145-after|nap 27145-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27150|27150-after|nap 27150-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27150|27150-after|nap 27150-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27155|27155-after|nap 27155-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27155|27155-after|nap 27155-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27160|27160-after|nap 27160-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27160|27160-after|nap 27160-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27165|27165-after|nap 27165-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27165|27165-after|nap 27165-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27170|27170-after|nap 27170-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27170|27170-after|nap 27170-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27175|27175-after|nap 27175-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27175|27175-after|nap 27175-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27180|27180-after|nap 27180-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27180|27180-after|nap 27180-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27185|27185-after|nap 27185-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27185|27185-after|nap 27185-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27190|27190-after|nap 27190-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27190|27190-after|nap 27190-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27195|27195-after|nap 27195-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27195|27195-after|nap 27195-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27200|27200-after|nap 27200-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27200|27200-after|nap 27200-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27205|27205-after|nap 27205-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27205|27205-after|nap 27205-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27210|27210-after|nap 27210-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27210|27210-after|nap 27210-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27215|27215-after|nap 27215-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27215|27215-after|nap 27215-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27220|27220-after|nap 27220-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27220|27220-after|nap 27220-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27225|27225-after|nap 27225-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27225|27225-after|nap 27225-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27230|27230-after|nap 27230-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27230|27230-after|nap 27230-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27235|27235-after|nap 27235-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27235|27235-after|nap 27235-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27240|27240-after|nap 27240-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27240|27240-after|nap 27240-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27245|27245-after|nap 27245-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27245|27245-after|nap 27245-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27250|27250-after|nap 27250-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27250|27250-after|nap 27250-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27255|27255-after|nap 27255-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27255|27255-after|nap 27255-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27260|27260-after|nap 27260-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27260|27260-after|nap 27260-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27265|27265-after|nap 27265-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27265|27265-after|nap 27265-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27270|27270-after|nap 27270-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27270|27270-after|nap 27270-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27275|27275-after|nap 27275-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27275|27275-after|nap 27275-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27280|27280-after|nap 27280-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27280|27280-after|nap 27280-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27285|27285-after|nap 27285-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27285|27285-after|nap 27285-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27290|27290-after|nap 27290-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27290|27290-after|nap 27290-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27295|27295-after|nap 27295-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27295|27295-after|nap 27295-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27300|27300-after|nap 27300-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27300|27300-after|nap 27300-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27305|27305-after|nap 27305-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27305|27305-after|nap 27305-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27310|27310-after|nap 27310-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27310|27310-after|nap 27310-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27315|27315-after|nap 27315-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27315|27315-after|nap 27315-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27320|27320-after|nap 27320-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27320|27320-after|nap 27320-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27325|27325-after|nap 27325-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27325|27325-after|nap 27325-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27330|27330-after|nap 27330-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27330|27330-after|nap 27330-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27335|27335-after|nap 27335-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27335|27335-after|nap 27335-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27340|27340-after|nap 27340-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27340|27340-after|nap 27340-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27545|27545-after|nap 27545-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27545|27545-after|nap 27545-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27550|27550-after|nap 27550-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27550|27550-after|nap 27550-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27555|27555-after|nap 27555-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27555|27555-after|nap 27555-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27560|27560-after|nap 27560-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27560|27560-after|nap 27560-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27565|27565-after|nap 27565-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27565|27565-after|nap 27565-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+o-27570|27570-after|nap 27570-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
+n-27570|27570-after|nap 27570-after 1 20000|700|Bombard=1;Scout=350;Nap=1|

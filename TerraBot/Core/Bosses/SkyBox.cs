@@ -72,6 +72,33 @@ namespace TerraBot.Core.Bosses
             io.Aim = new Vector2(o.X * 16 + 8, o.Y * 16 + 8); io.Use = Pack.Hold(p, slot); return false;
         }
 
+        int nap, bedAt; float slept; public bool Napping { get; private set; }
+        /// <summary>The box is shut, the hole not dug yet: with a bed along it sleeps until dark, time runs five times as fast then. The bed stands over where the hole comes, so it is taken away again first.</summary>
+        bool Nap(Player p, in MoveStats stats, ref Inputs io)
+        {
+            Napping = false; if (Tune.Nap <= 0f || ops[^1].What != Do.Dig || nap > 60 * 420) return false; bool wait = Main.dayTime || Main.time > 10800;
+            int x0 = -1; for (int k = -2; k <= 2 && x0 < 0; k++) if (Main.tile[center + k, row - 1] is { HasTile: true } t && t.TileType == TileID.Beds) x0 = center + k;
+            if (!wait) { if (p.sleeping.isSleeping) { Napping = true; io.Jump = nap++ % 2 == 0; return true; } if (x0 < 0) return false; }
+            else if (Main.dayTime && Main.time > 54000 - 1200 && x0 < 0) return false;
+            else if (x0 < 0)
+            {
+                int bed = Pack.Slot(p, i => i.createTile == TileID.Beds); if (bed < 0 || bedAt++ > 60 * 12) return false;
+                float at0 = center * 16 + 8; Napping = true; stalled = 0; io.Dir = Steer.To(p.Center.X, p.velocity.X, at0, stats.Slow); if (Math.Abs(p.Center.X - at0) > 9f || p.velocity.Y != 0f) return true;
+                io.Aim = new Vector2((center + (bedAt / 90 % 2 == 0 ? 0 : -1)) * 16 + 8, (row - 1) * 16 + 8); io.Use = Pack.Hold(p, bed); return true;
+            }
+            Napping = true; stalled = wait_(); nap++;
+            if (!wait)
+            {
+                float mid = center * 16 + 8; io.Dir = Steer.To(p.Center.X, p.velocity.X, mid, stats.Slow); io.Aim = new Vector2(x0 * 16 + 8, (row - 1) * 16 + 8); io.Use = Pack.Hold(p, Pack.BestPick(p));
+                if (slept > 0f) { BotLog.Write($"slept {slept / 60:0}s until dark", true); slept = 0f; } return true;
+            }
+            if (p.sleeping.isSleeping) { slept++; return true; }
+            // The half with the pillow is for sleeping, the other one for waking up there.
+            if (nap % 30 == 10) { for (int k = 0; k < 4; k++) if (!Player.IsHoveringOverABottomSideOfABed(x0 + k, row - 1)) { io.Aim = new Vector2((x0 + k) * 16 + 8, (row - 1) * 16 + 8); io.Interact = true; break; } }
+            return true;
+        }
+        int wait_() { wait = 0; return 0; }
+
         /// <summary>Where the pillar begins, once it knows; and whether it has begun.</summary>
         public Spot Foot => new(Pillar, top - 1); public bool Begun { get; private set; }
         public bool Near(Player p) { bool near = Math.Abs(p.Center.X / 16f - Pillar - 0.5f) <= 3f && Math.Abs(p.Bottom.Y / 16f - top) <= 2f; if (near) Begun = true; return near; }
@@ -86,6 +113,7 @@ namespace TerraBot.Core.Bosses
                 BotLog.Write($"sky box: pillar at {Pillar} from {top}, chests at row {shelf}, box at row {row}");
             }
             if (++stalled > 60 * 20) { Stop("stuck", false); return io; }
+            if (hung && ops != null && at >= ops.Count - 1 && Nap(p, stats, ref io)) return io;
             if (ops != null)
             {
                 if (feet > (hung ? row : shelf) + 3) { Stop("fell off", false); return io; }

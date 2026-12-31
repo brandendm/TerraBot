@@ -466,6 +466,18 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "nap")
+            {
+                // nap SNAP TRIALS CLOCK: from the worm in the bag to the dead Destroyer, in the morning, with a bed. How long until it is there?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f;
+                for (int tr = 0; tr < int.Parse(a[2]); tr++)
+                {
+                    After(p, bp, a[1], false, "barebow"); Main.rand = new Terraria.Utilities.UnifiedRandom(tr * 7919 + 5); NPC.downedMechBoss1 = false; Main.time = int.Parse(a[3]);
+                    foreach (var (gt, gn) in new[] { ((int)ItemID.MechanicalWorm, 1), (ItemID.Dynamite, 90), (ItemID.Chest, 3), (ItemID.DirtBlock, 300), (ItemID.Bed, 1), (ItemID.HealingPotion, 10) }) { Stash.TossOne(p); p.GetItem(0, new Item(gt, gn), GetItemSettings.NPCEntityToPlayerInventorySettings); }
+                    var job = new Core.Bosses.DestroyerFight(); bp.Job = job; int k = 0, up = 0, came = 0; for (; k < 25 * 3600 && !job.Finished; k++) { Tick(); if (up == 0 && job.Boxed) up = k; if (came == 0 && NPC.AnyNPCs(NPCID.TheDestroyer)) came = k; }
+                    Console.WriteLine($"RESULT nap: box {up / 60}s, boss {came / 60}s, end {k / 60}s, won {job.Won}, {job.Doing} | {string.Join(" / ", BotLog.Recent.Where(l => l.Contains("slept") || l.Contains("sky box")).TakeLast(3))}");
+                } return;
+            }
             if (a[0] == "mech")
             {
                 // mech SNAP twins|prime gear trials: after the Destroyer, with the repeater from its bars. gear: 0 own armor, 1 cobalt, 2 adamantite, 3 hallowed.

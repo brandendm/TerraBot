@@ -113,7 +113,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>Health of the boss, or -1 while it isn't there.</summary>
         public int Life { get; private set; } = -1;
 
-        SkyBox box; int moving;
+        SkyBox box; int moving; public bool Napping => !Boxed && box is { Napping: true };
         internal Perch perch = new();
         int deaths = -1, walk = 1, tries, seen, ticks, startLife, lastLife, lastHp, arrows0, hurt, report;
         /// <summary>In a closed box high up, over a hole one block wide in its floor. Chests on the ground right below catch the sticks, dynamite doesn't break them.</summary>
@@ -153,7 +153,7 @@ namespace TerraBot.Core.Bosses
                 if (Tune.Bombard > 0f && !Boxed && (box != null || SkyBox.Affords(p)))
                 {
                     if (Tune.Scout > 0f && box == null && !Scouted(p, stats, out Inputs step)) return step;
-                    Doing = "building a box in the sky"; box ??= new SkyBox();
+                    box ??= new SkyBox(); Doing = box.Napping ? "sleeping until dark" : "building a box in the sky";
                     if (moving > 0) { if (--moving > 0 && !Legs.Finished) return Legs.Tick(p); moving = 0; Legs.Forget(); box = new SkyBox(); return default; }
                     if (box.Failed) { if (++tries >= 5) return End("no box"); moving = 60 * 40; Legs.Begin(new ColumnGoal((int)(p.Center.X / 16f) + (tries % 2 == 1 ? 30 : -50) * tries)); return default; }
                     if (!box.Ready)
