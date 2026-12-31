@@ -245,7 +245,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>A Dead Man's Chest: looks a little different, and is wired to explosives.</summary>
-        static bool Rigged(Tile t) => t.TileType == TileID.Containers2 && t.TileFrameX / 36 == 4;
+        public static bool Rigged(Tile t) => t.TileType == TileID.Containers2 && t.TileFrameX / 36 == 4;
 
         static string Name(int tile) => tile switch
         {
@@ -305,7 +305,7 @@ namespace TerraBot.Core
                     float dist = Math.Abs(x - here.X) + Math.Abs(y - here.Y) * 1.6f, worth;
                     if (TileID.Sets.BasicChest[t.TileType])
                     {
-                        if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || Chest.IsLocked(x, y) || Rigged(t)) continue;
+                        if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || Chest.IsLocked(x, y) || Rigged(t) || Buddy.Yours.Contains(new Point(x, y))) continue;
                         worth = Strong || rush ? 105f : 75f;
                     }
                     else if (t.TileType == TileID.Heart)

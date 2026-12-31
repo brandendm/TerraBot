@@ -1,144 +1,240 @@
-o-26955|26955-after|nap 26955-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26955|26955-after|nap 26955-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-26960|26960-after|nap 26960-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26960|26960-after|nap 26960-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-26970|26970-after|nap 26970-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26970|26970-after|nap 26970-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-26975|26975-after|nap 26975-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26975|26975-after|nap 26975-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-26990|26990-after|nap 26990-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26990|26990-after|nap 26990-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-26995|26995-after|nap 26995-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-26995|26995-after|nap 26995-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27005|27005-after|nap 27005-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27005|27005-after|nap 27005-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27010|27010-after|nap 27010-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27010|27010-after|nap 27010-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27015|27015-after|nap 27015-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27015|27015-after|nap 27015-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27025|27025-after|nap 27025-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27025|27025-after|nap 27025-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27030|27030-after|nap 27030-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27030|27030-after|nap 27030-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27045|27045-after|nap 27045-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27045|27045-after|nap 27045-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27050|27050-after|nap 27050-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27050|27050-after|nap 27050-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27060|27060-after|nap 27060-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27060|27060-after|nap 27060-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27065|27065-after|nap 27065-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27065|27065-after|nap 27065-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27080|27080-after|nap 27080-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27080|27080-after|nap 27080-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27085|27085-after|nap 27085-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27085|27085-after|nap 27085-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27095|27095-after|nap 27095-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27095|27095-after|nap 27095-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27100|27100-after|nap 27100-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27100|27100-after|nap 27100-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27105|27105-after|nap 27105-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27105|27105-after|nap 27105-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27115|27115-after|nap 27115-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27115|27115-after|nap 27115-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27120|27120-after|nap 27120-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27120|27120-after|nap 27120-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27125|27125-after|nap 27125-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27125|27125-after|nap 27125-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27130|27130-after|nap 27130-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27130|27130-after|nap 27130-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27135|27135-after|nap 27135-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27135|27135-after|nap 27135-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27140|27140-after|nap 27140-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27140|27140-after|nap 27140-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27145|27145-after|nap 27145-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27145|27145-after|nap 27145-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27150|27150-after|nap 27150-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27150|27150-after|nap 27150-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27155|27155-after|nap 27155-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27155|27155-after|nap 27155-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27160|27160-after|nap 27160-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27160|27160-after|nap 27160-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27165|27165-after|nap 27165-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27165|27165-after|nap 27165-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27170|27170-after|nap 27170-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27170|27170-after|nap 27170-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27175|27175-after|nap 27175-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27175|27175-after|nap 27175-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27180|27180-after|nap 27180-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27180|27180-after|nap 27180-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27185|27185-after|nap 27185-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27185|27185-after|nap 27185-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27190|27190-after|nap 27190-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27190|27190-after|nap 27190-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27195|27195-after|nap 27195-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27195|27195-after|nap 27195-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27200|27200-after|nap 27200-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27200|27200-after|nap 27200-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27205|27205-after|nap 27205-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27205|27205-after|nap 27205-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27210|27210-after|nap 27210-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27210|27210-after|nap 27210-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27215|27215-after|nap 27215-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27215|27215-after|nap 27215-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27220|27220-after|nap 27220-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27220|27220-after|nap 27220-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27225|27225-after|nap 27225-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27225|27225-after|nap 27225-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27230|27230-after|nap 27230-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27230|27230-after|nap 27230-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27235|27235-after|nap 27235-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27235|27235-after|nap 27235-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27240|27240-after|nap 27240-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27240|27240-after|nap 27240-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27245|27245-after|nap 27245-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27245|27245-after|nap 27245-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27250|27250-after|nap 27250-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27250|27250-after|nap 27250-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27255|27255-after|nap 27255-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27255|27255-after|nap 27255-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27260|27260-after|nap 27260-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27260|27260-after|nap 27260-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27265|27265-after|nap 27265-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27265|27265-after|nap 27265-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27270|27270-after|nap 27270-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27270|27270-after|nap 27270-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27275|27275-after|nap 27275-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27275|27275-after|nap 27275-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27280|27280-after|nap 27280-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27280|27280-after|nap 27280-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27285|27285-after|nap 27285-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27285|27285-after|nap 27285-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27290|27290-after|nap 27290-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27290|27290-after|nap 27290-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27295|27295-after|nap 27295-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27295|27295-after|nap 27295-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27300|27300-after|nap 27300-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27300|27300-after|nap 27300-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27305|27305-after|nap 27305-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27305|27305-after|nap 27305-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27310|27310-after|nap 27310-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27310|27310-after|nap 27310-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27315|27315-after|nap 27315-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27315|27315-after|nap 27315-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27320|27320-after|nap 27320-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27320|27320-after|nap 27320-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27325|27325-after|nap 27325-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27325|27325-after|nap 27325-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27330|27330-after|nap 27330-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27330|27330-after|nap 27330-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27335|27335-after|nap 27335-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27335|27335-after|nap 27335-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27340|27340-after|nap 27340-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27340|27340-after|nap 27340-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27545|27545-after|nap 27545-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27545|27545-after|nap 27545-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27550|27550-after|nap 27550-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27550|27550-after|nap 27550-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27555|27555-after|nap 27555-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27555|27555-after|nap 27555-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27560|27560-after|nap 27560-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27560|27560-after|nap 27560-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27565|27565-after|nap 27565-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27565|27565-after|nap 27565-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
-o-27570|27570-after|nap 27570-after 1 20000|700|Bombard=1;Scout=350;Nap=0|
-n-27570|27570-after|nap 27570-after 1 20000|700|Bombard=1;Scout=350;Nap=1|
+b-28101|28101|all 150|1900||
+b-28102|28102|all 150|1900||
+b-28103|28103|all 150|1900||
+b-28104|28104|all 150|1900||
+b-28105|28105|all 150|1900||
+b-28106|28106|all 150|1900||
+b-28107|28107|all 150|1900||
+b-28108|28108|all 150|1900||
+b-28109|28109|all 150|1900||
+b-28110|28110|all 150|1900||
+b-28111|28111|all 150|1900||
+b-28112|28112|all 150|1900||
+b-28113|28113|all 150|1900||
+b-28114|28114|all 150|1900||
+b-28115|28115|all 150|1900||
+b-28116|28116|all 150|1900||
+b-28117|28117|all 150|1900||
+b-28118|28118|all 150|1900||
+b-28119|28119|all 150|1900||
+b-28120|28120|all 150|1900||
+b-28121|28121|all 150|1900||
+b-28122|28122|all 150|1900||
+b-28123|28123|all 150|1900||
+b-28124|28124|all 150|1900||
+b-28125|28125|all 150|1900||
+b-28126|28126|all 150|1900||
+b-28127|28127|all 150|1900||
+b-28128|28128|all 150|1900||
+b-28129|28129|all 150|1900||
+b-28130|28130|all 150|1900||
+b-28131|28131|all 150|1900||
+b-28132|28132|all 150|1900||
+b-28133|28133|all 150|1900||
+b-28134|28134|all 150|1900||
+b-28135|28135|all 150|1900||
+b-28136|28136|all 150|1900||
+b-28137|28137|all 150|1900||
+b-28138|28138|all 150|1900||
+b-28139|28139|all 150|1900||
+b-28140|28140|all 150|1900||
+b-28141|28141|all 150|1900||
+b-28142|28142|all 150|1900||
+b-28143|28143|all 150|1900||
+b-28144|28144|all 150|1900||
+b-28145|28145|all 150|1900||
+b-28146|28146|all 150|1900||
+b-28147|28147|all 150|1900||
+b-28148|28148|all 150|1900||
+b-28149|28149|all 150|1900||
+b-28150|28150|all 150|1900||
+b-28151|28151|all 150|1900||
+b-28152|28152|all 150|1900||
+b-28153|28153|all 150|1900||
+b-28154|28154|all 150|1900||
+b-28155|28155|all 150|1900||
+b-28156|28156|all 150|1900||
+b-28157|28157|all 150|1900||
+b-28158|28158|all 150|1900||
+b-28159|28159|all 150|1900||
+b-28160|28160|all 150|1900||
+b-28161|28161|all 150|1900||
+b-28162|28162|all 150|1900||
+b-28163|28163|all 150|1900||
+b-28164|28164|all 150|1900||
+b-28165|28165|all 150|1900||
+b-28166|28166|all 150|1900||
+b-28167|28167|all 150|1900||
+b-28168|28168|all 150|1900||
+b-28169|28169|all 150|1900||
+b-28170|28170|all 150|1900||
+b-28171|28171|all 150|1900||
+b-28172|28172|all 150|1900||
+b-28173|28173|all 150|1900||
+b-28174|28174|all 150|1900||
+b-28175|28175|all 150|1900||
+b-28176|28176|all 150|1900||
+b-28177|28177|all 150|1900||
+b-28178|28178|all 150|1900||
+b-28179|28179|all 150|1900||
+b-28180|28180|all 150|1900||
+b-28181|28181|all 150|1900||
+b-28182|28182|all 150|1900||
+b-28183|28183|all 150|1900||
+b-28184|28184|all 150|1900||
+b-28185|28185|all 150|1900||
+b-28186|28186|all 150|1900||
+b-28187|28187|all 150|1900||
+b-28188|28188|all 150|1900||
+b-28189|28189|all 150|1900||
+b-28190|28190|all 150|1900||
+b-28191|28191|all 150|1900||
+b-28192|28192|all 150|1900||
+b-28193|28193|all 150|1900||
+b-28194|28194|all 150|1900||
+b-28195|28195|all 150|1900||
+b-28196|28196|all 150|1900||
+b-28197|28197|all 150|1900||
+b-28198|28198|all 150|1900||
+b-28199|28199|all 150|1900||
+b-28200|28200|all 150|1900||
+b-28201|28201|all 150|1900||
+b-28202|28202|all 150|1900||
+b-28203|28203|all 150|1900||
+b-28204|28204|all 150|1900||
+b-28205|28205|all 150|1900||
+b-28206|28206|all 150|1900||
+b-28207|28207|all 150|1900||
+b-28208|28208|all 150|1900||
+b-28209|28209|all 150|1900||
+b-28210|28210|all 150|1900||
+b-28211|28211|all 150|1900||
+b-28212|28212|all 150|1900||
+b-28213|28213|all 150|1900||
+b-28214|28214|all 150|1900||
+b-28215|28215|all 150|1900||
+b-28216|28216|all 150|1900||
+b-28217|28217|all 150|1900||
+b-28218|28218|all 150|1900||
+b-28219|28219|all 150|1900||
+b-28220|28220|all 150|1900||
+k-28101|28101|all 150|1900|Crate=15|
+k-28102|28102|all 150|1900|Crate=15|
+k-28103|28103|all 150|1900|Crate=15|
+k-28104|28104|all 150|1900|Crate=15|
+k-28105|28105|all 150|1900|Crate=15|
+k-28106|28106|all 150|1900|Crate=15|
+k-28107|28107|all 150|1900|Crate=15|
+k-28108|28108|all 150|1900|Crate=15|
+k-28109|28109|all 150|1900|Crate=15|
+k-28110|28110|all 150|1900|Crate=15|
+k-28111|28111|all 150|1900|Crate=15|
+k-28112|28112|all 150|1900|Crate=15|
+k-28113|28113|all 150|1900|Crate=15|
+k-28114|28114|all 150|1900|Crate=15|
+k-28115|28115|all 150|1900|Crate=15|
+k-28116|28116|all 150|1900|Crate=15|
+k-28117|28117|all 150|1900|Crate=15|
+k-28118|28118|all 150|1900|Crate=15|
+k-28119|28119|all 150|1900|Crate=15|
+k-28120|28120|all 150|1900|Crate=15|
+k-28121|28121|all 150|1900|Crate=15|
+k-28122|28122|all 150|1900|Crate=15|
+k-28123|28123|all 150|1900|Crate=15|
+k-28124|28124|all 150|1900|Crate=15|
+k-28125|28125|all 150|1900|Crate=15|
+k-28126|28126|all 150|1900|Crate=15|
+k-28127|28127|all 150|1900|Crate=15|
+k-28128|28128|all 150|1900|Crate=15|
+k-28129|28129|all 150|1900|Crate=15|
+k-28130|28130|all 150|1900|Crate=15|
+k-28131|28131|all 150|1900|Crate=15|
+k-28132|28132|all 150|1900|Crate=15|
+k-28133|28133|all 150|1900|Crate=15|
+k-28134|28134|all 150|1900|Crate=15|
+k-28135|28135|all 150|1900|Crate=15|
+k-28136|28136|all 150|1900|Crate=15|
+k-28137|28137|all 150|1900|Crate=15|
+k-28138|28138|all 150|1900|Crate=15|
+k-28139|28139|all 150|1900|Crate=15|
+k-28140|28140|all 150|1900|Crate=15|
+k-28141|28141|all 150|1900|Crate=15|
+k-28142|28142|all 150|1900|Crate=15|
+k-28143|28143|all 150|1900|Crate=15|
+k-28144|28144|all 150|1900|Crate=15|
+k-28145|28145|all 150|1900|Crate=15|
+k-28146|28146|all 150|1900|Crate=15|
+k-28147|28147|all 150|1900|Crate=15|
+k-28148|28148|all 150|1900|Crate=15|
+k-28149|28149|all 150|1900|Crate=15|
+k-28150|28150|all 150|1900|Crate=15|
+k-28151|28151|all 150|1900|Crate=15|
+k-28152|28152|all 150|1900|Crate=15|
+k-28153|28153|all 150|1900|Crate=15|
+k-28154|28154|all 150|1900|Crate=15|
+k-28155|28155|all 150|1900|Crate=15|
+k-28156|28156|all 150|1900|Crate=15|
+k-28157|28157|all 150|1900|Crate=15|
+k-28158|28158|all 150|1900|Crate=15|
+k-28159|28159|all 150|1900|Crate=15|
+k-28160|28160|all 150|1900|Crate=15|
+k-28161|28161|all 150|1900|Crate=15|
+k-28162|28162|all 150|1900|Crate=15|
+k-28163|28163|all 150|1900|Crate=15|
+k-28164|28164|all 150|1900|Crate=15|
+k-28165|28165|all 150|1900|Crate=15|
+k-28166|28166|all 150|1900|Crate=15|
+k-28167|28167|all 150|1900|Crate=15|
+k-28168|28168|all 150|1900|Crate=15|
+k-28169|28169|all 150|1900|Crate=15|
+k-28170|28170|all 150|1900|Crate=15|
+k-28171|28171|all 150|1900|Crate=15|
+k-28172|28172|all 150|1900|Crate=15|
+k-28173|28173|all 150|1900|Crate=15|
+k-28174|28174|all 150|1900|Crate=15|
+k-28175|28175|all 150|1900|Crate=15|
+k-28176|28176|all 150|1900|Crate=15|
+k-28177|28177|all 150|1900|Crate=15|
+k-28178|28178|all 150|1900|Crate=15|
+k-28179|28179|all 150|1900|Crate=15|
+k-28180|28180|all 150|1900|Crate=15|
+k-28181|28181|all 150|1900|Crate=15|
+k-28182|28182|all 150|1900|Crate=15|
+k-28183|28183|all 150|1900|Crate=15|
+k-28184|28184|all 150|1900|Crate=15|
+k-28185|28185|all 150|1900|Crate=15|
+k-28186|28186|all 150|1900|Crate=15|
+k-28187|28187|all 150|1900|Crate=15|
+k-28188|28188|all 150|1900|Crate=15|
+k-28189|28189|all 150|1900|Crate=15|
+k-28190|28190|all 150|1900|Crate=15|
+k-28191|28191|all 150|1900|Crate=15|
+k-28192|28192|all 150|1900|Crate=15|
+k-28193|28193|all 150|1900|Crate=15|
+k-28194|28194|all 150|1900|Crate=15|
+k-28195|28195|all 150|1900|Crate=15|
+k-28196|28196|all 150|1900|Crate=15|
+k-28197|28197|all 150|1900|Crate=15|
+k-28198|28198|all 150|1900|Crate=15|
+k-28199|28199|all 150|1900|Crate=15|
+k-28200|28200|all 150|1900|Crate=15|
+k-28201|28201|all 150|1900|Crate=15|
+k-28202|28202|all 150|1900|Crate=15|
+k-28203|28203|all 150|1900|Crate=15|
+k-28204|28204|all 150|1900|Crate=15|
+k-28205|28205|all 150|1900|Crate=15|
+k-28206|28206|all 150|1900|Crate=15|
+k-28207|28207|all 150|1900|Crate=15|
+k-28208|28208|all 150|1900|Crate=15|
+k-28209|28209|all 150|1900|Crate=15|
+k-28210|28210|all 150|1900|Crate=15|
+k-28211|28211|all 150|1900|Crate=15|
+k-28212|28212|all 150|1900|Crate=15|
+k-28213|28213|all 150|1900|Crate=15|
+k-28214|28214|all 150|1900|Crate=15|
+k-28215|28215|all 150|1900|Crate=15|
+k-28216|28216|all 150|1900|Crate=15|
+k-28217|28217|all 150|1900|Crate=15|
+k-28218|28218|all 150|1900|Crate=15|
+k-28219|28219|all 150|1900|Crate=15|
+k-28220|28220|all 150|1900|Crate=15|

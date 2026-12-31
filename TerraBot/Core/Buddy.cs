@@ -27,6 +27,11 @@ namespace TerraBot.Core
 
         public override void Load() { On_Player.Update += Turn; On_Projectile.Update += Fly; On_Projectile.Damage += Hit; On_Player.GrabItems += Share; On_Recipe.FindRecipes += Look; }
 
+        /// <summary>Chests the person has opened are theirs: the bot leaves them alone.</summary>
+        public static readonly System.Collections.Generic.HashSet<Point> Yours = new();
+        public override void PostUpdatePlayers() { if (On && Main.LocalPlayer.chest >= 0 && Main.chest[Main.LocalPlayer.chest] is { } c) Yours.Add(new Point(c.x, c.y)); }
+        public override void ClearWorld() => Yours.Clear();
+
         struct Kept
         {
             int my, mx, my2, tx, ty, rx, ry, shop, cursor; bool ml, mr, mlr, mrr, inv, chat, sign, chest, block, map, smart, smart2; string talk; Item held; Vector2 screen, last; float fade; TriggersPack keys;
