@@ -491,6 +491,20 @@ namespace TerraBot
                 void Jump(bool d) => Terraria.GameInput.PlayerInput.Triggers.Current.KeyStatus["Jump"] = d; var b = Core.Buddy.Me; Console.WriteLine($"RESULT worn {string.Join(", ", b.armor.Take(8).Select(i => i.Name))}, rocket {b.rocketBoots}, my {Main.myPlayer}, {Core.Duel.Now}");
                 foreach (int way in new[] { 0, 1 }) { Jump(false); for (int k = 0; k < 240; k++) { b.statLife = 400; b.immune = true; b.immuneTime = 60; Tick(); } float y0 = b.Bottom.Y, top = y0; for (int k = 0; k < 200; k++) { Jump(way == 0 || k % 30 < 26); b.statLife = 400; b.immune = true; b.immuneTime = 60; Tick(); top = Math.Min(top, b.Bottom.Y); } Console.WriteLine($"RESULT {(way == 0 ? "one press held" : "pressing again")}: {(y0 - top) / 16f:0.0} blocks up, stands {(y0 - b.Bottom.Y) / 16f:0.0} up, {Core.Duel.Now}"); } return;
             }
+            if (a[0] == "own")
+            {
+                // own list | own Name:n,Name:n armor,armor weapon,weapon : what the lists hold; or such a fight, bot first, and does a person's turn end well?
+                if (a[1] == "list") { for (int tb = 0; tb < 6; tb++) { var l = Core.Own.All(tb); Console.WriteLine($"RESULT tab {tb}: {l.Count}: {string.Join(", ", l.Take(tb == 0 ? 70 : 12).Select(q => Core.Own.Name(tb, q)))} ... {string.Join(", ", l.TakeLast(tb == 0 ? 40 : 5).Select(q => Core.Own.Name(tb, q)))}"); } return; }
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); int I(string n) => ItemID.Search.GetId(n);
+                foreach (string foes in a[1].Split('/'))
+                {
+                    Core.Own.Clear(); foreach (var q in foes.Split(',')) { var z = q.Split(':'); for (int i = 0; i < int.Parse(z[1]); i++) Core.Own.Pick(0, NPCID.Search.GetId(z[0])); } foreach (var q in a[2].Split(',')) Core.Own.Pick(1, I(q)); foreach (var q in a[3].Split(',')) Core.Own.Pick(2, I(q)); int down = (NPC.downedMoonlord ? 1 : 0) + (NPC.downedPlantBoss ? 1 : 0) + (NPC.downedBoss1 ? 1 : 0);
+                    Core.Duel.Begin(Core.Duel.Tests.Length - 1, 0, 0); int k = 0, peak = 0; for (; k < 60 * 700 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); peak = Math.Max(peak, Core.Own.Left()); }
+                    Console.WriteLine($"RESULT own {Core.Own.Title}: bot {Core.Duel.Say(Core.Duel.Bots)}, most life {peak}, killed {Core.Own.Killed}, def {Core.Buddy.Me.statDefense}"); Core.Duel.YourTurn(); for (k = 0; k < 300; k++) Tick(); Console.WriteLine($"RESULT   you: calm {Core.Duel.Calm}, bag {string.Join(" ", Main.LocalPlayer.inventory.Where(i => !i.IsAir).Select(i => i.Name + "x" + i.stack))}"); Core.Duel.Summon(); for (k = 0; k < 120; k++) Tick();
+                    foreach (NPC n in Main.ActiveNPCs) if (Core.Own.Is(n)) for (int g = 0; g < 50 && n.active; g++) n.StrikeInstantKill(); for (k = 0; k < 2400 && Core.Duel.Now != Core.Duel.Phase.Done; k++) { Tick(); if (k % 60 == 0) foreach (NPC n in Main.ActiveNPCs) if (Core.Own.Is(n) && !n.dontTakeDamage) n.StrikeInstantKill(); }
+                    Console.WriteLine($"RESULT   all struck down: {Core.Duel.Now} {Core.Duel.Result} {Core.Duel.Say(Core.Duel.Yours)}"); Core.Duel.Quit(); for (k = 0; k < 5; k++) Tick(); int down2 = (NPC.downedMoonlord ? 1 : 0) + (NPC.downedPlantBoss ? 1 : 0) + (NPC.downedBoss1 ? 1 : 0); Console.WriteLine($"RESULT   after: marks {down}->{down2}, hard {Main.hardMode}, bosses {Main.npc.Count(n => n.active && n.boss)}, my {Main.myPlayer}, errors {errs}");
+                } return;
+            }
             if (a[0] == "solo")
             {
                 // solo K: a person alone in the arena: waits, summons by button, then by the item.

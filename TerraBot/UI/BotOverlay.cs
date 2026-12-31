@@ -29,11 +29,11 @@ namespace TerraBot.UI
 
         public override void PostUpdateInput()
         {
-            if (Main.gameMenu) return;
+            if (Main.gameMenu || Picker.Typing) return;   // letters belong to the search
             var bot = Buddy.Bot;
             if (control.JustPressed && !Duel.On) bot.ToggleControl();
             if (stop.JustPressed) { if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
-            if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
+            if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
 
@@ -162,7 +162,7 @@ if (Duel.Next is Point f)
             const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; bool fast = Duel.Now is Duel.Phase.BotCount or Duel.Phase.BotPlays; int h = wait ? 150 : 118; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
             if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true;
             string head = Duel.Now switch { Duel.Phase.BotCount => $"THE BOT STARTS IN {Duel.Count / 60 + 1}", Duel.Phase.BotPlays => "THE BOT'S TURN", Duel.Phase.Between => "NOW YOU", Duel.Phase.YouCount => $"YOU START IN {Duel.Count / 60 + 1}", Duel.Phase.YouPlay => Duel.Calm ? "READY WHEN YOU ARE" : "YOUR TURN", _ => Duel.Result };
-            Text(head, x + 14, y + 10, Duel.Now == Duel.Phase.Done ? Color.Gold : Duel.Hands ? Color.Orange : Color.LimeGreen, 1.1f); Fit(Duel.What.Name + (Duel.What.Key is "twins" or "prime" ? ": " + Duel.Weapons[Duel.Hands || Duel.Now == Duel.Phase.Done || Duel.Weapons[Duel.Weapon].Same ? Duel.Weapon : 0].Name + ", " + Duel.Arenas[Duel.Place].Name : ""), x + 14, y + 38, Duel.Next is null && Duel.Ahead == "" ? w - 28 : 250, Color.White, 0.85f);
+            Text(head, x + 14, y + 10, Duel.Now == Duel.Phase.Done ? Color.Gold : Duel.Hands ? Color.Orange : Color.LimeGreen, 1.1f); Fit((Duel.Mine ? Own.Title : Duel.What.Name) + (Duel.What.Key is "twins" or "prime" ? ": " + Duel.Weapons[Duel.Hands || Duel.Now == Duel.Phase.Done || Duel.Weapons[Duel.Weapon].Same ? Duel.Weapon : 0].Name + ", " + Duel.Arenas[Duel.Place].Name : ""), x + 14, y + 38, Duel.Next is null && Duel.Ahead == "" ? w - 28 : 250, Color.White, 0.85f);
             if (!wait) Text(Duel.Time(Duel.Clock), x + w - 110, y + 10, Color.White, 1.1f);
             if (Duel.Calm) Fit("Look around. The boss comes when you summon it, and only then the clock starts.", x + 14, y + 62, w - 130, Color.LightGray, 0.75f); else if (Duel.Hands && Duel.Solo) Text("Practice", x + 14, y + 62, Color.LightGray, 0.75f); else if (Duel.Hands) Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LightGray, 0.75f); else if (!wait) Fit(Duel.What.Rule, x + 14, y + 62, w - 120, Color.LightGray, 0.75f);
             if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - Main.LocalPlayer.Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
@@ -175,7 +175,8 @@ if (Duel.Next is Point f)
 
         void DrawPanel()
         {
-            overPanel = false; if (Duel.On) { DrawDuel(); return; }
+            overPanel = false; if (Duel.On) { Picker.Stop(); DrawDuel(); return; }
+            if (Picker.Open) { if (Main.playerInventory || Main.mapFullscreen) Picker.Stop(); else { try { Picker.Draw(); } catch (Exception e) { Picker.Stop(); ModContent.GetInstance<TerraBot>().Logger.Warn("the picker could not be drawn", e); } return; } }
             if (Main.playerInventory || Main.mapFullscreen) return;
             var bot = Buddy.Bot;
             Runner r = bot.Runner;
@@ -252,8 +253,9 @@ if (Duel.Next is Point f)
             else if (menuOpen && daring)
             {
                 int l = x + 10, my = y + 80; Text("The bot goes first, then you: same start, same bag.", l + 2, my, Color.Gold, 0.72f); Text("Your character and world are put back afterwards.", l + 2, my + 18, Color.Silver, 0.72f); int at = 0;
-                foreach (int i in System.Linq.Enumerable.OrderBy(System.Linq.Enumerable.Range(0, Duel.Tests.Length), i => Duel.Wins(Duel.Tests[i].Key).Master))
+                foreach (int i in System.Linq.Enumerable.OrderBy(System.Linq.Enumerable.Range(0, Duel.Tests.Length - 1), i => Duel.Wins(Duel.Tests[i].Key).Master))
                 { int k = i; var v = Duel.Wins(Duel.Tests[i].Key); Button(l, my + 40 + at++ * 24, 350, $"{Duel.Tests[i].Name}   you {v.You}, bot {v.Bot}{(v.Master ? "   (mastered)" : "")}", false, () => { if (Duel.Armed(k)) { arming = k; return; } daring = false; menuOpen = false; Duel.Begin(k); }); }
+                Button(l, my + 40 + at * 24, 350, "BUILD YOUR OWN FIGHT: any boss, any gear...", true, () => { daring = menuOpen = false; Picker.Open = true; });
                 Button(l, my + 212, 350, "Back", false, () => daring = false);
             }
             else if (menuOpen && jumping)

@@ -27,7 +27,7 @@ namespace TerraBot.Core
         /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks. Off: it ended up building its way up more often.</summary>
         public static float Breath = 0f;
         /// <summary>1: under water it goes on while the air lasts for the way ahead, and turns back at half a breath if it doesn't know the way out. 0: turns back once a quarter is gone, even right before the exit (Branden beat it 13 seconds to 74 there).</summary>
-        public static float Lungs = 0f;   // 2: and the planner may use life as air
+        public static float Lungs = 1f;   // 2: and the planner may use life as air
         /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
         public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
         /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>

@@ -14,10 +14,11 @@ namespace TerraBot.Core.Bosses
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public bool Won { get; private set; }
         public string Doing { get; private set; } = "getting ready"; public bool AllowShelter => waiting;
         readonly bool twins; EyeRunway runway = new(); int deaths = -1, builds, shift = -1, seen, dir = 1, start, hurt, last, turned; bool waiting; uint used; float speed; string hope = "";
-        public MechFight(bool twins) => this.twins = twins;
-        string Name => twins ? "the Twins" : "Skeletron Prime";
+        readonly bool own; public MechFight(bool twins, bool own = false) { this.twins = twins; this.own = own; }
+        bool Is(NPC n) => own ? Own.Is(n) : twins ? n.type is NPCID.Spazmatism or NPCID.Retinazer : n.type == NPCID.SkeletronPrime;
+        string Name => own ? Own.Title : twins ? "the Twins" : "Skeletron Prime";
         int Summon => twins ? ItemID.MechanicalEye : ItemID.MechanicalSkull;
-        bool Down => twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3;
+        bool Down => own ? Own.Won : twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3;
         public int Left { get; private set; } = -1;
         /// <summary>The middle of a long platform that stands there already.</summary>
         public int Arena = -1;
@@ -26,7 +27,7 @@ namespace TerraBot.Core.Bosses
 
         NPC Target(Player p)
         {
-            NPC best = null; foreach (NPC n in Main.ActiveNPCs) if (twins ? n.type is NPCID.Spazmatism or NPCID.Retinazer : n.type == NPCID.SkeletronPrime) if (best == null || n.type == NPCID.Spazmatism) best = n; return best;
+            NPC best = null; foreach (NPC n in Main.ActiveNPCs) if (Is(n)) if (best == null || n.type == NPCID.Spazmatism || own && Vector2.DistanceSquared(n.Center, p.Center) < Vector2.DistanceSquared(best.Center, p.Center)) best = n; return best;
         }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
@@ -49,13 +50,13 @@ namespace TerraBot.Core.Bosses
                 Doing = "calling " + Name; if (p.itemAnimation > 0 || !p.releaseUseItem || !Pack.Hold(p, Pack.Slot(p, i => i.type == Summon))) return default;
                 Stash.Toast(p); used = Main.GameUpdateCount; return new Inputs { Use = true, Aim = p.Center - new Vector2(0, 100) };
             }
-            int life = 0; foreach (NPC n in Main.ActiveNPCs) if (twins ? n.type is NPCID.Spazmatism or NPCID.Retinazer : n.type == NPCID.SkeletronPrime) life += n.life; Left = life;
+            int life = 0; foreach (NPC n in Main.ActiveNPCs) if (Is(n) && (n.realLife < 0 || n.realLife == n.whoAmI)) life += n.life; Left = life;
             if (seen++ == 0) { start = life; last = p.statLife; hope = Readiness.Say(p, life, foe.defense, twins ? 50 : 47); BotLog.Write($"{Name} is here, {life} life, defense {p.statDefense}, life {p.statLife}, bow {p.inventory[Pack.BowSlot(p)].Name}, runway {runway.Ready}, {hope}", true); }
             if (p.statLife < last) hurt += last - p.statLife; last = p.statLife; Doing = $"fighting {Name} ({100L * life / Math.Max(1, start)}%)";
             if (seen % 600 == 0) BotLog.Write($"{Name} {seen / 60}s, left {life}, player {p.statLife}, taken {hurt}");
 
             // Who comes straight at it, and fast? That charge goes to where it is now.
-            bool charge = false; NPC near = foe; foreach (NPC n in Main.ActiveNPCs) if (twins ? n.type is NPCID.Spazmatism or NPCID.Retinazer : n.type == NPCID.SkeletronPrime)
+            bool charge = false; NPC near = foe; foreach (NPC n in Main.ActiveNPCs) if (Is(n))
             {
                 Vector2 to = p.Center - n.Center; if (to.Length() < (p.Center - near.Center).Length()) near = n;
                 float v = n.velocity.Length(); if (v > 9f && to.Length() < v * 45f && Vector2.Dot(Vector2.Normalize(to), Vector2.Normalize(n.velocity)) > 0.9f) charge = true;

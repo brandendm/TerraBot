@@ -19,7 +19,7 @@ namespace TerraBot.Core
     public static class Tape
     {
         static StreamWriter w; static string who = ""; static int n, hooks, jumps, uses, wet, air, potions, hurt, healed, last, low; static bool jumped, hooked, used, sick; static float way; static Vector2 before; static readonly Dictionary<string, (int n, int sum)> by = new(); static readonly Dictionary<string, int> held = new();
-        public static string Folder => Path.Combine(Main.SavePath, "TerraBot duels"); public static bool Runs => w != null; static string stamp = "";
+        public static string Folder => Path.Combine(Main.SavePath, "TerraBot duels"); public static bool Runs => w != null; static string stamp = ""; public static string Stamp => stamp;
         static string F(float v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
         /// <summary>A new challenge: the ground as it is, once for both turns. # solid, = platform, ~ water, L lava, H honey, . open.</summary>

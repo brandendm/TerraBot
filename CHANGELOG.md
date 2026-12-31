@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.15 (31 December): build your own fight
+
+- **Build your own fight**: O, "Challenge the bot", then "BUILD YOUR OWN FIGHT". Every boss and enemy, armor, weapon, ammo, accessory and potion in slots with pictures, with a search bar. Up to 20 of a kind. The bot fights with bows and guns only; if you pick none it gets a Hallowed Repeater. The Wall of Flesh is missing, it needs hell.
+- **Beat the bot with the same gear and it is flagged for review** (`TerraBot-review.txt`, with the name of the recording). Wins with different gear are not flagged.
+- **The bot no longer turns round in water with most of its breath left** (`Lungs`, learnt from Branden): 172 of 243 water caves crossed within the time instead of 125, in 100 seconds instead of 152. Whole games: 118 of 120 won against 113, times equal.
+
 ## Quick Start 0.2.3 (31 December)
 
 - Looks for a new version as soon as you are back at the title screen, instead of up to five minutes later, and the panel says what it found. Page Down in a world looks again too.
