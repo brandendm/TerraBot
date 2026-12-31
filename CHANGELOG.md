@@ -41,7 +41,7 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
-## 0.26.20 (31 December): stages of the game
+## 0.26.21 (31 December): stages of the game
 
 - **Stages, costs** (O, "Stages, costs"): the game in nine stages. For each: what the bot has there in its test games, what guides recommend for a ranger, the bosses ahead, and every item that can be had there and is of use.
 - **The cost is what it takes less what it saves.** So the slow thing that pays is cheap: green means it pays for itself. What is impossible at that stage isn't shown. The savings are estimates, except the hook and the wings.
