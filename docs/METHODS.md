@@ -428,3 +428,11 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 - **Graveyards** (same run): one came up in 35 of 72 games and did no harm: 68 beat the Wall, 7 worms and 2 lucky ones, 17.6 deaths an hour after the pickaxe against 18.7. The rig has them for good now (`Biomes=2`), as in the real game. Nothing to build.
 - **Averages** (`Census`, `tools/census.py`, an idea of Branden's): every test game writes down life, bag, armor, money, people and the bridge at 14 steps and every ten minutes. After each test on GitHub the medians of arm `b` go into `data/census.json`, `docs/AVERAGES.md` and `Typical.cs`, and the practice starts give out exactly that, with the bridge where it usually stands. So always name the unchanged arm `b`, and play far runs as `all 200 far`.
 
+
+### Other bots (looked up 31 December, an idea of Branden's: AltoClef has Baritone)
+
+- There is no Baritone for Terraria to build on. `Gystre/Terraritone` (2020, 1.3.5) only walks and jumps, no digging; its author gave up on it.
+- **`Reisenbug/TerraBlind`** (MIT, so code may be used with its notice): language model on top, game code below. Interesting: `Jev/Fight/Dodge.cs`, `BossBook.cs`, `docs/DODGE_RULES.md` (which hand-written dodge rules were worth keeping). Its 14 minute Wall was one fixed seed with invincibility and spawns off.
+- **`CyberZHG/AutoTerraMod`** (no licence: read, don't copy): NPC bots with goals up to Moon Lord. Ideas: `BossReadiness` (is it ready? damage a second against how long it survives, corrected by its own lost fights), `BossRituals` (how each boss is called), `ProgressionGoals` (gear per step).
+- `DailySleepy/AiTerra` (CC BY-NC-SA: read, don't copy), `Sprxxx/terrabot` (no licence; up to the Eye; draws only every 16th frame to run 27 times as fast on a normal computer), `2Lomi/terraria-tas` (MIT, frame advance and save states, but for 1.4.6.1).
+- None of them claims whole runs past the Wall on random worlds without help, as far as their pages say.
