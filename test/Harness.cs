@@ -466,6 +466,19 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "duel")
+            {
+                // duel K: the bot's turn, then a person who only stands there; is everything put back afterwards?
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Terraria.GameInput.PlayerInput.Triggers.Initialize(); p.inventory[5].SetDefaults(ItemID.Wood); p.inventory[5].stack = 7; var at0 = p.position; double t0 = Main.time;
+                foreach (int which in a[1].Split(',').Select(int.Parse))
+                {
+                    for (int q = 0; q < 200; q++) Tick(); Core.Duel.Begin(which); if (!Core.Duel.On) { Console.WriteLine($"RESULT duel {which}: no place"); continue; } long sum = Core.Duel.Sum; int k = 0; for (; k < 60 * 700 && Core.Duel.Now < Core.Duel.Phase.Between; k++) Tick();
+                    Console.WriteLine($"RESULT duel {Core.Duel.What.Name}: bot {Core.Duel.Say(Core.Duel.Bots)}, trail {Core.Duel.Trail.Count}, land changed {Core.Duel.Sum != sum}, at {Core.Buddy.Me.position / 16}, bag {Core.Buddy.Me.inventory.Count(i => !i.IsAir)}"); Core.Duel.YourTurn(); for (int q = 0; q < 5; q++) Tick();
+                    Console.WriteLine($"RESULT land put back {Core.Duel.Sum == sum}, my {Main.myPlayer}, bag {Main.LocalPlayer.inventory.Count(i => !i.IsAir)}, life {Main.LocalPlayer.statLife}"); for (k = 0; k < 60 * 700 && Core.Duel.Now != Core.Duel.Phase.Done; k++) Tick();
+                    Console.WriteLine($"RESULT you {Core.Duel.Say(Core.Duel.Yours)}: {Core.Duel.Result}, clock {Core.Duel.Clock}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
+                    Console.WriteLine($"RESULT after: my {Main.myPlayer}, ghost {p.ghost}, bag {p.inventory.Count(i => !i.IsAir)}, moved {(p.position - at0).Length():0}, day {Main.dayTime} {Main.time:0}, second player {Main.player[1].active}, bosses {Main.npc.Count(n => n.active && n.boss)}, errors {errs}, wins {Core.Duel.Wins(Core.Duel.Tests[which].Key)}");
+                } return;
+            }
             if (a[0] == "buddy")
             {
                 // buddy SECS: somebody stands at the spawn point, the bot plays as the second character.

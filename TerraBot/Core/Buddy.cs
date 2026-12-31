@@ -39,7 +39,7 @@ namespace TerraBot.Core
                 from.SetTalkNPC(-1); from.chest = -1; Main.playerInventory = false; Main.npcChatText = ""; Main.SetNPCShopIndex(0); own_inv = false; own_shop = 0; own_talk = "";
                 Main.myPlayer = drive ? Slot : Home; Driving = drive; Recipe.FindRecipes(true);
             }
-            bool park = (drive || UI.Viewer.Follow || UI.Viewer.FreeCam) && !you.dead; if (park != parked) { parked = park; you.ghost = park; you.velocity = Vector2.Zero; you.fallStart = (int)(you.position.Y / 16f); if (!park) you.SetImmuneTimeForAllTypes(120); }
+            bool park = (drive || UI.Viewer.Follow || UI.Viewer.FreeCam || Duel.On) && !you.dead; if (park != parked) { parked = park; you.ghost = park; you.velocity = Vector2.Zero; you.fallStart = (int)(you.position.Y / 16f); if (!park) you.SetImmuneTimeForAllTypes(120); }
             if (parked) { you.ghost = true; you.immune = true; you.immuneTime = Math.Max(you.immuneTime, 10); }
         }
         public override void PreUpdatePlayers() => Settle();
@@ -49,7 +49,7 @@ namespace TerraBot.Core
         static void Mouse()
         {
             if (!On || !parked) return; Main.mouseLeft = PlayerInput.Triggers.Current.MouseLeft; Main.mouseRight = PlayerInput.Triggers.Current.MouseRight;
-            if (!Driving && UI.Viewer.Follow && !UI.Viewer.FreeCam && PlayerInput.Triggers.JustPressed.Inventory) UI.Viewer.Follow = false;   // Escape leads back
+            if (!Driving && UI.Viewer.Follow && !UI.Viewer.FreeCam && !Duel.On && PlayerInput.Triggers.JustPressed.Inventory) UI.Viewer.Follow = false;   // Escape leads back
         }
 
         /// <summary>The person, to where the bot is. Not part of any run: the bot itself never does this.</summary>
@@ -100,6 +100,7 @@ namespace TerraBot.Core
         {
             if (On && i == Slot)
             {
+                if (Duel.Still) return;
                 var keys = PlayerInput.Triggers; if (Driving && Loose) PlayerInput.Triggers = none;
                 try { As(() => orig(p, i)); if (bad > 0 && Main.GameUpdateCount % 10 == 0) bad--; }
                 catch (Exception e) { if (bad++ == 0) ModContent.GetInstance<TerraBot>().Logger.Error("the bot's turn failed", e); if (bad > 120) { Main.NewText("TerraBot ran into a problem and has left. Your world is fine; the reason is in the log.", 255, 160, 80); Leave(); } }
@@ -146,9 +147,16 @@ namespace TerraBot.Core
             BotLog.Open(); BotLog.Write("the bot has joined, as a character of its own", true); return true;
         }
 
+        /// <summary>A body for one test only: never saved.</summary>
+        public static void Host(Player b)
+        {
+            if (On) { Bot.Stop(); Settle(); Main.player[Slot].active = false; } data = null;
+            Main.player[Slot] = b; b.whoAmI = Slot; b.active = true; b.dead = false; On = true; Driving = parked = false; own_inv = false; own_shop = 0; own_talk = ""; own_held = new Item(); none = new TriggersPack(); none.Initialize(); bad = 0;
+        }
+
         public static void Leave()
         {
-            if (!On) return; UI.Viewer.Follow = false; Bot.Stop(); Settle(); try { As(() => typeof(Player).GetMethod("InternalSavePlayerFile", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data })); }
+            if (!On) return; UI.Viewer.Follow = false; Bot.Stop(); Settle(); try { if (data != null) As(() => typeof(Player).GetMethod("InternalSavePlayerFile", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data })); }
             catch (Exception e) { ModContent.GetInstance<TerraBot>().Logger.Error("friend not saved", e); }
             Main.player[Slot].active = false; Main.player[Slot] = new Player { whoAmI = Slot }; On = false;
         }

@@ -31,8 +31,8 @@ namespace TerraBot.UI
         {
             if (Main.gameMenu) return;
             var bot = Buddy.Bot;
-            if (control.JustPressed) bot.ToggleControl();
-            if (stop.JustPressed && bot.Mode != BotMode.Off) bot.Stop();
+            if (control.JustPressed && !Duel.On) bot.ToggleControl();
+            if (stop.JustPressed) { if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
             if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
@@ -49,7 +49,7 @@ namespace TerraBot.UI
 
         void DrawPath()
         {
-            if (picking) PickSpot();
+            if (picking) PickSpot(); if (Duel.On) DrawFlags();
             var bot = Buddy.Bot;
             if (!pathVisible || bot.Mode != BotMode.Running) return;
             Runner run = bot.Legs;
@@ -131,9 +131,33 @@ namespace TerraBot.UI
 
         void Go(Action trip) { picking = false; menuOpen = false; Buddy.As(trip); }
 
+        bool daring;
+        /// <summary>The next flag, and the bot as it was at this moment of its own turn.</summary>
+        static void DrawFlags()
+        {
+            if (Duel.Next is Point f) Box(new Rectangle((int)(f.X * 16 - Main.screenPosition.X), (int)((f.Y - 2) * 16 - Main.screenPosition.Y), 32, 48), Color.Gold * 0.6f);
+            if (Duel.Now == Duel.Phase.YouPlay && Duel.Clock < Duel.Trail.Count) { Vector2 g = Duel.Trail[Duel.Clock] - Main.screenPosition; Box(new Rectangle((int)g.X, (int)g.Y, 20, 42), Color.LimeGreen * 0.45f); }
+        }
+
+        /// <summary>Up in the middle: whose turn, the clock, the time to beat.</summary>
+        static void DrawDuel()
+        {
+            const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; int h = wait ? 150 : 92; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
+            if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true;
+            string head = Duel.Now switch { Duel.Phase.BotCount => $"THE BOT STARTS IN {Duel.Count / 60 + 1}", Duel.Phase.BotPlays => "THE BOT'S TURN", Duel.Phase.Between => "NOW YOU", Duel.Phase.YouCount => $"YOU START IN {Duel.Count / 60 + 1}", Duel.Phase.YouPlay => "YOUR TURN", _ => Duel.Result };
+            Text(head, x + 14, y + 10, Duel.Now == Duel.Phase.Done ? Color.Gold : Duel.Hands ? Color.Orange : Color.LimeGreen, 1.1f); Text(Duel.What.Name, x + 14, y + 38, Color.White, 0.85f);
+            if (!wait) Text(Duel.Time(Duel.Clock), x + w - 110, y + 10, Color.White, 1.1f);
+            if (Duel.Hands) Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LightGray, 0.75f); else if (!wait) Fit(Duel.What.Rule, x + 14, y + 62, w - 120, Color.LightGray, 0.75f);
+            if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - Main.LocalPlayer.Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
+            else if (!wait && Duel.Ahead != "") Text(Duel.Ahead, x + 270, y + 40, Color.Gold, 0.75f);
+            if (!wait) { Button(x + w - 104, y + 62, 94, "Give up (F7)", false, Duel.Quit); return; }
+            Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LimeGreen, 0.8f); if (Duel.Now == Duel.Phase.Done) Text("You: " + Duel.Say(Duel.Yours), x + 14, y + 84, Color.Orange, 0.8f); else Fit(Duel.What.Rule, x + 14, y + 84, w - 28, Color.LightGray, 0.75f);
+            Button(x + 14, y + 116, 200, Duel.Now == Duel.Phase.Done ? "Let me try again" : "Start my turn", true, Duel.YourTurn); Button(x + 226, y + 116, 200, "Back to my world (F7)", false, Duel.Quit);
+        }
+
         void DrawPanel()
         {
-            overPanel = false;
+            overPanel = false; if (Duel.On) { DrawDuel(); return; }
             if (Main.playerInventory || Main.mapFullscreen) return;
             var bot = Buddy.Bot;
             Runner r = bot.Runner;
@@ -194,7 +218,14 @@ namespace TerraBot.UI
             Button(x + 296, y + 50, 64, "Light (N)", Viewer.NightVision, () => Viewer.NightVision = !Viewer.NightVision);
 
             y += 24;
-            if (menuOpen && jumping)
+            if (menuOpen && daring)
+            {
+                int l = x + 10, my = y + 80; Text("The bot goes first, then you: same start, same bag.", l + 2, my, Color.Gold, 0.72f); Text("Your character and world are put back afterwards.", l + 2, my + 18, Color.Silver, 0.72f); int at = 0;
+                foreach (int i in System.Linq.Enumerable.OrderBy(System.Linq.Enumerable.Range(0, Duel.Tests.Length), i => Duel.Wins(Duel.Tests[i].Key).Master))
+                { int k = i; var v = Duel.Wins(Duel.Tests[i].Key); Button(l, my + 40 + at++ * 24, 350, $"{Duel.Tests[i].Name}   you {v.You}, bot {v.Bot}{(v.Master ? "   (mastered)" : "")}", false, () => { daring = false; menuOpen = false; Duel.Begin(k); }); }
+                Button(l, my + 212, 350, "Back", false, () => daring = false);
+            }
+            else if (menuOpen && jumping)
             {
                 int l = x + 10, my = y + 80;
                 Text("Practice. Your bag is swapped for what a run has by then.", l + 2, my, Color.Gold, 0.72f);
@@ -224,7 +255,7 @@ namespace TerraBot.UI
                 Button(l, my + 144, 172, "Hell: bridge and guide doll", false, () => Go(Trips.Hell));
                 Button(rr, my + 144, 172, "Everything up to the Wall", false, () => Go(Trips.UpToTheWall));
                 Button(l, my + 168, 350, "New: on past the Wall, to the Destroyer", false, () => Go(Trips.PastTheWall));
-                Button(l, my + 192, 350, "Practice: jump ahead in the run...", false, () => { jumping = true; asked = -1; });
+                Button(rr, my + 192, 172, "Challenge the bot...", false, () => daring = true); Button(l, my + 192, 172, "Practice: jump ahead...", false, () => { jumping = true; asked = -1; });
                 if (!off) Button(l, my + 216, 350, "Stop the bot (F7)", false, bot.Stop);
                 if (!Buddy.On) Button(l, my + 240, 350, "Play with the bot: it joins as a second character", false, () => { if (Buddy.Join()) Go(Trips.UpToTheWall); });
                 else { Button(l, my + 240, 112, Viewer.Follow ? "Back to me" : "Watch the bot", Viewer.Follow, Viewer.ToggleFollow); Button(l + 118, my + 240, 112, "Go to the bot", false, Buddy.GoTo); Button(l + 236, my + 240, 114, "Send it away", false, Buddy.Leave); }

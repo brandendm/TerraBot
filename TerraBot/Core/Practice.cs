@@ -29,7 +29,7 @@ namespace TerraBot.Core
         static string[] Row(string step) => (Typical.Lines.FirstOrDefault(l => l.StartsWith("far/" + step + "|")) ?? Typical.Lines.FirstOrDefault(l => l.StartsWith("wall/" + step + "|")))?.Split('|');
 
         /// <summary>Everything it carries and wears goes, and what it has at this step on average comes instead.</summary>
-        static void Become(string step)
+        internal static void Become(string step)
         {
             var r = Row(step); if (r == null) { BotLog.Write($"practice: no averages for {step} yet, keeps what it has", true); return; }
             for (int i = 0; i < P.inventory.Length; i++) P.inventory[i].TurnToAir(); for (int i = 0; i < P.armor.Length; i++) P.armor[i].TurnToAir(); for (int i = 0; i < P.miscEquips.Length; i++) P.miscEquips[i].TurnToAir();
