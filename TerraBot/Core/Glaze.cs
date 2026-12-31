@@ -14,7 +14,7 @@ namespace TerraBot.Core
         readonly int limit; Quest pails; bool asked; int ticks, dir, start, down, wait; readonly Runner legs = new();
         public Glaze(int seconds) => limit = seconds * 60;
         public Runner Legs => pails?.Legs ?? legs; public bool Finished { get; private set; } public string Doing { get; private set; } = "obsidian for the pickaxe after the Wall";
-        const int Buckets = 3, Need = 20;
+        static int Buckets => (int)Tune.Buckets; const int Need = 20;
         public bool Looking => asked && pails == null && !Finished;
         /// <summary>Pools above this line are water, those below are lava: right there both lie next to each other.</summary>
         static int Row => Tune.LavaRow > 0f ? (int)((Main.rockLayer + Main.maxTilesY) / 2 + Tune.LavaRow) : (int)((Main.rockLayer + Main.UnderworldLayer) / 2) + 40;
