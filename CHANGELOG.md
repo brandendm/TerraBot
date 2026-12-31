@@ -41,6 +41,11 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.8 (31 December)
+
+- "Restart my turn" in a challenge: back to the start with a full bag and the land as it was. The box shows which try it is.
+- Fixed: striped ground after a challenge. Only the looks were wrong, not the blocks.
+
 ## 0.26.7 (31 December)
 
 - The speed slider is on the screen during the bot's turn of a challenge. Your own turn always runs at normal speed.

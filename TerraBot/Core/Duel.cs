@@ -131,7 +131,7 @@ namespace TerraBot.Core
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
             What = Tests[k]; dice = new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
             BotLog.Open(); land = new Land(setup.Area); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f));
-            Trail.Clear(); Result = ""; Bots = Yours = default; Ready(false);
+            Trail.Clear(); Result = ""; Bots = Yours = default; Try = 0; Ready(false);
         }
 
         /// <summary>A new body with the bag of this test, at the start.</summary>
@@ -145,7 +145,9 @@ namespace TerraBot.Core
         }
         static void Put(Player b) { b.RemoveAllGrapplingHooks(); b.position = setup.At; b.velocity = Vector2.Zero; b.fallStart = (int)(b.position.Y / 16f); b.immune = true; b.immuneTime = 60; }
 
-        public static void YourTurn() { if (Now is Phase.Between or Phase.Done) Ready(true); }
+        /// <summary>How often the person has begun; starting over is allowed, and is written down.</summary>
+        public static int Try { get; private set; }
+        public static void YourTurn() { if (Now is Phase.Between or Phase.Done || Hands) { Try++; Ready(true); } }
 
         public override void PostUpdatePlayers()
         {
@@ -164,7 +166,7 @@ namespace TerraBot.Core
             else
             {
                 Yours = score; int w = Better(Yours, Bots); Result = w > 0 ? "YOU WIN" : w < 0 ? "THE BOT WINS" : "A TIE"; BotLog.Write($"duel {What.Key}: you {Say(score)}, {Result}", true); Buddy.Bot.Stop(); Now = Phase.Done; UI.Viewer.Follow = true; Clear();
-                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}|{Mod.Version}\n"); } catch (IOException) { } wins = null;
+                try { File.AppendAllText(Book, $"{DateTime.Now:yyyy-MM-dd HH:mm}|{What.Key}|{(w > 0 ? "you" : w < 0 ? "bot" : "tie")}|bot: {Say(Bots)}|you: {Say(Yours)}, try {Try}|{Mod.Version}\n"); } catch (IOException) { } wins = null;
             }
         }
 
@@ -221,6 +223,8 @@ namespace TerraBot.Core
             {
                 int k = 0; for (int i = 0; i < Main.chest.Length; i++) if (Main.chest[i] is { } c && a.Contains(c.x, c.y)) Main.chest[i] = null;
                 for (int x = a.X; x < a.Right; x++) for (int y = a.Y; y < a.Bottom; y++, k++) { Tile t = Main.tile[x, y]; t.Get<TileTypeData>() = type[k]; t.Get<WallTypeData>() = wall[k]; t.Get<LiquidData>() = wet[k]; t.Get<TileWallWireStateData>() = state[k]; }
+                // The looks of the ground are worked out by the game where somebody has been. What was copied from elsewhere has none yet, so they are all to be done again, a piece at a time as one gets there.
+                Main.sectionManager?.SetTilesLoaded(a.X, a.Y, a.Right - 1, a.Bottom - 1);
                 foreach (var (i, c, items) in chests) { for (int q = 0; q < items.Length && q < c.item.Length; q++) c.item[q] = items[q].Clone(); Main.chest[i] = c; }
                 WorldNotes.Bridge = bridge; WorldNotes.Way = way.ToList(); WorldNotes.Camped = camped; Village.Site = site; Village.Standing = standing; Village.Rooms = rooms; Molten.Forges.Clear(); foreach (var f in forges) Molten.Forges.Add(f);
                 Main.dayTime = day; Main.time = time;
