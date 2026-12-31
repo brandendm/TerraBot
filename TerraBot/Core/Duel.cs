@@ -18,7 +18,7 @@ namespace TerraBot.Core
         public enum Phase { Off, BotCount, BotPlays, Between, YouCount, YouPlay, Done }
         public sealed class Test { public string Key, Name, Rule; public int Limit; public Func<Setup> Make; }
         /// <summary>Where it begins, what is in the bag, what the bot does about it, and how far one has come.</summary>
-        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Start = () => { }, Bot; public Func<float> Part; public Func<bool> Won; public Goal[] Goals; }
+        public sealed class Setup { public Rectangle Area; public Vector2 At; public Action Bag, Fill, Start = () => { }, Bot; public Func<float> Part; public Func<bool> Won; }
         public struct Score { public bool Won, Dead; public int Ticks, Taken; public float Part; }
 
         public static readonly Test[] Tests =
@@ -28,6 +28,7 @@ namespace TerraBot.Core
             new() { Key = "cross", Name = "Through hell: 300 blocks", Rule = "300 blocks sideways through hell, lava and all. The arrow shows the way.", Limit = 240, Make = Cross },
             new() { Key = "twins", Name = "The Twins", Rule = "Kill them, or take more of their life than the other.", Limit = 300, Make = () => Mech(true) },
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
+            new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Get to the flag before the air runs out.", Limit = 240, Make = Water },
         };
 
         /// <summary>What one can have once the Destroyer is dead, which is when these two come. Same: the bot can use it too; if not, it takes the repeater.</summary>
@@ -115,6 +116,35 @@ namespace TerraBot.Core
             return null;
         }
 
+        /// <summary>A stretch of cave, closed off all round and filled up: the flag is 65 to 90 blocks away, longer than one breath if one dawdles.</summary>
+        static Setup Water()
+        {
+            int top = (int)Main.worldSurface + 60, low = Main.UnderworldLayer - 140;
+            for (int k = 0; k < 400000; k++)
+            {
+                int x = Main.spawnTileX + dice.Next(-600, 601), y = dice.Next(top, low), gx = x + dice.Next(65, 91) * (dice.Next(2) * 2 - 1), gy = y + dice.Next(-18, 19); if (!Good(x, y) || !Good(gx, gy)) continue;
+                var pool = new Rectangle(Math.Min(x, gx) - 14, Math.Min(y, gy) - 26, Math.Abs(gx - x) + 30, Math.Abs(gy - y) + 46); int open = 0; bool bad = false;
+                for (int i = pool.X; i < pool.Right && !bad; i++) for (int j = pool.Y; j < pool.Bottom; j++) { Tile t = Main.tile[i, j]; if (!t.HasTile || !Main.tileSolid[t.TileType]) open++; if (t.LiquidAmount > 0 && t.LiquidType != LiquidID.Water || t.HasTile && t.TileType is TileID.Containers or TileID.Containers2) { bad = true; break; } }
+                if (bad || open < pool.Width * pool.Height * 0.3f) continue; Flag = new[] { new Point(gx, gy) };
+                return new Setup
+                {
+                    Area = new Rectangle(pool.X - 60, pool.Y - 60, pool.Width + 120, pool.Height + 120), At = Feet(x, y + 1), Fill = () => Flood(pool),
+                    Bag = () => { Practice.Become("caves"); Give(ItemID.StoneBlock, 100); }, Bot = () => Buddy.Bot.Start(new SpotGoal(gx, gy, 1)),
+                    Part = () => Math.Clamp(1f - Math.Abs(Buddy.Me.Center.X / 16f - gx) / Math.Abs(gx - x), 0f, 1f), Won = () => flag >= 1
+                };
+            }
+            return null;
+        }
+        static void Flood(Rectangle r)
+        {
+            for (int x = r.X - 2; x < r.Right + 2; x++) for (int y = r.Y - 2; y < r.Bottom + 2; y++)
+            {
+                Tile t = Main.tile[x, y]; bool rim = !r.Contains(x, y), solid = t.HasUnactuatedTile && Main.tileSolid[t.TileType] && !Main.tileSolidTop[t.TileType]; if (solid) continue;
+                if (rim) { t.ClearTile(); t.LiquidAmount = 0; t.HasTile = true; t.TileType = TileID.Stone; } else { t.LiquidType = LiquidID.Water; t.LiquidAmount = 255; }
+            }
+            WorldGen.RangeFrame(r.X - 3, r.Y - 3, r.Right + 3, r.Bottom + 3);
+        }
+
         static Setup Mech(bool twins)
         {
             int c = Math.Clamp(Main.spawnTileX, 400, Main.maxTilesX - 400), high = (int)Main.worldSurface; for (int x = c - 130; x < c + 130; x++) { int y = 60; while (y < high && !Grid.Solid(x, y)) y++; high = Math.Min(high, y); }
@@ -134,26 +164,26 @@ namespace TerraBot.Core
                     foreach (int k in twins ? new[] { (int)NPCID.Retinazer, NPCID.Spazmatism } : new[] { (int)NPCID.SkeletronPrime }) NPC.NewNPC(p.GetSource_Misc("TerraBot"), (int)p.Center.X + (k == NPCID.Retinazer ? -900 : 900), (int)p.Center.Y - 500, k, 0, 0f, 0f, 0f, 0f, p.whoAmI); all = Math.Max(1, Left());
                 },
                 Bot = () => { Buddy.Bot.Start(new ColumnGoal(c, 100000)); Buddy.Bot.Job = new Bosses.MechFight(twins) { Arena = c }; }, Part = () => 1f - Left() / (float)all, Won = () => twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3,
-                Goals = new Goal[] { new ColumnGoal(row) }   // tells Land to put the platforms there
+                Fill = () => Arena(c, row)
             };
         }
         /// <summary>Floors so close that a plain jump reaches the next one (it goes six and a half blocks).</summary>
-        public static int Floors = 4, Gap = 6;
+        public static int Floors = 4, Gap = 5;
         static void Arena(int c, int row) { for (int k = 0; k < Floors; k++) for (int x = c - 95; x <= c + 95; x++) { int y = row - k * Gap; Tile t = Main.tile[x, y]; t.ClearEverything(); t.HasTile = true; t.TileType = TileID.Platforms; } WorldGen.RangeFrame(c - 97, row - 32, c + 97, row + 2); }
 
         // ---- the course of it ----
         public static void Begin(int k, int weapon = 0)
         {
             if (On || Main.netMode != NetmodeID.SinglePlayer) return; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop();
-            What = Tests[k]; Weapon = weapon; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
-            BotLog.Open(); land = new Land(setup.Area); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f));
+            Flag = Array.Empty<Point>(); What = Tests[k]; Weapon = weapon; dice = Seed > 0 ? new Random(Seed) : new Random(); setup = What.Make(); if (setup == null) { Main.NewText("No good place for that in this world.", 255, 160, 80); return; }
+            BotLog.Open(); land = new Land(setup.Area); setup.Fill?.Invoke();
             Trail.Clear(); Result = ""; Bots = Yours = default; Try = 0; Ready(false);
         }
 
         /// <summary>A new body with the bag of this test, at the start.</summary>
         static void Ready(bool you)
         {
-            person = you; Clear(); if (you) { land.Back(); if (setup.Goals != null) Arena((int)(setup.At.X / 16f), (int)((setup.At.Y + 42) / 16f + 0.5f)); }
+            person = you; Clear(); if (you) { land.Back(); setup.Fill?.Invoke(); }
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
             Buddy.Host(b); Buddy.As(setup.Bag); b.selectedItem = 0; b.statLife = b.statLifeMax; Put(b); flag = 0; Clock = 0; taken = 0; Count = 180; Now = you ? Phase.YouCount : Phase.BotCount; UI.Viewer.Follow = !you;
@@ -175,7 +205,7 @@ namespace TerraBot.Core
             }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
             Clock++; if (b.statLife < life) taken += life - b.statLife; life = b.statLife; if (Now == Phase.BotPlays) Trail.Add(b.position);
-            if (Flag.Length > 0 && What.Key == "caves" && flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
+            if (flag < Flag.Length) { Spot s = Runner.Where(b); if (Math.Abs(s.X - Flag[flag].X) <= 2 && Math.Abs(s.Y - Flag[flag].Y) <= 2) flag++; }
             bool won = setup.Won(), gone = Now == Phase.BotPlays && Buddy.Bot.Mode == BotMode.Off; if (!won && !b.dead && !gone && Clock < What.Limit * 60) return;
             var score = new Score { Won = won, Dead = b.dead, Ticks = Clock, Taken = taken, Part = won ? 1f : setup.Part() };
             if (Now == Phase.BotPlays) { Bots = score; Buddy.Bot.Stop(); BotLog.Write($"duel {What.Key}: bot {Say(score)}", true); Now = Phase.Between; Clear(); }

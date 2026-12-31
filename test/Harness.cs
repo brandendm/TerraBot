@@ -472,7 +472,7 @@ namespace TerraBot
                 Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop();
                 for (int go = 1; go <= int.Parse(a[1]); go++)
                 {
-                    Core.Duel.Seed = go * 101 + Main.ActiveWorldFileData.Seed; Core.Duel.Begin(2); if (!Core.Duel.On) continue; int k = 0, pillar = 0; for (; k < 60 * 300 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); if (Core.Buddy.Bot.Legs.Current?.Kind == Move.Pillar) pillar++; }
+                    Core.Duel.Seed = go * 101 + Main.ActiveWorldFileData.Seed; Core.Duel.Begin(a.Length > 2 ? int.Parse(a[2]) : 2); if (!Core.Duel.On) continue; int k = 0, pillar = 0; for (; k < 60 * 300 && Core.Duel.Now < Core.Duel.Phase.Between; k++) { Tick(); if (Core.Buddy.Bot.Legs.Current?.Kind == Move.Pillar) pillar++; }
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
             }
