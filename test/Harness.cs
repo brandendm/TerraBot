@@ -476,6 +476,21 @@ namespace TerraBot
                     var sc = Core.Duel.Bots; Console.WriteLine($"RESULT cross {go}: won {sc.Won} part {sc.Part:0.00} ticks {sc.Ticks} dead {sc.Dead} taken {sc.Taken} pillar {pillar} high {high - Main.UnderworldLayer}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
                 } return;
             }
+            if (a[0] == "net")
+            {
+                // net GEAR FIGHTS [hand]: the network in the real game, or the hand-written fight with the same gear.
+                Settings(); Mobs = true; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); Core.Brain.Gear = int.Parse(a[1]); Core.Brain.Again = false; int kn = Array.FindIndex(Core.Duel.Tests, q => q.Key == "net");
+                for (int go = 0; go < int.Parse(a[2]); go++)
+                {
+                    Core.Duel.Begin(kn); if (!Core.Duel.On) { Console.WriteLine("RESULT net: no place"); return; } int k = 0, air = 0, hits = 0, lifeWas = 0; float top = 0f; string by = ""; for (; k < 60 * 700 && Core.Duel.Now < Core.Duel.Phase.Between; k++)
+                    {
+                        Tick(); var bm = Core.Buddy.Me; if (a.Length > 3 && Core.Buddy.Bot.Job is Core.Bosses.NetFight) Core.Buddy.Bot.Job = new Core.Bosses.MechFight(true) { Arena = (int)(bm.Center.X / 16f) }; if (bm.velocity.Y != 0f) air++; top = Math.Max(top, Math.Abs(bm.velocity.X)); if (bm.statLife < lifeWas - 5) hits++; lifeWas = bm.statLife;
+                        if (go == 0 && k == 300) Console.WriteLine($"RESULT gear def {bm.statDefense} life {bm.statLifeMax2} bow {bm.GetWeaponDamage(bm.inventory[0])}/{bm.inventory[0].useTime} wings {bm.wingTimeMax} logic {bm.wingsLogic} run {bm.accRunSpeed} max {bm.maxRunSpeed} acc {bm.runAcceleration} slow {bm.runSlowdown} jump {Player.jumpHeight}/{Player.jumpSpeed} potion {bm.potionDelay}");
+                        if (go == 0 && k % 30 == 0 && k < 1500) Console.WriteLine($"RESULT   {k} x {bm.position.X / 16:0} y {bm.position.Y / 16:0} v {bm.velocity.X:0.0},{bm.velocity.Y:0.0} wing {bm.wingTime:0} life {bm.statLife} dir {bm.controlLeft}{bm.controlRight} jump {bm.controlJump} down {bm.controlDown}");
+                    }
+                    var sc = Core.Duel.Bots; Console.WriteLine($"RESULT net gear {a[1]}{(a.Length > 3 ? " hand" : "")}: won {sc.Won} part {sc.Part:0.00} seconds {sc.Ticks / 60} hits {hits} taken {sc.Taken} air {100 * air / Math.Max(1, k)}% top {top:0.0} errors {errs}"); Core.Duel.Quit(); for (int q = 0; q < 5; q++) Tick();
+                } return;
+            }
             if (a[0] == "puddle")
             {
                 // puddle DEPTH AMOUNT: in a pit with a thin film of lava on its floor. Does it get out?

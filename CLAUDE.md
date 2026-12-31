@@ -57,6 +57,7 @@ Used seeds: up to 28724. Take new ones above that, but not the gym's 26001 to 26
 - The same 360 games on the quicker rig (run 52543912340): 116, 117 and 114 won against 119, 117 and 115, minutes within luck. So the quicker rig gives the same picture.
 - **Gym, down to the finished bridge** (run 52547511680): `Blocks=650` -2.0 +-1.5 minutes but more deaths (0.45 against 0.27 a play), `550` -0.8 +-1.9. Whole games: 650 won fewer in both runs (115:117, 114:117). Stays at 850.
 - **31 Dec, 0.26.15:** `Lungs=1` on (water caves). Challenges (`Duel.cs`), build your own fight (`Own.cs`, `UI/Picker.cs`), recordings (`Tape.cs`). **When his PC can be reached, read `TerraBot-review.txt` in his save folder**: OPEN lines are challenges he won with the same gear; compare the two recordings in `TerraBot duels/`, fix, mark DONE. Never upload them.
+- **31 Dec, 0.26.18: the network beats the real Twins** (METHODS, "The network against the real Twins"): `brain/` learns on GitHub every 6 hours, `Brain.cs` + `Bosses/NetFight.cs` play it, page `UI/Lab.cs`. Next: wings on the route, the network into the real run, then a fast copy of Prime and the Destroyer.
 - Off after losing or proving nothing: short bridge (faster, but loses to the Wall), `Widow`, `Lean`, `Unweb`, `Spiders`, `Dawn`, `Pocket`, `HellBox`, `Rooms`, `Rush`, `Relay`, `Roof`.
 
 Minutes of a winning game (0.25.2): demon hunt 5.7, quarrying 5.6, ore 5.3, digging down 4.9, back to the bridge 4.6, exploring 3.9, dodging 3.6, to the caves 3.3.

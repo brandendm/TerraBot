@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.18 (31 December): watch the neural network
+
+- **Neural network page** (O, "NEURAL NETWORK"): watch the network that taught itself the Twins fight them in your game, with the speed slider, again and again. Pick the best one or one of the three that are learning right now, and the gear. Take your own turn with the same gear if you like.
+- **Charts**: wins, boss life taken, seconds alive and test results over the hours of training, all rounds or only the running one, fresh every ten minutes. The learning itself runs on GitHub and isn't slowed down.
+- **The first Twins ever beaten by the bot.** Real game, test rig: 7 of 8 with adamantite and wings, 8 of 8 with hallowed and wings. Written by hand: 0 of 6. Without wings it still loses, 0 of 6.
+
 ## 0.26.17 (31 December)
 
 - **The boss comes every time**: after starting a turn over, a zombie could be taken for the boss, the button went away and nobody came.

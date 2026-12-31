@@ -69,12 +69,17 @@ namespace TerraBot.Core.Bosses
             if ((x - mid) * dir >= half) { dir = -dir; turned = seen; }
             var io = new Inputs { Dir = dir };
             if (charge && Math.Abs(near.Center.Y - p.Center.Y) < 90f && Math.Abs(dx) < 16f * 22f) io.Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0;
+            Shoot(p, foe, ref io);
+            return io;
+        }
+        /// <summary>The bow at one of them, a little ahead of it.</summary>
+        internal static void Shoot(Player p, NPC foe, ref Inputs io)
+        {
             int bow = Pack.BowSlot(p); if (bow >= 0)
             {
                 Item b = p.inventory[bow]; float fly = b.shootSpeed + 3f; Vector2 at = foe.Center; for (int k = 0; k < 3; k++) { float t = Math.Min(60f, Vector2.Distance(at, p.Center) / fly); at = foe.Center + foe.velocity * t * 0.8f; }
                 float far = Vector2.Distance(at, p.Center) / fly; at.Y -= Math.Max(0f, far - 15f) * Math.Max(0f, far - 15f) * 0.05f; if (Pack.Hold(p, bow)) { io.Aim = at; io.Use = Vector2.Distance(foe.Center, p.Center) < 1100f; }
             }
-            return io;
         }
     }
 }

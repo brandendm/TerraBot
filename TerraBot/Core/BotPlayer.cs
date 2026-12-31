@@ -630,6 +630,7 @@ namespace TerraBot.Core
             if (Main.GameUpdateCount % 180 == 0 && Wall == null && Bridge == null && Fighter.NearestDistance > 200f) Stash.NeedRoom(Player);
             Stash.Drink(Player, Fighter); Stash.Hurry(Player, this);
             if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > (Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow) == 0 ? 200f : 400f) && Wall == null) Gear = Gear.ForArrows(Player);
+            if (Job is Bosses.NetFight play) { io = play.Tick(Player, seen, true); Doing = play.Doing; return io; }   // nobody helps it: what one sees is the network
             Fighter.Look4Threats(Player);
 
             Trail();
