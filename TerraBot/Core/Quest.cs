@@ -86,15 +86,26 @@ namespace TerraBot.Core
             // What lies about and is wanted, then what is in sight, then the errand itself.
             if (shopping.Count == 0 && fuse <= ticks && Collect(p, ref io)) return io;
             if (shopping.Count == 0 && Dig(p, here, ground, ref io)) return io;
-            Choose(p, here); if (now == null) { Doing = "nothing to do"; return io; }
+            Choose(p, here);
+            // At the shop the plan is made anew as soon as the sticks are in the bag, and then there is no errand for them any more. The trip still has to be finished:
+            // as long as it is open nothing else gets chosen, and it stood there for the rest of the game (a quarter of all games past the Wall, 31 December).
+            if (now == null && (Tune.Basket <= 0f || shopping.Count == 0)) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
-            if (since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
+            if (now != null && since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
 
-            if (now.Way.How == How.Sticks || shopping.Count > 0)
+            if (shopping.Count > 0 || now.Way.How == How.Sticks)
             {
                 if (shopping.Count == 0) { shopping.Enqueue(Trips.WalkHome()); shopping.Enqueue(new Market(12)); }
-                var job = shopping.Peek(); io = job.Tick(p, stats, sync); Doing = "shopping: " + job.Doing; since = Math.Min(since, 60 * 60); if (!job.Finished && ++shopped < 60 * 500) return io;
-                shopping.Dequeue(); if (shopping.Count == 0 || shopped >= 60 * 500) { shopping.Clear(); shopped = 0; bool any = Bang(p) >= 0; if (!any) aside[Name(now)] = (1, ticks + 60 * 600); now = null; Plan = null; } return new Inputs();
+                var later = p.GetModPlayer<BotPlayer>().Later; int queued = later.Count;
+                var job = shopping.Peek(); io = job.Tick(p, stats, sync); Doing = "shopping: " + job.Doing;
+                // No room he would take: the shop wants the houses mended first and then to be asked again. Behind this quest in the queue that never happened, and it asked again every tick.
+                if (Tune.Basket > 0f && later.Count > queued && !later.Take(later.Count - queued).Any(j => j is Caver))
+                {
+                    int n = later.Count - queued; for (int k = 0; k < n; k++) shopping.Enqueue(later.Dequeue());
+                    for (int k = 0; k < queued; k++) later.Enqueue(later.Dequeue());   // the rest keeps its order
+                }
+                since = Math.Min(since, 60 * 60); if (!job.Finished && ++shopped < 60 * 500) return io;
+                shopping.Dequeue(); if (shopping.Count == 0 || shopped >= 60 * 500) { shopping.Clear(); shopped = 0; bool any = Bang(p) >= 0; if (!any && now != null) aside[Name(now)] = (1, ticks + 60 * 600); now = null; Plan = null; } return new Inputs();
             }
             if (now.Way.How == How.Altar)
             {

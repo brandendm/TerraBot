@@ -105,6 +105,8 @@ namespace TerraBot.Core
         public static float Badge = 1f;
         /// <summary>Seconds it may spend on a cobalt or palladium repeater, right after the first altar, before anything else for the worm.</summary>
         public static float Arm = 900f;
+        /// <summary>1: the planner finishes a trip to the shop even when the plan no longer needs it. 0: as before, it could stand there with nothing to do for the rest of the game.</summary>
+        public static float Basket = 1f;
         /// <summary>Minutes it may spend before hell on the six rotten chunks or vertebrae the Mechanical Worm needs: before the Wall falls that is easy, afterwards it takes 200 seconds apiece.</summary>
         public static float Meat = 0f;
         /// <summary>Only for the test rig: 1 counts the biomes like the real game does.</summary>

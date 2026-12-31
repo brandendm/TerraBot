@@ -1,136 +1,201 @@
-# altars counted right again. b only pickaxe and hammer given, r makes a repeater after the first altar, w Molten Fury given
-b-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbare|2700||
-r-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-26955|26955-after|quest 26955-after 3600 MechanicalWorm bossbarebow|2700||
-b-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbare|2700||
-r-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-26970|26970-after|quest 26970-after 3600 MechanicalWorm bossbarebow|2700||
-b-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbare|2700||
-r-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-26990|26990-after|quest 26990-after 3600 MechanicalWorm bossbarebow|2700||
-b-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbare|2700||
-r-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27005|27005-after|quest 27005-after 3600 MechanicalWorm bossbarebow|2700||
-b-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbare|2700||
-r-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27015|27015-after|quest 27015-after 3600 MechanicalWorm bossbarebow|2700||
-b-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbare|2700||
-r-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27030|27030-after|quest 27030-after 3600 MechanicalWorm bossbarebow|2700||
-b-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbare|2700||
-r-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27050|27050-after|quest 27050-after 3600 MechanicalWorm bossbarebow|2700||
-b-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbare|2700||
-r-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27065|27065-after|quest 27065-after 3600 MechanicalWorm bossbarebow|2700||
-b-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbare|2700||
-r-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27085|27085-after|quest 27085-after 3600 MechanicalWorm bossbarebow|2700||
-b-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbare|2700||
-r-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27100|27100-after|quest 27100-after 3600 MechanicalWorm bossbarebow|2700||
-b-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbare|2700||
-r-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27115|27115-after|quest 27115-after 3600 MechanicalWorm bossbarebow|2700||
-b-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbare|2700||
-r-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27125|27125-after|quest 27125-after 3600 MechanicalWorm bossbarebow|2700||
-b-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbare|2700||
-r-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27135|27135-after|quest 27135-after 3600 MechanicalWorm bossbarebow|2700||
-b-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbare|2700||
-r-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27145|27145-after|quest 27145-after 3600 MechanicalWorm bossbarebow|2700||
-b-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbare|2700||
-r-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27155|27155-after|quest 27155-after 3600 MechanicalWorm bossbarebow|2700||
-b-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbare|2700||
-r-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27165|27165-after|quest 27165-after 3600 MechanicalWorm bossbarebow|2700||
-b-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbare|2700||
-r-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27175|27175-after|quest 27175-after 3600 MechanicalWorm bossbarebow|2700||
-b-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbare|2700||
-r-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27185|27185-after|quest 27185-after 3600 MechanicalWorm bossbarebow|2700||
-b-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbare|2700||
-r-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27195|27195-after|quest 27195-after 3600 MechanicalWorm bossbarebow|2700||
-b-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbare|2700||
-r-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27205|27205-after|quest 27205-after 3600 MechanicalWorm bossbarebow|2700||
-b-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbare|2700||
-r-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27215|27215-after|quest 27215-after 3600 MechanicalWorm bossbarebow|2700||
-b-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbare|2700||
-r-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27225|27225-after|quest 27225-after 3600 MechanicalWorm bossbarebow|2700||
-b-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbare|2700||
-r-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27235|27235-after|quest 27235-after 3600 MechanicalWorm bossbarebow|2700||
-b-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbare|2700||
-r-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27245|27245-after|quest 27245-after 3600 MechanicalWorm bossbarebow|2700||
-b-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbare|2700||
-r-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27255|27255-after|quest 27255-after 3600 MechanicalWorm bossbarebow|2700||
-b-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbare|2700||
-r-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27265|27265-after|quest 27265-after 3600 MechanicalWorm bossbarebow|2700||
-b-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbare|2700||
-r-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27275|27275-after|quest 27275-after 3600 MechanicalWorm bossbarebow|2700||
-b-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbare|2700||
-r-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27285|27285-after|quest 27285-after 3600 MechanicalWorm bossbarebow|2700||
-b-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbare|2700||
-r-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27295|27295-after|quest 27295-after 3600 MechanicalWorm bossbarebow|2700||
-b-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbare|2700||
-r-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27305|27305-after|quest 27305-after 3600 MechanicalWorm bossbarebow|2700||
-b-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbare|2700||
-r-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27315|27315-after|quest 27315-after 3600 MechanicalWorm bossbarebow|2700||
-b-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbare|2700||
-r-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27325|27325-after|quest 27325-after 3600 MechanicalWorm bossbarebow|2700||
-b-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbare|2700||
-r-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27335|27335-after|quest 27335-after 3600 MechanicalWorm bossbarebow|2700||
-b-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbare|2700||
-r-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27545|27545-after|quest 27545-after 3600 MechanicalWorm bossbarebow|2700||
-b-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbare|2700||
-r-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27555|27555-after|quest 27555-after 3600 MechanicalWorm bossbarebow|2700||
-b-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbare|2700||
-r-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27565|27565-after|quest 27565-after 3600 MechanicalWorm bossbarebow|2700||
-b-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbare|2700||
-r-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27575|27575-after|quest 27575-after 3600 MechanicalWorm bossbarebow|2700||
-b-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbare|2700||
-r-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27585|27585-after|quest 27585-after 3600 MechanicalWorm bossbarebow|2700||
-b-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbare|2700||
-r-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27595|27595-after|quest 27595-after 3600 MechanicalWorm bossbarebow|2700||
-b-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbare|2700||
-r-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27605|27605-after|quest 27605-after 3600 MechanicalWorm bossbarebow|2700||
-b-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbare|2700||
-r-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27615|27615-after|quest 27615-after 3600 MechanicalWorm bossbarebow|2700||
-b-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbare|2700||
-r-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27625|27625-after|quest 27625-after 3600 MechanicalWorm bossbarebow|2700||
-b-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbare|2700||
-r-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27635|27635-after|quest 27635-after 3600 MechanicalWorm bossbarebow|2700||
-b-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbare|2700||
-r-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27645|27645-after|quest 27645-after 3600 MechanicalWorm bossbarebow|2700||
-b-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbare|2700||
-r-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbare|2700|Arm=900|
-w-27655|27655-after|quest 27655-after 3600 MechanicalWorm bossbarebow|2700||
+# nightly proof 31 Dec: the planner finishes its trip to the shop (Basket). Whole games past the Wall, a0 old, a1 new
+a0-28001|28001|all 200 far|3600|Basket=0|
+a0-28002|28002|all 200 far|3600|Basket=0|
+a0-28003|28003|all 200 far|3600|Basket=0|
+a0-28004|28004|all 200 far|3600|Basket=0|
+a0-28005|28005|all 200 far|3600|Basket=0|
+a0-28006|28006|all 200 far|3600|Basket=0|
+a0-28007|28007|all 200 far|3600|Basket=0|
+a0-28008|28008|all 200 far|3600|Basket=0|
+a0-28009|28009|all 200 far|3600|Basket=0|
+a0-28010|28010|all 200 far|3600|Basket=0|
+a0-28011|28011|all 200 far|3600|Basket=0|
+a0-28012|28012|all 200 far|3600|Basket=0|
+a0-28013|28013|all 200 far|3600|Basket=0|
+a0-28014|28014|all 200 far|3600|Basket=0|
+a0-28015|28015|all 200 far|3600|Basket=0|
+a0-28016|28016|all 200 far|3600|Basket=0|
+a0-28017|28017|all 200 far|3600|Basket=0|
+a0-28018|28018|all 200 far|3600|Basket=0|
+a0-28019|28019|all 200 far|3600|Basket=0|
+a0-28020|28020|all 200 far|3600|Basket=0|
+a0-28021|28021|all 200 far|3600|Basket=0|
+a0-28022|28022|all 200 far|3600|Basket=0|
+a0-28023|28023|all 200 far|3600|Basket=0|
+a0-28024|28024|all 200 far|3600|Basket=0|
+a0-28025|28025|all 200 far|3600|Basket=0|
+a0-28026|28026|all 200 far|3600|Basket=0|
+a0-28027|28027|all 200 far|3600|Basket=0|
+a0-28028|28028|all 200 far|3600|Basket=0|
+a0-28029|28029|all 200 far|3600|Basket=0|
+a0-28030|28030|all 200 far|3600|Basket=0|
+a0-28031|28031|all 200 far|3600|Basket=0|
+a0-28032|28032|all 200 far|3600|Basket=0|
+a0-28033|28033|all 200 far|3600|Basket=0|
+a0-28034|28034|all 200 far|3600|Basket=0|
+a0-28035|28035|all 200 far|3600|Basket=0|
+a0-28036|28036|all 200 far|3600|Basket=0|
+a0-28037|28037|all 200 far|3600|Basket=0|
+a0-28038|28038|all 200 far|3600|Basket=0|
+a0-28039|28039|all 200 far|3600|Basket=0|
+a0-28040|28040|all 200 far|3600|Basket=0|
+a0-28041|28041|all 200 far|3600|Basket=0|
+a0-28042|28042|all 200 far|3600|Basket=0|
+a0-28043|28043|all 200 far|3600|Basket=0|
+a0-28044|28044|all 200 far|3600|Basket=0|
+a0-28045|28045|all 200 far|3600|Basket=0|
+a0-28046|28046|all 200 far|3600|Basket=0|
+a0-28047|28047|all 200 far|3600|Basket=0|
+a0-28048|28048|all 200 far|3600|Basket=0|
+a0-28049|28049|all 200 far|3600|Basket=0|
+a0-28050|28050|all 200 far|3600|Basket=0|
+a0-28051|28051|all 200 far|3600|Basket=0|
+a0-28052|28052|all 200 far|3600|Basket=0|
+a0-28053|28053|all 200 far|3600|Basket=0|
+a0-28054|28054|all 200 far|3600|Basket=0|
+a0-28055|28055|all 200 far|3600|Basket=0|
+a0-28056|28056|all 200 far|3600|Basket=0|
+a0-28057|28057|all 200 far|3600|Basket=0|
+a0-28058|28058|all 200 far|3600|Basket=0|
+a0-28059|28059|all 200 far|3600|Basket=0|
+a0-28060|28060|all 200 far|3600|Basket=0|
+a0-28061|28061|all 200 far|3600|Basket=0|
+a0-28062|28062|all 200 far|3600|Basket=0|
+a0-28063|28063|all 200 far|3600|Basket=0|
+a0-28064|28064|all 200 far|3600|Basket=0|
+a0-28065|28065|all 200 far|3600|Basket=0|
+a0-28066|28066|all 200 far|3600|Basket=0|
+a0-28067|28067|all 200 far|3600|Basket=0|
+a0-28068|28068|all 200 far|3600|Basket=0|
+a0-28069|28069|all 200 far|3600|Basket=0|
+a0-28070|28070|all 200 far|3600|Basket=0|
+a0-28071|28071|all 200 far|3600|Basket=0|
+a0-28072|28072|all 200 far|3600|Basket=0|
+a0-28073|28073|all 200 far|3600|Basket=0|
+a0-28074|28074|all 200 far|3600|Basket=0|
+a0-28075|28075|all 200 far|3600|Basket=0|
+a0-28076|28076|all 200 far|3600|Basket=0|
+a0-28077|28077|all 200 far|3600|Basket=0|
+a0-28078|28078|all 200 far|3600|Basket=0|
+a0-28079|28079|all 200 far|3600|Basket=0|
+a0-28080|28080|all 200 far|3600|Basket=0|
+a0-28081|28081|all 200 far|3600|Basket=0|
+a0-28082|28082|all 200 far|3600|Basket=0|
+a0-28083|28083|all 200 far|3600|Basket=0|
+a0-28084|28084|all 200 far|3600|Basket=0|
+a0-28085|28085|all 200 far|3600|Basket=0|
+a0-28086|28086|all 200 far|3600|Basket=0|
+a0-28087|28087|all 200 far|3600|Basket=0|
+a0-28088|28088|all 200 far|3600|Basket=0|
+a0-28089|28089|all 200 far|3600|Basket=0|
+a0-28090|28090|all 200 far|3600|Basket=0|
+a0-28091|28091|all 200 far|3600|Basket=0|
+a0-28092|28092|all 200 far|3600|Basket=0|
+a0-28093|28093|all 200 far|3600|Basket=0|
+a0-28094|28094|all 200 far|3600|Basket=0|
+a0-28095|28095|all 200 far|3600|Basket=0|
+a0-28096|28096|all 200 far|3600|Basket=0|
+a0-28097|28097|all 200 far|3600|Basket=0|
+a0-28098|28098|all 200 far|3600|Basket=0|
+a0-28099|28099|all 200 far|3600|Basket=0|
+a0-28100|28100|all 200 far|3600|Basket=0|
+a1-28001|28001|all 200 far|3600||
+a1-28002|28002|all 200 far|3600||
+a1-28003|28003|all 200 far|3600||
+a1-28004|28004|all 200 far|3600||
+a1-28005|28005|all 200 far|3600||
+a1-28006|28006|all 200 far|3600||
+a1-28007|28007|all 200 far|3600||
+a1-28008|28008|all 200 far|3600||
+a1-28009|28009|all 200 far|3600||
+a1-28010|28010|all 200 far|3600||
+a1-28011|28011|all 200 far|3600||
+a1-28012|28012|all 200 far|3600||
+a1-28013|28013|all 200 far|3600||
+a1-28014|28014|all 200 far|3600||
+a1-28015|28015|all 200 far|3600||
+a1-28016|28016|all 200 far|3600||
+a1-28017|28017|all 200 far|3600||
+a1-28018|28018|all 200 far|3600||
+a1-28019|28019|all 200 far|3600||
+a1-28020|28020|all 200 far|3600||
+a1-28021|28021|all 200 far|3600||
+a1-28022|28022|all 200 far|3600||
+a1-28023|28023|all 200 far|3600||
+a1-28024|28024|all 200 far|3600||
+a1-28025|28025|all 200 far|3600||
+a1-28026|28026|all 200 far|3600||
+a1-28027|28027|all 200 far|3600||
+a1-28028|28028|all 200 far|3600||
+a1-28029|28029|all 200 far|3600||
+a1-28030|28030|all 200 far|3600||
+a1-28031|28031|all 200 far|3600||
+a1-28032|28032|all 200 far|3600||
+a1-28033|28033|all 200 far|3600||
+a1-28034|28034|all 200 far|3600||
+a1-28035|28035|all 200 far|3600||
+a1-28036|28036|all 200 far|3600||
+a1-28037|28037|all 200 far|3600||
+a1-28038|28038|all 200 far|3600||
+a1-28039|28039|all 200 far|3600||
+a1-28040|28040|all 200 far|3600||
+a1-28041|28041|all 200 far|3600||
+a1-28042|28042|all 200 far|3600||
+a1-28043|28043|all 200 far|3600||
+a1-28044|28044|all 200 far|3600||
+a1-28045|28045|all 200 far|3600||
+a1-28046|28046|all 200 far|3600||
+a1-28047|28047|all 200 far|3600||
+a1-28048|28048|all 200 far|3600||
+a1-28049|28049|all 200 far|3600||
+a1-28050|28050|all 200 far|3600||
+a1-28051|28051|all 200 far|3600||
+a1-28052|28052|all 200 far|3600||
+a1-28053|28053|all 200 far|3600||
+a1-28054|28054|all 200 far|3600||
+a1-28055|28055|all 200 far|3600||
+a1-28056|28056|all 200 far|3600||
+a1-28057|28057|all 200 far|3600||
+a1-28058|28058|all 200 far|3600||
+a1-28059|28059|all 200 far|3600||
+a1-28060|28060|all 200 far|3600||
+a1-28061|28061|all 200 far|3600||
+a1-28062|28062|all 200 far|3600||
+a1-28063|28063|all 200 far|3600||
+a1-28064|28064|all 200 far|3600||
+a1-28065|28065|all 200 far|3600||
+a1-28066|28066|all 200 far|3600||
+a1-28067|28067|all 200 far|3600||
+a1-28068|28068|all 200 far|3600||
+a1-28069|28069|all 200 far|3600||
+a1-28070|28070|all 200 far|3600||
+a1-28071|28071|all 200 far|3600||
+a1-28072|28072|all 200 far|3600||
+a1-28073|28073|all 200 far|3600||
+a1-28074|28074|all 200 far|3600||
+a1-28075|28075|all 200 far|3600||
+a1-28076|28076|all 200 far|3600||
+a1-28077|28077|all 200 far|3600||
+a1-28078|28078|all 200 far|3600||
+a1-28079|28079|all 200 far|3600||
+a1-28080|28080|all 200 far|3600||
+a1-28081|28081|all 200 far|3600||
+a1-28082|28082|all 200 far|3600||
+a1-28083|28083|all 200 far|3600||
+a1-28084|28084|all 200 far|3600||
+a1-28085|28085|all 200 far|3600||
+a1-28086|28086|all 200 far|3600||
+a1-28087|28087|all 200 far|3600||
+a1-28088|28088|all 200 far|3600||
+a1-28089|28089|all 200 far|3600||
+a1-28090|28090|all 200 far|3600||
+a1-28091|28091|all 200 far|3600||
+a1-28092|28092|all 200 far|3600||
+a1-28093|28093|all 200 far|3600||
+a1-28094|28094|all 200 far|3600||
+a1-28095|28095|all 200 far|3600||
+a1-28096|28096|all 200 far|3600||
+a1-28097|28097|all 200 far|3600||
+a1-28098|28098|all 200 far|3600||
+a1-28099|28099|all 200 far|3600||
+a1-28100|28100|all 200 far|3600||
