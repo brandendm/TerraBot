@@ -29,7 +29,7 @@ namespace TerraBot.Core
             new() { Key = "twins", Name = "The Twins", Rule = "Kill them, or take more of their life than the other.", Limit = 300, Make = () => Mech(true) },
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
             new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Follow the arrow to the flag before the air runs out.", Limit = 240, Make = Water },
-            new() { Key = "move", Name = "The movement network: five flags", Rule = "It taught itself to get about with whatever it carries. It can't dig or build, and there are no monsters.", Limit = 240, Make = Travel },
+            new() { Key = "move", Name = "The movement network: five flags", Rule = "It taught itself to get about with whatever it carries. It digs and builds only if it has a pickaxe, and there are no monsters.", Limit = 240, Make = Travel },
             new() { Key = "net", Name = "The network against the Twins", Rule = "It taught itself. Nobody showed it anything, and no code of the bot helps it here.", Limit = 540, Make = () => Mech(true) },
             new() { Key = "own", Name = "Your own fight", Rule = "Kill all of them, or take more of their life than the other.", Limit = 600, Make = () => Mech(false, true) },
         };
@@ -88,19 +88,19 @@ namespace TerraBot.Core
         /// <summary>Five places one can get to through the air, one after the other, for somebody who can't dig.</summary>
         static Setup Travel()
         {
-            int top = (int)Main.worldSurface + 30, low = Main.UnderworldLayer - 90; int maps = 0; var probe = new Player(); for (int k = 0; k < 200000 && maps < 400; k++)
+            int top = (int)Main.worldSurface + 30, low = Main.UnderworldLayer - 90; int maps = 0; var probe = new Player(); if (Moves.Gears[Moves.Gear].Pick is > 0 and int spade) probe.inventory[0] = new Item(spade); if (Moves.Gears[Moves.Gear].Hook is > 0 and int line) probe.miscEquips[4] = new Item(line); for (int k = 0; k < 200000 && maps < 400; k++)
             {
                 int x = Main.spawnTileX + dice.Next(-1200, 1201), y = dice.Next(top, low); if (!Good(x, y)) continue; Point start = new(x, y), at = start; var goals = new List<Point>(); if (x < 300 || x > Main.maxTilesX - 300) continue;
                 while (goals.Count < 5)
                 {
                     var look = new Mover(at.X, at.Y - 2); probe.position = new Vector2(at.X * 16, at.Y * 16); look.Map(probe); maps++; Point to = default;
-                    for (int t = 0; t < 1500 && to == default; t++) { int u = at.X + dice.Next(-90, 91), v = Math.Clamp(at.Y + dice.Next(-45, 46), top, low); if (look.Way(u, v - 2) is int d && d >= 35 && d <= 150 && Good(u, v)) to = new Point(u, v); } if (to == default) break; goals.Add(at = to);
+                    for (int t = 0; t < 1500 && to == default; t++) { int u = at.X + dice.Next(-90, 91), v = Math.Clamp(at.Y + dice.Next(-45, 46), top, low); if (look.Way(u, v - 2) is int d && d >= 35 && d <= (Moves.Gears[Moves.Gear].Pick > 0 ? 220 : 150) && Good(u, v)) to = new Point(u, v); } if (to == default) break; goals.Add(at = to);
                 }
                 if (goals.Count < 5) continue; var all = goals.Append(start).ToList(); int l = all.Min(g => g.X), r = all.Max(g => g.X), u0 = all.Min(g => g.Y), d0 = all.Max(g => g.Y); Flag = goals.ToArray(); flag = 0;
                 return new Setup
                 {
                     Area = new Rectangle(l - 60, u0 - 60, r - l + 120, d0 - u0 + 120), At = Feet(start.X, start.Y + 1),
-                    Bag = () => { Life(200); var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) Buddy.Me.armor[3 + i].SetDefaults(g.Worn[i]); if (g.Hook > 0) Buddy.Me.miscEquips[4].SetDefaults(g.Hook); Give(ItemID.Torch, 99); },
+                    Bag = () => { Life(200); var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) Buddy.Me.armor[3 + i].SetDefaults(g.Worn[i]); if (g.Hook > 0) Buddy.Me.miscEquips[4].SetDefaults(g.Hook); if (g.Pick > 0) { Give(g.Pick); Give(ItemID.StoneBlock, 200); } Give(ItemID.Torch, 99); },
                     Bot = () => { var m = new Mover(goals[0].X, goals[0].Y - 2, dice.Next()); foreach (var g in goals.Skip(1)) m.Then(g.X, g.Y - 2); Buddy.Bot.Start(new ColumnGoal(goals[0].X, 100000)); Buddy.Bot.Gear = null; Buddy.Bot.Job = m; },
                     Each = () => { foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC && !n.boss) n.active = false; }, Part = () => flag / 5f, Won = () => flag >= 5
                 };

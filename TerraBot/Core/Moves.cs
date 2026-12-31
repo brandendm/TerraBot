@@ -14,10 +14,11 @@ namespace TerraBot.Core
     public class Moves : ModSystem
     {
         /// <summary>What it carries when one watches. As in practice, it finds out by itself what each thing is good for.</summary>
-        public static readonly (string Name, int[] Worn, int Hook)[] Gears =
+        public static readonly (string Name, int[] Worn, int Hook, int Pick)[] Gears =
         {
-            ("Nothing", Array.Empty<int>(), 0), ("Hermes Boots", new int[] { ItemID.HermesBoots }, 0), ("Amethyst Hook", Array.Empty<int>(), ItemID.AmethystHook), ("Ivy Whip", Array.Empty<int>(), ItemID.IvyWhip),
-            ("Wings", new int[] { ItemID.AngelWings }, 0), ("Tabi", new int[] { ItemID.Tabi }, 0), ("Boots, whip, cloud", new int[] { ItemID.HermesBoots, ItemID.CloudinaBottle }, ItemID.IvyWhip), ("Everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip),
+            ("Nothing", Array.Empty<int>(), 0, 0), ("Hermes Boots", new int[] { ItemID.HermesBoots }, 0, 0), ("Amethyst Hook", Array.Empty<int>(), ItemID.AmethystHook, 0), ("Ivy Whip", Array.Empty<int>(), ItemID.IvyWhip, 0),
+            ("Wings", new int[] { ItemID.AngelWings }, 0, 0), ("Tabi", new int[] { ItemID.Tabi }, 0, 0), ("Boots, whip, cloud", new int[] { ItemID.HermesBoots, ItemID.CloudinaBottle }, ItemID.IvyWhip, 0), ("Everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, 0),
+            ("Iron Pickaxe", Array.Empty<int>(), 0, ItemID.IronPickaxe), ("Molten Pick, everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, ItemID.MoltenPickaxe),
         };
         public static int Gear = 3, Which;
         static float[] best; static readonly float[][] live = new float[3][]; static readonly long[] when = new long[3]; public static List<Brain.Point> Past = new(); public static readonly List<Brain.Point>[] Now = { null, null, null };

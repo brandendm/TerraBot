@@ -54,7 +54,7 @@ namespace TerraBot.UI
 
         public static void Draw()
         {
-            if (legs) Moves.Refresh(); else Brain.Refresh(); tip = null; int extra = legs ? 56 : 0; const int w = 760; int h = 566 + extra; int x = (Main.screenWidth - w) / 2, y = Math.Max(6, (Main.screenHeight - h) / 2); if (Over(x, y, w, h)) Main.LocalPlayer.mouseInterface = true;
+            if (legs) Moves.Refresh(); else Brain.Refresh(); tip = null; int extra = legs ? 84 : 0; const int w = 760; int h = 566 + extra; int x = (Main.screenWidth - w) / 2, y = Math.Max(6, (Main.screenHeight - h) / 2); if (Over(x, y, w, h)) Main.LocalPlayer.mouseInterface = true;
             Box(x - 2, y - 2, w + 4, h + 4, new Color(110, 125, 200) * 0.8f); Box(x, y, w, h, new Color(20, 24, 45) * 0.97f); Text("Neural network", x + 14, y + 10, Color.Gold, 1f); if (Button(x + w - 74, y + 10, 60, "Close")) { Open = false; return; }
             bool on = legs ? Moves.Learning : Brain.Learning; string state = legs ? Moves.State : Brain.State; Text(on ? "Learning right now on GitHub. Watching doesn't slow it down." : state != "" ? state : "Between two rounds, or it hasn't reported yet. A new round starts every six hours.", x + 170, y + 14, on ? Color.LightGreen : Color.Silver, 0.75f, 490);
 

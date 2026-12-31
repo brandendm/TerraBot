@@ -2,7 +2,7 @@
 import ctypes as C,numpy as np,glob,os,sys
 here=os.path.dirname(os.path.abspath(__file__)); L=C.CDLL(here+'/move.so'); P=lambda a:a.ctypes.data_as(C.c_void_p); keep=[]
 GEARS={}
-def gear(s): return np.array([6.25 if s&8 and s&1 else 6 if s&1 else 3,5.01,15,440 if s&2 else 300 if s&4 else 0,14 if s&2 else 10,2 if s&2 else 1,100 if s&8 else 0,1 if s&16 else 0,16.9 if s&32 else 0,20,0],np.float32)
+def gear(s): return np.array([6.25 if s&8 and s&1 else 6 if s&1 else 3,5.01,15,440 if s&2 else 300 if s&4 else 0,14 if s&2 else 10,2 if s&2 else 1,100 if s&8 else 0,1 if s&16 else 0,16.9 if s&32 else 0,20,0,0,0,0],np.float32)
 def load(f,i): b=np.fromfile(f,np.uint8); w,h=b[:8].view(np.int32); g=b[8:].copy(); keep.append(g); L.land(P(g),int(w),int(h)); return i
 def main(d='/tmp/land'):
     only=sys.argv[2:]

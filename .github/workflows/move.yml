@@ -19,7 +19,8 @@ jobs:
           (while sleep 60; do [ -f /tmp/live/curve.csv ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv || continue; cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/push; date -u +%s > /tmp/push/when.txt
             (cd /tmp/push; git init -q -b live; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The mover, live"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} live:move-live-$SEED || true); done) &
           python3 movelearn.py ${{ inputs.minutes || '200' }} ~/o/m${{ matrix.seed }}.pt move.pt
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with: { name: "move-${{ matrix.seed }}", path: ~/o, retention-days: 7 }
   keep:
     needs: learn

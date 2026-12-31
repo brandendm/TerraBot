@@ -2,15 +2,15 @@
 import sys,glob,torch,json,csv,time,os
 from movelearn import *
 lands('test'); best=None
-def score(f): net=Net(); net.load_state_dict(torch.load(f)); e=exam(net,600); return sum(v[0]-.5*v[1]+.02*v[3] for v in e.values())/len(e),e
+def score(f): net=Net(); load(net,f); e=exam(net,600); return sum(v[0]-.5*v[1]+.02*v[3] for v in e.values())/len(e),e
 for f in ([here+'/move.pt'] if os.path.exists(here+'/move.pt') else [])+sorted(glob.glob(sys.argv[1]+'/*.pt')):
     s,e=score(f); print(f,round(s,3)); best=(s,f,e) if best is None or s>best[0]+(.003 if best[1].endswith('move.pt') else 0) else best
-s,f,e=best; torch.save(torch.load(f),here+'/move.pt'); new=not os.path.exists(here+'/moves.csv'); 
+s,f,e=best; net=Net(); load(net,f); torch.save(net.state_dict(),here+'/move.pt'); new=not os.path.exists(here+'/moves.csv'); 
 with open(here+'/moves.csv','a') as h:
     if new: h.write('when,score,from,'+','.join(e)+'\n')
     h.write(f"{time.strftime('%Y-%m-%d %H:%M',time.gmtime())},{s:.3f},{os.path.basename(f)},"+','.join(str(v[0]) for v in e.values())+'\n')
 with open(here+'/../data/moves_worth.csv','w') as h: h.write('set,there,died,way,blocks_a_second\n'); [h.write(f'"{k}",'+','.join(map(str,v))+'\n') for k,v in e.items()]
-net=Net(); net.load_state_dict(torch.load(here+'/move.pt')); open(here+'/../TerraBot/Brain/move.bin','wb').write(flat(net))
+net=Net(); load(net,here+'/move.pt'); open(here+'/../TerraBot/Brain/move.bin','wb').write(flat(net))
 # the curves of this round, for the page in the game
 import collections
 H=here+'/moves_history.csv'; old=open(H).read().split('\n')[1:] if os.path.exists(H) else []; old=[r for r in old if r]; rnd=max([int(r.split(',')[0]) for r in old],default=0)+1

@@ -146,7 +146,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>Same numbers as the game's own Player.GetPickaxeDamage, for the tiles that matter.</summary>
-        static int PickDamage(int type, int x, int y, int pick)
+        public static int PickDamage(int type, int x, int y, int pick)
         {
             if (Main.tileNoFail[type]) return 100;
             if (type >= TileID.Count) return pick;
