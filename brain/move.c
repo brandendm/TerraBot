@@ -110,7 +110,7 @@ static void tick(M *m, int dir, int up, int down, int throw, int dash)
     if (m->y < m->fall || wet) m->fall = m->y;
     if (floor_) { float n = (m->y - m->fall) / 16; if (n > 25 && !g->nofall && !g->wings) m->life -= (int)((n - 25) * 10); m->fall = m->y; m->wing = g->wings; }
     // the hook
-    if (throw && g->hr && !m->shot) { static const float an[] = { 0, 25, 50, 70, 90, -25, -50, -70, -90 }; float q = an[throw - 1] * .0174533f; m->shot = 4; m->sx = m->x + 10; m->sy = m->y + 21; m->hvx = sinf(q) * g->hs; m->hvy = -cosf(q) * g->hs; }
+    if (throw && g->hr && !m->shot) { static const float an[] = { 0, 25, 50, 70, 90, -25, -50, -70, -90 }; float q = an[throw - 1] * .0174533f; m->shot = 3; m->sx = m->x + 10; m->sy = m->y + 21; m->hvx = sinf(q) * g->hs; m->hvy = -cosf(q) * g->hs; }
     if (m->shot > 2) { if (--m->shot == 2) m->shot = 1; } else if (m->shot)
     {
         m->sx += m->hvx; m->sy += m->hvy; float dx = m->sx - m->x - 10, dy = m->sy - m->y - 21, dd = sqrtf(dx * dx + dy * dy); 
