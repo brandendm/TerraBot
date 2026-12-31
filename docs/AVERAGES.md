@@ -38,20 +38,20 @@ The practice starts in the menu give out exactly this.
 | far/destroyed | 7 | 175 | 15 | 8 | 16 | 1.4 | 520 long, starts 308 from home |
 | far/m180 | 69 | 180 | 14 | 6 | 40 | 0.3 | 520 long, starts 283 from home |
 | far/m190 | 55 | 190 | 14 | 7 | 37 | 0.4 | 520 long, starts 283 from home |
-| wall/geared | 119 | 4 | 5 | 2 | 0 | 0.0 |  |
-| wall/m10 | 119 | 10 | 5 | 2 | 0 | 0.3 |  |
-| wall/m20 | 119 | 20 | 7 | 4 | 0 | 1.1 |  |
-| wall/m30 | 118 | 30 | 8 | 5 | 0 | 0.7 |  |
-| wall/caves | 119 | 32 | 9 | 5 | 0 | 2.2 | 520 long, starts 222 from home |
-| wall/shopped | 119 | 33 | 9 | 5 | 0 | 0.0 | 520 long, starts 222 from home |
-| wall/bridge | 111 | 37 | 9 | 5 | 1 | 1.7 | 520 long, starts 258 from home |
-| wall/m40 | 96 | 40 | 10 | 5 | 1 | 0.5 | 520 long, starts 225 from home |
-| wall/fight | 119 | 43 | 10 | 5 | 1 | 0.8 | 520 long, starts 260 from home |
-| wall/won | 113 | 45 | 10 | 5 | 1 | 0.8 | 520 long, starts 260 from home |
-| wall/m50 | 57 | 50 | 10 | 6 | 2 | 0.9 | 520 long, starts 176 from home |
+| wall/geared | 120 | 4 | 5 | 2 | 0 | 0.0 |  |
+| wall/m10 | 120 | 10 | 5 | 2 | 0 | 0.2 |  |
+| wall/m20 | 120 | 20 | 7 | 4 | 0 | 1.1 |  |
+| wall/m30 | 119 | 30 | 9 | 5 | 0 | 0.9 |  |
+| wall/caves | 120 | 32 | 9 | 5 | 0 | 2.2 | 520 long, starts 274 from home |
+| wall/shopped | 120 | 33 | 9 | 5 | 0 | 0.0 | 520 long, starts 274 from home |
+| wall/bridge | 108 | 36 | 9 | 5 | 0 | 1.7 | 520 long, starts 259 from home |
+| wall/m40 | 94 | 40 | 10 | 5 | 1 | 0.3 | 520 long, starts 260 from home |
+| wall/fight | 120 | 43 | 9 | 5 | 1 | 0.7 | 520 long, starts 268 from home |
+| wall/won | 116 | 45 | 9.5 | 5 | 1 | 0.8 | 520 long, starts 272 from home |
+| wall/m50 | 56 | 50 | 10 | 6 | 1 | 0.9 | 520 long, starts 232 from home |
 | wall/m60 | 38 | 60 | 9.5 | 6 | 2 | 1.3 | 520 long, starts 215 from home |
-| wall/m70 | 20 | 70 | 9 | 8 | 4 | 1.1 | 520 long, starts 218 from home |
-| wall/m80 | 17 | 80 | 10 | 8 | 5 | 1.5 | 520 long, starts 231 from home |
+| wall/m70 | 20 | 70 | 10 | 6 | 2 | 1.7 | 520 long, starts 250 from home |
+| wall/m80 | 17 | 80 | 10 | 6 | 3 | 2.4 | 520 long, starts 297 from home |
 | wall/m90 | 13 | 90 | 10 | 8 | 6 | 1.0 | 520 long, starts 254 from home |
 | wall/m100 | 10 | 100 | 10 | 8 | 6 | 1.9 | 520 long, starts 241 from home |
 | wall/m110 | 8 | 110 | 10 | 8 | 7 | 2.1 | 520 long, starts 231 from home |
@@ -125,33 +125,33 @@ The practice starts in the menu give out exactly this.
 
 **far/m190** (55 games): wears Lead Helmet, Wood Breastplate, Lead Greaves, Hermes Boots, Amethyst Hook. Carries 648 Wooden Arrow, 218 Dirt Block, 153 Stone Block, 95 Gel, 68 Cobweb, 38 Torch, 34 Wood, 24 Wood Wall, 22 Dynamite, 22 Hellfire Arrow, 19 Silver Bullet, 18 Unholy Arrow, 14 Grenade, 13 Chain, 7 Obsidian, 7 Hellstone, 6 Fallen Star, 5 Bomb, 5 Sand Block, 3 Recall Potion, 3 Water Bucket, Platinum Bow, Copper Axe, Molten Pickaxe, Pwnhammer, Bat Bat, Furnace, Soul of Light, Soul of Night, Lead Anvil, Work Bench, Wood Helmet, Empty Bucket.
 
-**wall/geared** (119 games): wears Wood Helmet, Wood Breastplate. Carries 328 Wooden Arrow, 71 Wood, 69 Dirt Block, 23 Acorn, 7 Gel, Wooden Sword, Copper Pickaxe, Copper Axe, Wooden Bow, Torch.
+**wall/geared** (120 games): wears Wood Helmet, Wood Breastplate. Carries 333 Wooden Arrow, 70 Dirt Block, 69 Wood, 22 Acorn, 6 Gel, Wooden Sword, Copper Pickaxe, Copper Axe, Wooden Bow, Torch.
 
-**wall/m10** (119 games): wears Wood Helmet, Wood Breastplate. Carries 348 Wooden Arrow, 140 Dirt Block, 88 Wood, 65 Stone Block, 33 Rope, 23 Acorn, 10 Gel, 5 Iron Ore, 5 Torch, 2 Recall Potion, 2 Tungsten Ore, 2 Lesser Healing Potion, Wooden Sword, Copper Pickaxe, Copper Axe, Wooden Bow, Mud Block, Cobweb, Work Bench.
+**wall/m10** (120 games): wears Wood Helmet, Wood Breastplate. Carries 361 Wooden Arrow, 166 Dirt Block, 80 Wood, 70 Stone Block, 31 Rope, 22 Acorn, 11 Lead Ore, 9 Gel, 7 Torch, 3 Silver Ore, 3 Recall Potion, 2 Cobweb, 2 Lesser Healing Potion, Wooden Sword, Copper Pickaxe, Copper Axe, Wooden Bow, Bomb, Mud Block, Clay Block.
 
-**wall/m20** (119 games): wears Wood Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 382 Wooden Arrow, 241 Stone Block, 86 Rope, 76 Wood, 71 Dirt Block, 23 Acorn, 21 Torch, 19 Mud Block, 18 Gel, 6 Bomb, 5 Recall Potion, 5 Lesser Healing Potion, 4 Cobweb, 3 Silver Bar, 3 Iron Ore, 2 Platinum Ore, 2 Iron Bar, 2 Platinum Bar, 2 Silver Ore, Mace, Lead Pickaxe, Copper Axe, Silver Bow, Work Bench, Furnace, Iron Anvil.
+**wall/m20** (120 games): wears Iron Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 387 Wooden Arrow, 284 Stone Block, 102 Dirt Block, 97 Rope, 70 Wood, 25 Clay Block, 22 Acorn, 22 Torch, 21 Mud Block, 19 Gel, 6 Bomb, 6 Cobweb, 5 Recall Potion, 4 Healing Potion, 4 Lesser Healing Potion, 3 Tungsten Bar, 3 Iron Bar, 3 Tungsten Ore, 2 Lead Ore, 2 Gold Bar, 2 Platinum Ore, Mace, Silver Pickaxe, Copper Axe, Silver Bow, Work Bench, Lead Anvil, Furnace.
 
-**wall/m30** (118 games): wears Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 331 Wooden Arrow, 273 Stone Block, 87 Rope, 79 Wood, 60 Dirt Block, 25 Gel, 23 Torch, 21 Mud Block, 19 Acorn, 8 Bomb, 6 Recall Potion, 6 Lesser Healing Potion, 3 Healing Potion, 2 Present, 2 Iron Ore, Lead Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Platinum Ore, Furnace, Iron Anvil, Tungsten Bar, Silver Ore, Mushroom, Dynamite, Work Bench, Wood Helmet.
+**wall/m30** (119 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 327 Wooden Arrow, 306 Stone Block, 93 Rope, 71 Dirt Block, 68 Wood, 27 Gel, 23 Torch, 16 Acorn, 12 Mud Block, 9 Bomb, 5 Recall Potion, 4 Lesser Healing Potion, 3 Cobweb, 2 Healing Potion, 2 Platinum Ore, 2 Tungsten Ore, 2 Lead Ore, Lead Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Dynamite, Present, Iron Bar, Furnace, Iron Anvil, Mushroom, Work Bench, Wood Helmet.
 
-**wall/caves** (119 games): wears Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 249 Wooden Arrow, 120 Rope, 73 Wood, 65 Stone Block, 29 Torch, 27 Gel, 24 Acorn, 22 Dirt Block, 10 Shuriken, 9 Bomb, 6 Lesser Healing Potion, 5 Recall Potion, 4 Obsidian Brick, 4 Iron Ore, 3 Platinum Ore, 3 Healing Potion, 3 Gold Bar, 3 Tungsten Bar, 3 Silver Ore, 2 Iron Bar, Lead Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Furnace, Iron Anvil, Mushroom, Wood Helmet, Dynamite.
+**wall/caves** (120 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 292 Wooden Arrow, 128 Rope, 108 Stone Block, 60 Wood, 26 Gel, 24 Torch, 22 Acorn, 15 Flaming Arrow, 10 Shuriken, 9 Bomb, 7 Dirt Block, 5 Recall Potion, 4 Lesser Healing Potion, 3 Tungsten Ore, 3 Iron Bar, 3 Tungsten Bar, 2 Gold Ore, 2 Lead Ore, 2 Gold Bar, 2 Healing Potion, Lead Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Furnace, Work Bench, Lead Anvil, Present, Wood Helmet.
 
-**wall/shopped** (119 games): wears Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 381 Wooden Arrow, 77 Wood, 69 Stone Block, 36 Dynamite, 29 Gel, 26 Torch, 23 Dirt Block, 15 Grenade, 11 Bomb, 8 Lesser Healing Potion, 6 Recall Potion, 3 Healing Potion, 2 Obsidian Brick, Copper Axe, Tungsten Pickaxe, Lead Broadsword, Tungsten Bow, Furnace, Iron Anvil, Mushroom, Wood Helmet.
+**wall/shopped** (120 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 358 Wooden Arrow, 108 Stone Block, 66 Wood, 35 Dynamite, 27 Gel, 25 Flaming Arrow, 24 Torch, 18 Grenade, 11 Bomb, 11 Dirt Block, 6 Lesser Healing Potion, 5 Recall Potion, 2 Healing Potion, Copper Axe, Tungsten Broadsword, Tungsten Pickaxe, Gold Bow, Mushroom, Furnace, Work Bench, Lead Anvil, Present, Wood Helmet.
 
-**wall/bridge** (111 games): wears Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 214 Wooden Arrow, 123 Rope, 70 Wood, 29 Torch, 29 Gel, 28 Stone Block, 24 Obsidian Brick, 20 Acorn, 12 Hellfire Arrow, 10 Flaming Arrow, 9 Bomb, 6 Recall Potion, 6 Lesser Healing Potion, 5 Lead Ore, 3 Healing Potion, 3 Silver Ore, 3 Dirt Block, 2 Platinum Ore, 2 Ash Block, Trident, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Furnace, Iron Anvil, Iron Bar, Present, Tungsten Bar, Mushroom, Dynamite, Sand Block, Wood Helmet.
+**wall/bridge** (108 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 258 Wooden Arrow, 115 Rope, 70 Stone Block, 65 Wood, 29 Torch, 28 Gel, 19 Obsidian Brick, 17 Acorn, 13 Hellfire Arrow, 10 Flaming Arrow, 9 Bomb, 6 Recall Potion, 5 Lesser Healing Potion, 3 Tungsten Ore, 3 Lead Ore, 3 Ash Block, 2 Healing Potion, Tungsten Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Tungsten Bar, Iron Bar, Furnace, Iron Anvil, Platinum Ore, Present, Cobweb, Dynamite, Mushroom, Wood Helmet.
 
-**wall/m40** (96 games): wears Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 269 Wooden Arrow, 155 Stone Block, 78 Dirt Block, 70 Wood, 40 Rope, 36 Flaming Arrow, 30 Gel, 26 Torch, 14 Obsidian Brick, 11 Dynamite, 10 Bomb, 9 Mud Block, 7 Lesser Healing Potion, 6 Grenade, 5 Recall Potion, 5 Cobweb, 2 Ash Block, 2 Present, 2 Healing Potion, Copper Axe, Tungsten Pickaxe, Lead Broadsword, Tungsten Bow, Furnace, Iron Anvil, Mushroom, Work Bench, Lead Ore, Sand Block, Wood Helmet.
+**wall/m40** (94 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 271 Wooden Arrow, 204 Stone Block, 78 Dirt Block, 64 Wood, 37 Rope, 33 Gel, 31 Flaming Arrow, 24 Dynamite, 24 Torch, 14 Mud Block, 12 Grenade, 11 Bomb, 11 Obsidian Brick, 6 Cobweb, 5 Recall Potion, 5 Lesser Healing Potion, 2 Healing Potion, 2 Ash Block, Tungsten Broadsword, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Work Bench, Furnace, Iron Anvil, Present, Mushroom, Wood Helmet.
 
-**wall/fight** (119 games): wears Ancient Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 157 Wooden Arrow, 94 Stone Block, 78 Flaming Arrow, 72 Wood, 55 Dirt Block, 36 Dynamite, 35 Gel, 22 Obsidian Brick, 17 Torch, 15 Grenade, 11 Bomb, 10 Hellfire Arrow, 9 Lesser Healing Potion, 7 Cobweb, 6 Mud Block, 6 Recall Potion, 3 Ash Block, 3 Present, 3 Healing Potion, Copper Axe, Tungsten Pickaxe, Tungsten Broadsword, Tungsten Bow, Furnace, Iron Anvil, Mushroom, Sand Block, Wood Helmet.
+**wall/fight** (120 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 176 Wooden Arrow, 157 Stone Block, 84 Flaming Arrow, 61 Wood, 51 Dirt Block, 35 Dynamite, 34 Gel, 23 Rope, 17 Torch, 16 Grenade, 15 Obsidian Brick, 13 Bomb, 11 Hellfire Arrow, 10 Mud Block, 9 Cobweb, 7 Lesser Healing Potion, 7 Ash Block, 5 Recall Potion, 2 Present, 2 Healing Potion, Copper Axe, Tungsten Broadsword, Tungsten Pickaxe, Tungsten Bow, Mushroom, Silt Block, Furnace, Lead Anvil, Wood Helmet.
 
-**wall/won** (113 games): wears Ancient Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 162 Wooden Arrow, 95 Stone Block, 73 Flaming Arrow, 69 Wood, 58 Dirt Block, 35 Gel, 21 Obsidian Brick, 17 Grenade, 17 Torch, 12 Bomb, 9 Lesser Healing Potion, 8 Dynamite, 8 Mud Block, 7 Cobweb, 6 Recall Potion, 4 Ash Block, 3 Present, 3 Healing Potion, Copper Axe, Tungsten Pickaxe, Tungsten Broadsword, Tungsten Bow, Furnace, Lead Anvil, Mushroom, Sand Block, Wood Helmet.
+**wall/won** (116 games): wears Silver Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 163 Wooden Arrow, 157 Stone Block, 87 Flaming Arrow, 61 Wood, 53 Dirt Block, 34 Gel, 23 Rope, 18 Grenade, 15 Torch, 13 Bomb, 13 Obsidian Brick, 11 Hellfire Arrow, 10 Mud Block, 9 Cobweb, 8 Dynamite, 7 Lesser Healing Potion, 6 Recall Potion, 4 Ash Block, 3 Present, 2 Healing Potion, Copper Axe, Tungsten Broadsword, Tungsten Bow, Tungsten Pickaxe, Mushroom, Silt Block, Furnace, Iron Anvil, Wood Helmet.
 
-**wall/m50** (57 games): wears Ancient Iron Helmet, Wood Breastplate, Hermes Boots, Amethyst Hook. Carries 194 Wooden Arrow, 114 Stone Block, 83 Dirt Block, 67 Wood, 54 Flaming Arrow, 52 Rope, 32 Gel, 26 Dynamite, 21 Torch, 17 Obsidian Brick, 11 Bomb, 9 Cobweb, 9 Grenade, 8 Lesser Healing Potion, 5 Recall Potion, 2 Ash Block, 2 Mud Block, 2 Sand Block, 2 Present, 2 Healing Potion, Tungsten Pickaxe, Copper Axe, Tungsten Broadsword, Tungsten Bow, Mushroom, Furnace, Iron Anvil, Wood Helmet, Iron Ore.
+**wall/m50** (56 games): wears Silver Helmet, Wood Breastplate, Hermes Boots, Topaz Hook. Carries 153 Wooden Arrow, 111 Stone Block, 61 Wood, 60 Flaming Arrow, 38 Dirt Block, 37 Rope, 37 Gel, 27 Dynamite, 16 Torch, 11 Bomb, 9 Obsidian Brick, 8 Grenade, 7 Lesser Healing Potion, 7 Cobweb, 6 Recall Potion, 3 Mud Block, 3 Present, 2 Ash Block, Tungsten Broadsword, Tungsten Pickaxe, Copper Axe, Gold Bow, Healing Potion, Work Bench, Furnace, Iron Anvil, Sand Block, Mushroom, Wood Helmet.
 
 **wall/m60** (38 games): wears Silver Helmet, Wood Breastplate, Iron Greaves, Hermes Boots, Amethyst Hook. Carries 215 Wooden Arrow, 85 Flaming Arrow, 82 Wood, 77 Stone Block, 48 Dirt Block, 38 Gel, 31 Dynamite, 23 Obsidian Brick, 21 Rope, 18 Grenade, 12 Bomb, 12 Torch, 10 Lesser Healing Potion, 8 Mud Block, 6 Ash Block, 6 Recall Potion, 6 Cobweb, 5 Sand Block, 4 Present, 2 Healing Potion, 2 Hellfire Arrow, Copper Axe, Tungsten Pickaxe, Tungsten Bow, Silver Broadsword, Mushroom, Work Bench, Furnace, Iron Anvil, Wood Helmet.
 
-**wall/m70** (20 games): wears Iron Helmet, Wood Breastplate, Iron Greaves, Band of Regeneration, Amethyst Hook. Carries 93 Flaming Arrow, 73 Wooden Arrow, 67 Wood, 40 Gel, 37 Rope, 37 Dirt Block, 35 Stone Block, 32 Sand Block, 26 Obsidian Brick, 19 Hellfire Arrow, 18 Dynamite, 16 Grenade, 12 Bomb, 11 Cobweb, 9 Torch, 9 Lesser Healing Potion, 7 Recall Potion, 4 Present, 4 Mud Block, 4 Ash Block, 2 Healing Potion, Silver Pickaxe, Copper Axe, Tungsten Bow, Platinum Broadsword, Mushroom, Work Bench, Furnace, Wood Helmet, Iron Anvil, Fallen Star.
+**wall/m70** (20 games): wears Lead Helmet, Wood Breastplate, Cloud in a Bottle, Topaz Hook. Carries 201 Wooden Arrow, 72 Dirt Block, 56 Wood, 50 Flaming Arrow, 44 Gel, 36 Stone Block, 18 Hellfire Arrow, 13 Bomb, 13 Torch, 11 Lesser Healing Potion, 10 Grenade, 8 Dynamite, 6 Mud Block, 5 Obsidian Brick, 5 Cobweb, 4 Recall Potion, 4 Present, 4 Ash Block, 2 Mushroom, Rally, Tungsten Pickaxe, Copper Axe, Gold Bow, Sand Block, Fallen Star, Furnace, Work Bench, Lead Anvil, Suspicious Looking Eye, Wood Helmet, Silt Block.
 
-**wall/m80** (17 games): wears Iron Helmet, Wood Breastplate, Iron Greaves, Band of Regeneration, Amethyst Hook. Carries 187 Wooden Arrow, 71 Wood, 68 Dirt Block, 55 Flaming Arrow, 49 Stone Block, 47 Gel, 25 Obsidian Brick, 23 Grenade, 22 Dynamite, 22 Rope, 17 Hellfire Arrow, 16 Bomb, 15 Ash Block, 14 Lesser Healing Potion, 9 Torch, 6 Recall Potion, 6 Cobweb, 5 Present, 2 Mushroom, 2 Obsidian Platform, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Ice Boomerang, Work Bench, Silt Block, Guide Voodoo Doll, Furnace, Wood Helmet, Healing Potion, Iron Anvil, Mud Block, Fallen Star.
+**wall/m80** (17 games): wears Lead Helmet, Wood Breastplate, Hermes Boots, Topaz Hook. Carries 125 Wooden Arrow, 58 Wood, 49 Gel, 34 Flaming Arrow, 24 Stone Block, 22 Rope, 19 Torch, 18 Grenade, 18 Dynamite, 17 Dirt Block, 14 Bomb, 11 Lesser Healing Potion, 10 Sand Block, 8 Obsidian Brick, 7 Recall Potion, 7 Present, 7 Cobweb, 6 Ash Block, Copper Axe, Rally, Tungsten Pickaxe, Gold Bow, Work Bench, Mushroom, Furnace, Lead Anvil, Suspicious Looking Eye, Mud Block, Silt Block, Wood Helmet.
 
 **wall/m90** (13 games): wears Iron Helmet, Wood Breastplate, Band of Regeneration, Amethyst Hook. Carries 300 Wooden Arrow, 68 Wood, 50 Gel, 45 Flaming Arrow, 44 Stone Block, 26 Dirt Block, 20 Grenade, 19 Bomb, 18 Dynamite, 15 Lesser Healing Potion, 15 Hellfire Arrow, 14 Obsidian Brick, 12 Mud Block, 11 Ash Block, 8 Cobweb, 8 Recall Potion, 7 Present, 6 Torch, 2 Mushroom, 2 Fallen Star, 2 Obsidian Platform, Tungsten Pickaxe, Copper Axe, Tungsten Bow, Ice Boomerang, Silt Block, Furnace, Iron Anvil, Wood Helmet, Work Bench.
 
