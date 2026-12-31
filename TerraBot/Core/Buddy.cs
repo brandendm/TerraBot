@@ -39,10 +39,18 @@ namespace TerraBot.Core
                 from.SetTalkNPC(-1); from.chest = -1; Main.playerInventory = false; Main.npcChatText = ""; Main.SetNPCShopIndex(0); own_inv = false; own_shop = 0; own_talk = "";
                 Main.myPlayer = drive ? Slot : Home; Driving = drive; Recipe.FindRecipes(true);
             }
-            bool park = (drive || UI.Viewer.Follow) && !you.dead; if (park != parked) { parked = park; you.ghost = park; you.velocity = Vector2.Zero; you.fallStart = (int)(you.position.Y / 16f); if (!park) you.SetImmuneTimeForAllTypes(120); }
+            bool park = (drive || UI.Viewer.Follow || UI.Viewer.FreeCam) && !you.dead; if (park != parked) { parked = park; you.ghost = park; you.velocity = Vector2.Zero; you.fallStart = (int)(you.position.Y / 16f); if (!park) you.SetImmuneTimeForAllTypes(120); }
             if (parked) { you.ghost = true; you.immune = true; you.immuneTime = Math.Max(you.immuneTime, 10); }
         }
         public override void PreUpdatePlayers() => Settle();
+        /// <summary>The keys steer the camera, not a body.</summary>
+        public static bool Loose => On && UI.Viewer.FreeCam;
+        /// <summary>The game reads the mouse buttons during the person's own turn. Out of the game there is none, and every button on the screen would be dead.</summary>
+        static void Mouse()
+        {
+            if (!On || !parked) return; Main.mouseLeft = PlayerInput.Triggers.Current.MouseLeft; Main.mouseRight = PlayerInput.Triggers.Current.MouseRight;
+            if (!Driving && UI.Viewer.Follow && !UI.Viewer.FreeCam && PlayerInput.Triggers.JustPressed.Inventory) UI.Viewer.Follow = false;   // Escape leads back
+        }
 
         /// <summary>The person, to where the bot is. Not part of any run: the bot itself never does this.</summary>
         public static void GoTo()
@@ -56,7 +64,7 @@ namespace TerraBot.Core
 
         /// <summary>Chests the person has opened are theirs: the bot leaves them alone.</summary>
         public static readonly System.Collections.Generic.HashSet<Point> Yours = new();
-        public override void PostUpdatePlayers() { if (On && Main.player[Home].chest >= 0 && Main.chest[Main.player[Home].chest] is { } c) Yours.Add(new Point(c.x, c.y)); }
+        public override void PostUpdatePlayers() { Mouse(); if (On && Main.player[Home].chest >= 0 && Main.chest[Main.player[Home].chest] is { } c) Yours.Add(new Point(c.x, c.y)); }
         public override void ClearWorld() => Yours.Clear();
 
         struct Kept
@@ -92,8 +100,10 @@ namespace TerraBot.Core
         {
             if (On && i == Slot)
             {
+                var keys = PlayerInput.Triggers; if (Driving && Loose) PlayerInput.Triggers = none;
                 try { As(() => orig(p, i)); if (bad > 0 && Main.GameUpdateCount % 10 == 0) bad--; }
                 catch (Exception e) { if (bad++ == 0) ModContent.GetInstance<TerraBot>().Logger.Error("the bot's turn failed", e); if (bad > 120) { Main.NewText("TerraBot ran into a problem and has left. Your world is fine; the reason is in the log.", 255, 160, 80); Leave(); } }
+                finally { PlayerInput.Triggers = keys; }
                 return;
             }
             if (On && i == Home && parked && !p.dead) return;
@@ -132,7 +142,8 @@ namespace TerraBot.Core
                 data = new PlayerFileData(path, false) { Metadata = FileMetadata.FromCurrentSettings(FileType.Player), Name = "TerraBot", Player = b };
             }
             Main.player[Slot] = b; b.whoAmI = Slot; b.active = true; b.dead = false; On = true; Driving = parked = false; own_inv = false; own_shop = 0; own_talk = ""; own_held = new Item(); none = new TriggersPack(); none.Initialize(); bad = 0;
-            As(() => b.Spawn(PlayerSpawnContext.SpawningIntoWorld)); BotLog.Open(); BotLog.Write("the bot has joined, as a character of its own", true); return true;
+            As(() => b.Spawn(PlayerSpawnContext.RecallFromItem));   // not "into the world": that also resets things of the person's own
+            BotLog.Open(); BotLog.Write("the bot has joined, as a character of its own", true); return true;
         }
 
         public static void Leave()
@@ -143,6 +154,6 @@ namespace TerraBot.Core
         }
         public override void PreSaveAndQuit() => Leave();
         public override void OnWorldUnload() => Leave();
-        public override void Unload() => On = false;
+        public override void Unload() { On = false; BotLog.Close(); }
     }
 }

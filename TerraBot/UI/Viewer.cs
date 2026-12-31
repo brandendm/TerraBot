@@ -82,8 +82,8 @@ namespace TerraBot.UI
 
             if (Main.drawingPlayerChat || Main.editSign || Main.editChest || Main.blockInput) return;
             KeyboardState k = Keyboard.GetState();
-            // WASD still belongs to the character while the player has control.
-            bool wasd = Main.LocalPlayer.GetModPlayer<BotPlayer>().Mode == BotMode.Running;
+            // WASD still belongs to the character while the player has control. With the bot as a second character the own one waits while the camera flies.
+            bool wasd = Buddy.On || Main.LocalPlayer.GetModPlayer<BotPlayer>().Mode == BotMode.Running;
             var d = Vector2.Zero;
             if (k.IsKeyDown(Keys.Left) || wasd && k.IsKeyDown(Keys.A)) d.X--;
             if (k.IsKeyDown(Keys.Right) || wasd && k.IsKeyDown(Keys.D)) d.X++;

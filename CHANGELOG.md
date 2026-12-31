@@ -41,6 +41,13 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.5 (31 December)
+
+Playing together, all found by Branden:
+- While watching the bot no button on the screen worked, "Back to me" among them: the game reads the mouse in the person's own turn, and that was left out. Escape leads back too now.
+- The camera (V) flies with WASD while the bot is a second character; your own one waits out of the game meanwhile.
+- The bot begins its run by itself when it joins. An error had stopped it.
+
 ## 0.26.4 (31 December)
 
 - It empties a chest it sees up top while cutting wood or digging dirt, if that is no more than 15 seconds away. Found by Branden: it walked past one next to the spawn point. 120 new worlds, new against old: 115 won against 113, typical win 44.4 minutes against 44.8, 1.95 deaths against 2.27. All within luck, so no faster, but nothing worse.
