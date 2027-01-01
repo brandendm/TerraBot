@@ -349,6 +349,7 @@ static void look(M *m, float *o)
     for (int k = 1; k <= 5; k++) { int x, y; o[n++] = reach(m, k, &x, &y); } o[n++] = m->cool / 20.f; o[n++] = m->idle > 600 ? 1 : m->idle / 600.f; o[n++] = far_(m->x - m->ax); o[n++] = far_(m->y - m->ay); o[n++] = far_(m->x - m->bx); o[n++] = far_(m->y - m->by);
 }
 static Gear gearof(const float *g) { return (Gear){ .run = g[0], .acc = .08f, .js = g[1], .jh = (int)g[2], .hr = g[3], .hs = g[4], .hp = 11, .hn = (int)g[5], .wings = (int)g[6], .wup = 7.5f, .cloud = (int)g[7], .ds = g[8], .dd = (int)g[9], .nofall = (int)g[10], .pick = (int)g[11], .swing = (int)g[12], .blocks = (int)g[13], .life = (int)g[14], .def = (int)g[15], .dps = (int)g[16], .foes = (int)g[17] }; }
+static float price = .5f; /* of a wound on trips without monsters */ void set_price(float p) { price = p; }
 static M *past[2]; static int kept;
 /// Practice only: after a death it goes back a few seconds and tries again, in a third of the cases.
 void replays(int n) { free(past[0]); free(past[1]); past[0] = malloc(n * sizeof(M)); past[1] = malloc(n * sizeof(M)); kept = n; }
@@ -364,7 +365,7 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
     {
         M *q = m + i; const int *k = a + i * 5; int was = nearest(q, q->x, q->y); q->hitby = 0; int life = q->life; for (int t = 0; t < EVERY && !q->over; t++) tick(q, k[0] - 1, k[1] == 1, k[1] == 2, t ? 0 : k[2], t ? 0 : k[3], k[4]);
         int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) { q->best = now; q->idle = 0; } else if (q->idle < 100000) q->idle += EVERY; q->ax += (q->x - q->ax) * .033f; q->ay += (q->y - q->ay) * .033f; q->bx += (q->x - q->bx) * .0067f; q->by += (q->y - q->by) * .0067f;
-        float hurt = q->g.life ? q->hitby / (float)q->g.life * 1.5f : (life - q->life) / 200.f * .5f;
+        float hurt = q->g.life ? q->hitby / (float)q->g.life * 1.5f : (life - q->life > 0 ? life - q->life : 0) / 200.f * price;
         r[i] = .02f * (was - now) - .008f - hurt - (q->idle > 240 ? .02f : 0);   // no nearer for four seconds: that costs, or standing at an edge for ever is cheaper than the jump
         if (q->over == 1) r[i] -= 3; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
         st[i * 4] = q->over; st[i * 4 + 1] = q->over == 2 ? 1 : 1 - (float)q->best / q->d0; st[i * 4 + 2] = q->t / 60.f; st[i * 4 + 3] = q->d0; if (kept == n && !q->over && q->t % 120 < EVERY && q->life > 0) { if (q->saves) past[1][i] = past[0][i]; past[0][i] = *q; q->saves++; if (q->saves > 1) past[0][i].saves = 1; }
