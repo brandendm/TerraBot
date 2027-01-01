@@ -2,8 +2,8 @@
 import sys,glob,torch,json,csv,time,os
 from movelearn import *
 lands('test'); best=None
-# learners 1 to 6 are specialists for the time after the Wall: their best goes to move_hard.pt; the rest goes on as before
-SP=sorted(f for k in '123456' for f in glob.glob(sys.argv[1]+f'/m{k}.pt'))
+# learners 1 to 3 are specialists for the time after the Wall: their best goes to move_hard.pt; the rest goes on as before
+SP=sorted(f for k in '123' for f in glob.glob(sys.argv[1]+f'/m{k}.pt'))
 if SP:
     def hard(f): net=load(Net(),f); e=exam(net,800,sets=AFTER); return sum(v[0]-.5*v[1] for v in e.values())/len(e),e
     H=here+'/move_hard.pt'; top=max([(*hard(f),f) for f in ([H] if os.path.exists(H) else [])+SP],key=lambda q:q[0]); net=load(Net(),top[2]); torch.save(net.state_dict(),H); open(here+'/../TerraBot/Brain/move_hard.bin','wb').write(flat(net)); new=not os.path.exists(here+'/moves_hard.csv')

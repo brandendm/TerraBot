@@ -12,14 +12,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:   # 1 to 5 practise one network together; 6 the same alone, to see what that is worth; 7 a bigger one alone
-          - { seed: 1, team: "1 2 3 4 5", h: "320", special: "1" }
-          - { seed: 2, team: "1 2 3 4 5", h: "320", special: "1" }
-          - { seed: 3, team: "1 2 3 4 5", h: "320", special: "1" }
-          - { seed: 4, team: "1 2 3 4 5", h: "320", special: "1" }
-          - { seed: 5, team: "1 2 3 4 5", h: "320", special: "1" }
-          - { seed: 6, team: "", h: "320", special: "1" }
-          - { seed: 7, team: "", h: "512", special: "0" }
+        include:   # 1 to 3 practise one network together for the time after the Wall; 4 to 7 one for every trip; 8 the same alone, to see what the team is worth
+          - { seed: 1, team: "1 2 3", h: "320", special: "1" }
+          - { seed: 2, team: "1 2 3", h: "320", special: "1" }
+          - { seed: 3, team: "1 2 3", h: "320", special: "1" }
+          - { seed: 4, team: "4 5 6 7", h: "320", special: "0" }
+          - { seed: 5, team: "4 5 6 7", h: "320", special: "0" }
+          - { seed: 6, team: "4 5 6 7", h: "320", special: "0" }
+          - { seed: 7, team: "4 5 6 7", h: "320", special: "0" }
+          - { seed: 8, team: "", h: "320", special: "0" }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
