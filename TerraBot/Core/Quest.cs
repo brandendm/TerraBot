@@ -91,7 +91,7 @@ namespace TerraBot.Core
             // as long as it is open nothing else gets chosen, and it stood there for the rest of the game (26 of 100 games past the Wall, 31 December).
             if (now == null && (Tune.Basket <= 0f || shopping.Count == 0)) { Doing = "nothing to do"; return io; }
             // No headway: something else for a while, or the other way.
-            if (now != null && since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
+            if (now != null && since > 60 * Tune.Patience) { string n = Name(now); var (f, _) = aside.GetValueOrDefault(n); aside[n] = (f + 1, ticks + 60 * 180); if (now.Way.How == How.Altar) toAltar = 0; BotLog.Write($"no headway with {n}, set aside", true); there = false; altar = null; now = null; since = 0; legs.Forget(); return io; }
 
             if (shopping.Count > 0 || now.Way.How == How.Sticks)
             {
@@ -109,8 +109,10 @@ namespace TerraBot.Core
             }
             if (now.Way.How == How.Altar)
             {
-                altar ??= new Hardrock { Only = now.Missing, Map = atlas }; int a0 = altar.Altars; if (hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
-                io = altar.Tick(p, stats, sync); Doing = altar.Doing; if (altar.Altars > a0) { Altars = WorldGen.altarCount > 0 ? WorldGen.altarCount : Altars + 1; since = 0; seen = -9999; }
+                altar ??= new Hardrock { Only = now.Missing, Map = atlas }; int a0 = altar.Altars; if (!(Tune.Straight > 0f && Altars == 0) && hunter.Tick(p, here, legs, true, true, false, ref io) && Prey(p)) { Doing = "hunting on the way"; since--; return io; }
+                io = altar.Tick(p, stats, sync); Doing = altar.Doing; if (altar.Altars > a0) { Altars = WorldGen.altarCount > 0 ? WorldGen.altarCount : Altars + 1; since = 0; seen = -9999; toAltar = 0; }
+                // The way back after a death is headway too, for a while: it used to drop the altars half way there.
+                if (Tune.Retrace > 0f && ++toAltar < Tune.RetraceMax * 3600 && altar.Headway) since = 0;
                 if (altar.Finished) { altar = null; now = null; Plan = null; } return io;
             }
             if (!Travel(p, here, ground, now.Way, ref io)) return io;
@@ -194,7 +196,7 @@ namespace TerraBot.Core
             if (up ? legs.Want is not ColumnGoal cc || legs.Finished || Math.Sign(cc.X - here.X) != dir : legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(up ? new ColumnGoal(x) : new CaveGoal(x, Tune.Deeper > 0f && at.L == Layer.Cavern ? Row(w, x) : (int)Main.worldSurface + 25));
             io = legs.Tick(p); return false;
         }
-        readonly Atlas atlas = new(); bool under; int paced, rising, nextRise; Spot detour; int off; Spot goingTo;
+        readonly Atlas atlas = new(); int toAltar; bool under; int paced, rising, nextRise; Spot detour; int off; Spot goingTo;
 
         // ---- taking things ----
 
