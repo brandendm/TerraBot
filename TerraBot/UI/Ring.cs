@@ -27,6 +27,11 @@ namespace TerraBot.UI
                 if (Button(l + 388, t, 126, Brain.Mixed ? "A different one each" : "All the same one", Brain.Mixed)) { Brain.Mixed = !Brain.Mixed; if (Brain.Mixed && Brain.Bots == 1) Brain.Bots = 5; Duel.Anew(); } if (Button(l + 518, t, 80, $"Bots: {Brain.Bots}", Brain.Bots > 1)) { Brain.Bots = Brain.Bots >= 5 ? 1 : Brain.Bots + 2; Duel.Anew(); } if (Button(l + 602, t, 90, "Start over")) Duel.Anew();
             }
         }
+        /// <summary>After a fight: the film of it.</summary>
+        public static void After(int y)
+        {
+            if (Duel.Now != Duel.Phase.Between || Film.Last == "") return; int x = (Main.screenWidth - 420) / 2; Box(x, y, 420, 32, new Color(20, 24, 45) * .85f); Hover(x, y, 420, 32); string f = Film.Last; if (Button(x + 4, y + 4, 130, "Watch it again", true)) { Cinema.Show(f); return; } if (Button(x + 138, y + 4, 100, "Keep the film")) Film.Keep(f); if (Button(x + 242, y + 4, 80, "All films")) { Duel.Quit(); Cinema.Open(); return; } if (Film.News != "") Text(Film.News, x, y + 38, Color.Gold, .9f, 420);
+        }
         public static void Team(int y)
         {
             if (!Duel.Netted || Duel.Race.Count < 2) return; int w = 320, x = Main.screenWidth - w - 14, rows = Duel.Race.Count, h = 76 + rows * 40; y = Math.Max(y, (Main.screenHeight - h) / 2); Box(x, y, w, h, new Color(20, 24, 45) * .9f); Hover(x, y, w, h); Text("Damage", x + 10, y + 7, Color.Gold, .9f); Text($"bosses have {rows} times their life", x + 92, y + 11, Color.Silver, .7f, 218);

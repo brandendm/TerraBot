@@ -47,6 +47,7 @@ namespace TerraBot.Core
         public static int Weapon { get; private set; } static bool person;
         public static bool Armed(int k) => Tests[k].Key is "twins" or "prime"; public static bool Mine => What?.Key == "own"; public static bool Netted => What?.Key == "net"; public static bool Moving => What?.Key == "move";
 
+        public static Rectangle Space => setup?.Area ?? default;
         public static Phase Now { get; private set; } public static bool On => Now != Phase.Off;
         public static Test What { get; private set; } public static Score Bots, Yours; public static string Result { get; private set; } = "";
         /// <summary>Nobody moves before the count is over.</summary>

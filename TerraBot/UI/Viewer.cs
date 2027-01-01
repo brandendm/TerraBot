@@ -47,7 +47,7 @@ namespace TerraBot.UI
             backgroundColor = new Color(Math.Max((int)backgroundColor.R, 150), Math.Max((int)backgroundColor.G, 150), Math.Max((int)backgroundColor.B, 165));
         }
 
-        public static void ToggleCam() { FreeCam = !FreeCam; eye = Crowd.On ? Crowd.Eye : Follow ? Buddy.Shown.Center : Main.LocalPlayer.Center; dragFrom = null; }
+        public static void ToggleCam() { FreeCam = !FreeCam; eye = Cinema.On ? Cinema.Eye : Crowd.On ? Crowd.Eye : Follow ? Buddy.Shown.Center : Main.LocalPlayer.Center; dragFrom = null; }
 
         /// <summary>The free camera to another place: the next race begins somewhere else.</summary>
         public static void Look(Vector2 at) => eye = at;
@@ -61,6 +61,7 @@ namespace TerraBot.UI
 
         public override void ModifyScreenPosition()
         {
+            if (Cinema.On && !FreeCam && !Main.gameMenu) { Main.screenPosition = Cinema.Eye - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
             if (Crowd.On && !FreeCam && !Main.gameMenu && Crowd.Eye != default) { Main.screenPosition = Crowd.Eye - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
             if (Follow && !Buddy.Driving && !FreeCam && Buddy.On && !Main.gameMenu) { Main.screenPosition = Buddy.Shown.Center - new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f; return; }
             if (!FreeCam || Main.gameMenu) return;
@@ -87,7 +88,7 @@ namespace TerraBot.UI
             if (Main.drawingPlayerChat || Main.editSign || Main.editChest || Main.blockInput) return;
             KeyboardState k = Keyboard.GetState();
             // WASD still belongs to the character while the player has control. With the bot as a second character the own one waits while the camera flies.
-            bool wasd = Buddy.On || Crowd.On || Main.LocalPlayer.GetModPlayer<BotPlayer>().Mode == BotMode.Running;
+            bool wasd = Buddy.On || Crowd.On || Cinema.On || Main.LocalPlayer.GetModPlayer<BotPlayer>().Mode == BotMode.Running;
             var d = Vector2.Zero;
             if (k.IsKeyDown(Keys.Left) || wasd && k.IsKeyDown(Keys.A)) d.X--;
             if (k.IsKeyDown(Keys.Right) || wasd && k.IsKeyDown(Keys.D)) d.X++;

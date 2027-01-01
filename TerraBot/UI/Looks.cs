@@ -18,11 +18,26 @@ namespace TerraBot.UI
         public static bool Ready => !broken && sheet is { IsDisposed: false, IsContentLost: false } && made == Key;
         static string Key => $"{Moves.Gear},{Moves.Monsters}";
         public override void Load() => On_Main.CheckMonoliths += Paint;
-        public override void Unload() { var s = sheet; sheet = null; if (s != null) Main.QueueMainThreadAction(s.Dispose); made = ""; }
+        public override void Unload() { var s = sheet; var t = stars; sheet = stars = null; if (s != null) Main.QueueMainThreadAction(s.Dispose); if (t != null) Main.QueueMainThreadAction(t.Dispose); made = ""; }
         static readonly int[] Rows = { 0, 5, 6, 8, 10, 12, 14, 16, 18 };
         public static Rectangle Cell(int kind, int pose) => new(pose * W, kind * H, W, H);
         public static int Pose(Sim s) => Math.Abs(s.vy) > .5f || s.Hooked ? 1 : Math.Abs(s.vx) < .5f ? 0 : 2 + (int)(Math.Abs(s.x) / 14f) % 7;
 
+        // ---- the cast of a film: the same, for those few ----
+        static RenderTarget2D stars; static string starring = ""; public static bool Stars => !broken && stars is { IsDisposed: false, IsContentLost: false } && starring == Cinema.Key;
+        static void Stage()
+        {
+            if (!Cinema.On || broken || Main.gameMenu || Stars) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var cast = Cinema.Cast; var screen = Main.screenPosition;
+            try
+            {
+                stars?.Dispose(); stars = new RenderTarget2D(d, Poses * W, Math.Max(1, cast.Length) * H, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents); d.SetRenderTarget(stars); d.Clear(Color.Transparent); Main.gameMenu = true; Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone); begun = true;
+                for (int k = 0; k < cast.Length; k++) for (int q = 0; q < Poses; q++) Pose(cast[k], screen + new Vector2(q * W + 26, k * H + 22), q); Main.spriteBatch.End(); begun = false; starring = Cinema.Key;
+            }
+            catch (Exception e) { broken = true; ModContent.GetInstance<TerraBot>().Logger.Warn("the cast could not be drawn", e); }
+            finally { Main.gameMenu = false; if (begun) try { Main.spriteBatch.End(); } catch (Exception) { } d.SetRenderTargets(was); }
+        }
+        public static void Star(int k, int pose, int dir, Vector2 at) => Main.spriteBatch.Draw(stars, at + new Vector2(dir < 0 ? 20 - W + 26 : -26, -22), Cell(k, Math.Min(pose, Poses - 1)), Color.White, 0f, Vector2.Zero, 1f, dir < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+        static void Pose(Player p, Vector2 at, int q) { p.position = at; p.velocity = Vector2.Zero; p.PlayerFrame(); p.direction = 1; p.legFrame = p.bodyFrame = new Rectangle(0, Rows[q] * 56, 40, 56); p.headFrame = p.hairFrame = new Rectangle(0, 0, 40, 56); Main.PlayerRenderer.DrawPlayer(Main.Camera, p, p.position, 0f, Vector2.Zero); }
         static Player Dress(int k)
         {
             var r = new Random(k * 77 + 5); var p = new Player { name = "", direction = 1, gravDir = 1f, hair = r.Next(0, 51), Male = k % 2 == 0, skinVariant = k % 2 == 0 ? r.Next(0, 4) : r.Next(4, 8) }; Color c = Main.hslToRgb(k * .618f % 1f, .75f, .6f);
@@ -32,7 +47,7 @@ namespace TerraBot.UI
         }
         static void Paint(On_Main.orig_CheckMonoliths orig)
         {
-            orig(); if (!Crowd.On || broken || Main.gameMenu || Ready) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var screen = Main.screenPosition;
+            orig(); Stage(); if (!Crowd.On || broken || Main.gameMenu || Ready) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var screen = Main.screenPosition;
             try
             {
                 if (sheet == null || sheet.IsDisposed || sheet.IsContentLost) { sheet?.Dispose(); sheet = new RenderTarget2D(d, Poses * W, Kinds * H, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents); }

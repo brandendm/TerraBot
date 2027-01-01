@@ -561,3 +561,7 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 
 - **Lessons and votes** (1 January): made in the game (Crowd.cs), read by `brain/lessons.py`, which also lists what keeps a bad one from doing harm. Files go to `brain/lessons/`, only from empty halls (Branden agreed to those being public; anything with ground of his worlds stays on his PC). A praised run is gone through again in move.c from its dice and keys and must come out the same: 10 of 10 did. Drill `sim` now compares the marks as well: 160 of 160 trips.
 - **Five networks against one pair of Twins**, five times their life, hallowed armor, wings, each with another weapon, three fights (drill `team 5 2 3 mixed`): all won, one bot lost in all. Damage a second: Daedalus Stormbow 192 to 207, Megashark 151 to 176, Hallowed Repeater 94 to 169, Adamantite Repeater 107 to 154, Marrow 96 to 129. The Stormbow was first each time. Only three fights, and whoever is chased does less; worth a proper test.
+
+## Films (1 January)
+
+`Film.cs` writes what is where every third tick (bots, foes, up to 90 shots, the ground once), `UI/Cinema.cs` shows it. Checked in the rig: 16 fights and a race written and read back, the longest 6600 pictures, nobody inside rock in 66,000 places. 0.3 MB for one bot, 2 MB for five. Whole game on world 28798 unchanged (141866 ticks). The screen itself can only be judged on a real computer. New films for everybody: put them into `films/` and write their names into `films/index.txt`. Only from test games.

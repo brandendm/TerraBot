@@ -32,7 +32,7 @@ namespace TerraBot.UI
             if (Main.gameMenu || Picker.Typing) return;   // letters belong to the search
             var bot = Buddy.Bot;
             if (control.JustPressed && !Duel.On) bot.ToggleControl();
-            if (stop.JustPressed) { if (Crowd.On) Crowd.Stop(); else if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
+            if (stop.JustPressed) { if (Cinema.On) { Cinema.Stop(); Cinema.Shelf = true; } else if (Crowd.On) Crowd.Stop(); else if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
             if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed && (Lab.Open || Morgue.Open || Ladder.Open)) Lab.Open = Morgue.Open = Ladder.Open = false; else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
@@ -49,7 +49,7 @@ namespace TerraBot.UI
 
         void DrawPath()
         {
-            if (Crowd.On) { CrowdView.World(); return; } if (picking) PickSpot(); if (Duel.On) DrawFlags();
+            if (Cinema.On) { Cinema.World(); return; } if (Crowd.On) { CrowdView.World(); return; } if (picking) PickSpot(); if (Duel.On) DrawFlags();
             var bot = Buddy.Bot;
             if (!pathVisible || bot.Mode != BotMode.Running) return;
             Runner run = bot.Legs;
@@ -162,7 +162,7 @@ if (Duel.Next is Point f)
         {
             const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; bool fast = Duel.Now is Duel.Phase.BotCount or Duel.Phase.BotPlays; int h = wait ? 150 : 118; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
             if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true;
-            Ring.Row(y + h + 4); Ring.Bosses(y + h + 40); Ring.Team(y + h + 70);
+            Ring.Row(y + h + 4); Ring.Bosses(y + h + 40); Ring.After(y + h + 40); Ring.Team(y + h + 70);
             if (Duel.Race.Count > 1 && !Duel.Netted)
             {
                 // The order they are in, on the left.
@@ -186,7 +186,7 @@ if (Duel.Next is Point f)
 
         void DrawPanel()
         {
-            overPanel = false; if (Crowd.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; CrowdView.Panel(); return; } if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
+            overPanel = false; if (Cinema.On) { Cinema.Panel(); return; } if (Cinema.Shelf && !Crowd.On && !Duel.On) { if (Main.playerInventory || Main.mapFullscreen) Cinema.Shelf = false; else { Haven.Hold(); Cinema.Page(); return; } } if (Crowd.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; CrowdView.Panel(); return; } if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
             if (Morgue.Open) { if (Main.playerInventory || Main.mapFullscreen) Morgue.Open = false; else { Haven.Hold(); try { Morgue.Draw(); } catch (Exception e) { Morgue.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of deaths could not be drawn", e); } return; } }
             if (Ladder.Open) { if (Main.playerInventory || Main.mapFullscreen) Ladder.Open = false; else { Haven.Hold(); try { Ladder.Draw(); } catch (Exception e) { Ladder.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of stages could not be drawn", e); } return; } }
             if (Lab.Open) { if (Main.playerInventory || Main.mapFullscreen) Lab.Open = false; else { Haven.Hold(); try { Lab.Draw(); } catch (Exception e) { Lab.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of the network could not be drawn", e); } return; } }

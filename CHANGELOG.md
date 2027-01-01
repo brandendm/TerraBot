@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.35 (1 January): films of the fights, and missions
+
+- **Every fight and race of the bots is filmed** and can be watched again in any world: time line with every hit, second phase and death marked, pause, slow motion to 4x, back and forth, "Before a hit", one bot or the free camera. "Watch it again" right after a fight, or "Films" on the Twins and Movement pages.
+- **Records are kept until somebody beats them**: fastest win, least damage taken, closest call, for each kind of fight and number of bots. The last twenty are kept too, and any you choose to keep.
+- **The best fights of the test games come from GitHub** (`films/`). Your own stay on your computer; your own turns are never filmed.
+- **Missions when building lessons**: what the networks are worst at, as little building jobs (cactuses, lava, sand, spikes, monsters). Open a saved lesson again and it says how many make it now, and how many did when you built it.
+
 ## 0.26.34 (1 January): see the marks, give your own, and five against the Twins
 
 - **The marks, as they are given.** In the crowd, "+ closer", "- hurt", "-3 lava" float up from the bots. The leaderboard shows everybody's total: green is above the average of the crowd (more of that from now on), red below (less). For the bot you follow it says where its marks come from. These are exactly the marks of the real practice.

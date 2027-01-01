@@ -48,7 +48,7 @@ namespace TerraBot.Core
             {
                 Directory.CreateDirectory(Shelf); if (Directory.GetFiles(Shelf, "*.run").Length > 300) { Note = "There are 300 votes waiting already. Claude should collect them first."; return; } Votes++;
                 using var f = new System.IO.Compression.GZipStream(File.Create(Path.Combine(Shelf, $"{DateTime.Now:yyyy-MM-dd HH-mm-ss} {b.Number}.run")), System.IO.Compression.CompressionLevel.Optimal); using var w = new BinaryWriter(f); var g = b.S.g;
-                w.Write("run 1"); foreach (int v in new[] { From.X, From.Y, Goal.X, Goal.Y, b.Vote, b.S.over, (int)b.Seed, b.S.Loosen ? 1 : 0, Blank ? 1 : 0, b.S.t }) w.Write(v); foreach (float v in new[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, g.nofall ? 1f : 0f, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes, b.S.Score, Average }) w.Write(v); w.Write(Ground); w.Write(b.Log.Count); w.Write(b.Log.ToArray());
+                w.Write("run 1"); foreach (int v in new[] { From.X, From.Y, Goal.X, Goal.Y, b.Vote, b.S.over, (int)b.Seed, b.S.Loosen ? 1 : 0, Blank && !outside ? 1 : 0, b.S.t }) w.Write(v); foreach (float v in new[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, g.nofall ? 1f : 0f, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes, b.S.Score, Average }) w.Write(v); w.Write(Ground); w.Write(b.Log.Count); w.Write(b.Log.ToArray());
             }
             catch (IOException e) { Note = "Could not save: " + e.Message; }
         }
@@ -62,12 +62,12 @@ namespace TerraBot.Core
         /// <summary>The ground as the world has it. What differs in Ground was painted.</summary>
         public static byte[] Real { get; private set; } public static bool Building, Blank, Painted; public static int Brush = 1, Wide = 3; static Point? last;
         public static readonly (string Name, int Kind)[] Paints = { ("Erase", Sim.AIR), ("Stone", Sim.SOLID), ("Hard wall", Sim.IRON), ("Lava", Sim.LAVA), ("Water", Sim.WATER), ("Cactus", Sim.CACT), ("Sand", Sim.SAND), ("Spikes", Sim.SPIKE), ("Cobweb", Sim.WEB), ("Platform", Sim.PLAT), ("Start", -1), ("Goal", -2) };
-        public static void Build() { Building = true; Note = ""; UI.Viewer.FreeCam = true; UI.Viewer.Look(Eye); last = null; }
+        public static void Build() { then = -1f; Building = true; Note = ""; UI.Viewer.FreeCam = true; UI.Viewer.Look(Eye); last = null; }
         /// <summary>An empty hall to fill, with nothing of the world in it.</summary>
         public static void Empty()
         {
             var t = new byte[Sim.CW * Sim.CH]; for (int y = 0; y < Sim.CH; y++) for (int x = 0; x < Sim.CW; x++) t[y * Sim.CW + x] = (byte)(x < 4 || y < 4 || x >= Sim.CW - 4 || y >= Sim.CH - 4 ? Sim.IRON : y >= 110 ? Sim.SOLID : Sim.AIR);
-            Ground = t; Real = (byte[])t.Clone(); Blank = true; Painted = true; From = new Point(60, 107); Goal = new Point(150, 107); Marks.Clear(); Trail.Clear(); UI.Viewer.Look(new Vector2((Corner.X + 105) * 16, (Corner.Y + 95) * 16)); Note = "";
+            Ground = t; Real = (byte[])t.Clone(); Blank = true; outside = false; Painted = true; From = new Point(60, 107); Goal = new Point(150, 107); Marks.Clear(); Trail.Clear(); UI.Viewer.Look(new Vector2((Corner.X + 105) * 16, (Corner.Y + 95) * 16)); Note = "";
         }
         static void Dot(int cx, int cy)
         {
@@ -92,16 +92,28 @@ namespace TerraBot.Core
         public static string Lesson(out float good)
         {
             good = 0f; if (Runs < 1) return "Let them try it first."; float s = Made / (float)Runs; good = s <= 0f ? .05f : s < .1f ? .5f : s < .75f ? 1f : s < .9f ? .5f : .15f;
-            return s <= 0f ? "Nobody made it: too hard, or impossible." : s < .1f ? $"{100 * s:0}% made it: very hard, still useful." : s < .75f ? $"{100 * s:0}% made it: a great lesson!" : s < .9f ? $"{100 * s:0}% made it: a bit easy." : $"{100 * s:0}% made it: too easy to teach much.";
+            if (then >= 0f) return $"{100 * s:0}% make it now. When you built it: {then:0}%."; return s <= 0f ? "Nobody made it: too hard, or impossible." : s < .1f ? $"{100 * s:0}% made it: very hard, still useful." : s < .75f ? $"{100 * s:0}% made it: a great lesson!" : s < .9f ? $"{100 * s:0}% made it: a bit easy." : $"{100 * s:0}% made it: too easy to teach much.";
         }
-        static string Shelf => Path.Combine(Main.SavePath, "TerraBot levels"); static int shown = -1;
+        // ---- missions: what the networks are worst at, as little building jobs ----
+        /// <summary>A lesson out of a place of the person's own world stays on this computer.</summary>
+        static bool outside; static int done = -1; static int Count(int kind) => Ground == null ? 0 : Ground.Count(k => k == kind);
+        static readonly (string Say, Func<bool> Has)[] Jobs = { ("rolling cactuses on the way (4 or more)", () => Count(Sim.CACT) >= 16), ("a lava pit, 40 or more blocks of lava", () => Count(Sim.LAVA) >= 40), ("lava and cactuses together", () => Count(Sim.LAVA) >= 20 && Count(Sim.CACT) >= 8), ("sand overhead, 60 or more blocks", () => Count(Sim.SAND) >= 60), ("spikes, 20 or more", () => Count(Sim.SPIKE) >= 20), ("lava with monsters on", () => Count(Sim.LAVA) >= 20 && Moves.Monsters) };
+        public static int Done { get { if (done < 0) try { string f = Path.Combine(Shelf, "missions.txt"); done = File.Exists(f) && int.TryParse(File.ReadAllText(f), out int n) ? Math.Clamp(n, 0, 9999) : 0; } catch (IOException) { done = 0; } return done; } }
+        static int Top => Done < Jobs.Length ? 75 : Done < 2 * Jobs.Length ? 50 : 30;
+        public static string Job => $"Mission {Done + 1}: {Jobs[Done % Jobs.Length].Say}. 10 to {Top}% of the bots should make it. Then save it.";
+        static bool Mission(bool save)
+        {
+            if (!Blank || outside || Runs < 50 || Made * 100 < Runs * 10 || Made * 100 > Runs * Top || !Jobs[Done % Jobs.Length].Has()) return false; if (!save) return true; done = Done + 1; try { File.WriteAllText(Path.Combine(Shelf, "missions.txt"), done.ToString()); } catch (IOException) { } return true;
+        }
+        public static bool Ready => Mission(false);
+        static string Shelf => Path.Combine(Main.SavePath, "TerraBot levels"); static int shown = -1; static float then = -1f;
         public static int Saved { get { try { return Directory.Exists(Shelf) ? Directory.GetFiles(Shelf, "*.lvl").Length : 0; } catch (IOException) { return 0; } } }
         public static void Save()
         {
             try
             {
                 Directory.CreateDirectory(Shelf); using var f = new System.IO.Compression.GZipStream(File.Create(Path.Combine(Shelf, $"{DateTime.Now:yyyy-MM-dd HH-mm-ss}.lvl")), System.IO.Compression.CompressionLevel.Optimal); using var w = new BinaryWriter(f);
-                w.Write("lesson 1"); foreach (int v in new[] { From.X, From.Y, Goal.X, Goal.Y, Moves.Gear, Moves.Monsters ? 1 : 0, Blank ? 1 : 0, Runs, Made }) w.Write(v); w.Write(Ground); Note = $"Saved. {Saved + 1} lessons so far."; 
+                w.Write("lesson 1"); foreach (int v in new[] { From.X, From.Y, Goal.X, Goal.Y, Moves.Gear, Moves.Monsters ? 1 : 0, Blank && !outside ? 1 : 0, Runs, Made }) w.Write(v); w.Write(Ground); Note = Mission(true) ? $"MISSION DONE! That makes {Done}." : $"Saved. {Saved + 1} lessons so far.";
             }
             catch (IOException e) { Note = "Could not save: " + e.Message; }
         }
@@ -111,7 +123,7 @@ namespace TerraBot.Core
             {
                 var all = Directory.Exists(Shelf) ? Directory.GetFiles(Shelf, "*.lvl").OrderBy(q => q).ToArray() : Array.Empty<string>(); if (all.Length == 0) { Note = "No saved lessons yet."; return; } shown = (shown + 1) % all.Length;
                 using var f = new System.IO.Compression.GZipStream(File.OpenRead(all[shown]), System.IO.Compression.CompressionMode.Decompress); using var r = new BinaryReader(f); if (r.ReadString() != "lesson 1") return; var v = new int[9]; for (int i = 0; i < 9; i++) v[i] = r.ReadInt32(); var t = r.ReadBytes(Sim.CW * Sim.CH); if (t.Length != Sim.CW * Sim.CH) return;
-                From = new Point(v[0], v[1]); Goal = new Point(v[2], v[3]); Moves.Gear = Math.Clamp(v[4], 0, Moves.Gears.Length - 1); Moves.Monsters = v[5] == 1; Ground = t; Real = new byte[t.Length]; Array.Fill(Real, (byte)255); Blank = true; Painted = true; string name = $"Lesson {shown + 1} of {all.Length}."; if (Try()) Note = name;
+                From = new Point(v[0], v[1]); Goal = new Point(v[2], v[3]); Moves.Gear = Math.Clamp(v[4], 0, Moves.Gears.Length - 1); Moves.Monsters = v[5] == 1; Ground = t; Real = new byte[t.Length]; Array.Fill(Real, (byte)255); Blank = true; outside = v[6] == 0; Painted = true; string name = $"Lesson {shown + 1} of {all.Length}."; then = v[7] > 0 ? 100f * v[8] / v[7] : -1f; if (Try()) Note = name;
             }
             catch (Exception e) when (e is IOException or InvalidDataException) { Note = "Could not open it: " + e.Message; }
         }
