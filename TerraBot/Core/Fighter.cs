@@ -423,7 +423,7 @@ namespace TerraBot.Core
             {
                 if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || tries > 0 && covered[n.whoAmI] == Main.GameUpdateCount) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
-                if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height)) continue;
+                if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && !(Tune.Peer > 0f && d < Tune.Peer && !n.boss && Gap(p, n))) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
                 if (Tune.Pass > 0f && !LongShots && Outrun(p, n, d, io.Dir)) continue;
                 if (handsNeeded && d > 60f && Tedious(p, n)) continue;   // there is work to do, and that one is slow to die
@@ -474,6 +474,8 @@ namespace TerraBot.Core
         }
 
         readonly uint[] covered = new uint[Main.maxNPCs + 1];
+        /// <summary>The game's own line of sight says no as soon as an edge is near it, in a corner nearly always. What counts is whether the arrow gets there.</summary>
+        static bool Gap(Player p, NPC n) => Pack.BowSlot(p) is int b && b >= 0 && Reaches(p, Lead(p, n, p.inventory[b]), n, p.inventory[b].shootSpeed + 3f);
         /// <summary>An arrow is ten pixels wide.</summary>
         internal static bool Bumps(Vector2 at) => Collision.SolidCollision(at - new Vector2(5f, 5f), 10, 10);
         internal static bool Free(Player p, NPC n, Item bow) => Reaches(p, Lead(p, n, bow), n, bow.shootSpeed + 3f);

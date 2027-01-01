@@ -56,6 +56,9 @@ namespace TerraBot.Core
             if (!Fine(f)) return; State = "fetching..."; Task.Run(async () => { try { string to = Path.Combine(Film.Folder, "real", f); Directory.CreateDirectory(Path.GetDirectoryName(to)); var b = await web.GetByteArrayAsync(Root(g.Machine) + Uri.EscapeDataString(f) + "?" + DateTime.UtcNow.Ticks); if (b.Length > 20_000_000) return; await File.WriteAllBytesAsync(to, b); State = ""; foreach (var o in new DirectoryInfo(Path.GetDirectoryName(to)).GetFiles().OrderByDescending(x => x.LastWriteTime).Skip(40)) o.Delete(); Main.QueueMainThreadAction(() => then(to)); } catch (Exception) { State = "That one can't be had any more."; } });
         }
         /// <summary>A word about what it did there, as a page of the repository that the person sends.</summary>
-        public static void Teach(Game g, Event_ e, int word, int second) { string t = $"**{Habits.Words[word].Say}**\n\nGame {g.Name}, world {g.Seed}, minute {e.Minute}: {e.Say}. Second {second} of the film `{e.Film}` (branch real-live-{g.Machine}).\nAt the time: {g.Doing}, goal {g.Goal}, {g.Life} of {g.Most} life, {g.Defense} defense, {g.Deaths} deaths.\n\nAnything else? Write it here:\n"; Utils.OpenToURL("https://github.com/brandendm/TerraBot/issues/new?title=" + Uri.EscapeDataString($"Lesson: {Habits.Words[word].Say}") + "&body=" + Uri.EscapeDataString(t)); }
+/// <summary>What the last lesson said about itself.</summary>
+        public static string Told = ""; public static uint ToldAt;
+        /// <summary>A lesson is one line in the clipboard, to paste into the chat with Claude. GitHub forms were too much to ask.</summary>
+        public static void Teach(Game g, Event_ e, int word, int second) { string t = $"Lesson: {Habits.Words[word].Say}. Game {g.Name}, minute {e.Minute}, second {second} of \"{e.Film}\" (real-live-{g.Machine}): {e.Say}"; try { ReLogic.OS.Platform.Get<ReLogic.OS.IClipboard>().Value = t; Told = "Copied. Paste it to Claude in your chat (Ctrl+V)."; } catch (Exception) { Told = "Could not copy. Tell Claude: " + t; } ToldAt = Main.GameUpdateCount; }
     }
 }

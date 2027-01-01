@@ -701,8 +701,19 @@ namespace TerraBot.Core
             wasInterrupted = true;
             Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");
             io.Use = false; io.Aim = null;
-            Fighter.Attack(Player, ref io, false);
+            bool shot = Fighter.Attack(Player, ref io, false); Cornered(shot, io);
             return io;
+        }
+
+        // ---- backed into a corner ----
+        Vector2 cornerAt; int cornerLife, cornerFor, cornerTold;
+        /// <summary>"Dodging" on the spot, without a shot, while its life goes down.</summary>
+        void Cornered(bool shot, Inputs io)
+        {
+            if (shot || Vector2.Distance(cornerAt, Player.position) > 24f) { cornerAt = Player.position; cornerLife = Player.statLife; cornerFor = 0; return; }
+            if (++cornerFor < 90 || Player.statLife >= cornerLife) return;
+            if (Tune.Nook > 0f) { Fighter.Brave = (int)Main.GameUpdateCount + 240; cornerFor = 0; cornerLife = Player.statLife; }
+            if (Main.GameUpdateCount > cornerTold + 1200) { cornerTold = (int)Main.GameUpdateCount; var n = Fighter.Nearest; int b = Pack.BowSlot(Player), m = Pack.MeleeSlot(Player); BotLog.Map($"cornered {cornerFor} ticks, life {cornerLife} to {Player.statLife}, {n?.TypeName} at {Fighter.NearestDistance:0} {(n == null ? "" : (n.Center - Player.Center).ToString())}, life {n?.life}, bow {(b < 0 ? "none" : Player.inventory[b].Name)}, arrows {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)}, melee {(m < 0 ? "none" : Player.inventory[m].Name)}, in sight {n != null && Collision.CanHitLine(Player.position, Player.width, Player.height, n.position, n.width, n.height)}, clear {n != null && b >= 0 && Fighter.Free(Player, n, Player.inventory[b])}, move {io.Dir} {io.Jump}, sticks {Pack.Count(Player, i => i.type == Terraria.ID.ItemID.Dynamite)}, {Job?.Doing}", Runner.Where(Player).X, Runner.Where(Player).Y, 20, 9); }
         }
 
         /// <summary>Where it last pointed the mouse, for the recording of a challenge.</summary>

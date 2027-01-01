@@ -45,7 +45,14 @@ namespace TerraBot.Core
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing => "deciding what is missing";
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            if (p.dead) return default; Finished = true; var bot = p.GetModPlayer<BotPlayer>(); if (NPC.downedMechBoss1 || !Main.hardMode) return default;
+            if (p.dead) return default; Finished = true; var bot = p.GetModPlayer<BotPlayer>(); if (!Main.hardMode) return default;
+            if (NPC.downedMechBoss1)
+            {
+                // The Destroyer is dead. It used to stop here, stand there and get killed over and over. Now: the repeater from the bars it left, then Skeletron Prime and the Twins, whichever still lives.
+                if (Tune.Mechs <= 0f || NPC.downedMechBoss2 && NPC.downedMechBoss3 || round > 12) return default; bool prime = !NPC.downedMechBoss3 && (round % 2 == 0 || NPC.downedMechBoss2); int call = prime ? ItemID.MechanicalSkull : ItemID.MechanicalEye;
+                BotLog.Write($"after the Destroyer, round {round}: on to {(prime ? "Skeletron Prime" : "the Twins")}", true); if (Pack.Count(p, i => i.type == ItemID.HallowedRepeater) == 0) bot.Later.Enqueue(new Quest(ItemID.HallowedRepeater)); if (Pack.Count(p, i => i.type == call) == 0) bot.Later.Enqueue(new Quest(call));
+                bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Bosses.MechFight(!prime)); bot.Later.Enqueue(new Again(round + 1, 0, (int)bot.RunTicks)); return default;
+            }
             // Rounds that end at once, one after the other: what is missing can't be had.
             int fast = began >= 0 && bot.RunTicks - began < 60 * 240 ? quick + 1 : 0; bool worm = Pack.Count(p, i => i.type == ItemID.MechanicalWorm) > 0, hammer = Spoils.Has(p);
             BotLog.Write($"on to the Destroyer, round {round}: worm {worm}, hammer {hammer}, {fast} quick ones", true); if (fast >= 6) return default;

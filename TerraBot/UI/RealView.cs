@@ -48,8 +48,8 @@ namespace TerraBot.UI
         /// <summary>Over a film of a real game.</summary>
         public static void OverFilm(float second)
         {
-            if (Of == null || What == null) return; int w = 700, x = (Main.screenWidth - w) / 2; if (!words) { if (Big(x + w / 2 - 190, 14, 380, 36, "THAT WAS DUMB: TELL IT WHAT TO DO", new Color(165, 50, 50), .84f)) words = true; return; }
-            Back(x, 12, w, 166); Text("What should it have done? Your browser opens with everything filled in. Press the green button there.", x + 12, 20, Color.Gold, .78f, w - 24); int k = Choose(x, 46, w); if (k == -2) words = false; if (k >= 0) { Real.Teach(Of, What, k, (int)second); words = false; }
+            if (Of == null || What == null) return; int w = 700, x = (Main.screenWidth - w) / 2; if (Real.Told != "" && Main.GameUpdateCount - Real.ToldAt < 480) { Back(x, 56, w, 30); Text(Real.Told, x + 12, 62, Color.LightGreen, .8f, w - 24); } if (!words) { if (Big(x + w / 2 - 190, 14, 380, 36, "THAT WAS DUMB: TELL IT WHAT TO DO", new Color(165, 50, 50), .84f)) words = true; return; }
+            Back(x, 12, w, 166); Text("What should it have done? Pick one, then paste it to Claude in your chat.", x + 12, 20, Color.Gold, .78f, w - 24); int k = Choose(x, 46, w); if (k == -2) words = false; if (k >= 0) { Real.Teach(Of, What, k, (int)second); words = false; }
         }
         /// <summary>In one's own real run: a button, and the same words.</summary>
         public static void InRun(BotPlayer bp)
