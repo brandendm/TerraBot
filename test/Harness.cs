@@ -493,6 +493,12 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "phone")
+            {
+                // phone: map colours of blocks and walls and the names of monsters, for the phone page (phone/data.json).
+                var M = typeof(Terraria.Map.MapHelper); try { Terraria.Map.MapHelper.Initialize(); } catch (Exception e) { Console.WriteLine("RESULT map " + e.Message); } var fl = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; var cl = (Color[])M.GetField("colorLookup", fl).GetValue(null); var tl = (ushort[])M.GetField("tileLookup", fl).GetValue(null); var wl = (ushort[])M.GetField("wallLookup", fl).GetValue(null); string Hex(Color c) => $"{c.R:x2}{c.G:x2}{c.B:x2}";
+                System.IO.File.WriteAllText("/tmp/phone.json", "{\"tiles\":\"" + string.Join("", Enumerable.Range(0, TileID.Count).Select(i => Hex(cl[tl[i]]))) + "\",\n\"walls\":\"" + string.Join("", Enumerable.Range(0, WallID.Count).Select(i => Hex(cl[wl[i]]))) + "\",\n\"solid\":\"" + string.Join("", Enumerable.Range(0, TileID.Count).Select(i => Main.tileSolid[i] ? "1" : "0")) + "\",\n\"npcs\":" + System.Text.Json.JsonSerializer.Serialize(Enumerable.Range(0, NPCID.Count).Select(i => Lang.GetNPCNameValue(i))) + "}"); Console.WriteLine($"RESULT phone {TileID.Count} {cl.Length}"); return;
+            }
             if (a[0] == "well")
             {
                 // well: down through flooded caves, WIDE x DEEP, with a hook and an iron pickaxe, to a place 45 rows below the water. Branden's case.
