@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.33 (1 January): build lessons, a leaderboard, real characters
+
+- **Build a lesson** (Movement page, Watch a crowd, BUILD A LESSON): paint lava, cactuses, sand, spikes, walls and platforms with the mouse, in a place of your world or in an empty hall, set start and goal, and let up to 200 bots try it. A bar says what the lesson is worth: best is what some of them manage and most don't. Lessons can be saved and opened again. Nothing in the real world changes. Branden's idea.
+- **Leaderboard** on the right: everybody's place, health and time, or what killed them. Click a row to follow that bot.
+- **Real characters** in the crowd, each with its own hair and clothes, drawn once and then used as pictures, so 200 cost next to nothing.
+- **A golden line** shows the fastest way found so far.
+
 ## 0.26.32 (1 January): watch a crowd
 
 - **"Watch a crowd" on the Movement page**: 25, 50, 100 or 200 networks at once on the same trip in your world, each in its own copy of the place. Crosses show where they died, a list shows what stopped them. Click a bot to follow it and see its monsters, cacti and holes, or fly with the free camera. Choose the gear, speed, and the kind of place (anywhere, rolling cactuses, lava), or set the goal yourself. Places where most of them fail are noted down on this computer as lessons. Branden's idea.
