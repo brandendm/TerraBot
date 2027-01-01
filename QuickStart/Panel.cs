@@ -58,7 +58,8 @@ namespace QuickStart
                 booted = true; if (!Main.SkipAssemblyLoad) { Main.SkipAssemblyLoad = true; Main.SaveSettings(); }   // the game's own quick start, off by default
                 if (!Updater.Returned() && !Keyboard.GetState().IsKeyDown(Keys.LeftShift)) { if (auto == 1) Works.PlayLast(); else if (auto == 2) Works.PlayNew(); }
             }
-            Works.Tick(); if (booted && !Works.Busy && Main.menuMode == MenuID.Title) Updater.Tick(true); orig(self, time);
+            Works.Tick(); if (Works.Busy && Main.menuMode == 6) Main.menuMode = 10;   // not to the list of worlds in between
+            if (booted && !Works.Busy && Main.menuMode == MenuID.Title) Updater.Tick(true); orig(self, time);
         }
 
         static void Box(int x, int y, int w, int h, Color c) => Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x, y, w, h), c);

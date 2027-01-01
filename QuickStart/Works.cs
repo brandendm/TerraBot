@@ -56,6 +56,8 @@ namespace QuickStart
             Main.maxTilesX = wide; Main.maxTilesY = high; WorldGen.setWorldSize(); Main.GameMode = mode; WorldGen.WorldGenParam_Evil = evil; UIWorldCreation.ProcessSpecialWorldSeeds("");
             Main.ActiveWorldFileData = WorldFile.CreateMetadata(Main.worldName = name, false, mode);
             if (seed == null) Main.ActiveWorldFileData.SetSeedToRandom(); else Main.ActiveWorldFileData.SetSeed(seed);
+            // When the world is done the game goes to its list of worlds, and that asks the chosen character. Right after the mods were loaded again there is none, and the whole game crashed (1 January).
+            if (Main.ActivePlayerFileData?.Player == null) Main.ActivePlayerFileData = Main.PlayerList.FirstOrDefault(q => q.Player != null) ?? new PlayerFileData { Player = new Player() };
             Main.menuMode = 10; return WorldGen.CreateNewWorld();
         }
 

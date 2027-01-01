@@ -41,6 +41,10 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## Quick Start 0.2.4 (1 January)
+
+- **No more crash when a new world is made right after an update.** The game went to its list of worlds for a moment, and that needs a chosen character; after the mods had been loaded again there was none.
+
 ## 0.26.30 (1 January): a race of networks
 
 - **"Bots: 1, 3 or 5" on the Movement page.** They start together and race to the same five flags, each in its own color and on its own way. A list on the left shows the order; "Watch the next one" changes whom the camera follows. Who finds no new flag for 75 seconds is out as stuck. Your own turn is against the best of them. Branden's idea.
