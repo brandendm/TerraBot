@@ -26,6 +26,8 @@ namespace TerraBot.Core
             for (int j = y - r; j <= y + down; j++) for (int i = x - r; i <= x + r + 1; i++) { if (!WorldGen.InWorld(i, j, 5)) return true; Tile t = Main.tile[i, j]; if (t.LiquidAmount > 0 && t.LiquidType == LiquidID.Lava || t.HasTile && (TileID.Sets.TouchDamageImmediate[t.TileType] > 0 || TileID.Sets.TouchDamageHot[t.TileType] || t.TileType == TileID.RollingCactus)) return true; } return false;
         }
 
+        /// <summary>Rows from here down to the next thing that holds, 60 at most.</summary>
+        static int Drop(int x, int y) { for (int k = 1; k < 60; k++) { if (!WorldGen.InWorld(x, y + k, 5)) return 0; if (Grid.Support(x, y + k) || Grid.Support(x + 1, y + k)) return k - 1; Tile t = Main.tile[x, y + k]; if (t.LiquidAmount > 100 && t.LiquidType == LiquidID.Water) return 0; } return 60; }
         /// <summary>-1: not its turn. -2: it drives. -3: it gave up, the way has to be found again. Else the step of the plan it has reached.</summary>
         public int Tick(Player p, Spot here, List<PathStep> steps, int index, bool now, ref Inputs io)
         {
@@ -54,12 +56,15 @@ namespace TerraBot.Core
             string why = there ? null : p.statLife < life - 25 ? "hurt" : p.wet && Grid.HeadUnder(p) ? "under water" : clock > expected * 1.2f + 120f ? "too slow" : clock % 3 == 0 && Foe(p, 16f) ? "enemy" : clock % 3 == 1 && Hot(here.X, here.Y, 3, 6) ? "lava or spikes" : mover.Finished ? "lost" : null;
             if (why == null && p.velocity.Y > 0f && p.position.Y - high > 16f * 15 && !p.noFallDmg && p.wingsLogic <= 0) why = "a deep fall";
             if (there && !ground && clock < expected * 2 + 120) { }   // comes down first
+            bool soft = p.noFallDmg || p.wingsLogic > 0; int deep = 0; if (why == null && !soft && p.grappling[0] < 0) { deep = (int)((p.position.Y - high) / 16f) + Drop(here.X + Math.Sign(p.velocity.X) * (ground ? 2 : 1), here.Y); if (ground && deep > 20 && Math.Abs(p.velocity.X) > .5f) why = "a drop ahead"; }
             if (why != null || there && (ground || mover.Finished))
             {
                 mover = null; rest = why == null ? 0 : 180; if (why == null) { Good++; Saved += (expected - clock) / 60.0; }
                 BotLog.Write($"pilot: {from}->{aim}, {clock} ticks, expected {expected}, {why ?? "there"}; {Good} of {Runs}, {Saved:0}s saved, the game waited {Worst:0.0} ms at worst"); if (p.grappling[0] >= 0) io.Jump = p.releaseJump; return why == null ? to + 1 : -3;
             }
-            Inputs keys = mover.Tick(p, default, false); if (mover.Finished) return -2; io = keys; Held = Main.GameUpdateCount; return -2;
+            Inputs keys = mover.Tick(p, default, false); if (mover.Finished) return -2; io = keys;
+            // Already over the edge: back to where it stood, as long as it has hardly begun to fall.
+            if (!ground && deep > 20 && p.velocity.Y > -2f && Math.Abs(p.velocity.X) > .3f && p.position.Y - high < 80f) { int back = -Math.Sign(p.velocity.X); io.Dir = back; io.Jump = p.velocity.Y < 0f && keys.Jump; } Held = Main.GameUpdateCount; return -2;
         }
     }
 }
