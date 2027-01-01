@@ -36,8 +36,8 @@ const THINGS={
 93:[1,3,f=>P(f,[3,6,2,16,'#777'],[1,1,6,6,'#ffe9a0'],[1,22,6,2,'#555'])],86:[3,2,f=>P(f,[2,0,3,16,wood],[19,0,3,16,wood],[2,3,20,2,lite],[5,5,14,8,'#e8e0d0'])],
 };
 const SIZE={186:[3,2],187:[3,2],87:[3,2],89:[3,2],90:[4,2],91:[1,3],100:[2,2],101:[3,4],104:[2,5],105:[2,3],114:[3,3],132:[2,2],139:[2,2],141:[1,1],207:[2,4],210:[1,1],215:[3,2],233:[3,2],236:[2,2],238:[2,2],240:[3,3],242:[6,4],254:[2,2],285:[6,3],35:[2,2],50:[1,1],96:[2,2],102:[3,4],106:[3,3],237:[3,2],231:[3,3],376:[2,2],404:[2,1]};
-function ground(f,info,sharp){
- const{W,H,ty,frame,wall,wet,form}=f,w=W*S,h=H*S,img=new ImageData(w,h),px=new Uint32Array(img.data.buffer),solid=t=>t>=0&&info.solid[t]=='1'&&t!=19,rgb=(s,i)=>{const q=s.substr(i*6,6)||'888888';return[parseInt(q.slice(0,2),16),parseInt(q.slice(2,4),16),parseInt(q.slice(4),16)]};
+const solidOf=info=>t=>t>=0&&info.solid[t]=='1'&&t!=19;
+function lit(f,info){const{W,H,ty,wet}=f,solid=solidOf(info);
  const full=new Uint8Array(W*H);for(let i=0;i<W*H;i++)full[i]=solid(ty(i))?1:0;const F=(x,y)=>x<0||y<0||x>=W||y>=H?1:full[y*W+x];
  // how deep inside the ground: it gets dark there, as it does in the game
  const deep=new Uint8Array(W*H).fill(30);let q=[];for(let i=0;i<W*H;i++)if(!full[i]){deep[i]=0;q.push(i)}for(let d=1;q.length&&d<12;d++){const n=[];for(const i of q){const x=i%W;for(const j of[i-W,i+W,x?i-1:-1,x<W-1?i+1:-1])if(j>=0&&j<W*H&&deep[j]>d){deep[j]=d;n.push(j)}}q=n}
@@ -45,6 +45,10 @@ function ground(f,info,sharp){
  const glow=new Float32Array(W*H);const lamp=(x,y,r,v)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j,d=Math.hypot(i,j);if(d<r&&X>=0&&Y>=0&&X<W&&Y<H)glow[Y*W+X]=Math.max(glow[Y*W+X],v*(1-d/r))}};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,t=ty(i);if(t==4||t==33||t==93||t==17||t==77||t==42)lamp(x,y,11,.5);else if((wet(i)>>6)==1&&(wet(i)&63)&&(x+y)%3==0)lamp(x,y,6,.42)}
  const lum=new Float32Array((W+1)*(H+1)),LI=[1,1,.94,.8,.62,.46,.34,.26,.2,.17,.15,.14],one=(x,y)=>{x=x<0?0:x>=W?W-1:x;y=y<0?0:y>=H?H-1:y;const i=y*W+x,d=deep[i];return Math.min(1.5,LI[Math.min(11,d)]+glow[i]*(d>3?.4:1))};for(let y=0;y<=H;y++)for(let x=0;x<=W;x++)lum[y*(W+1)+x]=(one(x-1,y-1)+one(x,y-1)+one(x-1,y)+one(x,y))/4;
+ return{full,F,deep,glow,lum}}
+function ground(f,info,sharp){
+ const{W,H,ty,frame,wall,wet,form}=f,w=W*S,h=H*S,img=new ImageData(w,h),px=new Uint32Array(img.data.buffer),solid=t=>t>=0&&info.solid[t]=='1'&&t!=19,rgb=(s,i)=>{const q=s.substr(i*6,6)||'888888';return[parseInt(q.slice(0,2),16),parseInt(q.slice(2,4),16),parseInt(q.slice(4),16)]};
+ const{full,F,deep,glow,lum}=lit(f,info);
  const put=(x,y,r,g,b,k)=>{px[y*w+x]=0xff000000|clamp(b*k)<<16|clamp(g*k)<<8|clamp(r*k)};
  const wallrgb=[],tilergb=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -145,4 +149,4 @@ function shot(x,t,s,turn){const[w,h,k]=s||[8,8,0];x.rotate(turn||0);const r=(a,b
 function sky(x,w,h,day,horizon,sx){const g=x.createLinearGradient(0,0,0,h);if(day){g.addColorStop(0,'#3a78d8');g.addColorStop(1,'#a8d2f8')}else{g.addColorStop(0,'#070a20');g.addColorStop(1,'#242c60')}x.fillStyle=g;x.fillRect(0,0,w,h);if(!day)for(let k=0;k<70;k++){x.fillStyle=k%3?'#ffffff88':'#fff';x.fillRect(hash(k,1,1)*w|0,hash(k,2,1)*h|0,2,2)}x.fillStyle=day?'#fff3a8':'#e8e8d8';x.beginPath();x.arc(w*.78,h*.14,20,0,7);x.fill();
  if(day)for(let k=0;k<5;k++){const X=((hash(k,5,2)*w*1.6-sx*.03)%(w*1.5)+w*1.5)%(w*1.5)-w*.25,Y=h*(.06+hash(k,6,2)*.26);x.fillStyle='#ffffffc8';for(let j=0;j<4;j++)x.fillRect((X+j*18-8*(j%3))|0,(Y-(j%3)*7)|0,44,14)}
  for(const[q,a,b,col]of[[.05,70,150,day?'#7fa8d8':'#1a2250'],[.1,46,70,day?'#4f8a5c':'#14203c'],[.18,26,20,day?'#3a7440':'#0f182c']]){x.fillStyle=col;for(let X=0;X<w;X+=4){const u=(X+sx*q)/a/2.4,y=horizon-b-noise(u,q*99,7)*a*1.5-noise(u*3,1,8)*a*.3;if(y<h)x.fillRect(X,Math.round(y/4)*4,4,h-y+4)}}}
-return{S,ground,hero,tool,foe,shot,sky}})();
+return{S,light:(f,i)=>lit(f,i).lum,ground,hero,tool,foe,shot,sky}})();

@@ -45,9 +45,22 @@ namespace TerraBot.UI
             var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) p.armor[3 + i].SetDefaults(g.Worn[i]); if (Moves.Monsters && k % 2 == 1) { p.armor[0].SetDefaults(ItemID.MoltenHelmet); p.armor[1].SetDefaults(ItemID.MoltenBreastplate); p.armor[2].SetDefaults(ItemID.MoltenGreaves); }
             return p;
         }
+        /// <summary>People to paint for <see cref="PhonePack"/>, one row each, and the finished sheet.</summary>
+        public static Player[] Order; public static RenderTarget2D Ordered;
+        static void Serve()
+        {
+            if (Order == null || Ordered != null || Main.gameMenu) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var screen = Main.screenPosition; RenderTarget2D r = null;
+            try
+            {
+                r = new RenderTarget2D(d, Poses * W, Order.Length * H, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents); d.SetRenderTarget(r); d.Clear(Color.Transparent); Main.gameMenu = true; Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone); begun = true;
+                for (int k = 0; k < Order.Length; k++) for (int q = 0; q < Poses; q++) Pose(Order[k], screen + new Vector2(q * W + 26, k * H + 22), q); Main.spriteBatch.End(); begun = false; Ordered = r;
+            }
+            catch (Exception e) { Order = null; r?.Dispose(); ModContent.GetInstance<TerraBot>().Logger.Warn("people for the phone", e); }
+            finally { Main.gameMenu = false; if (begun) try { Main.spriteBatch.End(); } catch (Exception) { } d.SetRenderTargets(was); }
+        }
         static void Paint(On_Main.orig_CheckMonoliths orig)
         {
-            orig(); Stage(); if (!Crowd.On || broken || Main.gameMenu || Ready) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var screen = Main.screenPosition;
+            orig(); Stage(); Serve(); if (!Crowd.On || broken || Main.gameMenu || Ready) return; var d = Main.graphics.GraphicsDevice; var was = d.GetRenderTargets(); bool begun = false; var screen = Main.screenPosition;
             try
             {
                 if (sheet == null || sheet.IsDisposed || sheet.IsContentLost) { sheet?.Dispose(); sheet = new RenderTarget2D(d, Poses * W, Kinds * H, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents); }

@@ -2,6 +2,12 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.28.1 (1 January): the real games on your phone
+
+- The page `phone/index.html` shows the real games in a browser, with films in pixel art of its own.
+- Real games has a button **Pictures for my phone**: it packs the pictures of your own game into a file for your own phone, so that the films there look like Terraria. The file is never sent anywhere.
+- The bot itself plays the same as in 0.28.0.
+
 ## 0.28.0 (1 January): real games, and "that was dumb"
 
 - **REAL GAMES** (network menu): twelve bots play whole real games on GitHub all day, each in a world of its own. See how far each is, watch a film of every death, every place it got stuck and of what it does right now, and press THAT WAS DUMB to tell it what it should have done. Stuck on its way somewhere? "Show them how" puts you in that very spot.
