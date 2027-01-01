@@ -41,6 +41,13 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.29 (1 January): the Guide's room, and eyes for cactus and sand
+
+- **The jump "Bridge built" has the Guide's room now.** It stands over lava with the Guide as its tenant. The bot starts at the far end of the bridge in the late afternoon, with enough blocks for its bedroom. In ten minutes on six worlds the Wall woke in five and was beaten in four. Before, it had 37 wood and 16 blocks, too little for either room.
+- **No more log spam** about the bed.
+- **The finished network of last night**: 90% of practice trips with a Molten Pickaxe, boots and hook, 80% before.
+- **The movement network sees rolling cactus and falling sand**, and doesn't shoot when a cactus stands in the line of fire: an arrow cuts it loose. Handling them well is what it learns in the round that runs now: in practice a cactus now rolls and sand falls, as measured in the game.
+
 ## 0.26.28 (1 January): the movement network stops standing about
 
 - **It can no longer choose things that do nothing**, like digging at thin air or at what its pickaxe can't break. It sometimes did that for half a minute, which looked like a freeze. Branden spotted it. On the same 80 trips with a hook: 69 arrived instead of 64, 5 died instead of 10. Without a hook it still dithers at edges; it now has a short memory and a price for standing still, and learns to use them in the next round.

@@ -121,6 +121,31 @@ namespace TerraBot.Core
         /// <summary>The way the record runs do it: roof and inner walls out of platforms. Not on the bridge, where grenades fly.</summary>
         bool Light => Tune.Planks > 0f && Here == null;
         bool leftward;
+        /// <summary>For the practice starts only: the room as the bot would have built it, there at once.</summary>
+        internal static void Gift(Point site, bool flip)
+        {
+            var (s, r, st) = (Site, Rooms, Standing); (Site, Rooms, Standing) = (site, 1, false);
+            try
+            {
+                var v = new Village { Here = site, Flip = flip }; v.Draw();
+                for (int round = 0; round < 2; round++) foreach (Op o in v.plan)
+                {
+                    if (v.Met(o)) continue; var t = Main.tile[o.X, o.Y];
+                    switch (o.What)
+                    {
+                        case Do.Dig: t.ClearTile(); t.LiquidAmount = 0; break;
+                        case Do.Block: t.ClearTile(); t.LiquidAmount = 0; t.HasTile = true; t.TileType = TileID.Stone; break;
+                        case Do.Wall: t.WallType = WallID.Wood; break;
+                        case Do.Platform: t.ClearTile(); WorldGen.PlaceTile(o.X, o.Y, TileID.Platforms, true, true); break;
+                        case Do.Bench: WorldGen.PlaceTile(o.X, o.Y, TileID.WorkBenches, true); break;
+                        case Do.Chair: WorldGen.PlaceTile(o.X, o.Y, TileID.Chairs, true); break;
+                        case Do.Torch: WorldGen.PlaceTile(o.X, o.Y, TileID.Torches, true); break;
+                    }
+                }
+                WorldGen.RangeFrame(site.X - 1, site.Y - High - 2, site.X + Step + 1, site.Y + 1); int left = 0; foreach (Op o in v.plan) if (o.What != Do.Stock && !v.Met(o)) left++; BotLog.Write($"practice: a room for the Guide at {site}, {left} pieces missing", true);
+            }
+            finally { (Site, Rooms, Standing) = (s, r, st); }
+        }
         void Draw()
         {
             int x0 = Site.X, f = Site.Y; plan = new List<Op>();

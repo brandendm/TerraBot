@@ -134,6 +134,8 @@ namespace TerraBot.Core
 
         /// <summary>The bridge isn't there yet: enough to do without dynamite.</summary>
         public bool Fresh => done == null && !finishedOnce; bool finishedOnce => errands > 0;
+        int bedSaid = -99999; /// <summary>With the Guide's room there already (practice starts).</summary>
+        internal static HellRun With(Lodge room) => new() { lodge = room };
         public static bool HasDoll(Player p) => Pack.Slot(p, i => i.type == ItemID.GuideVoodooDoll) >= 0;
         static bool InHell(Player p) => p.position.Y / 16f > Main.UnderworldLayer + 10;
 
@@ -706,7 +708,7 @@ namespace TerraBot.Core
             // Back from a trip home, which took a hole in the bedroom wall: mend it.
             if (camp is { Slept: true, Finished: true } && on && Main.wofNPCIndex < 0 && ticks % 60 == 0 && camp.Mends < 5 && !camp.Works(p)) { camp.Mend(); camped = false; BotLog.Write("the bedroom has a hole in it, mending", true); }
             // Set up camp first. After that, dying only costs a few seconds.
-            if (Tune.Bunk > 0f && camp == null && Carpenter.HasBed(p) && ticks % 1800 == 0) BotLog.Write($"a bed in the bag and no room for it yet: camped {camped}, ready {Camp.Ready(p)}, {Pack.Count(p, i => i.createWall > 0)} walls, {Pack.FillerCount(p)} blocks, on the bridge {on}, wall {Main.wofNPCIndex}", true);
+            if (Tune.Bunk > 0f && camp == null && Carpenter.HasBed(p) && ticks % 1800 == 0 && ticks - bedSaid > 60 * 300) { bedSaid = ticks; BotLog.Write($"a bed in the bag and no room for it yet: camped {camped}, ready {Camp.Ready(p)}, {Pack.Count(p, i => i.createWall > 0)} walls, {Pack.FillerCount(p)} blocks, on the bridge {on}, wall {Main.wofNPCIndex}"); }
             if (camp == null && !camped && Camp.Ready(p) && Main.wofNPCIndex < 0 && on)
             {
                 camp = Camp.Plan(done, here);

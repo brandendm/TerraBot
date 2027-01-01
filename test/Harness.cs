@@ -65,7 +65,7 @@ namespace TerraBot
         public override void Action(CommandCaller c, string input, string[] a)
         {
             Action job = null; job = () => { Main.OnTickForThirdPartySoftwareOnly -= job;
-            try { Run(a); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+            try { Run(a); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); }
             Console.WriteLine("TESTDONE"); }; Main.OnTickForThirdPartySoftwareOnly += job;
         }
 
@@ -126,7 +126,7 @@ namespace TerraBot
                 foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var i in Main.item) i.active = false;
                 Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); Surface.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
                 foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
-                try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); }
                 BotLog.Write(Arrows.Say(), true);
                 BotLog.Close(); System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{dir}/{(arm == 0 ? "b" : arm.ToString())}-{snap}-{r}.log", true);
             }
@@ -188,7 +188,7 @@ namespace TerraBot
         public static void Auto(string cmd)
         {
             int n = 0; Action go = null;
-            go = () => { if (++n < 20) return; Main.OnTickForThirdPartySoftwareOnly -= go; Keep(); try { if (cmd != "make") Run(cmd.Split(' ')); } catch (Exception e) { Console.WriteLine("FAIL " + e); } Console.WriteLine("TESTDONE"); Console.Out.Flush(); BotLog.Close(); Environment.Exit(0); };
+            go = () => { if (++n < 20) return; Main.OnTickForThirdPartySoftwareOnly -= go; Keep(); try { if (cmd != "make") Run(cmd.Split(' ')); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); } Console.WriteLine("TESTDONE"); Console.Out.Flush(); BotLog.Close(); Environment.Exit(0); };
             Main.OnTickForThirdPartySoftwareOnly += go;
         }
 
@@ -266,7 +266,7 @@ namespace TerraBot
                     string[] command=a[3]=="paired"
                         ? new[]{"from",a[2],snap,"measure",(((r-1)/2)*17).ToString()}
                         : new[]{"from",a[2],snap,a[3]};
-                    try { Run(command); } catch (Exception e) { Console.WriteLine("FAIL " + e); }
+                    try { Run(command); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); }
                     StockHunt=false;
                     BotLog.Close();
                     System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{outDir}/{snap}-{r}.log", true);

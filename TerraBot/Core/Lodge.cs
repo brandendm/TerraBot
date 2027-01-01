@@ -63,6 +63,13 @@ namespace TerraBot.Core
         public bool Around(Player p) => Stands && p.Center.X > site.X * 16 && p.Center.X < (site.X + Wide) * 16 && p.Center.Y > (site.Y - Village.High - 1) * 16 && p.Center.Y < site.Y * 16;
         /// <summary>Part of the room. The route planner may not dig through it.</summary>
         public bool Part(int x, int y) => Stands && x >= site.X && x < site.X + Wide && y >= site.Y - Village.High - 1 && y <= site.Y;
+        /// <summary>For the practice starts only: the room stands already, over lava, and is the Guide's. He moves in at night, as always.</summary>
+        internal static Lodge Gift(Bosses.WallBridge b)
+        {
+            var l = new Lodge(); int dir = b.To > b.From ? 1 : -1;
+            if (!l.Find(b, true)) { for (int k = 20; k < 36; k++) { int x = b.From + k * dir, y = b.DeckAt(x); for (int j = 1; j <= 30 && y + j < Main.maxTilesY - 12; j++) { var t = Main.tile[x, y + j]; t.ClearTile(); t.LiquidAmount = 0; if (j > 20) { t.LiquidType = LiquidID.Lava; t.LiquidAmount = 255; } } } l = new Lodge(); if (!l.Find(b, true)) { BotLog.Write("practice: no place for the Guide's room here", true); return null; } }
+            Village.Gift(l.site, l.Way < 0); l.Stands = true; l.looked = true; l.from = b.From; if (Guide() == null) NPC.NewNPC(Terraria.Entity.GetSource_NaturalSpawn(), Main.spawnTileX * 16, Main.spawnTileY * 16, NPCID.Guide); l.Ask(); return l;
+        }
         public bool On(Bosses.WallBridge b) => from == 0 || b.From == from;
         int from, repairs, trek;
         /// <summary>Holes that are meant to be there.</summary>
