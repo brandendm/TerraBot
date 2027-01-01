@@ -28,7 +28,9 @@ namespace TerraBot.Core
         uint r; public int t, limit, gx, gy, d0, best, blocks, cool, life, kills, over; int jump, wing, clouds, face, delay, dug, harm, safe, heal, next, idle, smother, shot; bool was, ground, dashing; public float x, y, vx, vy, sx, sy; float hvx, hvy, fall, ax, ay, bx, by;
         public readonly int[] hs = new int[3]; public readonly float[] hx = new float[3], hy = new float[3]; public Gear g; public readonly Foe[] f = new Foe[FOES]; public readonly Dart[] q = new Dart[DARTS]; public readonly Haz[] z = new Haz[HAZ]; public readonly byte[] t0 = new byte[CW * CH]; ushort[] d;
         /// <summary>What ended it: lava, a monster and so on, for the page.</summary>
-        public string End = ""; string hurt = "";
+        public string End = ""; string hurt = ""; int hitby, lifeWas, wasNear;
+        /// <summary>The marks it gets, exactly as in practice: coming nearer, time, wounds, standing about, how it ended.</summary>
+        public float Near, Time, Pain, Lazy, Last; public float Score => Near + Time + Pain + Lazy + Last; public float Ouch;
         public bool Hooked => hs[0] != 0 || hs[1] != 0 || hs[2] != 0; public bool Flying => shot != 0; public int Face => face;
         /// <summary>Cacti come loose now and then, as by somebody's stray arrow.</summary>
         public bool Loosen;
@@ -73,7 +75,7 @@ namespace TerraBot.Core
         public void Begin(byte[] land, ushort[] way, in Gear gear, int fromX, int fromY, int toX, int toY, uint seed)
         {
             Buffer.BlockCopy(land, 0, t0, 0, t0.Length); d = way; g = gear; gx = toX; gy = toY; x = fromX * 16 + 6; y = (fromY + 3) * 16 - 42; d0 = d[fromY * CW + fromX]; r = seed | 1;
-            Array.Clear(z); Array.Clear(f); Array.Clear(q); Array.Clear(hs); smother = idle = 0; ax = bx = x; ay = by = y; best = d0; vx = vy = 0; t = jump = delay = over = 0; was = ground = dashing = false; life = g.life > 0 ? g.life : 200; safe = heal = kills = 0; next = R(0, 200); wing = g.wings; clouds = g.cloud; face = 1; shot = 0; blocks = g.blocks; cool = 0; dug = -1; harm = 0; fall = y; limit = 60 * (12 + d0 / 5); End = hurt = "";
+            Array.Clear(z); Array.Clear(f); Array.Clear(q); Array.Clear(hs); smother = idle = 0; ax = bx = x; ay = by = y; best = d0; vx = vy = 0; t = jump = delay = over = 0; was = ground = dashing = false; life = g.life > 0 ? g.life : 200; safe = heal = kills = 0; next = R(0, 200); wing = g.wings; clouds = g.cloud; face = 1; shot = 0; blocks = g.blocks; cool = 0; dug = -1; harm = 0; fall = y; limit = 60 * (12 + d0 / 5); End = hurt = ""; Near = Time = Pain = Lazy = Last = Ouch = 0; hitby = 0;
         }
 
         // ---- the game's rules ----
@@ -95,7 +97,7 @@ namespace TerraBot.Core
         bool Wall(int i, int j) => Hard(At(i, j));
         bool Sight(float x, float y, float X, float Y) { float dx = X - x, dy = Y - y, n = Max(Abs(dx), Abs(dy)) / 8 + 1; for (int i = 1; i < (int)n; i++) if (Hard(At(Fl((x + dx * i / n) / 16), Fl((y + dy * i / n) / 16)))) return false; return true; }
         bool Thorny(float x, float y, float X, float Y) { float dx = X - x, dy = Y - y, n = Sqrt(dx * dx + dy * dy) + .01f; dx /= n; dy /= n; for (int s = 1; s < 100; s++) { int k = At(Fl((x + dx * s * 8) / 16), Fl((y + dy * s * 8) / 16)); if (k == CACT) return true; if (Hard(k)) return false; } return false; }
-        void Wound(float dmg, int dir, bool knock, string by) { if (safe > 0) return; int k = Math.Max(1, (int)(dmg * (.85f + .3f * U()) - g.def * .5f)); life -= k; safe = 40; hurt = by; if (knock && !Hooked) { vx = 4.5f * dir; vy = -3.5f; jump = 0; } }
+        void Wound(float dmg, int dir, bool knock, string by) { if (safe > 0) return; int k = Math.Max(1, (int)(dmg * (.85f + .3f * U()) - g.def * .5f)); life -= k; hitby += k; safe = 40; hurt = by; if (knock && !Hooked) { vx = 4.5f * dir; vy = -3.5f; jump = 0; } }
         void Shot(ref Foe o, float speed, float grav) { ref readonly Kin k = ref KIN[o.kin]; float X = o.x + k.W / 2f, Y = o.y + k.H / 2f, dx = x + 10 - X, dy = y + 21 - Y, n = Sqrt(dx * dx + dy * dy) + .01f; dy -= grav * n / speed * n / speed * .5f; n = Sqrt(dx * dx + dy * dy) + .01f; for (int i = 0; i < DARTS; i++) if (!q[i].on) { q[i] = new Dart { on = true, x = X, y = Y, vx = dx / n * speed, vy = dy / n * speed, dmg = o.dmg * .8f, g = grav }; return; } }
         void Come()
         {
@@ -169,7 +171,7 @@ namespace TerraBot.Core
                 }
                 if (x < rr && x + 20 > l && y < b && y + 42 > a) Wound(dmg, h.vx < 0 ? -1 : 1, h.kind != GRAINS, what);
             }
-            bool buried = false; for (int i = Fl((x + 2) / 16); i <= Fl((x + 18) / 16); i++) for (int j = Fl((y + 2) / 16); j <= Fl((y + 39) / 16); j++) buried |= At(i, j) == SAND; smother = buried ? smother + 1 : 0; if (smother > 5 && smother % 15 == 0) { life -= 5; hurt = "falling sand"; }
+            bool buried = false; for (int i = Fl((x + 2) / 16); i <= Fl((x + 18) / 16); i++) for (int j = Fl((y + 2) / 16); j <= Fl((y + 39) / 16); j++) buried |= At(i, j) == SAND; smother = buried ? smother + 1 : 0; if (smother > 5 && smother % 15 == 0) { life -= 5; hitby += 5; hurt = "falling sand"; }
         }
         bool Reach(int what, out int X, out int Y)
         {
@@ -234,16 +236,17 @@ namespace TerraBot.Core
                     if (got) shot = 0; else if (dd > g.hr) shot = 2;
                 }
             }
-            if (safe > 0) safe--; else { int hit = 0; bool cactus = false; for (int i = Fl((x - 2) / 16); i <= Fl((x + 22) / 16) && hit == 0; i++) for (int j = Fl((y - 2) / 16); j <= Fl((y + 44) / 16); j++) { int k = At(i, j); if (Hurts(k)) { int w = k == CACT ? (int)(25 - g.def * .5f) : 45; if (w > hit) { hit = Math.Max(1, w); cactus = k == CACT; } } } if (hit > 0) { life -= hit; safe = 40; hurt = cactus ? "touching a cactus" : "spikes or thorns"; } }
+            if (safe > 0) safe--; else { int hit = 0; bool cactus = false; for (int i = Fl((x - 2) / 16); i <= Fl((x + 22) / 16) && hit == 0; i++) for (int j = Fl((y - 2) / 16); j <= Fl((y + 44) / 16); j++) { int k = At(i, j); if (Hurts(k)) { int w = k == CACT ? (int)(25 - g.def * .5f) : 45; if (w > hit) { hit = Math.Max(1, w); cactus = k == CACT; } } } if (hit > 0) { life -= hit; hitby += hit; safe = 40; hurt = cactus ? "touching a cactus" : "spikes or thorns"; } }
             if (Touches(LAVA) || life <= 0) { over = 1; End = Touches(LAVA) ? "lava" : hurt; } else { float dx = x + 10 - (gx * 16 + 16), dy = y + 42 - (gy + 3) * 16; if (Abs(dx) < 24 && Abs(dy) < 26) over = 2; else if (t >= limit) { over = 3; End = "too slow"; } }
         }
         int way, upDown, toss, hand, sub; bool dashes;
         /// <summary>One tick of the game. Every fourth it asks the network again; the order is that of step() in move.c.</summary>
-        public void Step(int[] a) { way = a[0] - 1; upDown = a[1]; toss = a[2]; dashes = a[3] != 0; hand = a[4]; sub = 0; }
+        public void Step(int[] a) { way = a[0] - 1; upDown = a[1]; toss = a[2]; dashes = a[3] != 0; hand = a[4]; sub = 0; hitby = 0; lifeWas = life; wasNear = Nearest(); }
         public void Tick()
         {
             if (over != 0) return; Tick(way, upDown == 1, upDown == 2, sub == 0 ? toss : 0, sub == 0 && dashes, hand); sub++; if (sub < EVERY && over == 0) return;
-            int now = Nearest(); if (now < best) { best = now; idle = 0; } else if (idle < 100000) idle += EVERY; ax += (x - ax) * .033f; ay += (y - ay) * .033f; bx += (x - bx) * .0067f; by += (y - by) * .0067f;
+            int now = Nearest(), from = wasNear; if (now == FAR) now = from; if (from == FAR) from = now; bool lazy = now >= best && idle + EVERY > 240; Near += .02f * (from - now); Time -= .008f; float pain = g.life > 0 ? hitby / (float)g.life * 1.5f : Math.Max(0, lifeWas - life) / 200f * .5f; Pain -= pain; Ouch = pain; if (lazy) Lazy -= .02f; if (over == 1) Last = -3; else if (over == 2) Last = 1; else if (over == 3) Last = -.5f;
+            if (now < best) { best = now; idle = 0; } else if (idle < 100000) idle += EVERY; ax += (x - ax) * .033f; ay += (y - ay) * .033f; bx += (x - bx) * .0067f; by += (y - by) * .0067f;
         }
         public bool Asks => over == 0 && sub >= EVERY || t == 0;
         int Nearest() { int cx = Fl(x / 16), cy = Fl((y + 41) / 16) - 2, b = FAR; for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int X = cx + i, Y = cy + j; if (X > 0 && Y > 0 && X < CW - 2 && Y < CH - 3 && d[Y * CW + X] < b) b = d[Y * CW + X]; } return b; }

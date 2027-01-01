@@ -20,6 +20,9 @@
 #define SEEN 5
 #define AIMS 4
 typedef struct { const uint8_t *t; int w, h; } Land; static Land L[64]; static int NL;
+// Lessons somebody built in the game (Crowd.cs): one piece of ground each, with its own start and goal. They make up a small share of practice, whatever they are like.
+typedef struct { const uint8_t *t; int fx, fy, gx, gy; } Lesson; static Lesson LE[512]; static int NLE; static float lessons = .1f; void set_lessons(float p) { lessons = p; }
+int lesson(const uint8_t *t, int fx, int fy, int gx, int gy) { if (NLE >= 512) return 0; LE[NLE++] = (Lesson){ t, fx, fy, gx, gy }; return NLE; }
 void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h = h; }
 enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN, SAND, CACT };
 // Sand falls when what it lies on goes; a rolling cactus (two by two) comes loose when it loses its hold or a pick or an arrow hits it, and then it is the worst thing in the caves: about 70 a hit, and spikes wherever it bounces. All numbers measured in the game (drill prickle).
@@ -28,7 +31,7 @@ enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN, 
 typedef struct { int on, kind, n, t; float x, y, vx, vy; } Haz; enum { ROLLER = 1, GRAINS, PRICK };
 typedef struct { float run, acc, js; int jh, wings; float wup; float hr, hs, hp; int hn, cloud; float ds; int dd, nofall, pick, swing, blocks, life, def, dps, foes; } Gear;
 typedef struct {
-    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves, uses, lesson, idle, smother; unsigned decor; float ax, ay, bx, by; Foe f[FOES]; Dart q[DARTS]; Haz z[HAZ]; uint8_t t0[CW * CH];
+    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves, uses, lesson, built, idle, smother; unsigned decor; float ax, ay, bx, by; Foe f[FOES]; Dart q[DARTS]; Haz z[HAZ]; uint8_t t0[CW * CH];
 } M;
 static unsigned rnd(M *m) { m->r ^= m->r << 13; m->r ^= m->r >> 17; m->r ^= m->r << 5; return m->r; }
 static float u(M *m) { return (rnd(m) & 0xffffff) / 16777216.f; }
@@ -43,7 +46,7 @@ static void desert(M *m)
     for (int k = 0, n = 0; k < 900 && n < 16; k++) { int x = R(m, 4, CW - 6), y = R(m, 4, CH - 6); uint8_t *c = &m->t0[y * CW + x]; if (c[0] == AIR && c[1] == AIR && c[CW] == AIR && c[CW + 1] == AIR && FULL(c[2 * CW]) && FULL(c[2 * CW + 1]) && c[2 * CW] != CACT && c[2 * CW + 1] != CACT) { c[0] = c[1] = c[CW] = c[CW + 1] = CACT; n++; } }
     m->r = keep;
 }
-static void copy(M *m) { const Land *l = L + m->l; for (int y = 0; y < CH; y++) { int Y = y + m->y0; for (int x = 0; x < CW; x++) { int X = x + m->x0; m->t0[y * CW + x] = X < 0 || Y < 0 || X >= l->w || Y >= l->h ? SOLID : l->t[(size_t)Y * l->w + X]; } } if (m->lesson == 2) desert(m); }
+static void copy(M *m) { if (m->built) { memcpy(m->t0, LE[m->built - 1].t, sizeof m->t0); return; } const Land *l = L + m->l; for (int y = 0; y < CH; y++) { int Y = y + m->y0; for (int x = 0; x < CW; x++) { int X = x + m->x0; m->t0[y * CW + x] = X < 0 || Y < 0 || X >= l->w || Y >= l->h ? SOLID : l->t[(size_t)Y * l->w + X]; } } if (m->lesson == 2) desert(m); }
 // Ticks to dig one tile, 0 for nothing there, -1 for never.
 static int work(const M *m, int t) { if (!HARD(t)) return t == LAVA ? -1 : 0; if (!m->g.pick || t == IRON || t == SPIKE || t == CACT) return -1; int p = t == SOFT || t == SAND ? m->g.pick * 2 : m->g.pick; return (99 / p + 1) * m->g.swing + (t == SAND ? 15 : 0); }   // under sand one digs only if there is no other way
 static int digs(const M *m, int x, int y, int t) { if (HARD(t) && (at(m, x, y - 1) == LAVA || at(m, x - 1, y) == LAVA || at(m, x + 1, y) == LAVA)) return -1; return work(m, t); }
@@ -102,9 +105,13 @@ static void start(M *m)
         int climbs = old.hr || old.wings; for (int k = 0; k < 20; k++) { m->g = some(m); if ((m->g.hr || m->g.wings) == climbs) break; } if ((m->g.hr || m->g.wings) != climbs) { m->g.hr = old.hr; m->g.hs = old.hs; m->g.hn = old.hn; m->g.hp = old.hp; m->g.wings = old.wings; m->g.wup = old.wup; }
         m->g.pick = old.pick; m->g.swing = old.swing; if (old.pick) { if (!m->g.blocks) m->g.blocks = old.blocks; } else m->g.blocks = 0; copy(m); ok = goal(m, m->lesson, 80);
     }
+    if (!ok && !m->fixed && NLE && u(m) < lessons * shared / (1 - lessons + lessons * shared))
+    {
+        m->built = R(m, 1, NLE); m->lesson = 0; m->x0 = m->y0 = 0; m->g = some(m); const Lesson *l = LE + m->built - 1; copy(m); m->gx = l->gx; m->gy = l->gy; flood(m); int d = m->d[l->fy * CW + l->fx]; if (d > 0 && d < 1500 && stand(m, l->fx, l->fy)) { m->x = l->fx * 16 + 6; m->y = (l->fy + 3) * 16 - 42; m->d0 = d; m->uses = 1; ok = 1; }
+    }
     if (!ok)
     {
-        m->g = m->fixed ? m->set : some(m); { float q = u(m); m->lesson = forced >= 0 ? forced : m->fixed ? 0 : q < .28f ? 1 : q < .56f ? 2 : 0; } m->uses = shared;   // a good quarter of the trips begin or end beside lava, as many lead through sand and rolling cacti
+        m->built = 0; m->g = m->fixed ? m->set : some(m); { float q = u(m); m->lesson = forced >= 0 ? forced : m->fixed ? 0 : q < .28f ? 1 : q < .56f ? 2 : 0; } m->uses = shared;   // a good quarter of the trips begin or end beside lava, as many lead through sand and rolling cacti
         for (;;)
         {
             m->l = R(m, 0, NL - 1); Land *l = L + m->l; m->x0 = R(m, 45, l->w - CW - 45); m->y0 = R(m, (int)(l->h * (m->lesson == 1 ? .55f : .22f)), l->h - CH - 45); m->decor = rnd(m) | 1; copy(m); ok = 0;
@@ -377,3 +384,8 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
 void trace(M *m, int l, int x0, int y0, float x, float y, const float *g, const int *a, int n, float *out) { memset(m, 0, sizeof *m); m->l = l; m->x0 = x0; m->y0 = y0; m->x = x - x0 * 16; m->y = y - y0 * 16; m->fall = m->y; m->life = 9999; m->limit = 1 << 30; m->gx = m->gy = -999; m->face = 1; m->dug = -1; m->g = gearof(g); copy(m); for (int i = 0; i < n; i++) { tick(m, a[i * 4] - 1, a[i * 4 + 1] == 1, a[i * 4 + 1] == 2, a[i * 4 + 2], a[i * 4 + 3], 0); out[i * 4] = m->x + x0 * 16; out[i * 4 + 1] = m->y + y0 * 16; out[i * 4 + 2] = m->vx; out[i * 4 + 3] = m->vy; } }
 /// The first look of a trip, to compare with the game's side of it (Mover.cs).
 void peek(M *m, int l, int x0, int y0, float x, float y, int gx, int gy, const float *g, float *o) { memset(m, 0, sizeof *m); m->l = l; m->x0 = x0; m->y0 = y0; m->x = x - x0 * 16; m->y = y - y0 * 16; m->fall = m->y; m->life = 200; m->face = 1; m->gx = gx - x0; m->gy = gy - y0; m->g = gearof(g); m->wing = m->g.wings; m->clouds = m->g.cloud; m->blocks = m->g.blocks; m->dug = -1; copy(m); flood(m); look(m, o); }
+/// One body on ground handed over, step by step: to compare with Sim.cs, and to go through a run from the game once more (lessons.py). st: 4 life, 5 the marks so far.
+void place(M *m, const uint8_t *t, const float *g, int fx, int fy, int tx, int ty, unsigned seed) { memset(m, 0, sizeof *m); m->g = gearof(g); memcpy(m->t0, t, sizeof m->t0); m->gx = tx; m->gy = ty; flood(m); m->x = fx * 16 + 6; m->y = (fy + 3) * 16 - 42; m->d0 = m->d[fy * CW + fx]; m->r = seed | 1; m->ax = m->bx = m->x; m->ay = m->by = m->y; m->best = m->d0; m->life = m->g.life ? m->g.life : 200; m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->blocks = m->g.blocks; m->dug = -1; m->fall = m->y; m->limit = 60 * (12 + m->d0 / 5); }
+void loosen(M *m) { m->lesson = 2; }
+int one(M *q, const int *k, float *st) { int was = nearest(q, q->x, q->y), life = q->life; q->hitby = 0; for (int t = 0; t < EVERY && !q->over; t++) tick(q, k[0] - 1, k[1] == 1, k[1] == 2, t ? 0 : k[2], t ? 0 : k[3], k[4]); int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) { q->best = now; q->idle = 0; } else if (q->idle < 100000) q->idle += EVERY; q->ax += (q->x - q->ax) * .033f; q->ay += (q->y - q->ay) * .033f; q->bx += (q->x - q->bx) * .0067f; q->by += (q->y - q->by) * .0067f; st[4] = q->life;
+    st[5] += .02f * (was - now) - .008f - (q->g.life ? q->hitby / (float)q->g.life * 1.5f : (life - q->life > 0 ? life - q->life : 0) / 200.f * .5f) - (q->idle > 240 ? .02f : 0) + (q->over == 1 ? -3 : q->over == 2 ? 1 : q->over == 3 ? -.5f : 0); return q->over; }

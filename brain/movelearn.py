@@ -62,7 +62,7 @@ def main():
     lands('practice'); mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(int(os.environ.get('H',320))); trips=steps=0
     for s in sys.argv[3:]:
         if os.path.exists(s): load(net,s); print('goes on from',s)
-    L.set_price(C.c_float(float(os.environ.get('PRICE') or .5))); N,T=int(os.environ.get('N',1024)),64; EP=int(os.environ.get('EP',3)); TEAM=os.environ.get('TEAM',''); MB=int(os.environ.get('MB',8192)); GAM,LAM=float(os.environ.get('GAM',.99)),.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); L.set_special(int(os.environ.get('SPECIAL',0))); L.set_focus(int(os.environ.get('FOCUS',60))); A=Trips(N,int(time.time())%1000003+int(os.environ.get('SEED',1))*7919*1031); os.environ.get('REPLAY','0')=='1' and L.replays(N); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
+    L.set_price(C.c_float(float(os.environ.get('PRICE') or .5))); N,T=int(os.environ.get('N',1024)),64; EP=int(os.environ.get('EP',3)); TEAM=os.environ.get('TEAM',''); MB=int(os.environ.get('MB',8192)); GAM,LAM=float(os.environ.get('GAM',.99)),.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); import lessons; EX=lessons.load(L,C,P,OBS,keep); EX=EX and (torch.from_numpy(EX[0]),torch.from_numpy(EX[1])); EXAMPLE=.02; L.set_special(int(os.environ.get('SPECIAL',0))); L.set_focus(int(os.environ.get('FOCUS',60))); A=Trips(N,int(time.time())%1000003+int(os.environ.get('SEED',1))*7919*1031); os.environ.get('REPLAY','0')=='1' and L.replays(N); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
     while (used:=time.time()-t0)<mins*60:
         for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
         X=torch.empty(T,N,OBS); Ac=torch.empty(T,N,len(HEADS),dtype=torch.long); Lp=torch.empty(T,N); V=torch.empty(T+1,N); R=torch.empty(T,N); D=torch.empty(T,N); St=[]
@@ -76,7 +76,9 @@ def main():
         for e in range(EP):
             for i in torch.randperm(len(x)).split(MB):
                 q=parts(mask(x[i],net.p(x[i]))); b=ac[i]; l=sum(z.gather(-1,b[:,j:j+1])[:,0] for j,z in enumerate(q)); ra=(l-lp[i]).clamp(-8,8).exp(); ent=-sum((z.exp()*z.clamp(min=-50)).sum(-1).mean() for z in q)
-                loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent; opt.zero_grad()
+                loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent
+                if EX: j_=torch.randint(len(EX[0]),(512,)); loss=loss-EXAMPLE*sum(z.gather(-1,EX[1][j_][:,j:j+1])[:,0].clamp(min=-8).mean() for j,z in enumerate(parts(mask(EX[0][j_],net.p(EX[0][j_])))))   # a little towards what was praised
+                opt.zero_grad()
                 if not torch.isfinite(loss): print('skipped a step: ratio',float(ra.max()),'l',float(l.min()),float(lp[i].min()),'ret',float(ret[i].abs().max()),'adv',float(adv[i].abs().max()),flush=True); continue
                 loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),.5); opt.step()
         steps+=N*T; k+=1; S=np.concatenate(St); trips+=len(S); S=S[S[:,0]<10]; roll=np.concatenate([roll,S])[-4000:]

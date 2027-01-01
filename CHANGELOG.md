@@ -2,6 +2,14 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.34 (1 January): see the marks, give your own, and five against the Twins
+
+- **The marks, as they are given.** In the crowd, "+ closer", "- hurt", "-3 lava" float up from the bots. The leaderboard shows everybody's total: green is above the average of the crowd (more of that from now on), red below (less). For the bot you follow it says where its marks come from. These are exactly the marks of the real practice.
+- **"Well done!" and "Not like that"** for the bot you follow. Your vote never changes the marks, so nothing can be spoilt by it: a praised run becomes an example if it arrives and was better than the average, a scolded one makes its place come up more often.
+- **Several networks against one pair of Twins** (1, 3 or 5), which then have that many times their life. Boss life on top with whom they are after, life over every head, and a table with damage, damage a second and how long each was chased. All with the same weapon or a different one each.
+- **Change gear, weapon, armor, monsters and number while watching**, in a row of buttons under the bar. It begins again at once; no going back through the menus.
+- **Practice can take lessons** from empty halls, with safeguards: a tenth of all trips at most, none that nobody can manage.
+
 ## 0.26.33 (1 January): build lessons, a leaderboard, real characters
 
 - **Build a lesson** (Movement page, Watch a crowd, BUILD A LESSON): paint lava, cactuses, sand, spikes, walls and platforms with the mouse, in a place of your world or in an empty hall, set start and goal, and let up to 200 bots try it. A bar says what the lesson is worth: best is what some of them manage and most don't. Lessons can be saved and opened again. Nothing in the real world changes. Branden's idea.

@@ -146,5 +146,6 @@ namespace TerraBot.Core
 
     /// <summary>What dies in a challenge earns nobody an achievement.</summary>
     public class NoMedals : ModSystem { public override void Load() => Terraria.GameContent.Achievements.On_AchievementsHelper.NotifyNPCKilled += (o, n) => { if (!Duel.On) o(n); }; }
+    public class Tally : GlobalNPC { public override void OnHitByProjectile(NPC npc, Projectile q, NPC.HitInfo hit, int done) { if (Duel.On) Duel.Dealt(q.owner, done); } public override void OnHitByItem(NPC npc, Player p, Item item, NPC.HitInfo hit, int done) { if (Duel.On) Duel.Dealt(p.whoAmI, done); } }
     public class OwnDeaths : GlobalNPC { public override void OnKill(NPC npc) { if (Duel.On) Own.Death(npc); } }
 }

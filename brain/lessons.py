@@ -1,0 +1,40 @@
+"""Lessons and votes from the game (folder brain/lessons, made on the page "Watch a crowd"), ready for practice.
+
+What keeps a clumsy lesson or vote from doing harm:
+- They are at most a tenth of all trips (set_lessons), however many there are.
+- A lesson without a way from start to goal is left out, and so is one that nobody at all has managed in 50 tries or more.
+- The marks are never changed. "Well done" counts as an example only if that run arrived, was above the average of its crowd, and comes out the same when it is gone through once more here.
+- An example pulls only a little (EXAMPLE in movelearn.py). "Not like that" only makes the place come up more often.
+- And as always the network of a round is kept only if it does better than the old one on worlds neither has seen (movekeep.py).
+"""
+import glob,gzip,os,sys,struct,numpy as np
+here=os.path.dirname(os.path.abspath(__file__)); N=220*150
+def text(b): n=b[0]; return b[1:1+n].decode(),b[1+n:]
+def read(f):
+    b=gzip.open(f).read(); kind,b=text(b)
+    if kind=='lesson 1':
+        v=struct.unpack('<9i',b[:36]); t=np.frombuffer(b[36:36+N],np.uint8).copy(); return dict(kind='lesson',start=v[:2],goal=v[2:4],blank=v[6],runs=v[7],made=v[8],ground=t)
+    if kind=='run 1':
+        v=struct.unpack('<10i',b[:40]); g=np.frombuffer(b[40:120],'<f4'); t=np.frombuffer(b[120:120+N],np.uint8).copy(); n=struct.unpack('<i',b[120+N:124+N])[0]; k=np.frombuffer(b[124+N:124+N+n],np.uint8).reshape(-1,5).astype(np.int32)
+        return dict(kind='run',start=v[:2],goal=v[2:4],vote=v[4],over=v[5],seed=v[6],loosen=v[7],blank=v[8],gear=g[:18].copy(),score=g[18],average=g[19],ground=t,keys=k)
+    raise ValueError(kind)
+def load(L,C,P,OBS,keep,say=print):
+    """Hands the lessons to move.so; gives back the looks and keys of the good examples."""
+    X=[];A=[];places=examples=left=0
+    for f in sorted(glob.glob(here+'/lessons/*.lvl')+glob.glob(here+'/lessons/*.run')):
+        try: d=read(f)
+        except Exception as e: say('left out',os.path.basename(f),e); left+=1; continue
+        t=d['ground']
+        if len(t)!=N or t.max()>13 or not d['blank']: say('left out',os.path.basename(f),'not an empty hall'); left+=1; continue
+        if d['kind']=='lesson' and d['runs']>=50 and d['made']==0: say('left out',os.path.basename(f),'nobody has ever managed it'); left+=1; continue
+        keep.append(t); L.lesson(P(t),*map(int,d['start']),*map(int,d['goal'])); places+=1
+        if d['kind']!='run' or d['vote']<1 or d['over']!=2 or d['score']<d['average']: continue
+        m=np.zeros(L.size(),np.uint8); st=np.zeros(6,np.float32); o=np.zeros(OBS,np.float32); L.place(P(m),P(t),P(d['gear']),*map(int,d['start']),*map(int,d['goal']),C.c_uint(d['seed']&0xffffffff)); d['loosen'] and L.loosen(P(m)); x=[];over=0
+        for k in d['keys']:
+            L.see(P(m),1,P(o)); x.append(o.copy()); k=k.copy(); over=L.one(P(m),P(k),P(st))
+            if over: break
+        if over!=2: say(os.path.basename(f),'does not come out the same here: a place only'); continue
+        X+=x; A+=list(d['keys'][:len(x)]); examples+=1
+    say(f'{places} lessons, {examples} examples with {len(X)} looks, {left} left out'); return (np.array(X,np.float32),np.array(A,np.int64)) if X else None
+if __name__=='__main__':
+    for f in sys.argv[1:]: d=read(f); print(os.path.basename(f),{k:(v if not hasattr(v,'__len__') or len(v)<20 else f'{len(v)} long') for k,v in d.items()})
