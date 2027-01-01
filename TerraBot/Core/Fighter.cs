@@ -423,7 +423,7 @@ namespace TerraBot.Core
             {
                 if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || tries > 0 && covered[n.whoAmI] == Main.GameUpdateCount) continue;
                 float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
-                if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && !(Tune.Peer > 0f && d < Tune.Peer && !n.boss && Gap(p, n))) continue;
+                if (d > (n.boss ? 950f : range) || !Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && !(Tune.Peer > 0f && !handsNeeded && d < Tune.Peer && !n.boss && Gap(p, n))) continue;
                 if (n.type == Terraria.ID.NPCID.VoodooDemon && !HellRun.Shoot(n)) continue;   // its doll must not fall into lava
                 if (Tune.Pass > 0f && !LongShots && Outrun(p, n, d, io.Dir)) continue;
                 if (handsNeeded && d > 60f && Tedious(p, n)) continue;   // there is work to do, and that one is slow to die

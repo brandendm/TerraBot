@@ -41,7 +41,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
    GitHub builds with .NET 10 (other rules for spans): a push that starts a test isn't a running test, look at its `build` job after two minutes.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 29970. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 30102. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
