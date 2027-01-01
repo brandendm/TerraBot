@@ -1,49 +1,42 @@
-#|110|103|37|221
-The Hungry|31|fighting or dodging|59
-Wall Creeper|23|fighting or dodging|23
-lava|17|fighting or dodging|44
-Demon Sickle|13|fighting or dodging|42
-Burning Sphere|12|fighting or dodging|40
-poison or burning|11|fighting or dodging|77
-Hellbat|10|fighting or dodging|66
-fall|8|looking for solid ground in hell|25
-drowning|8|going straight up for air|15
-Bone Serpent|7|fighting or dodging|39
-Demon|6|fighting or dodging|50
-Explosives|6|digging down to hell|28
-buried in sand|6|digging itself out|29
-Giant Shelly|5|fighting or dodging|17
-unknown|4|Wall N|59
-Tomb Crawler|4|fighting or dodging|33
-Skeleton|4|fighting or dodging|16
-Voodoo Demon|3|fighting or dodging|80
-Lava Slime|3|fighting or dodging|66
-Poison Spit|3|fighting or dodging|21
-Boulder|3|fighting or dodging|14
-Ice Spike|2|healing in shelter|20
-Antlion Charger|2|fighting or dodging|14
-Piranha|2|on the lifeline|25
-Black Slime|2|fighting or dodging|32
-Blood Crawler|2|fighting or dodging|54
-Dynamite|2|building a room for the Guide|48
-Bee|2|fighting or dodging|9
-Leech|1|fighting or dodging|66
-Eye of Cthulhu|1|fighting or dodging|92
-Antlion Larva|1|fighting or dodging|11
-Antlion Swarmer|1|fighting or dodging|16
-Zombie|1|fighting or dodging|17
-Giant Antlion Charger|1|fighting or dodging|20
-Sand Ball|1|fighting or dodging|22
-Jungle Spike|1|fighting or dodging|10
-Wall of Flesh|1|fighting or dodging|84
-Javelin|1|fighting or dodging|19
-Mother Slime|1|exploring the caves|11
-Man Eater|1|fighting or dodging|35
-Face Monster|1|fighting or dodging|58
-Bomb|1|back onto the rope|28
-Undead Viking|1|going straight up for air|9
-Nymph|1|fighting or dodging|17
-Eye Laser|1|fighting or dodging|37
-Crawdad|1|fighting or dodging|18
-Snow Flinx|1|fighting or dodging|17
-Chaos Ball|1|fighting or dodging|71
+#|80|74|20|188
+lava|33|getting out of lava|47
+Burning Sphere|21|fighting or dodging|103
+poison or burning|15|fighting or dodging|65
+Hellbat|13|fighting or dodging|79
+Wall Creeper|11|fighting or dodging|16
+buried in sand|8|digging itself out|13
+Antlion Charger|7|fighting or dodging|28
+The Hungry|7|fighting or dodging|81
+drowning|6|going straight up for air|23
+fall|5|looking for solid ground in hell|44
+Jungle Spike|5|fighting or dodging|53
+Queen Bee|4|digging down to hell|38
+Eye Laser|3|fighting or dodging|48
+Lava Slime|3|fighting or dodging|107
+Demon Sickle|3|fighting or dodging|85
+Poison Spit|3|fighting or dodging|16
+Voodoo Demon|3|fighting or dodging|92
+Ice Spike|3|healing in shelter|24
+Explosives|3|looking for water|46
+Boulder|3|fighting or dodging|29
+Bone Serpent|3|fighting or dodging|70
+Nymph|2|fighting or dodging|20
+Wall of Flesh|2|fighting or dodging|61
+Dynamite|2|a stick for the Guide's floor|83
+Granite Golem|2|fighting or dodging|16
+Giant Shelly|2|fighting or dodging|28
+Tomb Crawler|2|fighting or dodging|22
+Crawdad|1|fighting or dodging|25
+unknown|1|fighting or dodging|30
+Blue Jellyfish|1|fighting or dodging|12
+Drippler|1|fighting or dodging|36
+Stinger|1|fighting or dodging|58
+Granite Elemental|1|fighting or dodging|44
+Leech|1|off the hot floor|61
+Cave Bat|1|fighting or dodging|103
+Bee|1|fighting or dodging|17
+Javelin|1|fighting or dodging|22
+Blood Crawler|1|going straight up for air|50
+Blue Slime|1|fighting or dodging|10
+Giant Antlion Charger|1|fighting or dodging|38
+Demon|1|fighting or dodging|69
