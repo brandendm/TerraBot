@@ -22,7 +22,7 @@ done=set()
 def load(L,C,P,OBS,keep,say=print):
     """Hands the lessons to move.so; gives back the looks and keys of the good examples."""
     X=[];A=[];places=examples=left=0
-    for f in sorted(glob.glob(here+'/lessons/*.lvl')+glob.glob(here+'/lessons/*.run')):
+    for f in sorted(glob.glob(here+'/lessons/*.lvl')+glob.glob(here+'/lessons/*.run')+glob.glob(here+'/../data/stuck/*.lvl')):
         if f in done: continue   # taken before; new ones come in while a round runs
         done.add(f)
         try: d=read(f)

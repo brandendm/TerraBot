@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.27.2 (1 January): it asks for help in the real game
+
+- **"I'M STUCK. Can you show me?"** When the bot plays the real game and stands at one spot for 40 seconds with a way to go, knows no way to its next goal, or dies four times at one place, it asks. Take over, get past it with your own keys, give it back: it plans on from there. The spot is kept for the crowd.
+- **New place in the crowd: "stuck in real games"**: your own spots, and those where the test games on GitHub got stuck as soon as they are collected.
+- **Explanations in the menu**: point at GOOD, BAD, Skip or NEXT TRY and it says what it does. A Help button explains the rest, in the crowd and in the swarm.
+- **Stop leads back to the network menu**, not out of everything.
+
 ## 0.27.1 (1 January): a fairer Bad
 
 - **Bad on a bot that made it** now means "made it, but not well": a small push, and only for those as slow or slower. Before, it also counted against all that were quicker.

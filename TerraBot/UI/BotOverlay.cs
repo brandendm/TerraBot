@@ -32,7 +32,7 @@ namespace TerraBot.UI
             if (Main.gameMenu || Picker.Typing) return;   // letters belong to the search
             var bot = Buddy.Bot;
             if (control.JustPressed && !Duel.On) bot.ToggleControl();
-            if (stop.JustPressed) { if (Journey.On) Journey.Stop(); else if (Cinema.On) { Cinema.Stop(); Cinema.Shelf = true; } else if (Crowd.On) Crowd.Stop(); else if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
+            if (stop.JustPressed) { if (Cinema.On) { Cinema.Stop(); Cinema.Shelf = true; } else if (Journey.On || Crowd.On || Duel.On) Lab.Home(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
             if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed && (Lab.Open || Morgue.Open || Ladder.Open)) Lab.Open = Morgue.Open = Ladder.Open = false; else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
@@ -178,15 +178,15 @@ if (Duel.Next is Point f)
             if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - (Duel.Race.Count > 1 ? Buddy.Shown : Main.LocalPlayer).Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
             else if (!wait && Duel.Ahead != "") Text(Duel.Ahead, x + 270, y + 40, Color.Gold, 0.75f);
             if (fast) Slider(x + 14, y + 90, w - 28); else if (!wait) { Button(x + 14, y + 90, 160, "Restart my turn", false, Duel.YourTurn); if (Duel.Calm) Button(x + 184, y + 90, 200, "SUMMON THE BOSS", true, Duel.Summon); else if (Duel.Try > 1) Text($"Try {Duel.Try}", x + 184, y + 92, Color.Silver, 0.75f); }
-            if (!wait) { Button(x + w - 104, y + 62, 94, (Duel.Netted || Duel.Moving) && fast ? "Stop (F7)" : "Give up (F7)", false, Duel.Quit); return; }
+            if (!wait) { Button(x + w - 104, y + 62, 94, (Duel.Netted || Duel.Moving) && fast ? "Stop (F7)" : "Give up (F7)", false, Lab.Home); return; }
             if (Duel.Netted || Duel.Moving) Button(x + 434, y + 116, 78, Brain.Again ? "Again: yes" : "Again: no", Brain.Again, () => Brain.Again = !Brain.Again);
             if (!Duel.Solo) Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LimeGreen, 0.8f); if (Duel.Now == Duel.Phase.Done) Text("You: " + Duel.Say(Duel.Yours), x + 14, y + 84, Color.Orange, 0.8f); else Fit(Duel.What.Rule, x + 14, y + 84, w - 28, Color.LightGray, 0.75f);
-            Button(x + 14, y + 116, 200, Duel.Now == Duel.Phase.Done ? "Let me try again" : "Start my turn", true, Duel.YourTurn); Button(x + 226, y + 116, 200, "Back to my world (F7)", false, Duel.Quit);
+            Button(x + 14, y + 116, 200, Duel.Now == Duel.Phase.Done ? "Let me try again" : "Start my turn", true, Duel.YourTurn); Button(x + 226, y + 116, 200, Duel.Netted || Duel.Moving ? "Back to the menu (F7)" : "Back to my world (F7)", false, Lab.Home);
         }
 
         void DrawPanel()
         {
-            overPanel = false; if (Journey.On) { if (Main.playerInventory || Main.mapFullscreen) Journey.Stop(); else { Haven.Hold(); JourneyView.Draw(); return; } } if (Cinema.On) { Cinema.Panel(); return; } if (Cinema.Shelf && !Crowd.On && !Duel.On) { if (Main.playerInventory || Main.mapFullscreen) Cinema.Shelf = false; else { Haven.Hold(); Cinema.Page(); return; } } if (Crowd.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; CrowdView.Panel(); return; } if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
+            Aid.Draw(); overPanel = false; if (Journey.On) { if (Main.playerInventory || Main.mapFullscreen) Journey.Stop(); else { Haven.Hold(); JourneyView.Draw(); return; } } if (Cinema.On) { Cinema.Panel(); return; } if (Cinema.Shelf && !Crowd.On && !Duel.On) { if (Main.playerInventory || Main.mapFullscreen) Cinema.Shelf = false; else { Haven.Hold(); Cinema.Page(); return; } } if (Crowd.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; CrowdView.Panel(); return; } if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
             if (Morgue.Open) { if (Main.playerInventory || Main.mapFullscreen) Morgue.Open = false; else { Haven.Hold(); try { Morgue.Draw(); } catch (Exception e) { Morgue.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of deaths could not be drawn", e); } return; } }
             if (Ladder.Open) { if (Main.playerInventory || Main.mapFullscreen) Ladder.Open = false; else { Haven.Hold(); try { Ladder.Draw(); } catch (Exception e) { Ladder.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of stages could not be drawn", e); } return; } }
             if (Lab.Open) { if (Main.playerInventory || Main.mapFullscreen) Lab.Open = false; else { Haven.Hold(); try { Lab.Draw(); } catch (Exception e) { Lab.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of the network could not be drawn", e); } return; } }

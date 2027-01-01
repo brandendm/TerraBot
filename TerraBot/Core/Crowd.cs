@@ -19,7 +19,7 @@ namespace TerraBot.Core
     public class Crowd : ModSystem
     {
         public sealed class One { public Sim S = new(); public int[] Keys = new int[5]; public Color Tint; public Random Dice; public int Delay; public int Number, Vote, Fam; public float Echo; public uint Seed; public readonly List<byte> Log = new(); public float Was; public float Turn; public readonly List<Vector2> Path = new(); }
-        public static bool On { get; private set; } public static int Size = 100, Where; public static readonly int[] Sizes = { 25, 50, 100, 200 }; public static readonly string[] Places = { "anywhere", "rolling cactuses", "lava" };
+        public static bool On { get; private set; } public static int Size = 100, Where; public static readonly int[] Sizes = { 25, 50, 100, 200 }; public static readonly string[] Places = { "anywhere", "rolling cactuses", "lava", "stuck in real games" };
         public static bool Stay; public static readonly List<One> All = new(); public static Point Corner, Goal, From; public static byte[] Ground { get; private set; } static ushort[] way;
         public static int Round { get; private set; } public static int Clock { get; private set; } public static int There, Dead, Slow; public static float Best; public static double Cost { get; private set; }
         public static readonly Dictionary<string, int> Ends = new(); public static readonly List<(Vector2 At, string Why)> Marks = new(); public static int Runs, Made; public static string Note = "";
@@ -133,11 +133,12 @@ namespace TerraBot.Core
         public static Vector2 World(One b) => new(Corner.X * 16 + b.S.x, Corner.Y * 16 + b.S.y);
 
         public static Sim.Gear Gear => Wear(); public static School.Place Here => new() { T = (byte[])Ground.Clone(), D = way, A = From, B = Goal, Own = Painted };
-        static Sim.Gear Wear()
+        static Sim.Gear Wear() => Wear(Moves.Gear, Moves.Monsters);
+        internal static Sim.Gear Wear(int gear, bool foes)
         {
-            var w = Moves.Gears[Moves.Gear]; var g = new Sim.Gear { run = 3, acc = .08f, js = 5.01f, jh = 15, hp = 11, life = 0 }; foreach (int k in w.Worn) switch (k) { case ItemID.HermesBoots: g.run = 6; break; case ItemID.AngelWings: g.wings = 100; g.wup = 7.5f; break; case ItemID.CloudinaBottle: g.cloud = 1; break; case ItemID.Tabi: g.ds = 16.9f; g.dd = 20; break; case ItemID.LuckyHorseshoe: g.nofall = true; break; }
+            var w = Moves.Gears[gear]; var g = new Sim.Gear { run = 3, acc = .08f, js = 5.01f, jh = 15, hp = 11, life = 0 }; foreach (int k in w.Worn) switch (k) { case ItemID.HermesBoots: g.run = 6; break; case ItemID.AngelWings: g.wings = 100; g.wup = 7.5f; break; case ItemID.CloudinaBottle: g.cloud = 1; break; case ItemID.Tabi: g.ds = 16.9f; g.dd = 20; break; case ItemID.LuckyHorseshoe: g.nofall = true; break; }
             if (w.Hook == ItemID.AmethystHook) { g.hr = 300; g.hs = 10; g.hn = 1; } else if (w.Hook > 0) { g.hr = 400; g.hs = 14; g.hn = 3; } if (w.Pick > 0) { bool good = w.Pick == ItemID.MoltenPickaxe; g.pick = good ? 100 : 40; g.swing = good ? 18 : 13; g.blocks = 100; }
-            if (Moves.Monsters) { g.life = 400; g.def = 25; g.dps = 45; g.foes = Main.hardMode ? 13 : 3; } return g;
+            if (foes) { g.life = 400; g.def = 25; g.dps = 45; g.foes = Main.hardMode ? 13 : 3; } return g;
         }
         static byte[] Copy(int x0, int y0, int pick) { var t = new byte[Sim.CW * Sim.CH]; for (int y = 0; y < Sim.CH; y++) for (int x = 0; x < Sim.CW; x++) t[y * Sim.CW + x] = Mover.Kind(x0 + x, y0 + y, pick > 0 ? pick : 40); return t; }
 
@@ -150,7 +151,7 @@ namespace TerraBot.Core
         /// <summary>Another piece of this world, a goal in it and a start from which it can be reached.</summary>
         static bool Elsewhere()
         {
-            if (Search() is not { } f) return false; Corner = f.Corner; Ground = f.T; Real = (byte[])f.T.Clone(); Blank = Painted = false; Trail.Clear(); way = f.D; Goal = f.Goal; From = origin = f.From; stuck = 0; part = 1f; leap = .3f; rose = false; Round = 0; Marks.Clear(); return true;
+            if (Search() is not { } f) return false; Corner = f.Corner; Ground = f.T; Real = (byte[])f.T.Clone(); Blank = Painted = false; outside = false; if (Where == 3) { Corner = new Point(Math.Clamp(Main.maxTilesX / 2 - Sim.CW / 2, 45, Main.maxTilesX - Sim.CW - 45), Math.Clamp((int)Main.worldSurface / 2, 45, Main.maxTilesY - Sim.CH - 45)); Blank = outside = true; Array.Fill(Real, (byte)255); } Trail.Clear(); way = f.D; Goal = f.Goal; From = origin = f.From; stuck = 0; part = 1f; leap = .3f; rose = false; Round = 0; Marks.Clear(); return true;
         }
         /// <summary>A place for the exam, one try at a time.</summary>
         internal static School.Place Another() => Search(1) is { } f ? new School.Place { T = f.T, D = f.D, A = f.From, B = f.Goal } : null;
@@ -158,6 +159,7 @@ namespace TerraBot.Core
         static readonly List<Point> spots = new(); static (int, int) spotted;
         static Spot Search(int tries = 60)
         {
+            if (Where == 3) { for (int k = 0; k < 8; k++) { if (Help.Next(tries == 1 ? dice : null) is not { } q) return null; var e = Sim.Flood(q.T, q.Goal.X, q.Goal.Y, Wear()); int far = e[q.From.Y * Sim.CW + q.From.X]; if (far is >= 10 and < Sim.FAR) return new Spot(default, q.T, e, q.Goal, q.From); } return null; }
             var g = Wear(); if (Where > 0 && (spotted != (Where, Main.worldID) || spots.Count == 0)) { spotted = (Where, Main.worldID); spots.Clear(); } if (spots.Count == 0) if (Where > 0) for (int k = 0; k < 400000 && spots.Count < 200; k++) { int x = dice.Next(60, Main.maxTilesX - 60), y = dice.Next((int)Main.worldSurface, Main.maxTilesY - 60); Tile t = Main.tile[x, y]; if (Where == 1 ? t.HasTile && t.TileType == TileID.RollingCactus : t.LiquidAmount > 100 && t.LiquidType == LiquidID.Lava) spots.Add(new Point(x, y)); } if (Where > 0 && spots.Count == 0) return null;
             for (int k = 0; k < tries; k++)
             {
@@ -275,7 +277,7 @@ namespace TerraBot.Core
         static int Dug(One b) { Vector2 d = Main.MouseWorld - World(b) - new Vector2(10, 21); return Math.Abs(d.X) > Math.Abs(d.Y) ? d.X < 0 ? 1 : 2 : d.Y < 0 ? 3 : 4; }
 
         static void Body(BinaryWriter w, int kind) { foreach (int v in new[] { origin == default ? From.X : origin.X, origin == default ? From.Y : origin.Y, Goal.X, Goal.Y, Moves.Gear, Moves.Monsters ? 1 : 0, kind, Runs, Made }) w.Write(v); w.Write(Ground); foreach (float v in Floats(Wear())) w.Write(v); }
-        static float[] Floats(Sim.Gear g) => new[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, g.nofall ? 1f : 0f, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes };
+        internal static float[] Floats(Sim.Gear g) => new[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, g.nofall ? 1f : 0f, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes };
         static string Packed(Action<BinaryWriter> what) { using var m = new MemoryStream(); using (var z = new System.IO.Compression.GZipStream(m, System.IO.Compression.CompressionLevel.SmallestSize, true)) using (var w = new BinaryWriter(z)) what(w); return Convert.ToBase64String(m.ToArray()); }
         /// <summary>This spot and the person's own run on it, as text for a page of the repository. Nothing leaves this computer before the person presses Submit there.</summary>
         public static string Letter()

@@ -592,3 +592,7 @@ Coaching (0.26.38): a rating is added to the measured good or bad of every step 
 - Beginning closer (`Wheels`) alone did nothing for that pit: 24 tries, 0% from before it, 100% from behind it, 0 of 400 at the end. There is nothing in between to learn from.
 - **Spots from the game** (`brain/take.py`, workflow `spot`): only from the owner's issues, checked and bounded. Two in three practice trips there carry the gear it was hard with. Learners look for new ones every four minutes. `data/spots.csv`: how the best network does there.
 - **The swarm** (`Journey.cs`) is `brain/run.py` in C#: 70 states with everything that comes out of them agree to 7e-6. It learns on the processor: 927 to 855 minutes to Moon Lord on paper after five tries of 100 runs (1200 test runs each). Workflow `journey` trains the same on GitHub, three learners, one of them from nothing.
+
+## Asking for help in the real run (0.27.2, 1 January)
+
+`Help.cs`: 40 seconds within 10 tiles, nothing going into the bag or out of it, not healing: a spot with its way is cut out (`SPOT` in the log, `tools/spots.py` collects them into `data/stuck/`, practised by everybody and by the learners). `Rescue=1` (off, in test, worlds 29701 to 29780): the movement network gets the keys for 20 seconds first.

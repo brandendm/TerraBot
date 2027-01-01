@@ -19,6 +19,7 @@ namespace TerraBot.Core
             ("Nothing", Array.Empty<int>(), 0, 0), ("Hermes Boots", new int[] { ItemID.HermesBoots }, 0, 0), ("Amethyst Hook", Array.Empty<int>(), ItemID.AmethystHook, 0), ("Ivy Whip", Array.Empty<int>(), ItemID.IvyWhip, 0),
             ("Wings", new int[] { ItemID.AngelWings }, 0, 0), ("Tabi", new int[] { ItemID.Tabi }, 0, 0), ("Boots, whip, cloud", new int[] { ItemID.HermesBoots, ItemID.CloudinaBottle }, ItemID.IvyWhip, 0), ("Everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, 0),
             ("Iron Pickaxe", Array.Empty<int>(), 0, ItemID.IronPickaxe), ("Molten Pick, everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, ItemID.MoltenPickaxe),
+            ("Pickaxe, boots, hook", new int[] { ItemID.HermesBoots }, ItemID.AmethystHook, ItemID.IronPickaxe), ("Pickaxe and boots", new int[] { ItemID.HermesBoots }, 0, ItemID.IronPickaxe),
         };
         public static int Gear = 3, Which; /// <summary>Monsters come as they do in the world, when one watches.</summary>
         public static bool Monsters; /// <summary>So many race at once, when one watches.</summary>

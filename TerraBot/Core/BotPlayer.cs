@@ -48,14 +48,14 @@ namespace TerraBot.Core
         public void ToggleControl()
         {
             if (Mode == BotMode.Running) { Mode = BotMode.PlayerControl; BotLog.Write("you have control", true); }
-            else if (Mode == BotMode.PlayerControl) { Mode = BotMode.Running; Legs.Forget(); BotLog.Write("bot has control", true); }
+            else if (Mode == BotMode.PlayerControl) { Mode = BotMode.Running; Legs.Forget(); stillTicks = 0; Help.Back(this); BotLog.Write("bot has control", true); }
         }
 
         public override void OnEnterWorld() { BotLog.Open(); Mode = BotMode.Off; }
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
@@ -214,7 +214,7 @@ namespace TerraBot.Core
             // Dithering in front of something that isn't coming: after a while, just go.
             if (stillTicks == 60 * 25 && Doing.StartsWith("dodging")) Fighter.Brave = (int)Main.GameUpdateCount + 300;
             if (busy || Math.Abs(now.X - still.X) + Math.Abs(now.Y - still.Y) > 10) { still = now; stillTicks = 0; return; }
-            if (++stillTicks < 60 * 90) return;
+            if (++stillTicks == 1) Help.Mark(Player); if (stillTicks == 60 * 40) Help.Stuck(this, now); if (stillTicks < 60 * 90) return;
             stillTicks = 0;
             Runner l = Legs;
             BotLog.Write($"stood around at {now} for 90 seconds while {Doing} (step {l.Current?.Kind} {l.Current?.From}->{l.Current?.To}, threat {Fighter.Nearest?.TypeName} at {Fighter.NearestDistance:0}), trying something else", true);
@@ -656,6 +656,7 @@ namespace TerraBot.Core
             if (Deadly() && Line.Start(Player, ref io, true)) { Doing = "on the lifeline"; wasInterrupted = true; return io; }
             if (Parachute(ref io)) { Doing = "catching a fall"; wasInterrupted = true; return io; }
             Watchdog();
+            if (Help.Rescue(this, ref io)) { wasInterrupted = true; return io; }
             if (Breakout(ref io)) { wasInterrupted = true; return io; }
             if (Shake(ref io)) { wasInterrupted = true; return io; }
             if (Wicks(ref io)) { Doing = "away from its own dynamite"; wasInterrupted = true; return io; }

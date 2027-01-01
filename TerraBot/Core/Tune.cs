@@ -106,6 +106,8 @@ namespace TerraBot.Core
         /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
         public static float Spoils = 1f;
         /// <summary>1: on open stretches of a trip the movement network drives (Pilot.cs). WheelLeast: only if the stretch takes the old legs at least so many ticks.</summary>
+        /// <summary>1: stuck for 40 seconds, and the movement network gets the keys for up to 20.</summary>
+        public static float Rescue = 0f;
         public static float Wheel = 0f, WheelLeast = 120f;
         /// <summary>1: with the Molten Pickaxe made it goes for the Pwnhammer again, if it gave up on it right after the Wall (15 of 72 games).</summary>
         public static float Encore = 1f;

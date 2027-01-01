@@ -76,7 +76,7 @@ namespace TerraBot.Core
                 bag = sum; seen = ticks; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); var next = Blueprint.For(p, Aim, arming ? 1 : count, Altars, Shop.Where(Standing)); Ticks = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000 / System.Diagnostics.Stopwatch.Frequency);
                 string was = Plan?.ToString()[(Plan.ToString().IndexOf(':') + 1)..], isNow = next.ToString(); if (Plan == null || ticks % 7 == 0 || was != isNow[(isNow.IndexOf(':') + 1)..] && next.Fetch.Count != Plan.Fetch.Count) BotLog.Write($"plan ({Ticks}ms): {isNow}");
                 Plan = next; Keep.Clear(); foreach (int u in next.Used) Keep.Add(u);
-                if (next.Seconds >= Book.Never) { if (++stuck > 5) { End("no way to get that", p); return io; } }
+                if (next.Seconds >= Book.Never) { if (++stuck > 5) { Help.Ask(p.GetModPlayer<BotPlayer>(), "looking for a way to get the next thing, and I know none"); End("no way to get that", p); return io; } }
                 else stuck = 0;
                 if (now != null) now = next.Fetch.Find(f => Name(f) == Name(now));
             }
