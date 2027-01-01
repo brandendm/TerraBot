@@ -124,9 +124,9 @@ namespace TerraBot.Core
         /// <summary>1: the planner finishes a trip to the shop even when the plan no longer needs it. 0: as before, it could stand there with nothing to do for the rest of the game.</summary>
         public static float Basket = 1f;
         /// <summary>1: on the way to the altars it knows what it is doing after a death: back to the altar it saw instead of a tunnel at home, the walk back is no lost time, no second look at a stretch without altars, and no search for corruption in hell. 2: the same patience on the way to souls and chunks. 0: as before.</summary>
-        public static float Retrace = 0f;
+        public static float Retrace = 2f;
         /// <summary>1: no stopping to hunt for chunks before the first altar is broken (it pays for the bow). 0: hunts on the way there.</summary>
-        public static float Straight = 0f;
+        public static float Straight = 1f;
         /// <summary>Minutes of walking back it is given for one altar before it may do something else.</summary>
         public static float RetraceMax = 15f;
         /// <summary>Minutes it may spend before hell on the six rotten chunks or vertebrae the Mechanical Worm needs: before the Wall falls that is easy, afterwards it takes 200 seconds apiece.</summary>

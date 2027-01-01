@@ -41,6 +41,10 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.31 (1 January): back to the altars
+
+- **After a death it goes back to the altars.** Past the Wall, every death threw it back home, and there it went on digging for altars as if it still stood in the corruption. Or it gave up half way back, or forgot the altar it had already seen. Now it remembers where the altars and the corrupted land are, goes back, and doesn't stop to hunt before the first altar is broken. In 100 whole games from nothing: first altar in 47 instead of 34, Mechanical Worm in 28 instead of 19, Destroyer beaten in 11 instead of 6. The way to the Wall is unchanged.
+
 ## Quick Start 0.2.4 (1 January)
 
 - **No more crash when a new world is made right after an update.** The game went to its list of worlds for a moment, and that needs a chosen character; after the mods had been loaded again there was none.

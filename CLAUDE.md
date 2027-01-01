@@ -40,7 +40,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 5. Version for him: raise `TerraBot/build.txt`, add it to `CHANGELOG.md` (a line in plain words, and a row in the table once it has played 100 whole games; README has the newest numbers too), build it with plain `dotnet build -c Release` in `TerraBot/` (needs `tModLoader.targets` in the folder above), check that the installed file has the same sha256.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 29590. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 29690. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (29 December 2026, 0.25.3)
 
@@ -69,6 +69,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 **Changed on 30 December: past the Wall first.** 97% of games beat it; polishing that part further is slow and won't reach Moon Lord. The plan is `docs/ROUTE.md`: a rough version of every step, each with a save point, bosses the bot can't reach yet from made-up starts with realistic gear. Then the gym and evolution for the details.
 
+00000. **Night of 1 January:** `Retrace=2`, `Straight=1` (on, 0.26.31): after a death it goes back to the altars instead of digging at home. First altar 34 to 47 of 100 whole games, worm 19 to 28, Destroyer 6 to 11. Next: souls and chunks after the anvil.
 0000. **Night of 31 December:** `Basket` (on, in 0.26.1) ends a freeze that lost 26 of 100 games past the Wall. Now 57 of 100 get the Molten Pickaxe, 15 the worm, 6 the Destroyer (44, 6, 1 before). See METHODS, "Nothing to do". Next: a second worm after a lost Destroyer fight; "no way to get that" (9 games). Games repeat past the Wall too since 31 December, 2:30 PM (rig only, METHODS).
 000. **State of 31 December, 2:40 AM.** The repeater right after the first altar (`Arm`, on) halves the dying after the pickaxe; it was the weapon, not the armor. Whole games from nothing (`Beyond` line): 29 of 72 pickaxes, 9 worms, 2 Destroyers (4 over both arms), the first ever. Next: souls and chunks (`Meat` in test), the hammer given up on, sleeping in the bed until dark (time runs five times as fast), graveyards (`Biomes=2`).
 00. **State of 30 December, evening.** Two lines of work. (a) From right after the Wall with molten gear given, the planner makes the Mechanical Worm in about 50 of 72 worlds and kills the Destroyer in 24 to 30 (branch `after`, `tools/score.py`, tuned by `evolve`). (b) Whole games from nothing, `Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1` (all off by default): about 70 of 72 beat the Wall, 28 make the Molten Pickaxe (15 to 22 before the 75 sticks), 1 the worm. What stops (b), in this order: too little dynamite left for hellstone (with 20 or more left 14 of 22 make it, but the median is 11), the way on after the pickaxe (1 of 28 gets the worm), about 45 deaths after the Wall with 5 defense, obsidian (3 minutes from full buckets to the first lava: a faster way down). Small local tests have misled four times that day; 72 worlds decide.
