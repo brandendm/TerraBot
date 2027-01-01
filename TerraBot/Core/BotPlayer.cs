@@ -55,7 +55,7 @@ namespace TerraBot.Core
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Real.Event(this, "died", $"Died: {Cause(source)}, while {Doing}"); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
@@ -710,8 +710,11 @@ namespace TerraBot.Core
         bool borrowed;
 
         /// <summary>Give the real cursor back once the tick is over, so menus and buttons still work.</summary>
+        /// <summary>Whatever it is at: no more of that for now.</summary>
+        public void Drop() { Legs.Forget(); (Job as Caver)?.GiveUp(); (Job as HellRun)?.GiveUp(); Fighter.Brave = (int)Main.GameUpdateCount + 300; stillTicks = 0; }
         public override void PostUpdate()
         {
+            if (Mode == BotMode.Running && !Duel.On) Clip.Sample(Player);
             if (borrowed) { Main.mouseX = realX; Main.mouseY = realY; borrowed = false; }
             if (Mode != BotMode.Running && Player.whoAmI == Main.myPlayer) Watch.Tick(Player);
         }

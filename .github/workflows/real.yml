@@ -1,0 +1,27 @@
+name: real
+# Real whole games, one after the other, all day: the page "Real games" in the mod shows them (TerraBot/Core/Real.cs). Every two minutes each machine puts where its games are, and films of deaths and places where they got stuck, on the branch real-live-N.
+on:
+  schedule: [{ cron: "7 */6 * * *" }]
+  workflow_dispatch: { inputs: { minutes: { default: "335" } } }
+permissions: { contents: write }
+concurrency: { group: real, cancel-in-progress: false }
+env: { TML_VERSION: v2026.10.3.1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy: { fail-fast: false, matrix: { machine: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - env: { TOKEN: "${{ github.token }}", M: "${{ matrix.machine }}", MINUTES: "${{ inputs.minutes || '335' }}" }
+        run: |
+          export TB_LIVE=/tmp/live; mkdir -p $TB_LIVE /tmp/mine; URL=https://x-access-token:$TOKEN@github.com/${{ github.repository }}
+          (while sleep 100; do bash tools/live.sh $TB_LIVE /tmp/push 9; cd /tmp/push && git init -q -b live && git config user.name github-actions && git config user.email actions@github.com && git add . && git commit -qm "Real games, live" && git push -qf "$URL" live:real-live-$M; cd - >/dev/null; done) 2>/dev/null &
+          # Four at a time; whoever is done makes room for the next world. New worlds every time.
+          export OUT=~/tb; end=$((SECONDS + MINUTES * 60)); B="Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1"
+          lane(){ local k=0 s; while [ $((end - SECONDS)) -gt 1500 ]; do s=$((100000 + (GITHUB_RUN_NUMBER * 36 + (M - 1) * 12 + $1 * 3) * 10 + k)); echo "g$s|$s|all 200|3400|$B|" > /tmp/mine/$1.txt; bash test/run.sh /tmp/mine/$1.txt 1 > /tmp/mine/$1.log 2>&1; rm -rf $OUT/worlds/*-$s; k=$((k+1)); done; }
+          for i in 0 1 2 3; do lane $i & sleep 20; done; wait %2 %3 %4 %5; sleep 120

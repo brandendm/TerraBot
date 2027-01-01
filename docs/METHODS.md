@@ -596,3 +596,8 @@ Coaching (0.26.38): a rating is added to the measured good or bad of every step 
 ## Asking for help in the real run (0.27.2, 1 January)
 
 `Help.cs`: 40 seconds within 10 tiles, nothing going into the bag or out of it, not healing: a spot with its way is cut out (`SPOT` in the log, `tools/spots.py` collects them into `data/stuck/`, practised by everybody and by the learners). `Rescue=1` (off, in test, worlds 29701 to 29780): the movement network gets the keys for 20 seconds first.
+
+## Real games to watch, and lessons (0.28.0, 1 January)
+
+`Clip.cs` keeps the last 75 seconds of the real run; `Real.cs` writes where a game is and a film (30 to 60 KB) of every death and stuck place; workflow `real` plays twelve whole games at a time, `tools/live.sh` picks what goes to the branches `real-live-1..3`. Lessons arrive as issues titled "Lesson: ..." (open until done) or lie in `TerraBot lessons/` on Branden's PC (first word OPEN; never upload those). `Habits` act at once there: careful with an enemy (counted as if it hit harder), heals up to 80 life earlier. They are not in the test games.
+First look: world 30102 beat the Wall in minute 61 and then died 31 times up to minute 133, with 3 defense and 200 life.

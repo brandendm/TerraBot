@@ -2,6 +2,11 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.28.0 (1 January): real games, and "that was dumb"
+
+- **REAL GAMES** (network menu): twelve bots play whole real games on GitHub all day, each in a world of its own. See how far each is, watch a film of every death, every place it got stuck and of what it does right now, and press THAT WAS DUMB to tell it what it should have done. Stuck on its way somewhere? "Show them how" puts you in that very spot.
+- **THAT WAS DUMB in your own run**: a button next to the bot's panel. The last minute is saved as a film and you pick what it should have done. "Run away from that", "Heal first", "Don't go there" and "Stop that" work at once, the first two in every later run too. The rest are kept for Claude to build in.
+
 ## 0.27.2 (1 January): it asks for help in the real game
 
 - **"I'M STUCK. Can you show me?"** When the bot plays the real game and stands at one spot for 40 seconds with a way to go, knows no way to its next goal, or dies four times at one place, it asks. Take over, get past it with your own keys, give it back: it plans on from there. The spot is kept for the crowd.

@@ -8,7 +8,7 @@ namespace TerraBot.Core
     /// <summary>Everything the bot does, kept in full in TerraBot-log.txt in the tModLoader save folder.</summary>
     public static class BotLog
     {
-        static StreamWriter file;
+        static StreamWriter file; static readonly Queue<string> tail = new(); public static IEnumerable<string> Tail(int n) { var l = new List<string>(tail); return l.GetRange(System.Math.Max(0, l.Count - n), System.Math.Min(n, l.Count)); }
         public static readonly List<string> Recent = new();
         public static string FilePath => Path.Combine(Main.SavePath, "TerraBot-log.txt");
 
@@ -27,7 +27,7 @@ namespace TerraBot.Core
 
         public static void Write(string line, bool show = false)
         {
-            string s = $"[{Main.GameUpdateCount}] {line}";
+            string s = $"[{Main.GameUpdateCount}] {line}"; tail.Enqueue(s); if (tail.Count > 200) tail.Dequeue();
             file?.WriteLine(s);
             if (show)
             {

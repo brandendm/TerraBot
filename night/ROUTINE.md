@@ -37,3 +37,7 @@ Every new version gets a line in `CHANGELOG.md`, in plain words. Once it has pla
 ## The planner tunes itself (since 30 December 2026)
 
 The workflow `evolve` plays by itself every night at 10:07 PM Central, some 400 games, and changes `Tune.cs` when something won twice (see `tools/evolve.py`). The nightly run does not repeat that work. It reads the last round in `night/EVOLVE.md` and the logs of that run (`tools/fetch.sh RUN`, `tools/score.py`), then takes the worst **stopper** that no number can fix: a missing skill or a bug. `RESULT stood` lists where a game stood still for over 20 seconds and what it was doing: anything there that comes up in several games is a bug, even if nobody has seen it. Put both into the morning report in `night/LOG.md`, in five lines or fewer.
+
+## Lessons from Branden (added 1 Jan)
+
+Before the scout's list: open issues titled "Lesson: ..." in the repository, opened by him only. Each names a real game, a minute and a film (branch real-live-N, or the same world and settings again) and what the bot should have done. One that fits several films goes first. Close it with the numbers when it is in.

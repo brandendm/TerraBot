@@ -17,7 +17,7 @@ namespace TerraBot.Core
     /// </summary>
     public class Film : ModSystem
     {
-        public const int Every = 3; const string Sign = "film 2", Before = "film 1";
+        public const int Every = 3; internal const string Sign = "film 2", Before = "film 1";
         public struct Body { public float X, Y; public short Life, Most, Held, Aim; public sbyte Dir; public byte Pose; public bool Dead => Life <= 0; }
         public struct Thing { public short Type, Id; public float X, Y, Turn; public int Life, Most; public byte Look; }
         public sealed class Shot { public Body[] Bots; public Thing[] Foes, Flying; }
@@ -47,9 +47,9 @@ namespace TerraBot.Core
         public static string Folder => Path.Combine(Main.SavePath, "TerraBot films"); static MemoryStream reel; static BinaryWriter pen; static int frames, clock, hurt, low; static int[] slots, life; static Duel.Phase before; static byte[] ground; static Scene scene; static Rectangle place; static Actor[] cast; static string title = "";
         public static string Last { get; private set; } = ""; public static string News = ""; public static bool Off;
         /// <summary>Parts of a pixel: two, or fewer where the place is too wide for that.</summary>
-        static float Fine(int w, int h) => Math.Max(w, h) < 900 ? 2f : Math.Max(w, h) < 1900 ? 1f : .2f;
+        internal static float Fine(int w, int h) => Math.Max(w, h) < 900 ? 2f : Math.Max(w, h) < 1900 ? 1f : .2f;
 
-        static byte[] Land(Rectangle a) { var t = new byte[a.Width * a.Height]; for (int y = 0; y < a.Height; y++) for (int x = 0; x < a.Width; x++) t[y * a.Width + x] = a.X + x < 1 || a.Y + y < 1 || a.X + x >= Main.maxTilesX - 1 || a.Y + y >= Main.maxTilesY - 1 ? (byte)0 : Mover.Kind(a.X + x, a.Y + y); return t; }
+        internal static byte[] Land(Rectangle a) { var t = new byte[a.Width * a.Height]; for (int y = 0; y < a.Height; y++) for (int x = 0; x < a.Width; x++) t[y * a.Width + x] = a.X + x < 1 || a.Y + y < 1 || a.X + x >= Main.maxTilesX - 1 || a.Y + y >= Main.maxTilesY - 1 ? (byte)0 : Mover.Kind(a.X + x, a.Y + y); return t; }
         static void Start()
         {
             slots = Duel.Race.Count > 1 ? Duel.Race.Select(r => r.Slot).ToArray() : new[] { Buddy.Slot }; life = slots.Select(s => Main.player[s].statLife).ToArray(); place = Rectangle.Intersect(Duel.Space, new Rectangle(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2)); ground = Land(place); scene = Scene.Take(place); reel = new MemoryStream(); pen = new BinaryWriter(reel); frames = clock = hurt = 0; low = 100;

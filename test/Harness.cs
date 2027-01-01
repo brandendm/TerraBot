@@ -1481,7 +1481,7 @@ namespace TerraBot
                 V(3, ItemID.DemonBow, 1); V(4, ItemID.WoodenArrow, 300); V(5, ItemID.SilverPickaxe, 1); V(6, ItemID.DirtBlock, 300); V(7, ItemID.Wood, 150); V(8, ItemID.Torch, 20); V(9, ItemID.GoldCoin, 9); V(10, ItemID.Bomb, 3); p.armor[1].SetDefaults(ItemID.GoldChainmail);
                 bp.Start(new ColumnGoal(Runner.Where(p).X, 100000)); NPC.downedBoss1 = true; p.statLifeMax = 200; bp.Job = new Village(); bp.Later.Enqueue(new Market(14)); bp.Later.Enqueue(new HellRun());
             }
-            if (a[0] == "all") { Core.Census.On = true; Core.Census.Reset(); if (a.Length > 2 && a[2] == "far") Trips.PastTheWall(); else Trips.Everything(); }
+            if (a[0] == "all") { Core.Real.Dir = Environment.GetEnvironmentVariable("TB_LIVE"); Core.Census.On = true; Core.Census.Reset(); if (a.Length > 2 && a[2] == "far") Trips.PastTheWall(); else Trips.Everything(); }
             if (a[0] == "mend") { Trips.Everything(); bp.Later.Clear(); foreach (var j in new Core.IJob[] { new Core.Chop(150), new Core.DirtRun(260), new Core.Village(), new Smash(), new Core.AwaitGuide() }) bp.Later.Enqueue(j); }
             if (a[0] == "strong") Trips.Strong();
             if (a[0] == "act2") Trips.EyeAndOn();
@@ -1498,7 +1498,7 @@ namespace TerraBot
             for (; t < limit && bp.Mode == BotMode.Running; t++)
             {
                 int had0 = p.statLife; bool dead0 = p.dead, knew0 = a[0] == "all" && Foresight.Knows(p, Tune.PeekNear); string odd0 = Foresight.Stranger;
-                long pt = Prof.N; Tick(); Print(p, t); pt = Prof.Mark("= tick", pt); if (a[0] == "all") Moments.Ledger(p, had0, dead0, knew0, odd0, bp, t); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
+                long pt = Prof.N; Tick(); Print(p, t); pt = Prof.Mark("= tick", pt); if (a[0] == "all" && Core.Real.Dir != null) Core.Real.Tick(bp, System.IO.Path.GetFileName(Main.SavePath.TrimEnd('/')), t); if (a[0] == "all") Moments.Ledger(p, had0, dead0, knew0, odd0, bp, t); { string dk = System.Text.RegularExpressions.Regex.Replace(bp.Doing ?? "", @"dodging.*|\(.*\)", m => m.Value.StartsWith("d") ? "dodging" : ""); if (bp.Doing != null && bp.Doing.StartsWith("going for") && bp.Legs.Current != null) dk += " [" + bp.Legs.Current.Kind + (bp.Legs.Current.Digs.Length > 0 ? " dig" : "") + "]"; tally[dk] = tally.GetValueOrDefault(dk) + 1; }
                 pt = Prof.Mark("rig ledger, tally", pt);
                 if ((a[0] is "act2" or "all") && bp.Job is Core.Bosses.EyeFight && Pack.Slot(p, i => i.type == ItemID.SuspiciousLookingEye) < 0 && !gaveEye) { gaveEye = true; p.GetItem(0, new Item(ItemID.SuspiciousLookingEye), GetItemSettings.InventoryUIToInventorySettings); }
                 if (sw.Elapsed.TotalSeconds > (a[0] is "strong" or "act2" or "hell" or "all" or "from" ? Tune.Beyond > 0f ? 3500 : 1900 : 170)) { Console.WriteLine("out of real time"); break; }
@@ -1562,6 +1562,7 @@ namespace TerraBot
                 System.IO.Directory.CreateDirectory(Home + "/b/" + n); foreach (var f in System.IO.Directory.GetFiles(Home + "/checkpoints/" + n + "-after")) System.IO.File.Copy(f, Home + "/b/" + n + "/after-" + System.IO.Path.GetFileName(f), true);
             }
             if (a.Any(q => q.StartsWith("drill"))) Drill.Sum();
+            if (a[0] == "all" && Core.Real.Dir != null) Core.Real.Write(bp, "over");
             if (a[0] == "all") Moments.Closed();
             var r = bp.Runner; if (a[0] is "loot" or "strong" or "act2" or "hell" or "all") Console.WriteLine("min at END max " + p.statLifeMax2 + " def " + p.statDefense + " items: " + string.Join(", ", p.inventory.Concat(p.armor).Where(i => i != null && !i.IsAir).Select(i => i.Name + (i.stack > 1 ? "x" + i.stack : ""))));
             Console.WriteLine($"RESULT gameticks={Main.GameUpdateCount - g0} frames={t} avgspeed={UI.FastForward.Actual:0.0} {string.Join(' ', a)} ok={r.Finished && bp.Mode == BotMode.Off} time={TimeSpan.FromSeconds(t / 60.0):mm\\:ss} at {Runner.Where(p)} def={p.statDefense} dodges={bp.Fighter.Dodges} replans={r.Replans} stuck={r.Stuck} deaths={r.Deaths} dug={r.TilesDug} plans={r.Plans} avgplan={r.PlanMillis / Math.Max(1, r.Plans):0}ms real={sw.Elapsed.TotalSeconds:0}s errs={errs}");

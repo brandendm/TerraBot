@@ -89,7 +89,7 @@ namespace TerraBot.Core
                 // Right next to it a corner of rock hides nothing: that one is about to come round it.
                 bool open = n.noTileCollide || d < Tune.Close || Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height);
                 if (d < (n.boss ? 620f : LongShots ? Math.Min(Tune.See, Tune.HuntSee) : Tune.See) && open)
-                    threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
+                    if (Habits.Fear(n.type) is > 0 and int afraid) { var z = Of(n); for (int q = 0; q < afraid; q++) z = Hotter(z); threats.Add(z); } else threats.Add(Tune.Scald > 0f && !p.fireWalk && Fiery(n.type) && !p.HasBuff(Terraria.ID.BuffID.OnFire) ? Hotter(Of(n)) : Of(n));
             }
             Rolling = false; foreach (Projectile q in Main.ActiveProjectiles) if (Rolls(q) && Vector2.Distance(q.Center, p.Center) < 900f) Rolling = true;
             foreach (Projectile q in Main.ActiveProjectiles)

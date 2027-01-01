@@ -34,7 +34,7 @@ namespace TerraBot.Core
         /// <summary>Four deaths at one place within ten minutes: it will not get past that by itself.</summary>
         public static void Died(BotPlayer bp) { if (Duel.On || bp.Player.whoAmI != Main.myPlayer) return; var p = (bp.Player.Center / 16f).ToPoint(); graves.RemoveAll(g => Main.GameUpdateCount - g.When > 36000); graves.Add((p, Main.GameUpdateCount)); int n = graves.Count(g => Math.Abs(g.At.X - p.X) < 35 && Math.Abs(g.At.Y - p.Y) < 30); if (n >= 4) { graves.Clear(); Ask(bp, $"dying at the same place, {n} times by now"); } }
         /// <summary>Something else than the way: what to do next, or a place where it keeps dying.</summary>
-        public static void Ask(BotPlayer bp, string why) { BotLog.Write("asks for help: " + why); if (Main.dedServ || Showing || Duel.On || Crowd.On || bp.Mode != BotMode.Running) return; at = Runner.Where(bp.Player); seen = null; Why = why; Asking = true; since = 0; Asked++; Main.NewText($"TerraBot needs help: {why}.", 255, 200, 80); }
+        public static void Ask(BotPlayer bp, string why) { BotLog.Write("asks for help: " + why); Real.Event(bp, "stuck", "Needs help: " + why); if (Main.dedServ || Showing || Duel.On || Crowd.On || bp.Mode != BotMode.Running) return; at = Runner.Where(bp.Player); seen = null; Why = why; Asking = true; since = 0; Asked++; Main.NewText($"TerraBot needs help: {why}.", 255, 200, 80); }
         static long bag; static long Bag(Player p) { long v = 0; for (int i = 0; i < 58; i++) v += p.inventory[i].type * 31L * p.inventory[i].stack; return v; } public static void Mark(Player p) => bag = Bag(p);
         /// <summary>It has stood round here for two thirds of a minute, with nothing it is waiting for.</summary>
         public static void Stuck(BotPlayer bp, Core.Spot now)
@@ -42,6 +42,7 @@ namespace TerraBot.Core
             if (Rests(bp.Doing) || Duel.On || Crowd.On || bp.Player.dead || Bag(bp.Player) != bag) return; /* something goes into the bag or out of it: it is at work */ Runner l = bp.Legs; at = now; Why = bp.Doing; Point to = default; for (int k = l.Steps.Count - 1; k > l.Index; k--) { var q = l.Steps[k].To; if (Math.Abs(q.X - now.X) < 95 && Math.Abs(q.Y - now.Y) < 65) { to = Feet(q); break; } }
             seen = to == default ? null : Cut(Feet(now), to, Pick(bp.Player)); BotLog.Write($"stuck at {now} for 40 seconds while {bp.Doing}, {l.Steps.Count - l.Index} steps left, towards {to}");
             if (seen != null && Main.dedServ && logged < 5) { logged++; BotLog.Write("SPOT " + Convert.ToBase64String(Pack9(seen, 2, Gear(bp.Player)))); }
+            Real.Event(bp, "stuck", $"Stuck while {bp.Doing}"); if (seen != null) Real.Stuck(Pack9(seen, 2, Gear(bp.Player)));
             if (Tune.Rescue > 0f && to != default && rescue == null) { rescue = new Mover(to.X, to.Y, (int)Main.GameUpdateCount); trying = 0; BotLog.Write($"the network tries to get from {now} to {to}"); }
             if (!Main.dedServ && !Showing) { Asking = true; since = 0; Asked++; Note = ""; Main.NewText($"TerraBot is stuck while {bp.Doing}. You can show it how.", 255, 200, 80); }
         }
@@ -81,6 +82,8 @@ namespace TerraBot.Core
             var l = All; for (int k = 0; k < Math.Min(8, l.Count); k++) try { var raw = l[r != null ? r.Next(l.Count) : next++ % l.Count]; using var z = new GZipStream(new MemoryStream(raw), CompressionMode.Decompress); using var b = new BinaryReader(z); if (b.ReadString() != "lesson 1") continue; var v = new int[9]; for (int i = 0; i < 9; i++) v[i] = b.ReadInt32(); var t = b.ReadBytes(Sim.CW * Sim.CH); if (t.Length != Sim.CW * Sim.CH || v[0] < 3 || v[1] < 3 || v[2] < 3 || v[3] < 3 || v[0] > Sim.CW - 5 || v[2] > Sim.CW - 5 || v[1] > Sim.CH - 7 || v[3] > Sim.CH - 7 || t.Any(q => q > 13)) continue; return (t, new Point(v[0], v[1]), new Point(v[2], v[3])); } catch (Exception) { }
             return null;
         }
+        /// <summary>This one next.</summary>
+        public static void First(string file) { try { All.Insert(0, File.ReadAllBytes(file)); next = 0; } catch (IOException) { } }
         /// <summary>Tests without the files.</summary>
         public static void Add(byte[] raw) => All.Add(raw); public static byte[] Last => seen == null ? null : Pack9(seen, 2, 10);
     }
