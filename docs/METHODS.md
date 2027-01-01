@@ -583,3 +583,5 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 ## Movement round of 1 January (run 53127873477)
 
 15 million trips, eight learners, five hours. Exam on worlds nobody practised on: 0.990 to 1.097 (winner learner 6, the team for every trip). Learner 8 alone did as well in practice (0.873 there), so the team again gave nothing clear. The specialist for after the Wall: 5 defense and no hook 60 to 75% there, with a hook 85 to 90%, but the general one reaches about the same. Real game with monsters, `go 261 80 mobs` on worlds 28995 and 28996: network 147 of 160 there, 10 dead; the bot's own legs 131 there, 5 dead. More get there, but not fewer die, so it doesn't drive real runs yet.
+
+Coaching (0.26.38): a rating is added to the measured good or bad of every step of that run (1.5), and .5 for runs that ended the same way within 7 blocks, or were as quick. Replays from seed and keys end on the same spot to the pixel. Films since then hold block types, frames, slopes, walls and liquids (`Film.Scene`); `UI/Scenery.cs` draws them.

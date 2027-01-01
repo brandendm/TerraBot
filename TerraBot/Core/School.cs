@@ -20,16 +20,16 @@ namespace TerraBot.Core
         public static float Hold = .3f; const int OBS = Sim.OBS, OUT = 24, MB = 384; static readonly int[] Heads = { 3, 3, 10, 2, 6 };
         public sealed class Family { public float[] Net, M, V; public int Step; public float Rate; public int Vote, Born; public string Name = ""; public readonly List<float> Marks = new(), Made = new(); public float Form => Marks.Count == 0 ? 0f : Marks.Skip(Math.Max(0, Marks.Count - Cut)).Average(); }
         public sealed class Place { public byte[] T; public ushort[] D; public Microsoft.Xna.Framework.Point A, B; public bool Own; }
-        sealed class Run { public uint Seed; public bool Loosen; public int Fam, Vote, Ticks; public byte[] Keys; public int Over; public float Score; }
+        sealed class Run { public uint Seed; public bool Loosen; public int Fam, Ticks; public float Push; public byte[] Keys; public int Over; public float Score; }
 
         public static bool On { get; private set; } public static readonly Family[] All = new Family[Many]; public static int Rounds { get; private set; } public static string Say = ""; public static volatile bool Busy; public static bool Testing;
         /// <summary>The person's own network, as it passed the exam.</summary>
-        public static float[] Mine { get; private set; } = null; static bool sought; static float[] first, champ; static readonly List<Place> places = new(); static string examined = ""; static Task work; static int generation, letter; static Random dice = new();
+        public static float[] Mine { get; private set; } = null; static bool sought; static float[] first, champ; static readonly List<Place> places = new(); static string examined = ""; static Task work; static int generation; static Random dice = new();
         public static (float There, float Dead) Start, Now; public static bool Examined; static string Saved => Path.Combine(Nets.Folder, "mine.bin"); static int Hands => Testing ? Environment.ProcessorCount : Math.Max(1, Environment.ProcessorCount - 2);
         public static float[] Own { get { if (!sought) { sought = true; try { if (File.Exists(Saved)) Mine = Moves.From(File.ReadAllBytes(Saved)); } catch (IOException) { } } return Mine; } }
 
-        static Family New(float[] net, float rate) => new() { Net = (float[])net.Clone(), M = new float[net.Length], V = new float[net.Length], Rate = rate, Name = ((char)('A' + letter++ % 26)).ToString(), Born = Rounds };
-        public static void Begin() { if (On) return; On = true; generation++; letter = Rounds = 0; first = Moves.Pick; champ = first; for (int i = 0; i < Many; i++) All[i] = New(first, 1e-4f * (i == 0 ? .5f : i == 1 ? 1f : i == 2 ? 2f : 3f)); places.Clear(); Examined = false; examined = ""; Say = "Collecting places for the exam."; }
+        public static readonly string[] Names = { "Red", "Yellow", "Green", "Blue" }; static Family New(float[] net, float rate, string name) => new() { Net = (float[])net.Clone(), M = new float[net.Length], V = new float[net.Length], Rate = rate, Name = name, Born = Rounds };
+        public static void Begin() { if (On) return; On = true; generation++; Rounds = 0; first = Moves.Pick; champ = first; for (int i = 0; i < Many; i++) All[i] = New(first, 1e-4f * (i == 0 ? .5f : i == 1 ? 1f : i == 2 ? 2f : 3f), Names[i]); places.Clear(); Examined = false; examined = ""; Say = ""; }
         public static void Stop() { On = false; generation++; Say = ""; }
         static string About => $"{Moves.Gear} {Moves.Monsters} {Crowd.Where} {(Crowd.Painted ? Crowd.Ground.GetHashCode() : 0)}";
         /// <summary>One place for the exam at a time, so that the picture doesn't stop.</summary>
@@ -38,15 +38,15 @@ namespace TerraBot.Core
         /// <summary>A try is over: everybody thinks about it.</summary>
         public static void Lesson(List<Crowd.One> bots, byte[] ground, ushort[] way, Sim.Gear gear, Microsoft.Xna.Framework.Point a, Microsoft.Xna.Framework.Point b)
         {
-            if (!On || Busy) return; Busy = true; Rounds++; int mine = generation; bool cut = Rounds % Cut == 0; Say = "They think about what went well and what didn't.";
-            var runs = bots.Select(o => new Run { Seed = o.Seed, Loosen = o.S.Loosen, Fam = o.Fam, Vote = o.Vote, Keys = o.Log.ToArray(), Ticks = o.S.t, Over = o.S.over, Score = o.S.Score }).ToList(); var here = new Place { T = (byte[])ground.Clone(), D = way, A = a, B = b }; var test = places.ToList(); if (Crowd.Painted) for (int i = 0; i < 20; i++) test.Add(new Place { T = here.T, D = way, A = a, B = b, Own = true });
+            if (!On || Busy) return; Busy = true; Rounds++; int mine = generation; bool cut = Rounds % Cut == 0; Say = "They are learning from that try...";
+            var runs = bots.Select(o => new Run { Seed = o.Seed, Loosen = o.S.Loosen, Fam = o.Fam, Push = o.Vote != 0 ? o.Vote * 1.5f : o.Echo, Keys = o.Log.ToArray(), Ticks = o.S.t, Over = o.S.over, Score = o.S.Score }).ToList(); var here = new Place { T = (byte[])ground.Clone(), D = way, A = a, B = b }; var test = places.ToList(); if (Crowd.Painted) for (int i = 0; i < 20; i++) test.Add(new Place { T = here.T, D = way, A = a, B = b, Own = true });
             work = Task.Run(() =>
             {
                 try
                 {
                     for (int i = 0; i < Many; i++) { var r = runs.Where(q => q.Fam == i).ToList(); if (r.Count == 0) continue; All[i].Marks.Add(r.Average(q => q.Score)); All[i].Made.Add(r.Count(q => q.Over == 2) / (float)r.Count); }
                     var looks = Look(runs, here, gear); for (int i = 0; i < Many && mine == generation; i++) Learn(All[i], looks.Where(q => q.Fam == i).ToArray());
-                    if (cut && mine == generation) { Prune(); if (test.Count >= 30) { Say = "Exam on places nobody practised on."; Exam(test, gear); } } if (mine == generation && !cut) Say = $"{Cut - Rounds % Cut} more {(Cut - Rounds % Cut == 1 ? "try" : "tries")}, then the weakest family is pruned and there is an exam.";
+                    if (cut && mine == generation) { Prune(); if (test.Count >= 30) { Say = "Test: can they do it in places they have never seen?"; Exam(test, gear); } } if (mine == generation && !cut) Say = $"Test in {Cut - Rounds % Cut} {(Cut - Rounds % Cut == 1 ? "try" : "tries")}.";
                 }
                 catch (Exception e) { Say = "Something went wrong: " + e.Message; ModContent.GetInstance<TerraBot>().Logger.Warn("school", e); }
                 Busy = false;
@@ -67,7 +67,7 @@ namespace TerraBot.Core
             var sum = new float[200]; var n = new float[200]; foreach (var l in all) foreach (var s in l) for (int d = -2; d <= 2; d++) { int c = s.Far + d; if (c < 0 || c > 199) continue; float w = 1f / (1 + Math.Abs(d)); sum[c] += w * s.Back; n[c] += w; } float Usual(Seen s) => sum[s.Far] / Math.Max(1e-6f, n[s.Far]);
             foreach (var l in all) { float g = 0f; for (int j = l.Count - 1; j >= 0; j--) { float next = j + 1 < l.Count ? Usual(l[j + 1]) : 0f; g = l[j].R + .99f * next - Usual(l[j]) + .99f * .95f * g; l[j].Adv = g; } }
             var flat = all.SelectMany(l => l).ToList(); float mean = flat.Count == 0 ? 0f : flat.Average(s => s.Adv), dev = MathF.Sqrt(flat.Sum(s => (s.Adv - mean) * (s.Adv - mean)) / Math.Max(1, flat.Count)) + 1e-6f;
-            for (int i = 0; i < runs.Count; i++) foreach (var s in all[i]) s.Adv = Math.Clamp((s.Adv - mean) / dev, -4f, 4f) + (runs[i].Vote > 0 ? 1f : runs[i].Vote < 0 ? -1f : 0f); return flat;
+            for (int i = 0; i < runs.Count; i++) foreach (var s in all[i]) s.Adv = Math.Clamp((s.Adv - mean) / dev, -4f, 4f) + runs[i].Push; return flat;
         }
 
         // ---- the learning itself ----
@@ -114,12 +114,12 @@ namespace TerraBot.Core
             int best = 0, worst = -1; for (int i = 1; i < Many; i++) if (All[i].Form > All[best].Form) best = i; for (int i = 0; i < Many; i++) if (i != best && All[i].Vote <= 0 && (worst < 0 || All[i].Form < All[worst].Form)) worst = i; for (int i = 0; i < Many; i++) if (All[i].Vote > 0) { best = i; break; }
             if (worst >= 0 && worst != best) Split(worst, best); foreach (var f in All) f.Vote = 0;
         }
-        static void Split(int gone, int from) { string was = All[gone].Name; var o = All[from]; All[gone] = New(o.Net, Math.Clamp(o.Rate * (dice.Next(2) == 0 ? .7f : 1.4f), 2e-5f, 6e-4f)); All[gone].M = (float[])o.M.Clone(); All[gone].V = (float[])o.V.Clone(); All[gone].Step = o.Step; All[gone].Marks.AddRange(o.Marks.TakeLast(Cut)); News = $"Family {was} pruned. {All[gone].Name} comes from {o.Name}."; }
+        static void Split(int gone, int from) { var o = All[from]; All[gone] = New(o.Net, Math.Clamp(o.Rate * (dice.Next(2) == 0 ? .7f : 1.4f), 2e-5f, 6e-4f), Names[gone]); All[gone].M = (float[])o.M.Clone(); All[gone].V = (float[])o.V.Clone(); All[gone].Step = o.Step; All[gone].Marks.AddRange(o.Marks.TakeLast(Cut)); News = $"{Names[gone]} was the weakest. It is now a copy of {Names[from]}."; }
         public static string News = "";
         /// <summary>The person prunes or praises a whole family.</summary>
         public static void Vote(int i, int v)
         {
-            if (!On) return; if (v < 0) { if (Busy) { News = "One moment, they are still thinking."; return; } int from = -1; for (int k = 0; k < Many; k++) if (k != i && (from < 0 || All[k].Vote > All[from].Vote || All[k].Vote == All[from].Vote && All[k].Form > All[from].Form)) from = k; Split(i, from); return; }
+            if (!On) return; if (v < 0) { if (Busy) { News = "One moment, they are still learning."; return; } int from = -1; for (int k = 0; k < Many; k++) if (k != i && (from < 0 || All[k].Vote > All[from].Vote || All[k].Vote == All[from].Vote && All[k].Form > All[from].Form)) from = k; Split(i, from); return; }
             All[i].Vote = All[i].Vote > 0 ? 0 : 1; if (All[i].Vote > 0) { for (int k = 0; k < Many; k++) if (k != i) All[k].Vote = 0; News = $"{All[i].Name} can't be pruned next time, and is the one that splits."; }
         }
         /// <summary>Same places and same luck for both.</summary>
@@ -142,10 +142,10 @@ namespace TerraBot.Core
             {
                 record = N(); Start = Now = Try(first, at, gear, Trips, record); var old = champ; champ = first; foreach (var o in new[] { old, Own, Moves.Best }) { if (o == null || ReferenceEquals(o, champ) || ReferenceEquals(o, first) || o.Length != first.Length) continue; var z = N(); var q = Try(o, at, gear, Trips, z); if (Beats(z, record)) { Now = q; champ = o; record = z; } } Examined = true;
             }
-            var f = All.MaxBy(q => q.Form); var y = N(); var e = Try(f.Net, at, gear, Trips, y); if (mine != generation) return; bool better = Beats(y, record); if (better) { Say = "Looks better. Once more with fresh luck, to be sure."; var u = N(); var o = N(); int luck = 1000003 + Rounds * 77; Try(f.Net, at, gear, Trips, u, luck); Try(champ, at, gear, Trips, o, luck); better = Beats(u, o); }
+            var f = All.MaxBy(q => q.Form); var y = N(); var e = Try(f.Net, at, gear, Trips, y); if (mine != generation) return; bool better = Beats(y, record); if (better) { Say = "Looks better. Testing once more, to be sure it wasn't luck."; var u = N(); var o = N(); int luck = 1000003 + Rounds * 77; Try(f.Net, at, gear, Trips, u, luck); Try(champ, at, gear, Trips, o, luck); better = Beats(u, o); }
             if (better) { champ = f.Net; Now = e; record = y; Mine = champ; sought = true; if (!Main.dedServ) try { Directory.CreateDirectory(Nets.Folder); var raw = new byte[champ.Length * 4]; Buffer.BlockCopy(champ, 0, raw, 0, raw.Length); File.WriteAllBytes(Saved, raw); } catch (IOException) { } }
-            else if (Beats(record, y)) { for (int i = 0; i < Many; i++) All[i] = New(champ, All[i].Rate * .7f); News = "They had got worse, so all begin again from the best."; }
-            Say = better ? $"Exam: {100 * e.There:0}% there, {100 * e.Dead:0}% dead. Better, and not by luck: kept as your network." : $"Exam: {100 * e.There:0}% there, {100 * e.Dead:0}% dead. To beat: {100 * Now.There:0}% and {100 * Now.Dead:0}%. Not clearly better, so not kept.";
+            else if (Beats(record, y)) { for (int i = 0; i < Many; i++) All[i] = New(champ, All[i].Rate * .7f, Names[i]); News = "They had got worse, so all teams go back to the best one."; }
+Say = better ? $"Test passed: {100 * e.There:0}% made it. Saved as your network." : $"Test: {100 * e.There:0}% made it, the best so far is {100 * Now.There:0}%. Not clearly better, so not saved.";
         }
         public override void Unload() { Mine = first = champ = null; sought = false; for (int i = 0; i < Many; i++) All[i] = null; }
     }

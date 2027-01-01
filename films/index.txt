@@ -1,5 +1,5 @@
-1 bot closest.film
-1 bot fastest.film
-3 bots fastest.film
-5 bots fastest.film
-5 bots one dies.film
+1 bot closest v2.film
+1 bot fastest v2.film
+3 bots fastest v2.film
+5 bots fastest v2.film
+race of three v2.film

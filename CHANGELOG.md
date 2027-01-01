@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.38 (1 January): coaching made simple
+
+- **The crowd waits for you.** After every try it stops, shows you one run after the other again, and you say GOOD, BAD or Skip. The next try begins when you press NEXT TRY.
+- **Good and Bad next to every bot** in the list. "Bad" during a run takes the bot out at once. Your word also counts, half as much, for all bots that did the same.
+- **Plain words**: four teams, Red, Yellow, Green and Blue. Learning is on from the start.
+- **Films show the real ground**: the blocks, walls, trees, water and time of day of the world they were made in. Older films still play, with the old simple ground.
+
 ## 0.26.37 (1 January): the newest movement network
 
 - The winner of last night's round, 15 million trips of practice in eight learners. On worlds it never saw, on foot 38 to 48%, Amethyst Hook 74 to 83%, iron pickaxe 67 to 87%. Lava and cactuses with pickaxe and hook: 89 and 96%.

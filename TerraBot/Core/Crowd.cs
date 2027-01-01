@@ -18,8 +18,8 @@ namespace TerraBot.Core
     /// </summary>
     public class Crowd : ModSystem
     {
-        public sealed class One { public Sim S = new(); public int[] Keys = new int[5]; public Color Tint; public Random Dice; public int Delay; public int Number, Vote, Fam; public uint Seed; public readonly List<byte> Log = new(); public float Was; public float Turn; public readonly List<Vector2> Path = new(); }
-        public static bool On { get; private set; } public static int Size = 50, Where; public static readonly int[] Sizes = { 25, 50, 100, 200 }; public static readonly string[] Places = { "anywhere", "rolling cactuses", "lava" };
+        public sealed class One { public Sim S = new(); public int[] Keys = new int[5]; public Color Tint; public Random Dice; public int Delay; public int Number, Vote, Fam; public float Echo; public uint Seed; public readonly List<byte> Log = new(); public float Was; public float Turn; public readonly List<Vector2> Path = new(); }
+        public static bool On { get; private set; } public static int Size = 100, Where; public static readonly int[] Sizes = { 25, 50, 100, 200 }; public static readonly string[] Places = { "anywhere", "rolling cactuses", "lava" };
         public static bool Stay; public static readonly List<One> All = new(); public static Point Corner, Goal, From; public static byte[] Ground { get; private set; } static ushort[] way;
         public static int Round { get; private set; } public static int Clock { get; private set; } public static int There, Dead, Slow; public static float Best; public static double Cost { get; private set; }
         public static readonly Dictionary<string, int> Ends = new(); public static readonly List<(Vector2 At, string Why)> Marks = new(); public static int Runs, Made; public static string Note = "";
@@ -40,11 +40,14 @@ namespace TerraBot.Core
             Average = sum / Math.Max(1, All.Count);
         }
         /// <summary>The person's own opinion of a run. It never changes the marks: a good run is kept as an example, a bad one as a place to practise again.</summary>
-        public static void Say(One b, int vote) { if (b == null || b.Vote == vote || School.On && b.Turn < 0f && School.Busy) return; b.Vote = vote; if (School.On) { Pop(b, vote > 0 ? "PRAISED!" : "PRUNED!", vote > 0 ? Color.Gold : Color.OrangeRed); if (vote < 0 && b.S.over == 0) { b.S.over = 3; b.S.End = "pruned"; } Note = vote > 0 ? $"Family {School.All[b.Fam].Name} does more of what this one did." : $"Family {School.All[b.Fam].Name} does less of what this one did."; return; } Pop(b, vote > 0 ? "WELL DONE!" : "NOT LIKE THAT!", vote > 0 ? Color.Gold : Color.OrangeRed); if (b.S.over != 0) Keep(b); Note = vote > 0 ? "Kept as an example if it arrives. The marks stay as they are." : "Noted: this place gets practised more. The marks stay as they are."; }
+        public static void Say(One b, int vote) { if (b == null || b.Vote == vote || School.Busy) return; b.Vote = vote; if (School.On)
+            {
+                if (vote < 0 && b.S.over == 0) { b.S.over = 3; b.S.End = "taken out"; } Pop(b, vote > 0 ? "GOOD!" : "BAD!", vote > 0 ? Color.Gold : Color.OrangeRed); if (Reviewing) { int n = 0; foreach (var o in All) if (Alike(o, b)) { o.Echo = vote * .5f; n++; } if (b.S.End != "taken out") Keep(b); Note = $"Bot {b.Number}: {(vote > 0 ? "good. They will do more of that" : "bad. They will do less of that")}{(n > 0 ? $". Counts for {n} like it too" : "")}."; if (b == Chosen) Skip(); } else Note = $"Bot {b.Number}: {(vote > 0 ? "good" : "bad, taken out")}."; return;
+            } Pop(b, vote > 0 ? "WELL DONE!" : "NOT LIKE THAT!", vote > 0 ? Color.Gold : Color.OrangeRed); if (b.S.over != 0) Keep(b); Note = vote > 0 ? "Kept as an example if it arrives. The marks stay as they are." : "Noted: this place gets practised more. The marks stay as they are."; }
         public static int Votes { get; private set; }
         static void Keep(One b)
         {
-            if (b.Vote == 0 || b.Log.Count == 0) return; try
+            if (b.Vote == 0 || b.Log.Count == 0 || School.On && (!Blank || outside)) return; try
             {
                 Directory.CreateDirectory(Shelf); if (Directory.GetFiles(Shelf, "*.run").Length > 300) { Note = "There are 300 votes waiting already. Claude should collect them first."; return; } Votes++;
                 using var f = new System.IO.Compression.GZipStream(File.Create(Path.Combine(Shelf, $"{DateTime.Now:yyyy-MM-dd HH-mm-ss} {b.Number}.run")), System.IO.Compression.CompressionLevel.Optimal); using var w = new BinaryWriter(f); var g = b.S.g;
@@ -142,7 +145,7 @@ namespace TerraBot.Core
         {
             if (Main.netMode == NetmodeID.MultiplayerClient || Duel.On) return false; if (!On) { if (Buddy.On) Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop(); home = Main.LocalPlayer.position; }
             Building = false; if (!Elsewhere()) { Note = $"No good place found: {Places[Where]}."; if (!On) Main.NewText(Note, 255, 160, 80); return false; }
-            if (!On) { On = true; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Runs = Made = Round = 0; Ends.Clear(); } Line(); return true;
+            if (!On) { if (Learning && !Main.dedServ) School.Begin(); On = true; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Runs = Made = Round = 0; Ends.Clear(); } Line(); return true;
         }
         /// <summary>Another piece of this world, a goal in it and a start from which it can be reached.</summary>
         static bool Elsewhere()
@@ -181,8 +184,9 @@ namespace TerraBot.Core
         /// <summary>Everybody to the start.</summary>
         public static void Line()
         {
+            Reviewing = false; show = Chosen = null; 
             net = Moves.Pick; cells = Mover.Cells(net); var g = Wear(); if (Round > 0 && Marks.Count > 300) Marks.RemoveRange(0, Marks.Count - 300); Round++; Clock = There = Dead = Slow = rest = 0; Best = 0f; Picked = Seen = null; while (All.Count < Size) All.Add(new One()); if (All.Count > Size) All.RemoveRange(Size, All.Count - Size);
-            for (int i = 0; i < Size; i++) { var b = All[i]; uint seed = (uint)dice.Next(1, int.MaxValue); b.S.Begin(Ground, way, g, From.X, From.Y, Goal.X, Goal.Y, seed); b.S.Loosen = Where == 1; b.Dice = new Random((int)seed); b.Delay = i % 4; b.Fam = i % School.Many; b.Tint = School.On ? Main.hslToRgb((new[] { 0f, .14f, .36f, .58f }[b.Fam] + .04f * (i / School.Many % 3)) % 1f, .85f, .5f + .06f * (i / School.Many % 4)) : Main.hslToRgb(i * .618f % 1f, .75f, .62f); b.Number = i + 1; b.Vote = 0; b.Seed = seed; b.Log.Clear(); b.Was = 0f; b.Turn = 0f; b.Path.Clear(); } rank.Clear(); rank.AddRange(All); Eye = Eye == default ? World(All[0]) : Eye;
+            for (int i = 0; i < Size; i++) { var b = All[i]; uint seed = (uint)dice.Next(1, int.MaxValue); b.S.Begin(Ground, way, g, From.X, From.Y, Goal.X, Goal.Y, seed); b.S.Loosen = Where == 1; b.Dice = new Random((int)seed); b.Delay = i % 4; b.Fam = i % School.Many; b.Tint = School.On ? Main.hslToRgb((new[] { 0f, .14f, .36f, .58f }[b.Fam] + .04f * (i / School.Many % 3)) % 1f, .85f, .5f + .06f * (i / School.Many % 4)) : Main.hslToRgb(i * .618f % 1f, .75f, .62f); b.Number = i + 1; b.Vote = 0; b.Echo = 0f; b.Seed = seed; b.Log.Clear(); b.Was = 0f; b.Turn = 0f; b.Path.Clear(); } rank.Clear(); rank.AddRange(All); Eye = Eye == default ? World(All[0]) : Eye;
         }
         internal static int Draw(Random r, float[] o, int from, int count) { float max = float.MinValue, sum = 0f; for (int i = 0; i < count; i++) max = Math.Max(max, o[from + i]); for (int i = 0; i < count; i++) sum += MathF.Exp(o[from + i] - max); float v = (float)r.NextDouble() * sum; for (int i = 0; i < count; i++) { v -= MathF.Exp(o[from + i] - max); if (v <= 0f) return i; } return 0; }
         static void Play(One b, int ticks)
@@ -199,18 +203,45 @@ namespace TerraBot.Core
                 b.S.Tick(); if (b.S.t % 6 == 0) b.Path.Add(World(b) + new Vector2(10, 30));
             }
         }
+        // ---- after a try: the person looks at it in peace and rates ----
+        public static bool Learning = true, Wait = true, TestWait; static bool Waits => Wait && !Main.dedServ || TestWait; public static bool Reviewing { get; private set; }
+        /// <summary>The one that is shown again and rated now.</summary>
+        public static One Chosen { get; private set; } static One show; static int key, pause; public static int Rated => All.Count(b => b.Vote != 0); static readonly HashSet<One> passed = new();
+        static void Review() { Reviewing = true; passed.Clear(); Picked = null; Suggest(); }
+        /// <summary>The next one worth a word: the two quickest, then one for each way to fail, the commonest first.</summary>
+        public static bool Suggest()
+        {
+            var l = All.Where(b => b.S.over == 2).OrderBy(b => b.S.t).Take(2).ToList(); l.InsertRange(Math.Min(1, l.Count), All.Where(b => b.S.over != 2 && b.S.End != "taken out").GroupBy(b => b.S.End).OrderByDescending(g => g.Count()).Take(4).Select(g => g.OrderBy(b => b.S.Part).ElementAt(g.Count() / 2)));
+            var n = l.FirstOrDefault(b => b.Vote == 0 && b.Echo == 0f && !passed.Contains(b)); if (n == null) return false; Show(n); return true;
+        }
+        public static void Skip() { if (Chosen != null) passed.Add(Chosen); if (!Suggest()) { Chosen = null; show = null; Seen = null; } }
+        /// <summary>The same run once more: same luck, same keys.</summary>
+        public static void Show(One b)
+        {
+            if (!Reviewing || b == null) return; Chosen = b; show = new One { Tint = b.Tint, Number = b.Number, Fam = b.Fam, Seed = b.Seed }; show.Log.AddRange(b.Log); show.S.Begin(Ground, way, Wear(), From.X, From.Y, Goal.X, Goal.Y, b.Seed); show.S.Loosen = b.S.Loosen; key = pause = 0; Seen = show; Picked = null; UI.Viewer.FreeCam = false;
+        }
+        static void Again()
+        {
+            beat++; Pops.RemoveAll(q => beat - q.Born > 55); if (show == null) return; int speed = Math.Clamp(UI.FastForward.Speed, 1, 16); for (int i = 0; i < speed && show.S.over == 0 && show.S.t < Chosen.S.t; i++) { if (show.S.Asks) { if (key + 5 > show.Log.Count) break; for (int j = 0; j < 5; j++) show.Keys[j] = show.Log[key++]; show.S.Step(show.Keys); } show.S.Tick(); if (show.S.t % 6 == 0) show.Path.Add(World(show) + new Vector2(10, 30)); }
+            if (show.S.over != 0 || show.S.t >= Chosen.S.t || key + 5 > show.Log.Count && show.S.Asks) { if (++pause > 75) Show(Chosen); } Eye = Vector2.Lerp(Eye, World(show) + new Vector2(10, 21), Vector2.Distance(Eye, World(show)) > 1500f ? 1f : .15f);
+        }
+        /// <summary>The word counts for that bot, and half for all that ended the same way at the same spot (or were at least as quick).</summary>
+        public static int Like(One b) => All.Count(o => Alike(o, b)); static bool Alike(One o, One b) => o != b && o.Vote == 0 && o.S.over == b.S.over && (b.S.over == 2 ? o.S.t <= b.S.t * 1.03f : o.S.End == b.S.End && Vector2.Distance(World(o), World(b)) < 112f);
+        /// <summary>On with it: they learn from the try and the ratings, then the next one begins.</summary>
+        public static void Next() { if (!Reviewing) return; Reviewing = false; show = Chosen = null; Seen = null; Note = ""; School.Lesson(All, Ground, way, Wear(), From, Goal); }
+        public static void Enough() { foreach (var b in All) if (b.S.over == 0) { b.S.over = 3; b.S.End = "too slow"; } }
         static readonly Stopwatch watch = new();
         public override void PostUpdateEverything() { if (On) Forward(); }
         internal static void Forward()
         {
-            if (Main.gameMenu) { Stop(); return; } if (Building) return; School.Tick(); if (There + Dead + Slow >= All.Count) { if (School.Busy) return; if (++rest > (School.On ? 30 : 100)) { rest = 0; if (!Stay) Elsewhere(); Line(); } return; }
+            if (Main.gameMenu) { Stop(); return; } if (Building) return; School.Tick(); if (Reviewing) { Again(); return; } if (There + Dead + Slow >= All.Count) { if (School.Busy) return; if (++rest > (School.On ? 30 : 100)) { rest = 0; if (!Stay) Elsewhere(); Line(); } return; }
             watch.Restart(); int speed = Math.Clamp(UI.FastForward.Speed, 1, 16), done = 0; while (done < speed && (done == 0 || watch.Elapsed.TotalMilliseconds < 9)) { int n = Math.Min(4, speed - done); Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(0, All.Count, Math.Max(1, All.Count / 16)), r => { for (int i = r.Item1; i < r.Item2; i++) if (All[i].S.over == 0) Play(All[i], n); }); done += n; } Clock += done; Cost += (watch.Elapsed.TotalMilliseconds - Cost) * .05;
             int there = 0, dead = 0, slow = 0; foreach (var b in All)
             {
                 if (b.S.over == 2) there++; else if (b.S.over == 1) dead++; else if (b.S.over == 3) slow++; if (b.S.over == 0 || b.Turn < 0f) continue; b.Turn = -1f; Pop(b, b.S.over == 2 ? "+1 THERE" : b.S.over == 1 ? $"-3 {b.S.End}" : "-0.5 too slow", b.S.over == 2 ? Color.LightGreen : b.S.over == 1 ? Color.Red : Color.Gray); Keep(b);
                 if (b.S.over == 2) { if (Best == 0f || b.S.t < Best * 60f) Best = b.S.t / 60f; } else { Ends[b.S.End] = Ends.GetValueOrDefault(b.S.End) + 1; Marks.Add((World(b) + new Vector2(10, 30), b.S.End)); }
             }
-            (There, Dead, Slow) = (there, dead, slow); Mark(done); if (there + dead + slow >= All.Count) { Runs += All.Count; Made += there; foreach (var b in All) b.Turn = 0f; School.Lesson(All, Ground, way, Wear(), From, Goal); if (All.Where(b => b.S.over == 2).MinBy(b => b.S.t) is { } won && (Trail.Count == 0 || won.S.t < trail)) { trail = won.S.t; Trail.Clear(); Trail.AddRange(won.Path); } Hard(); }
+            (There, Dead, Slow) = (there, dead, slow); Mark(done); if (there + dead + slow >= All.Count) { Runs += All.Count; Made += there; foreach (var b in All) b.Turn = 0f; if (School.On) { if (Waits) Review(); else School.Lesson(All, Ground, way, Wear(), From, Goal); } if (All.Where(b => b.S.over == 2).MinBy(b => b.S.t) is { } won && (Trail.Count == 0 || won.S.t < trail)) { trail = won.S.t; Trail.Clear(); Trail.AddRange(won.Path); } Hard(); }
             if (Picked != null && Picked.S.over != 0) Picked = null; if (Picked != null) Seen = Picked; else { One front = All.Where(b => b.S.over == 0).MinBy(b => b.S.Left); if (front != null && (Seen == null || Seen.S.over != 0 || front.S.Left < Seen.S.Left - 12)) Seen = front; }
             if (Seen != null) Eye = Vector2.Lerp(Eye, World(Seen) + new Vector2(10, 21), Vector2.Distance(Eye, World(Seen)) > 3000f ? 1f : .08f);
         }
@@ -226,7 +257,7 @@ namespace TerraBot.Core
         public override void PostUpdatePlayers() { if (!On) return; var p = Main.LocalPlayer; p.position = home; p.velocity = Vector2.Zero; var k = Terraria.GameInput.PlayerInput.Triggers; if (k != null && !Main.dedServ) { Main.mouseLeft = k.Current.MouseLeft; Main.mouseRight = k.Current.MouseRight; } }
         public static void Stop()
         {
-            if (!On) return; School.Stop(); On = false; All.Clear(); Marks.Clear(); Pops.Clear(); Seen = Picked = null; Ground = Real = null; way = null; Building = Blank = Painted = false; Trail.Clear(); Eye = default; Note = ""; UI.Viewer.FreeCam = false; var p = Main.LocalPlayer; if (p == null) return; p.ghost = false; p.position = home; p.velocity = Vector2.Zero; p.fallStart = (int)(home.Y / 16f); p.SetImmuneTimeForAllTypes(120);
+            if (!On) return; School.Stop(); Reviewing = false; show = Chosen = null; On = false; All.Clear(); Marks.Clear(); Pops.Clear(); Seen = Picked = null; Ground = Real = null; way = null; Building = Blank = Painted = false; Trail.Clear(); Eye = default; Note = ""; UI.Viewer.FreeCam = false; var p = Main.LocalPlayer; if (p == null) return; p.ghost = false; p.position = home; p.velocity = Vector2.Zero; p.fallStart = (int)(home.Y / 16f); p.SetImmuneTimeForAllTypes(120);
         }
         public override void PreSaveAndQuit() => Stop(); public override void OnWorldUnload() => Stop(); public override void Unload() { On = false; All.Clear(); net = null; }
     }
