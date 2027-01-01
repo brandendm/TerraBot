@@ -1,5 +1,7 @@
 # TerraBot
 
+**Watch the bots live in a browser or on a phone:** [real games](https://raw.githack.com/brandendm/TerraBot/main/phone/index.html) (the page is `phone/index.html`).
+
 A bot that plays Terraria by itself, on random worlds, with only the inputs a player has. The goal is a full Moon Lord speedrun. It is a [tModLoader](https://github.com/tModLoader/tModLoader) mod for Terraria 1.4.4.
 
 **It beats the Wall of Flesh.** Starting from nothing on a random small world, it gears up, builds houses, buys dynamite, digs to the Underworld, builds a bridge there, gets a Guide Voodoo Doll and wins the fight, without help.
