@@ -32,6 +32,12 @@ namespace TerraBot.Core
             if (q.HasTile && !q.IsActuated && Main.tileSolid[q.TileType]) { if (TileID.Sets.Platforms[q.TileType]) return 2; if (!Main.tileSolidTop[q.TileType]) return (byte)(q.IsHalfBlock || q.Slope is SlopeType.SlopeDownLeft or SlopeType.SlopeDownRight ? 3 : q.Slope != SlopeType.Solid ? 6 : Grid.DigTicks(x, y, pick, 10) < 0 ? 9 : Grid.PickDamage(q.TileType, x, y, pick) > pick ? 8 : 1); }
             if (q.HasTile && q.TileType == TileID.Cobweb) return 7; return (byte)(q.LiquidAmount > 0 && q.LiquidType == LiquidID.Lava ? 4 : q.LiquidAmount > 64 ? 5 : 0);
         }
+        /// <summary>Drawn once, for a short stretch: only what is round it is looked at again.</summary>
+        public bool Once; bool ready;
+        /// <summary>What has to be read from the player, on the game's own thread. Draw may then run on another.</summary>
+        public void Ready(Player p) { Tools(p); top = p.position.Y; ready = true; }
+        public Mover Draw(Player p) { Map(p); return this; }
+        void Tools(Player p) { int b = Pack.BestPick(p); pick = b < 0 ? 0 : p.inventory[b].pick; swing = b < 0 ? 0 : Math.Max(4, (int)(p.inventory[b].useTime * p.pickSpeed)); climbs = Zip.Reach(p.miscEquips[4]) > 0f || p.wingsLogic > 0; }
         int At(int x, int y) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? 1 : ground[y * W + x];
         bool Room(int x, int y) { for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) { int t = At(x + i, y + j); if (t is 1 or 6 or 4 or 8 or 9 or 10 || t == 3 && j < 2) return false; } return true; }
 
@@ -48,7 +54,10 @@ namespace TerraBot.Core
         const int Ring = 512; static readonly int[] head = new int[Ring], after = new int[4 * W * H + 1], who = new int[4 * W * H + 1]; static readonly bool[] done = new bool[W * H], hot = new bool[W * H];
         void Fill(Player p)
         {
-            int b = Pack.BestPick(p); pick = b < 0 ? 0 : p.inventory[b].pick; swing = b < 0 ? 0 : Math.Max(4, (int)(p.inventory[b].useTime * p.pickSpeed)); climbs = Zip.Reach(p.miscEquips[4]) > 0f || p.wingsLogic > 0;
+            if (!ready) Tools(p); ready = false; lock (head) Spread();
+        }
+        void Spread()
+        {
             mapped = Main.GameUpdateCount; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) ground[y * W + x] = Kind(x + x0, y + y0, pick > 0 ? pick : 40);
             Array.Fill(d, (ushort)Far); int g = (gy - y0) * W + gx - x0; if (gx - x0 < 1 || gy - y0 < 1 || gx - x0 >= W - 2 || gy - y0 >= H - 3) return; Array.Fill(head, -1); Array.Clear(done); Array.Clear(hot);
             for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) if (ground[y * W + x] == 4 && !(ground[(y - 1) * W + x] == 4 && ground[y * W + x - 1] == 4 && ground[y * W + x + 1] == 4)) for (int j = Math.Max(0, y - 6); j <= y + 1; j++) for (int i = Math.Max(0, x - 3); i <= x + 2 && i < W; i++) hot[j * W + i] = true;
@@ -120,12 +129,12 @@ namespace TerraBot.Core
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            if (p.dead) { Finished = true; return default; } if (mapped == 0) { Map(p); top = p.position.Y; } else if (Main.GameUpdateCount - mapped > 180) Fill(p);
+            if (p.dead) { Finished = true; return default; } if (mapped == 0) { Map(p); top = p.position.Y; } else if (!Once && Main.GameUpdateCount - mapped > 180) Fill(p);
             float ex = p.position.X + 10f - (gx * 16 + 16), ey = p.position.Y + 42f - (gy + 3) * 16; if (Math.Abs(ex) < 24f && Math.Abs(ey) < 26f) { if (next.Count == 0) { Finished = There = true; return default; } (gx, gy) = next.Dequeue(); Map(p); }
             bool first = tick % 4 == 0; if (tick++ % 4 == 0)
             {
                 // What is on the screen right round it is looked at anew each time: lava runs, blocks go. New lava in there means finding the way again.
-                { int cx = (int)(p.Center.X / 16f) - x0, cy = (int)(p.Center.Y / 16f) - y0; bool ran = false; for (int j = Math.Max(1, cy - PY / 2 - 1); j <= Math.Min(H - 2, cy + PY / 2 + 1); j++) for (int i = Math.Max(1, cx - PX / 2 - 1); i <= Math.Min(W - 2, cx + PX / 2 + 1); i++) { byte k = Kind(i + x0, j + y0, pick > 0 ? pick : 40); ran |= k == 4 && ground[j * W + i] != 4; ground[j * W + i] = k; } if (ran && Main.GameUpdateCount - mapped > 20) Fill(p); }
+                { int cx = (int)(p.Center.X / 16f) - x0, cy = (int)(p.Center.Y / 16f) - y0; bool ran = false; for (int j = Math.Max(1, cy - PY / 2 - 1); j <= Math.Min(H - 2, cy + PY / 2 + 1); j++) for (int i = Math.Max(1, cx - PX / 2 - 1); i <= Math.Min(W - 2, cx + PX / 2 + 1); i++) { byte k = Kind(i + x0, j + y0, pick > 0 ? pick : 40); ran |= k == 4 && ground[j * W + i] != 4; ground[j * W + i] = k; } if (ran && !Once && Main.GameUpdateCount - mapped > 20) Fill(p); }
                 Look(p); int at = Layer(Net, 0, see, Seen, a, H1, true); at = Layer(Net, at, a, H1, b, H2, true); Layer(Net, at, b, H2, o, Out, false); if (see[3] == 0f) for (int i = 7; i < 16; i++) o[i] = -1e9f; if (see[8] == 0f) o[17] = -1e9f; if (see[42] == 0f) for (int i = 19; i < 23; i++) o[i] = -1e9f; if (see[44] == 0f) o[23] = -1e9f;
                 way = Draw(0, 3); up = Draw(3, 3); hook = Draw(6, 10); dash = Draw(16, 2); hand = Draw(18, 6); if (way != 1) face = way - 1; if (dash == 1 && p.dashDelay == 0 && dashing == 0 && p.grappling[0] < 0) dashing = 4;
             }

@@ -89,7 +89,7 @@ namespace TerraBot.Core
 
         public void Begin(Goal goal)
         {
-            Goal = goal;
+            pilot.Drop(); Goal = goal;
             mainGoal = null;
             Finished = false;
             penalties.Clear();
@@ -207,6 +207,7 @@ namespace TerraBot.Core
             return false;
         }
 
+        public readonly Wheel pilot = new();
         public readonly Rungs rungs = new();
         /// <summary>The same for going up a building from platform to platform.</summary>
         bool Rung(Player p, ref Inputs io)
@@ -263,7 +264,7 @@ namespace TerraBot.Core
                 return io;
             }
 
-            Advance(p, here);
+            if (!pilot.Busy) Advance(p, here);
             if (Current == null)
             {
                 if (planning == null && (Grounded(p) || p.wet)) StartPlan(p, here, false);
@@ -277,6 +278,11 @@ namespace TerraBot.Core
             // Plan the next stretch before this one runs out.
             if (!pathReachesGoal && planning == null && emptyPlans == 0 && Steps.Count - Index < 30) StartPlan(p, Steps[^1].To, true);
 
+            if (Tune.Wheel > 0f && Goal is not AirGoal and not RestockGoal && !zip.Busy && !rungs.Busy && !jumping || pilot.Busy)
+            {
+                int at = pilot.Tick(p, here, Steps, Index, Synchronous, ref io); if (at == -2) { Doing = "the network drives"; stepTicks = idleTicks = offTicks = 0; return io; }
+                if (at == -3) { Forget(); return io; } if (at >= 0) { Index = Math.Min(at, Steps.Count); stepTicks = idleTicks = offTicks = fails = runUp = 0; jumping = landed = false; return io; }
+            }
             if (!noAir && Harvest(p, here, ref io)) { Doing = "gathering blocks"; return io; }
             if (Lid(p, here, ref io)) { if (lidTicks == 1) BotLog.Write($"a lid on the hole at {here}"); Doing = "closing the hole overhead"; return io; }
             Follow(p, here, ref io);

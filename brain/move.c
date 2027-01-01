@@ -61,14 +61,16 @@ static Gear some(M *m)
     if (u(m) < .3f) { g.wings = R(m, 0, 1) ? 100 : 160; g.wup = 7.5f; } if (u(m) < .3f) g.cloud = R(m, 1, 2); if (u(m) < .3f) { int k = R(m, 0, 1); g.ds = k ? 16.9f : 14.5f; g.dd = k ? 20 : 30; } g.nofall = u(m) < .3f; return g;
 }
 static int nearest(const M *m, float x, float y) { int cx = (int)floorf(x / 16), cy = (int)floorf((y + 41) / 16) - 2, b = FAR; for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int X = cx + i, Y = cy + j; if (X > 0 && Y > 0 && X < CW - 2 && Y < CH - 3 && m->d[Y * CW + X] < b) b = m->d[Y * CW + X]; } return b; }
+static int lavaby(const M *m, int x, int y) { for (int j = y - 6; j <= y + 12; j += 2) for (int i = x - 12; i <= x + 13; i += 2) if (i > 0 && j > 0 && i < CW && j < CH && m->t0[j * CW + i] == LAVA) return 1; return 0; }
 static void start(M *m)
 {
     m->g = m->fixed ? m->set : some(m);
+    int lesson = !m->fixed && u(m) < .35f;   // a third of the trips begin or end beside lava
     for (;;)
     {
-        m->l = R(m, 0, NL - 1); Land *l = L + m->l; m->x0 = R(m, 45, l->w - CW - 45); m->y0 = R(m, (int)(l->h * .22f), l->h - CH - 45); copy(m); int ok = 0;
+        m->l = R(m, 0, NL - 1); Land *l = L + m->l; m->x0 = R(m, 45, l->w - CW - 45); m->y0 = R(m, (int)(l->h * (lesson ? .55f : .22f)), l->h - CH - 45); copy(m); int ok = 0;
         for (int k = 0; k < 60 && !ok; k++) { m->gx = R(m, 3, CW - 6); m->gy = R(m, 3, CH - 8); ok = stand(m, m->gx, m->gy); } if (!ok) continue; flood(m);
-        ok = 0; for (int k = 0; k < 80 && !ok; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y)) { ok = 1; m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; } } if (ok) break;
+        ok = 0; for (int k = 0; k < 80 && !ok; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y) && (!lesson || lavaby(m, x, y) || lavaby(m, m->gx, m->gy))) { ok = 1; m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; } } if (ok) break;
     }
     m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = 200; m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->limit = 60 * (12 + m->d0 / 5);
 }
