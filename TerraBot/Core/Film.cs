@@ -38,7 +38,7 @@ namespace TerraBot.Core
                 }
                 return s;
             }
-            static void Put<T>(BinaryWriter w, T[] a) where T : unmanaged => w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a)); static T[] Get<T>(BinaryReader r, int n) where T : unmanaged { var a = new T[n]; var b = r.ReadBytes(n * System.Runtime.CompilerServices.Unsafe.SizeOf<T>()); if (b.Length != n * System.Runtime.CompilerServices.Unsafe.SizeOf<T>()) throw new IOException("cut short"); b.CopyTo(System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a)); return a; }
+            static void Put<T>(BinaryWriter w, T[] a) where T : unmanaged => w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a)); static T[] Get<T>(BinaryReader r, int n) where T : unmanaged { var a = new T[n]; var b = r.ReadBytes(n * System.Runtime.CompilerServices.Unsafe.SizeOf<T>()); if (b.Length != n * System.Runtime.CompilerServices.Unsafe.SizeOf<T>()) throw new IOException("cut short"); b.AsSpan().CopyTo(System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(a)); return a; }
             public void Write(BinaryWriter w) { w.Write(Day); w.Write(Time); w.Write(Surface); w.Write(Rock); Put(w, Type); Put(w, FX); Put(w, FY); Put(w, Form); Put(w, Wall); Put(w, Wet); }
             public static Scene Read(BinaryReader r, int n) => new() { Day = r.ReadBoolean(), Time = r.ReadInt32(), Surface = r.ReadInt32(), Rock = r.ReadInt32(), Type = Get<ushort>(r, n), FX = Get<short>(r, n), FY = Get<short>(r, n), Form = Get<byte>(r, n), Wall = Get<ushort>(r, n), Wet = Get<byte>(r, n) };
         }
