@@ -73,7 +73,7 @@ namespace TerraBot.UI
 
         public static void Panel()
         {
-            over = false; if (Crowd.Building) { Workshop(); return; } Table();
+            over = false; if (Crowd.Building) { Workshop(); return; } Table(); Families();
             int x = px, y = py = Math.Max(6, Math.Min(130, Main.screenHeight - PH - 6)); Box(x, y, PW, PH, new Color(20, 24, 45) * .9f); if (new Rectangle(x, y, PW, PH).Contains(Main.mouseX, Main.mouseY)) { Main.LocalPlayer.mouseInterface = true; over = true; } int l = x + 10, w = PW - 20, h = (w - 6) / 2;
             Text($"{Crowd.All.Count} networks, try {Crowd.Round} here", l, y + 8, Color.Gold, .95f, w); int left = Crowd.All.Count - Crowd.There - Crowd.Dead - Crowd.Slow; Text($"{Crowd.There} there", l, y + 34, Color.LightGreen, .85f); Text($"{Crowd.Dead} dead", l + 84, y + 34, Color.IndianRed, .85f); Text($"{left} on the way", l + 158, y + 34, Color.White, .8f, 92);
             int n = Math.Max(1, Crowd.All.Count); Box(l, y + 56, w, 6, Color.Gray * .4f); Box(l, y + 56, w * Crowd.There / n, 6, Color.LightGreen); Box(l + w * Crowd.There / n, y + 56, w * Crowd.Dead / n, 6, Color.IndianRed); Box(l + w * (Crowd.There + Crowd.Dead) / n, y + 56, w * Crowd.Slow / n, 6, Color.Gray);
@@ -84,8 +84,20 @@ namespace TerraBot.UI
             if (Button(l, t + 84, h, Moves.Monsters ? "Monsters: on" : "Monsters: off", Moves.Monsters)) { Moves.Monsters = !Moves.Monsters; Crowd.Line(); } if (Button(l + h + 6, t + 84, h, Crowd.Stay ? "Same place again" : "New place each", Crowd.Stay)) Crowd.Stay = !Crowd.Stay;
             if (Button(l, t + 112, h, "New place now")) Crowd.Begin(); if (Button(l + h + 6, t + 112, h, aiming ? "Click in the world" : "I set the goal", aiming)) aiming = !aiming;
             if (Button(l, t + 140, h, "Free cam (V)", Viewer.FreeCam)) Viewer.ToggleCam(); if (Button(l + h + 6, t + 140, h, "Follow the first", Crowd.Picked == null && !Viewer.FreeCam)) { Crowd.Picked = null; Viewer.FreeCam = false; }
-            if (Button(l, t + 168, w, "BUILD A LESSON", true)) { aiming = false; Crowd.Build(); } if (Crowd.Painted) { string say = Crowd.Lesson(out float good); Box(l, t + 198, w, 6, Color.Gray * .4f); Box(l, t + 198, w * good, 6, good > .9f ? Color.Gold : good > .4f ? Color.LightGreen : Color.IndianRed); if (Crowd.Ready && Crowd.Note == "") say = "Mission fulfilled! Save the lesson."; Text(Crowd.Note != "" ? Crowd.Note : say, l, t + 206, Crowd.Note != "" ? Color.Orange : good > .9f ? Color.Gold : Color.White, .72f, w); if (Button(l, t + 226, h, "Save the lesson")) Crowd.Save(); if (Button(l + h + 6, t + 226, h, $"Open ({Crowd.Saved})")) Crowd.Open(); }
+            if (Button(l, t + 168, h, "BUILD A LESSON", true)) { aiming = false; Crowd.Build(); } if (Button(l + h + 6, t + 168, h, School.On ? "TRAINING: on" : "TRAIN THEM", School.On)) { if (School.On) School.Stop(); else { if (Crowd.Size < 100) Crowd.Size = 100; School.Begin(); } Crowd.Line(); } if (Crowd.Painted) { string say = Crowd.Lesson(out float good); Box(l, t + 198, w, 6, Color.Gray * .4f); Box(l, t + 198, w * good, 6, good > .9f ? Color.Gold : good > .4f ? Color.LightGreen : Color.IndianRed); if (Crowd.Ready && Crowd.Note == "") say = "Mission fulfilled! Save the lesson."; Text(Crowd.Note != "" ? Crowd.Note : say, l, t + 206, Crowd.Note != "" ? Color.Orange : good > .9f ? Color.Gold : Color.White, .72f, w); if (Button(l, t + 226, h, "Save the lesson")) Crowd.Save(); if (Button(l + h + 6, t + 226, h, $"Open ({Crowd.Saved})")) Crowd.Open(); }
             else Text(Crowd.Note != "" ? Crowd.Note : "Click a bot to follow it. Each has its own copy of this place.", l, t + 202, Crowd.Note != "" ? Color.Orange : Color.Gray, .7f, w * 1f); if (Button(l, t + 260, w, "Stop (F7)")) { aiming = false; Crowd.Stop(); }
+        }
+
+        /// <summary>The four that learn here, below.</summary>
+        static void Families()
+        {
+            if (!School.On || School.All[0] == null) return; const int W = 660, H = 150; int x = (Main.screenWidth - W) / 2, y = Main.screenHeight - H - 12; Box(x, y, W, H, new Color(20, 24, 45) * .93f); if (new Rectangle(x, y, W, H).Contains(Main.mouseX, Main.mouseY)) { Main.LocalPlayer.mouseInterface = true; over = true; } int best = 0; for (int i = 1; i < School.Many; i++) if (School.All[i].Form > School.All[best].Form) best = i;
+            for (int i = 0; i < School.Many; i++)
+            {
+                var f = School.All[i]; int c = x + 10 + i * 162; Box(c, y + 8, 154, 84, (f.Vote > 0 ? new Color(90, 75, 20) : new Color(30, 36, 66)) * .9f); Box(c + 6, y + 15, 12, 12, Main.hslToRgb(new[] { 0f, .14f, .36f, .58f }[i], .85f, .55f)); Text($"Family {f.Name}{(i == best && f.Marks.Count > 0 ? ", best" : "")}", c + 24, y + 12, i == best && f.Marks.Count > 0 ? Color.Gold : Color.White, .78f, 126);
+                int from = Math.Max(0, f.Made.Count - 30); for (int k = from; k < f.Made.Count; k++) Box(c + 6 + (k - from) * 4.7f, y + 56 - 22 * f.Made[k], 3.5f, 22 * f.Made[k] + 1, Color.LightGreen * .8f); Text(f.Made.Count == 0 ? "no try yet" : $"{100 * f.Made[^1]:0}% there, marks {f.Form:0.0}", c + 6, y + 58, Color.Silver, .68f, 144); if (Button(c + 4, y + 74, 71, f.Vote > 0 ? "Praised" : "Praise", f.Vote > 0)) School.Vote(i, 1); if (Button(c + 79, y + 74, 71, "Prune")) School.Vote(i, -1);
+            }
+            Text($"Try {School.Rounds}. {School.Say}", x + 12, y + 104, Color.White, .74f, W - 24); Text(School.News != "" ? School.News : "Praise or prune single bots on the right. The weakest family goes after every fifth try.", x + 12, y + 124, School.News != "" ? Color.Orange : Color.Gray, .7f, 400); if (School.Examined) Text($"Began at {100 * School.Start.There:0}%, best now {100 * School.Now.There:0}%", x + 430, y + 124, Color.Gold, .74f, 220);
         }
 
         /// <summary>Who is where: on the right.</summary>
@@ -101,7 +113,7 @@ namespace TerraBot.UI
             int z = y + 34 + rows * 21; if (Button(x + 10, z, 64, "Before") && page > 0) page--; Text($"{page + 1} of {pages}", x + 86, z + 3, Color.Silver, .72f); if (Button(x + 150, z, 64, "After") && page < pages - 1) page++; Text("marks", x + 244, y + 12, Color.Silver, .7f);
             Text($"Average {Crowd.Average:+0.0;-0.0}. Green: more of that from now on. Red: less.", x + 10, z + 28, Color.Silver, .7f, W - 20);
             // Why the one that is watched has its marks, and the person's say.
-            if (Crowd.Seen is { } me) { var s = me.S; Text($"Bot {me.Number}: why {s.Score:+0.0;-0.0}?", x + 10, z + 48, me.Tint, .8f); Text($"closer {s.Near:+0.0;-0.0}    time {s.Time:+0.0;-0.0}    wounds {s.Pain:+0.0;-0.0;0}", x + 10, z + 68, Color.White, .72f, W - 20); Text($"standing about {s.Lazy:+0.0;-0.0;0}    the end {s.Last:+0.0;-0.0;0}", x + 10, z + 85, Color.White, .72f, W - 20); if (Button(x + 10, z + 106, 142, "Well done!", me.Vote > 0)) Crowd.Say(me, 1); if (Button(x + 162, z + 106, 142, "Not like that", me.Vote < 0)) Crowd.Say(me, -1); }
+            if (Crowd.Seen is { } me) { var s = me.S; Text($"Bot {me.Number}: why {s.Score:+0.0;-0.0}?", x + 10, z + 48, me.Tint, .8f); Text($"closer {s.Near:+0.0;-0.0}    time {s.Time:+0.0;-0.0}    wounds {s.Pain:+0.0;-0.0;0}", x + 10, z + 68, Color.White, .72f, W - 20); Text($"standing about {s.Lazy:+0.0;-0.0;0}    the end {s.Last:+0.0;-0.0;0}", x + 10, z + 85, Color.White, .72f, W - 20); if (Button(x + 10, z + 106, 142, School.On ? "Praise it" : "Well done!", me.Vote > 0)) Crowd.Say(me, 1); if (Button(x + 162, z + 106, 142, School.On ? "Prune it" : "Not like that", me.Vote < 0)) Crowd.Say(me, -1); }
         }
 
         /// <summary>The person paints a lesson.</summary>

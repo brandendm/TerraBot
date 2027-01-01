@@ -26,13 +26,15 @@ namespace TerraBot.Core
         static float[] best; static readonly float[][] live = new float[3][]; static readonly long[] when = new long[3]; public static List<Brain.Point> Past = new(); public static readonly List<Brain.Point>[] Now = { null, null, null };
         public static List<(string Set, float There, float Died, float Speed)> Worth = new();
         public static string State = ""; static Task asking; static DateTime asked = DateTime.MinValue; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) }; const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/";
-        static float[] From(byte[] raw) { if (raw == null || raw.Length % 4 != 0) return null; var o = new float[raw.Length / 4]; Buffer.BlockCopy(raw, 0, o, 0, raw.Length); o = Mover.Wider(o); return o != null && o.All(float.IsFinite) ? o : null; }
-        public static float[] Best => best ??= From(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/move.bin"));
-        public static float[] Pick => Which > 0 && live[Which] is float[] n ? n : Best;
-        public static bool Has(int k) => k == 0 || k < 3 && live[k] != null;
+        /// <summary>A new one has come: read again.</summary>
+        public static void Forget() => best = null; public static bool Fits(byte[] raw) => From(raw) != null;
+        internal static float[] From(byte[] raw) { if (raw == null || raw.Length % 4 != 0) return null; var o = new float[raw.Length / 4]; Buffer.BlockCopy(raw, 0, o, 0, raw.Length); o = Mover.Wider(o); return o != null && o.All(float.IsFinite) ? o : null; }
+        public static float[] Best => best ??= From(Nets.Disk("move")) ?? From(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/move.bin"));
+        public static float[] Pick => Which == 3 && School.Own is float[] mine ? mine : Which is 1 or 2 && live[Which] is float[] n ? n : Best;
+        public static bool Has(int k) => k == 0 || (k == 3 ? School.Own != null : live[k] != null);
         public static int Age(int k) => k > 2 || when[k] == 0 ? -1 : (int)((DateTimeOffset.UtcNow.ToUnixTimeSeconds() - when[k]) / 60);
         public static bool Learning => Enumerable.Range(1, 2).Any(k => Age(k) is >= 0 and < 25);
-        public static string Label => $"{(Which > 0 && Has(Which) ? $"learner {Which}, live" : "best so far")}, {Gears[Gear].Name}{(Monsters ? ", monsters" : "")}";
+        public static string Label => $"{(Which == 3 && Has(3) ? "yours" : Which > 0 && Has(Which) ? $"learner {Which}, live" : "best so far")}, {Gears[Gear].Name}{(Monsters ? ", monsters" : "")}";
         public static readonly Dictionary<string, Brain.Tally> Here = new();
         public static void Count(string who, int flags, bool all) { if (!Here.TryGetValue(who, out var t)) Here[who] = t = new Brain.Tally(); t.Fights++; if (all) t.Won++; t.Gone += flags / 5f; }
 

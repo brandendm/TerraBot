@@ -39,6 +39,10 @@ namespace TerraBot.Core
         public static readonly (string Name, int Item, int Ammo)[] Arms = { ("Hallowed Repeater", Terraria.ID.ItemID.HallowedRepeater, Terraria.ID.ItemID.HolyArrow), ("Daedalus Stormbow", Terraria.ID.ItemID.DaedalusStormbow, Terraria.ID.ItemID.HolyArrow), ("Megashark", Terraria.ID.ItemID.Megashark, Terraria.ID.ItemID.CrystalBullet), ("Adamantite Repeater", Terraria.ID.ItemID.AdamantiteRepeater, Terraria.ID.ItemID.HolyArrow), ("Marrow", Terraria.ID.ItemID.Marrow, Terraria.ID.ItemID.HolyArrow) };
         /// <summary>A plan that the scouts found, instead of the usual gear and the usual way.</summary>
         public static Bosses.Plan Found;
+        /// <summary>What the scouts found on GitHub, best first: evolution over everything one could have by then.</summary>
+        public static (Bosses.Plan Plan, string Name)[] Finds => finds ??= System.Text.Encoding.UTF8.GetString(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/found.txt")).Split('\n').Select(l => l.Trim().Split('|')).Where(c => c.Length == 2).Select(c => (Bosses.Plan.Parse(c[0]), c[1])).ToArray(); static (Bosses.Plan, string)[] finds; static int find = -1;
+        public static string Finding => find < 0 ? "Kit found by the scouts: none" : "Scouts: " + Finds[find].Name;
+        public static void NextFind() { find = find + 1 >= Finds.Length ? -1 : find + 1; Found = find < 0 ? null : Finds[find].Plan; if (find >= 0) Bots = 1; }
         public static int Arm, Bots = 1; public static bool Mixed;
         public static int Gear, Which; public static bool Again = true;
         public static readonly string[] Versions = { "best so far", "learner 1, live", "learner 2, live", "learner 3, live" };
@@ -46,7 +50,8 @@ namespace TerraBot.Core
         public static string State = ""; static Task asking; static DateTime asked = DateTime.MinValue; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) };
         const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/";
 
-        public static Net Best => best ??= Net.From(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/twins.bin"), "best so far");
+        public static void Forget() => best = null;
+        public static Net Best => best ??= Net.From(Nets.Disk("twins"), "best so far") ?? Net.From(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/twins.bin"), "best so far");
         /// <summary>The one that was picked, or the best if that one can't be had.</summary>
         public static Net Pick => Which > 0 && live[Which] is Net n ? n : Best;
         public static bool Has(int k) => k == 0 || live[k] != null;

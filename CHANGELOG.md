@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.36 (1 January): train networks in the game
+
+- **TRAIN THEM** (Movement page, Watch a crowd). Four families of networks learn on this computer from what the crowd does. Praise or prune single bots or whole families; every fifth try the weakest family is pruned and the best one splits. On test lessons: 46% made it before and 95% after 25 tries, and 72% became 93%, with nothing lost elsewhere.
+- **An exam guards it.** Yours is only saved if it does better on places nobody practised on, twice, by more than luck. It then appears as "Yours" next to the learners.
+- **The newest best networks come from GitHub by themselves.** Every two hours all learners take the same exam there, and the winner becomes "Best so far" here. Can be switched off.
+- **Five kits found by evolution against the Twins**, to watch on the Twins page. All the best ones carry a Spider Staff.
+
 ## 0.26.35 (1 January): films of the fights, and missions
 
 - **Every fight and race of the bots is filmed** and can be watched again in any world: time line with every hit, second phase and death marked, pause, slow motion to 4x, back and forth, "Before a hit", one bot or the free camera. "Watch it again" right after a fight, or "Films" on the Twins and Movement pages.

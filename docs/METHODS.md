@@ -565,3 +565,17 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 ## Films (1 January)
 
 `Film.cs` writes what is where every third tick (bots, foes, up to 90 shots, the ground once), `UI/Cinema.cs` shows it. Checked in the rig: 16 fights and a race written and read back, the longest 6600 pictures, nobody inside rock in 66,000 places. 0.3 MB for one bot, 2 MB for five. Whole game on world 28798 unchanged (141866 ticks). The screen itself can only be judged on a real computer. New films for everybody: put them into `films/` and write their names into `films/index.txt`. Only from test games.
+
+## Training in the game (1 January)
+
+`School.cs`: PPO on the processor, four families of 25 to 50 bots, 2 passes over at most 6000 looks a family, all on one place a try. The measure for good and bad is the usual return at that distance from the goal, over all families, instead of a second network.
+- First version: the exam (24 places) called a network better that was 3 points worse on 40 others. Now 60 places, compared place by place, more than twice the standard error, and once more with fresh luck. And the first network holds on (`Hold=.3`), so the rest isn't forgotten.
+- On random places it gains nothing measurable in 20 tries: the networks from GitHub have millions of trips. On one lesson it does: Tabi over lava, wall and cactuses 46 to 95%; boots, whip and cloud over a small pit 72 to 93% (25 tries, 1200 trips each). 40 other places 26.9 to 26.4% and 96.6 to 96.2%: unchanged within luck.
+- A lesson that nobody manages (0%) teaches nothing, even after 15 tries.
+- Seen on the way: in an empty hall with Hermes Boots and a pit of 5 blocks of lava they never even try to jump (0% there, 0% dead). To be practised on GitHub.
+
+`Nets.cs`, `brain/pickbest.py`, workflow `best`: the newest networks for every game, without a new version.
+
+## The scouts against the Twins (1 January, run 53157664227)
+
+48 islands, 50 minutes each, about 27,000 kits, then the best 63 in 25 fights each. The network with its usual kit: 22 of 25 won, 159 seconds. Best kits 23 to 25 of 25 in 90 to 130 seconds. The wins are within luck, the time is not. Spider Staff (or Sanguine Staff) in all of the best; moving like the network beat the hand-made ways of moving in all of them. Daedalus Stormbow and Titanium Repeater are the bows of the best. The accessories look like chance. Next: the network practises with a Spider Staff, and the real run makes one.
