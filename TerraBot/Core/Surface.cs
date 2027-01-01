@@ -27,6 +27,17 @@ namespace TerraBot.Core
         public string Doing => "going straight up for air";
         public void Reset() => active = false;
         public static void Clear() { pools.Clear(); dives.Clear(); }
+        bool bob; int bobs, lost; uint bobRest;
+        /// <summary>Nothing overhead, and air no more than four rows above the head.</summary>
+        static bool Close(Spot h) { for (int k = 0; k <= 4; k++) { int y = h.Y - 2 - k; if (Grid.Blocks(h.X, y) || Grid.Blocks(h.X + 1, y)) return false; if (Main.tile[h.X, y].LiquidAmount < 60 && Main.tile[h.X + 1, y].LiquidAmount < 60) return true; } return false; }
+        /// <summary>Where the head was dry last, and when.</summary>
+        static Vector2 dry; static uint dryAt, asked; static bool can;
+        /// <summary>Ticks it takes by the hook from here to the last air, give or take; 0: no hook, or that air is too far away.</summary>
+        public static int ByHook(Player p)
+        {
+            if (Tune.Yoyo <= 0f || Tune.Line <= 0f || dry == default || Main.GameUpdateCount - dryAt > 2400) return 0; float range = Zip.Reach(p.miscEquips[4]), pull = Zip.Speed(p.miscEquips[4]); if (range <= 0f) return 0;
+            float up = p.position.Y - dry.Y, side = Math.Abs(p.position.X - dry.X); if (up < -48f || up > 1100f || side > 110f) return 0; if (Main.GameUpdateCount - asked > 20) { asked = Main.GameUpdateCount; can = p.GetModPlayer<BotPlayer>().Line.Can(p); } if (!can && !p.GetModPlayer<BotPlayer>().Line.Climbing) return 0; float far = Math.Max(0f, up) + side; return (int)(far / (pull * .7f) + (1 + far / (range * .8f)) * 45f);
+        }
         static bool Shut(int x, int y) => Grid.Blocks(x, y) || Grid.Blocks(x + 1, y) || Grid.Blocks(x, y - 1) || Grid.Blocks(x + 1, y - 1);
 
         /// <summary>
@@ -65,6 +76,14 @@ namespace TerraBot.Core
             Spot here = Runner.Where(p);
             int pick = Pack.BestPick(p);
             bool under = Grid.HeadUnder(p);
+            if (!under) { dry = p.position; dryAt = Main.GameUpdateCount; } int hook = under ? ByHook(p) : 0; if (hook > 0 && !p.lavaWet) { var line = p.GetModPlayer<BotPlayer>().Line; if (Runner.AirLeft(p) > hook * 1.3f + 200) { if (!active) return false; } else if (line.Air(p, ref io)) { active = false; return true; } else if (line.Climbing) return false; }
+            // Under its own lid: the air is a jump away.
+            if (Tune.Plug > 0f)
+            {
+                if (bob && (p.breath >= p.breathMax * 0.95f || p.lavaWet || ++bobs > 900)) { bob = false; if (bobs > 900) bobRest = Main.GameUpdateCount + 300; }
+                if (!bob && under && p.breath < p.breathMax * 0.5f && Main.GameUpdateCount > bobRest && Close(here)) { bob = true; bobs = 0; active = false; BotLog.Write($"a breath right above at {here}, breath {p.breath}"); }
+                if (bob && !active) { if (!Close(here) && under) { if (++lost > 90) { bob = false; bobRest = Main.GameUpdateCount + 300; } } else lost = 0; if (bob) { io = new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow), Jump = p.velocity.Y == 0f ? p.releaseJump : p.jump > 0 }; return true; } }
+            }
             // The hook pulls four times as fast as anything else under water.
             if (under && p.breath < p.breathMax * 0.45f && !p.lavaWet && p.GetModPlayer<BotPlayer>().Line.Air(p, ref io)) { active = false; return true; }
             if (!active)

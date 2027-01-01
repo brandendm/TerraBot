@@ -493,6 +493,18 @@ namespace TerraBot
                 // names: every item with what matters about it, for tools/census.py
                 for (int i = 1; i < ItemID.Count; i++) { var it = new Item(i); if (it.IsAir) continue; Console.WriteLine($"RESULT ITEM {i}|{it.Name}|{it.pick}|{it.axe}|{it.hammer}|{(it.useAmmo == AmmoID.Arrow ? it.damage : 0)}|{it.defense}|{(it.CountsAsClass(DamageClass.Melee) && it.pick + it.axe + it.hammer == 0 ? it.damage : 0)}|{it.maxStack}"); } return;
             }
+            if (a[0] == "well")
+            {
+                // well: down through flooded caves, WIDE x DEEP, with a hook and an iron pickaxe, to a place 45 rows below the water. Branden's case.
+                Settings(); Mobs = false; Runner.ThinkTicks = 1f / 2600f; bp.Stop(); int go = 0; foreach (var (wide, deep) in new[] { (12, 12), (12, 22), (30, 16), (30, 26), (50, 22), (50, 34) })
+                {
+                    go++; int cx = Main.spawnTileX + (go % 2 == 0 ? 300 : -300) + go * 11, top = (int)Main.rockLayer + 20; Practice.Become("caves"); p.QuickSpawnItem(null, ItemID.StoneBlock, 100);
+                    for (int x = cx - wide / 2 - 30; x <= cx + wide / 2 + 30; x++) for (int y = top - 30; y < top + deep + 90; y++) { Tile tw = Main.tile[x, y]; bool inside = Math.Abs(x - cx) <= wide / 2; tw.ClearTile(); tw.LiquidAmount = 0; tw.WallType = 1; if (inside && y >= top - 9 && y < top + deep) { if (y >= top) { tw.LiquidType = LiquidID.Water; tw.LiquidAmount = 255; } } else if (!(inside && Math.Abs(x - cx) < 3 && y > top - 20 && y < top)) { tw.HasTile = true; tw.TileType = TileID.Stone; } }
+                    for (int x = cx - wide / 2 - 30; x <= cx + wide / 2 + 30; x++) for (int y = top - 30; y < top + deep + 90; y++) WorldGen.SquareTileFrame(x, y); for (int x = cx - 2; x <= cx + 2; x++) { Tile tw = Main.tile[x, top - 1]; tw.HasTile = true; tw.TileType = TileID.Platforms; }
+                    p.Teleport(new Vector2(cx * 16, (top - 4) * 16), 1); p.velocity = Vector2.Zero; p.statLife = p.statLifeMax2; p.breath = p.breathMax; for (int k = 0; k < 30; k++) Tick(); int y0 = top + deep + 45, hang = 0, under = 0, blocks = bp.Runner.BlocksPlaced; bp.Start(new SpotGoal(cx, y0, 4)); int j = 0; for (; j < 60 * 240 && !p.dead && Core.Runner.Where(p).Y < y0 - 5 && bp.Mode == BotMode.Running; j++) { Tick(); if (Grid.HeadUnder(p)) under++; if (p.grappling[0] >= 0) hang++; }
+                    Console.WriteLine($"RESULT well {wide}x{deep}: {(p.dead ? "dead" : Core.Runner.Where(p).Y >= y0 - 5 ? "down" : "not down")} {j / 60f:0.0} s, under water {under / 60f:0.0}, on the hook {hang / 60f:0.0}, row {Core.Runner.Where(p).Y - top} of {deep + 45}, blocks {bp.Runner.BlocksPlaced - blocks}, life {p.statLife}"); bp.Stop(); for (int k = 0; k < 900 && p.dead; k++) Tick();
+                } return;
+            }
             if (a[0] == "cross")
             {
                 // cross TRIES: only the bot's turns, through hell, always the same places in a world.

@@ -177,7 +177,7 @@ namespace TerraBot.Core
         /// </summary>
         bool Lid(Player p, Spot here, ref Inputs io)
         {
-            if (Tune.Cap <= 0f || !Grounded(p) || p.wet || lidTicks > 60 * 2 && Main.GameUpdateCount - lidAt < 60 * 8 || Current is not { Kind: Move.DigDown } || Pack.FillerCount(p) < 12) return false;
+            if (Tune.Cap <= 0f || !Grounded(p) || p.wet && (Tune.Plug <= 0f || p.lavaWet) || lidTicks > 60 * 2 && Main.GameUpdateCount - lidAt < 60 * 8 || Current is not { Kind: Move.DigDown } || Pack.FillerCount(p) < 12) return false;
             for (int k = 1; k <= 3; k++) if (Index + k >= Steps.Count || Steps[Index + k].Kind != Move.DigDown) return false;
             int x = here.X, y = here.Y - 4; if (!Grid.InBounds(x, y - 3)) return false;
             // Its own narrow hole, from the feet to above the lid.
@@ -191,7 +191,7 @@ namespace TerraBot.Core
             if (Pack.Hold(p, Pack.FillerSlot(p))) { io.Aim = new Vector2(open * 16 + 8, y * 16 + 8); io.Use = true; }
             return true;
         }
-        static bool Free(int x, int y) => !Main.tile[x, y].HasTile && Main.tile[x, y].LiquidAmount == 0;
+        static bool Free(int x, int y) { Tile t = Main.tile[x, y]; return !t.HasTile && (t.LiquidAmount == 0 || Tune.Plug > 0f && t.LiquidType == Terraria.ID.LiquidID.Water); }
         uint lidAt; int lidTicks;
 
         /// <summary>In the middle of a dodge: off on the hook, further along the route, if there is a throw that comes down on it.</summary>
@@ -331,6 +331,7 @@ namespace TerraBot.Core
         }
         public bool NeedsAir(Player p)
         {
+            if (Surface.ByHook(p) is > 0 and int hook) return AirLeft(p) < hook * 1.3f + 90;
             if (Tune.Lungs > 0f)
             {
                 if (p.breath >= p.breathMax * 0.75f) return false; int out_ = DryIn(), air = AirLeft(p); if (Steps.Count <= Index && planning != null && air > 700) return false;   // thinking
