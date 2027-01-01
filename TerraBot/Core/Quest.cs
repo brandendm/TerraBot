@@ -48,7 +48,7 @@ namespace TerraBot.Core
         void Tally(Player p)
         {
             if (now == null) return; string n = Key(now); int c = now.Way.How == How.Altar ? Altars : Pack.Count(p, i => i.type == now.Way.Item || now.Way.Tiles.Length > 1 && now.Way.Tiles.Contains(i.createTile));
-            var v = Spent.GetValueOrDefault(n); v.All++; if (there) v.There++; if (hadOf == n && c > had) v.Got += c - had; had = c; hadOf = n; Spent[n] = v;
+            if (hadOf != n || c > had) toHunt = 0; var v = Spent.GetValueOrDefault(n); v.All++; if (there) v.There++; if (hadOf == n && c > had) v.Got += c - had; had = c; hadOf = n; Spent[n] = v;
         }
 
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
@@ -184,7 +184,13 @@ namespace TerraBot.Core
             else { look = true; to = default; }
             if (!look)
             {
-                if (!goingTo.Equals(to)) { goingTo = to; picked = ticks; legs.Forget(); }
+                if (!goingTo.Equals(to)) { goingTo = to; picked = ticks; legs.Forget(); closest = 1e9f; }
+                // Still getting nearer, or thrown back by a death: not "nothing here", it hasn't been there yet.
+                if (Tune.Retrace > 1f && at.B != Biome.Any && toHunt < Tune.RetraceMax * 3600)
+                {
+                    float d = Math.Abs(to.X - here.X) + Math.Abs(to.Y - here.Y); toHunt++;
+                    if (d > closest + 120) closest = d; if (d < closest - 8 || closest > 1e8f) { closest = d; picked = ticks; since = 0; }
+                }
                 // Arrived, and it isn't what it was said to be; or no way there.
                 if (Math.Abs(here.X - to.X) <= 7 && Math.Abs(here.Y - to.Y) <= 9 && ground || ticks - picked > 60 * 150) { if (at.B != Biome.Any) atlas.Dry(at, to.X); else dir = -dir; goingTo = default; return false; }
                 if (legs.Want is not SpotGoal sg || !sg.Target.Equals(to) || legs.Finished) legs.Begin(new SpotGoal(to.X, to.Y, 6)); io = legs.Tick(p); return false;
@@ -196,7 +202,7 @@ namespace TerraBot.Core
             if (up ? legs.Want is not ColumnGoal cc || legs.Finished || Math.Sign(cc.X - here.X) != dir : legs.Want is not CaveGoal c || legs.Finished || Math.Sign(c.X - here.X) != dir) legs.Begin(up ? new ColumnGoal(x) : new CaveGoal(x, Tune.Deeper > 0f && at.L == Layer.Cavern ? Row(w, x) : (int)Main.worldSurface + 25));
             io = legs.Tick(p); return false;
         }
-        readonly Atlas atlas = new(); int toAltar; bool under; int paced, rising, nextRise; Spot detour; int off; Spot goingTo;
+        readonly Atlas atlas = new(); int toAltar, toHunt; float closest = 1e9f; bool under; int paced, rising, nextRise; Spot detour; int off; Spot goingTo;
 
         // ---- taking things ----
 

@@ -160,7 +160,8 @@ namespace TerraBot
             // bare: only what a real game has by then, the pickaxe and the hammer. "bow", "mail" and "plate" give one thing more.
             foreach (int gift in bare != null ? bare.Contains("bow") ? new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer, ItemID.MoltenFury } : new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer } : new[] { (int)ItemID.MoltenPickaxe, ItemID.Pwnhammer, ItemID.MoltenFury, ItemID.IronAnvil, ItemID.Furnace, ItemID.WorkBench }) if (!p.HasItem(gift)) { Stash.TossOne(p); p.GetItem(0, new Item(gift), GetItemSettings.NPCEntityToPlayerInventorySettings); }
             if (p.statLifeMax < 300) { p.statLifeMax = 300; p.ConsumedLifeCrystals = 10; } p.statLife = p.statLifeMax2;
-            p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
+            // deep: down in hell, where the pickaxe gets made, instead of at home
+            if (bare == null || !bare.Contains("deep")) p.position = new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16 - 44); p.velocity = default; p.fallStart = (int)(p.position.Y / 16); bp.Later.Clear(); bp.Start(new ColumnGoal(Main.spawnTileX, 100000)); bp.Gear = null;
         }
         static void Settings()
         {
