@@ -13,9 +13,9 @@ namespace TerraBot.Core
     /// </summary>
     public sealed class Mover : IRaw
     {
-        const int W = 220, H = 150, PX = 27, PY = 23, Old = 46 + PX * PY, Foes = 5, Darts = 4, Seen = Old + 5 + Foes * 15 + Darts * 4, H1 = 320, H2 = 160, Out = 24, Far = 65535;
-        /// <summary>A net from before it knew monsters: the same with eyes for them that see nothing.</summary>
-        public const int SizeOld = Old * H1 + H1 + H1 * H2 + H2 + H2 * Out + Out; public static float[] Wider(float[] o) { var w = new float[Size]; for (int j = 0; j < H1; j++) Array.Copy(o, j * Old, w, j * Seen, Old); Array.Copy(o, H1 * Old, w, H1 * Seen, o.Length - H1 * Old); return w; }
+        const int W = 220, H = 150, PX = 27, PY = 23, Old = 46 + PX * PY, Foes = 5, Darts = 4, Mid = Old + 5 + Foes * 15 + Darts * 4, Seen = Mid + 32 + 14 + 25 + Foes * 3, H1 = 320, H2 = 160, Out = 24, Far = 65535;
+        /// <summary>A net from before it saw all of this: the same with eyes that see nothing in the new places.</summary>
+        public static float[] Wider(float[] o) { int rest = Size - Seen * H1, n = (o.Length - rest) / H1; if (n < Old || n > Seen || n * H1 + rest != o.Length) return null; var w = new float[Size]; for (int j = 0; j < H1; j++) Array.Copy(o, j * n, w, j * Seen, n); Array.Copy(o, H1 * n, w, H1 * Seen, o.Length - H1 * n); return w; }
         public const int Size = Seen * H1 + H1 + H1 * H2 + H2 + H2 * Out + Out; readonly float[] Net = Moves.Pick;
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public bool There { get; private set; } public string Doing => "the movement network"; public bool AllowShelter => false;
         int gx, gy; readonly Queue<Point> next = new(); int x0, y0; readonly ushort[] d = new ushort[W * H]; readonly byte[] ground = new byte[W * H];
@@ -96,7 +96,7 @@ namespace TerraBot.Core
             int bd = Near(x, y, out int bx, out int by); see[n++] = bd == Far ? 2f : bd / 100f;
             for (int s = 1, w = 0; s <= 25 && bd != Far; s++) { for (int z = 0; z < 4; z++) { int q = z + s & 3, i = (by + DY[q]) * W + bx + DX[q]; if (d[i] < bd) { bd = d[i]; bx += DX[q]; by += DY[q]; break; } } if (s is 5 or 12 or 25) { see[n + w] = (bx * 16 + 16 - X) / 200f; see[n + w + 1] = (by * 16 + 27 - Y) / 200f; w += 2; } }
             if (pick > 0) { see[42] = (99 / pick + 1) * swing / 60f; see[43] = (99 / (pick * 2) + 1) * swing / 60f; } int fill = Math.Max(0, Pack.FillerCount(p)); see[44] = fill > 100 ? 2f : fill / 50f; see[45] = harm / 100f;
-            n = 46; int px = (int)MathF.Floor(X / 16f) - PX / 2, py = (int)MathF.Floor(Y / 16f) - PY / 2 - 1; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) see[n++] = Worth[At(px + i, py + j)]; Look2(p);
+            n = 46; int px = (int)MathF.Floor(X / 16f) - PX / 2, py = (int)MathF.Floor(Y / 16f) - PY / 2 - 1; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) see[n++] = Worth[At(px + i, py + j)]; Look2(p); Plain(p, X, Y);
         }
         /// <summary>How it moves, as in brain/foes.h: 0 walks, 1 hops, 2 bat, 3 ghost through walls, 4 worm, 5 archer, 6 stands and throws.</summary>
         static int Way(NPC n) => n.aiStyle switch { 1 or 41 or 25 or 26 => 1, 14 or 2 or 5 or 17 => 2, 22 or 10 or 49 => 3, 6 => 4, 8 => 6, 3 => NPCID.Sets.ProjectileNPC[n.type] || n.type is NPCID.SkeletonArcher or NPCID.GoblinArcher or NPCID.Salamander ? 5 : 0, _ => n.noTileCollide ? 3 : n.noGravity ? 2 : 0 };
@@ -112,6 +112,15 @@ namespace TerraBot.Core
             }
             n += Foes * 15; int s = 0; void Dart(Vector2 c, Vector2 v) { if (s++ >= Darts) return; see[n++] = (c.X - p.Center.X) / 300f; see[n++] = (c.Y - p.Center.Y) / 300f; see[n++] = v.X / 10f; see[n++] = v.Y / 10f; }
             foreach (Projectile q in Main.ActiveProjectiles) if (q.hostile && q.damage > 0 && Math.Abs(q.Center.X - p.Center.X) < 900f) Dart(q.Center, q.velocity); foreach (NPC q in Main.ActiveNPCs) if (q.type is NPCID.BurningSphere or NPCID.ChaosBall or NPCID.WaterSphere && Math.Abs(q.Center.X - p.Center.X) < 900f) Dart(q.Center, q.velocity);
+        }
+        static bool Hard(int t) => t is 1 or 3 or 6 or 8 or 9 or 10;
+        /// <summary>The same once more as plain numbers: how far to ground and to lava sixteen ways, how deep it goes, where the goal is nearer, when each monster will be here. As in move.c.</summary>
+        void Plain(Player p, float X, float Y)
+        {
+            int n = Mid; for (int k = 0; k < 16; k++) { float ca = MathF.Cos(k * .3926991f), sa = MathF.Sin(k * .3926991f), g = 1f, h = 1f; for (int q = 1; q <= 30; q++) { int t = At((int)MathF.Floor(X / 16f + ca * q), (int)MathF.Floor(Y / 16f + sa * q)); if (t is 4 or >= 10) { h = q / 30f; break; } if (Hard(t)) { g = q / 30f; break; } } see[n + k] = g; see[n + 16 + k] = h; } n += 32;
+            float x0p = X - 10f, y0p = Y - 21f; int fy = (int)MathF.Floor((y0p + 41f) / 16f); for (int k = 0; k < 7; k++) { int x = (int)MathF.Floor(X / 16f) + (k - 3) * 2, q = 1; bool bad = false; for (; q < 40; q++) { int t = At(x, fy + q); if (t is 4 or >= 10) { bad = true; break; } if (Hard(t) || t == 2) break; } see[n + k] = q / 40f; see[n + 7 + k] = bad ? 1f : 0f; } n += 14;
+            int cx = (int)MathF.Floor(x0p / 16f), cy = (int)MathF.Floor((y0p + 41f) / 16f) - 2, here = Near(x0p, y0p, out _, out _); for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int x = cx + a * 4, y = cy + b * 3; float v = -2f; if (x > 0 && y > 0 && x < W - 2 && y < H - 3 && d[y * W + x] != Far && here != Far) v = Math.Clamp((here - d[y * W + x]) / 12f, -2f, 2f); see[n++] = v; }
+            for (int k = 0; k < Foes; k++, n += 3) { if (k >= near.Count) continue; NPC f = near[k].N; Vector2 r = f.Center - p.Center, w = f.velocity - p.velocity; float t = Math.Clamp(-Vector2.Dot(r, w) / (w.LengthSquared() + .01f), 0f, 90f); see[n] = t / 60f; see[n + 1] = Math.Min(4f, (r + w * t).Length() / 100f); see[n + 2] = Collision.CanHitLine(p.Center, 1, 1, f.Center, 1, 1) ? 1f : 0f; }
         }
         /// <summary>With free hands it shoots at whoever is nearest in a clear line, as in practice.</summary>
         void Shoot(Player p, ref Inputs io)

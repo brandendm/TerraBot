@@ -11,7 +11,8 @@
 #define PX 27
 #define PY 23
 #define OLD (46 + PX * PY)
-#define OBS (OLD + 5 + SEEN * 15 + AIMS * 4)
+#define MID (OLD + 5 + SEEN * 15 + AIMS * 4)
+#define OBS (MID + 16 * 2 + 14 + 25 + SEEN * 3)
 #define EVERY 4
 #include "foes.h"
 #define FOES 5
@@ -23,7 +24,7 @@ void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h 
 enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN };
 typedef struct { float run, acc, js; int jh, wings; float wup; float hr, hs, hp; int hn, cloud; float ds; int dd, nofall, pick, swing, blocks, life, def, dps, foes; } Gear;
 typedef struct {
-    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
+    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
 } M;
 static unsigned rnd(M *m) { m->r ^= m->r << 13; m->r ^= m->r >> 17; m->r ^= m->r << 5; return m->r; }
 static float u(M *m) { return (rnd(m) & 0xffffff) / 16777216.f; }
@@ -60,12 +61,13 @@ static void flood(M *m)
 }
 static int stand(const M *m, int x, int y) { if (!room(m, x, y)) return 0; int a = at(m, x, y + 3), b = at(m, x + 1, y + 3); return FULL(a) || a == PLAT || a == HALF || FULL(b) || b == PLAT || b == HALF; }
 static void fighter(M *m, Gear *g, int p) { if (u(m) * 100 >= p) return; static const int L[] = { 100, 200, 300, 400, 500 }, D[] = { 4, 8, 16, 28, 45 }, W[] = { 12, 20, 40, 70, 120 }; int k = R(m, 0, 4); g->life = L[k]; g->def = D[R(m, k ? k - 1 : 0, k < 4 ? k + 1 : 4)]; g->dps = W[R(m, k ? k - 1 : 0, k < 4 ? k + 1 : 4)]; g->foes = R(m, 1, 4) + 10 * (u(m) < .65f); }
+static int focus = 60; /* of a hundred trips so many with monsters */ void set_focus(int p) { focus = p; }
 static Gear some(M *m)
 {
     Gear g = { .run = 3, .acc = .08f, .js = 5.01f, .jh = 15 }; if (u(m) < .7f) { static const int p[] = { 35, 40, 50, 55, 100 }, w[] = { 15, 13, 11, 17, 18 }; int k = R(m, 0, 4); g.pick = p[k]; g.swing = w[k]; g.blocks = u(m) < .8f ? R(m, 10, 200) : 0; }
     if (u(m) < .5f) { g.run = u(m) < .5f ? 6 : 6.75f; } if (u(m) < .25f) { g.jh = 20; g.js = 6.51f; }
     if (u(m) < .65f) { int k = R(m, 0, 4); static const float r[] = { 300, 300, 400, 440, 440 }, s[] = { 10, 11.5f, 14, 15, 17 }; static const int n[] = { 1, 1, 3, 1, 3 }; g.hr = r[k]; g.hs = s[k]; g.hn = n[k]; g.hp = 11; }
-    if (u(m) < .3f) { g.wings = R(m, 0, 1) ? 100 : 160; g.wup = 7.5f; } if (u(m) < .3f) g.cloud = R(m, 1, 2); if (u(m) < .3f) { int k = R(m, 0, 1); g.ds = k ? 16.9f : 14.5f; g.dd = k ? 20 : 30; } g.nofall = u(m) < .3f; fighter(m, &g, 60); return g;
+    if (u(m) < .3f) { g.wings = R(m, 0, 1) ? 100 : 160; g.wup = 7.5f; } if (u(m) < .3f) g.cloud = R(m, 1, 2); if (u(m) < .3f) { int k = R(m, 0, 1); g.ds = k ? 16.9f : 14.5f; g.dd = k ? 20 : 30; } g.nofall = u(m) < .3f; fighter(m, &g, focus); return g;
 }
 static int nearest(const M *m, float x, float y) { int cx = (int)floorf(x / 16), cy = (int)floorf((y + 41) / 16) - 2, b = FAR; for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int X = cx + i, Y = cy + j; if (X > 0 && Y > 0 && X < CW - 2 && Y < CH - 3 && m->d[Y * CW + X] < b) b = m->d[Y * CW + X]; } return b; }
 static int lavaby(const M *m, int x, int y) { for (int j = y - 6; j <= y + 12; j += 2) for (int i = x - 12; i <= x + 13; i += 2) if (i > 0 && j > 0 && i < CW && j < CH && m->t0[j * CW + i] == LAVA) return 1; return 0; }
@@ -79,7 +81,7 @@ static void start(M *m)
         for (int k = 0; k < 60 && !ok; k++) { m->gx = R(m, 3, CW - 6); m->gy = R(m, 3, CH - 8); ok = stand(m, m->gx, m->gy); } if (!ok) continue; flood(m);
         ok = 0; for (int k = 0; k < 80 && !ok; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y) && (!lesson || lavaby(m, x, y) || lavaby(m, m->gx, m->gy))) { ok = 1; m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; } } if (ok) break;
     }
-    m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = m->g.life ? m->g.life : 200; m->safe = m->heal = m->kills = m->hitby = 0; memset(m->f, 0, sizeof m->f); memset(m->q, 0, sizeof m->q); m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->limit = 60 * (12 + m->d0 / 5);
+    m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = m->g.life ? m->g.life : 200; m->safe = m->heal = m->kills = m->hitby = 0; memset(m->f, 0, sizeof m->f); memset(m->q, 0, sizeof m->q); m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->again = m->saves = 0; m->limit = 60 * (12 + m->d0 / 5);
 }
 // The game's TileCollision
 static void box(const M *m, float X, float Y, const float W, const float H, float *VX, float *VY, int down)
@@ -240,14 +242,25 @@ static void look(M *m, float *o)
     o[42] = g->pick ? (99 / g->pick + 1) * g->swing / 60.f : 0; o[43] = g->pick ? (99 / (g->pick * 2) + 1) * g->swing / 60.f : 0; o[44] = m->blocks > 100 ? 2 : m->blocks / 50.f; o[45] = m->harm / 100.f;
     n = 46; int px = (int)floorf(X / 16) - PX / 2, py = (int)floorf(Y / 16) - PY / 2 - 1; static const float V[] = { 0, 1, .4f, .8f, -1, -.2f, 1, -.4f, .9f, 1.3f, -.7f, -.6f }; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) o[n++] = V[at(m, px + i, py + j)];
     n = OLD; int L_ = g->life ? g->life : 200; o[n++] = L_ / 400.f; o[n++] = g->def / 50.f; o[n++] = g->dps / 100.f; o[n++] = m->safe / 40.f; o[n++] = m->heal > 0;
-    int used[FOES] = { 0 }; for (int k = 0; k < SEEN; k++, n += 15)
+    int used[FOES] = { 0 }, who[SEEN] = { -1, -1, -1, -1, -1 }; for (int k = 0; k < SEEN; k++, n += 15)
     {
         int b = -1; float bd = 1100; for (int i = 0; i < FOES; i++) if (m->f[i].on && !used[i]) { float dx = m->f[i].x + KIN[m->f[i].kin].w / 2.f - X, dy = m->f[i].y + KIN[m->f[i].kin].h / 2.f - Y, d = sqrtf(dx * dx + dy * dy); if (fabsf(dx) < 960 && fabsf(dy) < 540 && d < bd) { bd = d; b = i; } } if (b < 0) continue;
-        used[b] = 1; Foe *f = m->f + b; int K = f->kin; float *q = o + n; q[0] = 1; q[1] = (f->x + KIN[K].w / 2.f - X) / 300; q[2] = (f->y + KIN[K].h / 2.f - Y) / 300; q[3] = f->vx / 6; q[4] = f->vy / 6; q[5 + KIN[K].way] = 1; float d = f->dmg - g->def * .5f; q[12] = (d < 1 ? 1 : d) / (m->life + 1) > 2 ? 2 : (d < 1 ? 1 : d) / (m->life + 1); q[13] = f->life / 300; q[14] = KIN[K].w / 50.f;
+        used[b] = 1; who[k] = b; Foe *f = m->f + b; int K = f->kin; float *q = o + n; q[0] = 1; q[1] = (f->x + KIN[K].w / 2.f - X) / 300; q[2] = (f->y + KIN[K].h / 2.f - Y) / 300; q[3] = f->vx / 6; q[4] = f->vy / 6; q[5 + KIN[K].way] = 1; float d = f->dmg - g->def * .5f; q[12] = (d < 1 ? 1 : d) / (m->life + 1) > 2 ? 2 : (d < 1 ? 1 : d) / (m->life + 1); q[13] = f->life / 300; q[14] = KIN[K].w / 50.f;
     }
     int k = 0; for (int i = 0; i < DARTS && k < AIMS; i++) if (m->q[i].on && fabsf(m->q[i].x - X) < 900) { o[n] = (m->q[i].x - X) / 300; o[n + 1] = (m->q[i].y - Y) / 300; o[n + 2] = m->q[i].vx / 10; o[n + 3] = m->q[i].vy / 10; n += 4; k++; }
+    // The same once more as plain numbers, as the Twins' network had them: nothing to puzzle out of a picture. Sixteen ways: how far to ground, how far to lava or spikes, 30 tiles at most.
+    n = MID; for (int k = 0; k < 16; k++) { float ca = cosf(k * .3926991f), sa = sinf(k * .3926991f); float g1 = 1, h1 = 1; for (int q = 1; q <= 30; q++) { int t = at(m, (int)floorf(X / 16 + ca * q), (int)floorf(Y / 16 + sa * q)); if (t == LAVA || t >= SPIKE) { h1 = q / 30.f; break; } if (HARD(t)) { g1 = q / 30.f; break; } } o[n + k] = g1; o[n + 16 + k] = h1; } n += 32;
+    // Seven columns: how deep it goes down there, and whether lava or spikes wait below.
+    { int fy = (int)floorf((m->y + 41) / 16); for (int k = 0; k < 7; k++) { int x = (int)floorf(X / 16) + (k - 3) * 2, q = 1, bad = 0; for (; q < 40; q++) { int t = at(m, x, fy + q); if (t == LAVA || t >= SPIKE) { bad = 1; break; } if (HARD(t) || t == PLAT) break; } o[n + k] = q / 40.f; o[n + 7 + k] = bad; } n += 14; }
+    // How much nearer the goal is from places round about.
+    { int c0x = (int)floorf(m->x / 16), c0y = (int)floorf((m->y + 41) / 16) - 2, here = nearest(m, m->x, m->y); for (int b_ = -2; b_ <= 2; b_++) for (int a_ = -2; a_ <= 2; a_++) { int x = c0x + a_ * 4, y = c0y + b_ * 3; float v = -2; if (x > 0 && y > 0 && x < CW - 2 && y < CH - 3 && m->d[y * CW + x] != FAR && here != FAR) { v = (here - m->d[y * CW + x]) / 12.f; v = v > 2 ? 2 : v < -2 ? -2 : v; } o[n++] = v; } }
+    // Each monster: when it will be nearest if both go on like this, how near, and whether there is a clear line.
+    for (int k = 0; k < SEEN; k++, n += 3) { if (who[k] < 0) continue; Foe *f = m->f + who[k]; float dx = f->x + KIN[f->kin].w / 2.f - X, dy = f->y + KIN[f->kin].h / 2.f - Y, wx = f->vx - m->vx, wy = f->vy - m->vy, t = -(dx * wx + dy * wy) / (wx * wx + wy * wy + .01f); t = t < 0 ? 0 : t > 90 ? 90 : t; dx += wx * t; dy += wy * t; float d = sqrtf(dx * dx + dy * dy) / 100; o[n] = t / 60; o[n + 1] = d > 4 ? 4 : d; o[n + 2] = sight(m, X, Y, f->x + KIN[f->kin].w / 2.f, f->y + KIN[f->kin].h / 2.f); }
 }
 static Gear gearof(const float *g) { return (Gear){ .run = g[0], .acc = .08f, .js = g[1], .jh = (int)g[2], .hr = g[3], .hs = g[4], .hp = 11, .hn = (int)g[5], .wings = (int)g[6], .wup = 7.5f, .cloud = (int)g[7], .ds = g[8], .dd = (int)g[9], .nofall = (int)g[10], .pick = (int)g[11], .swing = (int)g[12], .blocks = (int)g[13], .life = (int)g[14], .def = (int)g[15], .dps = (int)g[16], .foes = (int)g[17] }; }
+static M *past[2]; static int kept;
+/// Practice only: after a death it goes back a few seconds and tries again, in a third of the cases.
+void replays(int n) { free(past[0]); free(past[1]); past[0] = malloc(n * sizeof(M)); past[1] = malloc(n * sizeof(M)); kept = n; }
 int size(void) { return sizeof(M); } int obs(void) { return OBS; }
 /// g: null for a new set each trip, else run, jump speed, jump height, hook range, speed, count, wing time, cloud jumps, dash speed, dash rest, no fall damage, pick, its ticks a swing, blocks
 void begin(M *m, int n, unsigned seed, const float *g, int far) { for (int i = 0; i < n; i++) { memset(m + i, 0, sizeof *m); m[i].r = (seed * 7919u + i + 1) * 2654435761u | 1; m[i].far = far; if (g) { m[i].fixed = 1; m[i].set = gearof(g); } for (int k = 0; k < 5; k++) rnd(m + i); start(m + i); } }
@@ -262,7 +275,9 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
         int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) q->best = now;
         float hurt = q->g.life ? q->hitby / (float)q->g.life * 1.5f : (life - q->life) / 200.f * .5f;
         r[i] = .02f * (was - now) - .008f - hurt; if (q->over == 1) r[i] -= 3; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
-        st[i * 4] = q->over; st[i * 4 + 1] = q->over == 2 ? 1 : 1 - (float)q->best / q->d0; st[i * 4 + 2] = q->t / 60.f; st[i * 4 + 3] = q->d0; if (q->over) start(q); look(q, o + i * OBS);
+        st[i * 4] = q->over; st[i * 4 + 1] = q->over == 2 ? 1 : 1 - (float)q->best / q->d0; st[i * 4 + 2] = q->t / 60.f; st[i * 4 + 3] = q->d0; if (kept == n && !q->over && q->t % 120 < EVERY && q->life > 0) { if (q->saves) past[1][i] = past[0][i]; past[0][i] = *q; q->saves++; if (q->saves > 1) past[0][i].saves = 1; }
+        if (q->over) { if (q->again) st[i * 4] += 10; if (kept == n && q->over == 1 && q->saves > 1 && q->again < 3 && u(q) < .5f) { int again = q->again + 1; unsigned seed = q->r; *q = past[1][i]; q->r = seed; q->again = again; q->saves = 0; q->over = 0; for (int z = 0; z < 3; z++) rnd(q); } else start(q); }
+        look(q, o + i * OBS);
     }
 }
 /// For checking against the real game: one body, keys for every tick, where it is after each.

@@ -9,11 +9,11 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 355
-    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004", gam: "0.99" }, { seed: 2, lr: "3e-4", ent: "0.006", gam: "0.995" }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, ent: "0.004", gam: "0.99", replay: "0", focus: "60" }, { seed: 2, ent: "0.004", gam: "0.99", replay: "1", focus: "60" }, { seed: 3, ent: "0.004", gam: "0.995", replay: "1", focus: "60" }, { seed: 4, ent: "0.004", gam: "0.99", replay: "1", focus: "90" }] } }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-      - env: { SEED: "${{ matrix.seed }}", LR: "${{ matrix.lr }}", ENT: "${{ matrix.ent }}", GAM: "${{ matrix.gam }}", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
+      - env: { SEED: "${{ matrix.seed }}", LR: "3e-4", REPLAY: "${{ matrix.replay }}", FOCUS: "${{ matrix.focus }}", ENT: "${{ matrix.ent }}", GAM: "${{ matrix.gam }}", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
         run: |
           cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o
           (while sleep 60; do [ -f /tmp/live/curve.csv ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv || continue; cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/push; date -u +%s > /tmp/push/when.txt

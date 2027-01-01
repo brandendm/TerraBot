@@ -45,7 +45,7 @@ def main():
     lands('practice'); mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(); trips=steps=0
     for s in sys.argv[3:]:
         if os.path.exists(s): load(net,s); print('goes on from',s)
-    N,T=1024,64; GAM,LAM=float(os.environ.get('GAM',.99)),.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
+    N,T=1024,64; GAM,LAM=float(os.environ.get('GAM',.99)),.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); L.set_focus(int(os.environ.get('FOCUS',60))); A=Trips(N,int(time.time())); os.environ.get('REPLAY','1')=='1' and L.replays(N); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
     while (used:=time.time()-t0)<mins*60:
         for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
         X=torch.empty(T,N,OBS); Ac=torch.empty(T,N,len(HEADS),dtype=torch.long); Lp=torch.empty(T,N); V=torch.empty(T+1,N); R=torch.empty(T,N); D=torch.empty(T,N); St=[]
@@ -62,7 +62,7 @@ def main():
                 loss=-torch.min(ra*adv[i],ra.clamp(.8,1.2)*adv[i]).mean()+.5*((net.v(x[i])[:,0]-ret[i])**2).mean()-ENT*ent; opt.zero_grad()
                 if not torch.isfinite(loss): print('skipped a step: ratio',float(ra.max()),'l',float(l.min()),float(lp[i].min()),'ret',float(ret[i].abs().max()),'adv',float(adv[i].abs().max()),flush=True); continue
                 loss.backward(); nn.utils.clip_grad_norm_(net.parameters(),.5); opt.step()
-        steps+=N*T; k+=1; S=np.concatenate(St); trips+=len(S); roll=np.concatenate([roll,S])[-4000:]
+        steps+=N*T; k+=1; S=np.concatenate(St); trips+=len(S); S=S[S[:,0]<10]; roll=np.concatenate([roll,S])[-4000:]
         if k%15==0 and len(roll) and True: w=roll[:,0]==2; rows.append(f'{used/60:.1f},{trips},{w.mean():.3f},{(roll[:,0]==1).mean():.3f},{roll[:,1].mean():.3f},{roll[w,3].sum()/max(1,roll[w,2].sum()):.2f}'); print(rows[-1],f'ent {ent.item():.2f}',flush=True); torch.save(net.state_dict(),out)
         if live and used-sent>=600 and len(rows)>1: sent=used; open(live+'/net.tmp','wb').write(flat(net)); os.replace(live+'/net.tmp',live+'/net.bin'); r=rows[1:]; open(live+'/curve.tmp','w').write('\n'.join(rows[:1]+r[::max(1,len(r)//40)])+'\n'); os.replace(live+'/curve.tmp',live+'/curve.csv')
     torch.save(net.state_dict(),out); open(out+'.csv','w').write('\n'.join(rows)+'\n'); print(json.dumps(exam(net,150)))
