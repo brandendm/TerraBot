@@ -13,17 +13,23 @@ namespace TerraBot.Core
     /// </summary>
     public sealed class Mover : IRaw
     {
-        const int W = 220, H = 150, PX = 27, PY = 23, Old = 46 + PX * PY, Foes = 5, Darts = 4, Mid = Old + 5 + Foes * 15 + Darts * 4, Seen = Mid + 32 + 14 + 25 + Foes * 3, H1 = 320, H2 = 160, Out = 24, Far = 65535;
-        /// <summary>A net from before it saw all of this: the same with eyes that see nothing in the new places.</summary>
-        public static float[] Wider(float[] o) { int rest = Size - Seen * H1, n = (o.Length - rest) / H1; if (n < Old || n > Seen || n * H1 + rest != o.Length) return null; var w = new float[Size]; for (int j = 0; j < H1; j++) Array.Copy(o, j * n, w, j * Seen, n); Array.Copy(o, H1 * n, w, H1 * Seen, o.Length - H1 * n); return w; }
-        public const int Size = Seen * H1 + H1 + H1 * H2 + H2 + H2 * Out + Out; readonly float[] Net = Moves.Pick;
+        const int W = 220, H = 150, PX = 27, PY = 23, Old = 46 + PX * PY, Foes = 5, Darts = 4, Mid = Old + 5 + Foes * 15 + Darts * 4, Seen = Mid + 32 + 14 + 25 + Foes * 3, Out = 24, Far = 65535;
+        /// <summary>The two sizes there are: cells in the first and in the second layer.</summary>
+        static readonly int[] Sizes = { 320, 512, 640 }; static int Total(int see, int h) => see * h + h + h * (h / 2) + h / 2 + h / 2 * Out + Out;
+        /// <summary>A net as it comes from practice; one from before it saw all of this gets eyes that see nothing in the new places. Null if it is none of ours.</summary>
+        public static float[] Wider(float[] o)
+        {
+            foreach (int h in Sizes) if (o.Length == Total(Seen, h)) return o; const int H = 320; int rest = Total(Seen, H) - Seen * H, n = (o.Length - rest) / H; if (n < Old || n > Seen || n * H + rest != o.Length) return null; var w = new float[Total(Seen, H)]; for (int j = 0; j < H; j++) Array.Copy(o, j * n, w, j * Seen, n); Array.Copy(o, H * n, w, H * Seen, o.Length - H * n); return w;
+        }
+        static int Cells(float[] o) { foreach (int h in Sizes) if (o.Length == Total(Seen, h)) return h; return 320; }
+        readonly float[] Net = Moves.Pick; readonly int H1, H2;
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public bool There { get; private set; } public string Doing => "the movement network"; public bool AllowShelter => false;
         int gx, gy; readonly Queue<Point> next = new(); int x0, y0; readonly ushort[] d = new ushort[W * H]; readonly byte[] ground = new byte[W * H];
-        readonly float[] see = new float[Seen], a = new float[H1], b = new float[H2], o = new float[Out]; readonly Random dice; int tick, way, up, hook, dash = 0, hand, pick, swing; bool was, climbs; int face = 1; float top; int dashing; uint mapped;
+        readonly float[] see = new float[Seen], a, b, o = new float[Out]; readonly Random dice; int tick, way, up, hook, dash = 0, hand, pick, swing; bool was, climbs; int face = 1; float top; int dashing; uint mapped;
         public float[] LastLook => see; public Point Corner => new(x0, y0);
 
         /// <summary>x, y: the upper left tile of the place where the body (two wide, three high) shall stand.</summary>
-        public Mover(int x, int y, int seed = 1) { gx = x; gy = y; dice = new Random(seed); }
+        public Mover(int x, int y, int seed = 1) { gx = x; gy = y; dice = new Random(seed); H1 = Cells(Net); H2 = H1 / 2; a = new float[H1]; b = new float[H2]; }
         /// <summary>And from there on to the next place.</summary>
         public void Then(int x, int y) => next.Enqueue(new Point(x, y));
 

@@ -9,16 +9,31 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 355
-    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, ent: "0.004", gam: "0.99", replay: "0", focus: "60" }, { seed: 2, ent: "0.004", gam: "0.99", replay: "1", focus: "60" }, { seed: 3, ent: "0.004", gam: "0.995", replay: "1", focus: "60" }, { seed: 4, ent: "0.004", gam: "0.99", replay: "1", focus: "90" }] } }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:   # 1 to 5 practise one network together; 6 the same alone, to see what that is worth; 7 a bigger one alone
+          - { seed: 1, team: "1 2 3 4 5", h: "320", special: "1" }
+          - { seed: 2, team: "1 2 3 4 5", h: "320", special: "1" }
+          - { seed: 3, team: "1 2 3 4 5", h: "320", special: "1" }
+          - { seed: 4, team: "1 2 3 4 5", h: "320", special: "1" }
+          - { seed: 5, team: "1 2 3 4 5", h: "320", special: "1" }
+          - { seed: 6, team: "", h: "320", special: "1" }
+          - { seed: 7, team: "", h: "512", special: "0" }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-      - env: { SEED: "${{ matrix.seed }}", LR: "3e-4", REPLAY: "${{ matrix.replay }}", FOCUS: "${{ matrix.focus }}", ENT: "${{ matrix.ent }}", GAM: "${{ matrix.gam }}", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
+      - env: { SEED: "${{ matrix.seed }}", H: "${{ matrix.h }}", SPECIAL: "${{ matrix.special }}", FRIENDS: "${{ matrix.team }}", EP: "2", LR: "3e-4", ENT: "0.004", LIVE: "/tmp/live", TOKEN: "${{ github.token }}" }
         run: |
-          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o
-          (while sleep 60; do [ -f /tmp/live/curve.csv ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv || continue; cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/push; date -u +%s > /tmp/push/when.txt
-            (cd /tmp/push; git init -q -b live; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The mover, live"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} live:move-live-$SEED || true); done) &
-          python3 movelearn.py ${{ inputs.minutes || '300' }} ~/o/m${{ matrix.seed }}.pt move.pt
+          git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- $(git ls-tree --name-only FETCH_HEAD brain/move.pt brain/move_hard.pt)   # the newest to begin with
+          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; mkdir -p ~/o /tmp/team; [ -n "$FRIENDS" ] && export TEAM=/tmp/team; URL=https://x-access-token:$TOKEN@github.com/${{ github.repository }}
+          (while sleep 30; do
+            if [ -f /tmp/live/curve.csv ] && ! cmp -s /tmp/live/curve.csv /tmp/sent.csv; then cp /tmp/live/curve.csv /tmp/sent.csv; rm -rf /tmp/push; mkdir /tmp/push; cp /tmp/live/net.bin /tmp/live/curve.csv /tmp/live/full.pt /tmp/push; date -u +%s > /tmp/push/when.txt; echo $GITHUB_RUN_ID > /tmp/push/run.txt
+              (cd /tmp/push; git init -q -b live; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The mover, live"; git push -qf $URL live:move-live-$SEED || true); fi
+            for f in $FRIENDS; do [ $f = $SEED ] && continue; rm -rf /tmp/get; git clone -q --depth 1 -b move-live-$f $URL /tmp/get 2>/dev/null || continue
+              if [ "$(cat /tmp/get/run.txt 2>/dev/null)" = "$GITHUB_RUN_ID" ]; then mv /tmp/get/full.pt /tmp/team/$f.tmp && mv /tmp/team/$f.tmp /tmp/team/$f.pt; fi; done
+          done) &
+          python3 movelearn.py ${{ inputs.minutes || '300' }} ~/o/m${{ matrix.seed }}.pt move.pt $([ $SPECIAL = 1 ] && echo move_hard.pt)
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "move-${{ matrix.seed }}", path: ~/o, retention-days: 7 }

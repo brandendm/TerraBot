@@ -24,7 +24,7 @@ void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h 
 enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN };
 typedef struct { float run, acc, js; int jh, wings; float wup; float hr, hs, hp; int hn, cloud; float ds; int dd, nofall, pick, swing, blocks, life, def, dps, foes; } Gear;
 typedef struct {
-    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
+    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves, uses, lesson; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
 } M;
 static unsigned rnd(M *m) { m->r ^= m->r << 13; m->r ^= m->r >> 17; m->r ^= m->r << 5; return m->r; }
 static float u(M *m) { return (rnd(m) & 0xffffff) / 16777216.f; }
@@ -62,8 +62,17 @@ static void flood(M *m)
 static int stand(const M *m, int x, int y) { if (!room(m, x, y)) return 0; int a = at(m, x, y + 3), b = at(m, x + 1, y + 3); return FULL(a) || a == PLAT || a == HALF || FULL(b) || b == PLAT || b == HALF; }
 static void fighter(M *m, Gear *g, int p) { if (u(m) * 100 >= p) return; static const int L[] = { 100, 200, 300, 400, 500 }, D[] = { 4, 8, 16, 28, 45 }, W[] = { 12, 20, 40, 70, 120 }; int k = R(m, 0, 4); g->life = L[k]; g->def = D[R(m, k ? k - 1 : 0, k < 4 ? k + 1 : 4)]; g->dps = W[R(m, k ? k - 1 : 0, k < 4 ? k + 1 : 4)]; g->foes = R(m, 1, 4) + 10 * (u(m) < .65f); }
 static int focus = 60; /* of a hundred trips so many with monsters */ void set_focus(int p) { focus = p; }
+static int special; void set_special(int k) { special = k; }
+/// One job, as the Twins' network had one: about after the Wall of Flesh, with what the bot really carries there (census of 99 games: 62% a hook, 45% boots, 200 to 400 life, mostly 5 defense) and up to good armor, monsters always.
+static Gear after(M *m)
+{
+    Gear g = { .run = 3, .acc = .08f, .js = 5.01f, .jh = 15 }; if (u(m) < .5f) g.run = 6; if (u(m) < .1f) { g.jh = 20; g.js = 6.51f; } if (u(m) < .35f) g.cloud = 1; g.nofall = u(m) < .1f; if (u(m) < .08f) { g.wings = 100; g.wup = 7.5f; }
+    if (u(m) < .7f) { int k = R(m, 0, 4); static const float r[] = { 300, 330, 400, 440, 400 }, v[] = { 10, 11.5f, 13, 15, 14 }; g.hr = r[k]; g.hs = v[k]; g.hn = k == 4 ? 3 : 1; g.hp = 11; }
+    if (u(m) < .35f) { g.pick = 40; g.swing = 13; } else { g.pick = 100; g.swing = 18; } g.blocks = R(m, 30, 250); g.life = 200 + 20 * R(m, 0, 10); g.def = u(m) < .45f ? R(m, 4, 11) : R(m, 12, 40); g.dps = R(m, 30, 100); g.foes = 10 + R(m, 1, 4); return g;
+}
 static Gear some(M *m)
 {
+    if (special) return after(m);
     Gear g = { .run = 3, .acc = .08f, .js = 5.01f, .jh = 15 }; if (u(m) < .7f) { static const int p[] = { 35, 40, 50, 55, 100 }, w[] = { 15, 13, 11, 17, 18 }; int k = R(m, 0, 4); g.pick = p[k]; g.swing = w[k]; g.blocks = u(m) < .8f ? R(m, 10, 200) : 0; }
     if (u(m) < .5f) { g.run = u(m) < .5f ? 6 : 6.75f; } if (u(m) < .25f) { g.jh = 20; g.js = 6.51f; }
     if (u(m) < .65f) { int k = R(m, 0, 4); static const float r[] = { 300, 300, 400, 440, 440 }, s[] = { 10, 11.5f, 14, 15, 17 }; static const int n[] = { 1, 1, 3, 1, 3 }; g.hr = r[k]; g.hs = s[k]; g.hn = n[k]; g.hp = 11; }
@@ -71,15 +80,26 @@ static Gear some(M *m)
 }
 static int nearest(const M *m, float x, float y) { int cx = (int)floorf(x / 16), cy = (int)floorf((y + 41) / 16) - 2, b = FAR; for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int X = cx + i, Y = cy + j; if (X > 0 && Y > 0 && X < CW - 2 && Y < CH - 3 && m->d[Y * CW + X] < b) b = m->d[Y * CW + X]; } return b; }
 static int lavaby(const M *m, int x, int y) { for (int j = y - 6; j <= y + 12; j += 2) for (int i = x - 12; i <= x + 13; i += 2) if (i > 0 && j > 0 && i < CW && j < CH && m->t0[j * CW + i] == LAVA) return 1; return 0; }
+static int goal(M *m, int lesson, int tries) { for (int k = 0; k < tries; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y) && (!lesson || lavaby(m, x, y) || lavaby(m, m->gx, m->gy))) { m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; return 1; } } return 0; }
+static int shared = 8; /* trips that share a place and its map: drawing it took nearly all of the time */ void set_shared(int n) { shared = n; }
 static void start(M *m)
 {
-    m->g = m->fixed ? m->set : some(m);
-    int lesson = !m->fixed && u(m) < .35f;   // a third of the trips begin or end beside lava
-    for (;;)
+    int ok = 0; Gear old = m->g;
+    if (!m->fixed && m->uses > 0 && --m->uses > 0)
     {
-        m->l = R(m, 0, NL - 1); Land *l = L + m->l; m->x0 = R(m, 45, l->w - CW - 45); m->y0 = R(m, (int)(l->h * (lesson ? .55f : .22f)), l->h - CH - 45); copy(m); int ok = 0;
-        for (int k = 0; k < 60 && !ok; k++) { m->gx = R(m, 3, CW - 6); m->gy = R(m, 3, CH - 8); ok = stand(m, m->gx, m->gy); } if (!ok) continue; flood(m);
-        ok = 0; for (int k = 0; k < 80 && !ok; k++) { int x = R(m, 3, CW - 6), y = R(m, 3, CH - 8), d = m->d[y * CW + x]; if (d >= 25 && d <= (m->far ? m->far : m->g.pick ? 260 : 180) && stand(m, x, y) && (!lesson || lavaby(m, x, y) || lavaby(m, m->gx, m->gy))) { ok = 1; m->x = x * 16 + 6; m->y = (y + 3) * 16 - 42; m->d0 = d; } } if (ok) break;
+        // Same place, same goal, same pick; from somewhere else and with other things on.
+        int climbs = old.hr || old.wings; for (int k = 0; k < 20; k++) { m->g = some(m); if ((m->g.hr || m->g.wings) == climbs) break; } if ((m->g.hr || m->g.wings) != climbs) { m->g.hr = old.hr; m->g.hs = old.hs; m->g.hn = old.hn; m->g.hp = old.hp; m->g.wings = old.wings; m->g.wup = old.wup; }
+        m->g.pick = old.pick; m->g.swing = old.swing; if (old.pick) { if (!m->g.blocks) m->g.blocks = old.blocks; } else m->g.blocks = 0; copy(m); ok = goal(m, m->lesson, 80);
+    }
+    if (!ok)
+    {
+        m->g = m->fixed ? m->set : some(m); m->lesson = !m->fixed && u(m) < .35f; m->uses = shared;   // a third of the trips begin or end beside lava
+        for (;;)
+        {
+            m->l = R(m, 0, NL - 1); Land *l = L + m->l; m->x0 = R(m, 45, l->w - CW - 45); m->y0 = R(m, (int)(l->h * (m->lesson ? .55f : .22f)), l->h - CH - 45); copy(m); ok = 0;
+            for (int k = 0; k < 60 && !ok; k++) { m->gx = R(m, 3, CW - 6); m->gy = R(m, 3, CH - 8); ok = stand(m, m->gx, m->gy); } if (!ok) continue; if (m->lesson) { int hot = 0; for (int k = 0; k < CW * CH; k += 37) hot += m->t0[k] == LAVA; if (!hot) continue; } flood(m);
+            if (goal(m, m->lesson, 80)) break;
+        }
     }
     m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = m->g.life ? m->g.life : 200; m->safe = m->heal = m->kills = m->hitby = 0; memset(m->f, 0, sizeof m->f); memset(m->q, 0, sizeof m->q); m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->again = m->saves = 0; m->limit = 60 * (12 + m->d0 / 5);
 }
