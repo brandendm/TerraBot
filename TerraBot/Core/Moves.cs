@@ -20,7 +20,8 @@ namespace TerraBot.Core
             ("Wings", new int[] { ItemID.AngelWings }, 0, 0), ("Tabi", new int[] { ItemID.Tabi }, 0, 0), ("Boots, whip, cloud", new int[] { ItemID.HermesBoots, ItemID.CloudinaBottle }, ItemID.IvyWhip, 0), ("Everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, 0),
             ("Iron Pickaxe", Array.Empty<int>(), 0, ItemID.IronPickaxe), ("Molten Pick, everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, ItemID.MoltenPickaxe),
         };
-        public static int Gear = 3, Which;
+        public static int Gear = 3, Which; /// <summary>Monsters come as they do in the world, when one watches.</summary>
+        public static bool Monsters;
         static float[] best; static readonly float[][] live = new float[3][]; static readonly long[] when = new long[3]; public static List<Brain.Point> Past = new(); public static readonly List<Brain.Point>[] Now = { null, null, null };
         public static List<(string Set, float There, float Died, float Speed)> Worth = new();
         public static string State = ""; static Task asking; static DateTime asked = DateTime.MinValue; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) }; const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/";
@@ -30,7 +31,7 @@ namespace TerraBot.Core
         public static bool Has(int k) => k == 0 || k < 3 && live[k] != null;
         public static int Age(int k) => k > 2 || when[k] == 0 ? -1 : (int)((DateTimeOffset.UtcNow.ToUnixTimeSeconds() - when[k]) / 60);
         public static bool Learning => Enumerable.Range(1, 2).Any(k => Age(k) is >= 0 and < 25);
-        public static string Label => $"{(Which > 0 && Has(Which) ? $"learner {Which}, live" : "best so far")}, {Gears[Gear].Name}";
+        public static string Label => $"{(Which > 0 && Has(Which) ? $"learner {Which}, live" : "best so far")}, {Gears[Gear].Name}{(Monsters ? ", monsters" : "")}";
         public static readonly Dictionary<string, Brain.Tally> Here = new();
         public static void Count(string who, int flags, bool all) { if (!Here.TryGetValue(who, out var t)) Here[who] = t = new Brain.Tally(); t.Fights++; if (all) t.Won++; t.Gone += flags / 5f; }
 

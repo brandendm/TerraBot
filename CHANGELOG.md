@@ -41,6 +41,12 @@ How to read this:
 - Deaths went up again in 0.25.6 and has stayed up. Nobody has looked into why yet.
 - **Until 30 December the test rig left out the monsters that only live in the corruption, crimson, jungle, snow and dungeon.** With them, on 120 worlds: 111 won against 113 without, 2.60 deaths against 2.18, about the same time. So every row above was played in a slightly too easy world.
 
+## 0.26.27 (1 January): the movement network grows up
+
+- **A much better movement network.** In the real game it now finishes 135 of 150 random trips with a Molten Pickaxe, boots and hook (120 the evening before) and dies 9 times instead of 21. It sees walls, lava, drops and monsters as plain numbers now, like the Twins' network.
+- **Monsters: on or off** in its menu. On, it gets molten armor, a bow and potions, and dodges and shoots by itself.
+- It still doesn't drive real runs: there it was no faster than the old way.
+
 ## 0.26.26 (31 December): the movement network, hours later
 
 - **The movement network after three more hours of practice**, and now it knows lava shores, spikes, thorns and rolling cactus. In practice: hook 63% of the trips (45 before), wings 89% (73), Molten Pickaxe with boots and hook 87% (68).

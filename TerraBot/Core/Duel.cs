@@ -29,7 +29,7 @@ namespace TerraBot.Core
             new() { Key = "twins", Name = "The Twins", Rule = "Kill them, or take more of their life than the other.", Limit = 300, Make = () => Mech(true) },
             new() { Key = "prime", Name = "Skeletron Prime", Rule = "Kill it, or take more of its life than the other.", Limit = 300, Make = () => Mech(false) },
             new() { Key = "water", Name = "Through a water cave", Rule = "The cave is flooded. Follow the arrow to the flag before the air runs out.", Limit = 240, Make = Water },
-            new() { Key = "move", Name = "The movement network: five flags", Rule = "It taught itself to get about with whatever it carries. It digs and builds only if it has a pickaxe, and there are no monsters.", Limit = 240, Make = Travel },
+            new() { Key = "move", Name = "The movement network: five flags", Rule = "It taught itself to get about with whatever it carries. It digs and builds only if it has a pickaxe. Monsters come if you turn them on.", Limit = 240, Make = Travel },
             new() { Key = "net", Name = "The network against the Twins", Rule = "It taught itself. Nobody showed it anything, and no code of the bot helps it here.", Limit = 540, Make = () => Mech(true) },
             new() { Key = "own", Name = "Your own fight", Rule = "Kill all of them, or take more of their life than the other.", Limit = 600, Make = () => Mech(false, true) },
         };
@@ -100,9 +100,9 @@ namespace TerraBot.Core
                 return new Setup
                 {
                     Area = new Rectangle(l - 60, u0 - 60, r - l + 120, d0 - u0 + 120), At = Feet(start.X, start.Y + 1),
-                    Bag = () => { Life(200); var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) Buddy.Me.armor[3 + i].SetDefaults(g.Worn[i]); if (g.Hook > 0) Buddy.Me.miscEquips[4].SetDefaults(g.Hook); if (g.Pick > 0) { Give(g.Pick); Give(ItemID.StoneBlock, 200); } Give(ItemID.Torch, 99); },
+                    Bag = () => { Life(200); var g = Moves.Gears[Moves.Gear]; for (int i = 0; i < g.Worn.Length; i++) Buddy.Me.armor[3 + i].SetDefaults(g.Worn[i]); if (g.Hook > 0) Buddy.Me.miscEquips[4].SetDefaults(g.Hook); if (Moves.Monsters) { Life(400); int[] suit = { ItemID.MoltenHelmet, ItemID.MoltenBreastplate, ItemID.MoltenGreaves }; for (int i = 0; i < 3; i++) Buddy.Me.armor[i].SetDefaults(suit[i]); Give(ItemID.MoltenFury); Give(ItemID.HellfireArrow, 999); Give(ItemID.HealingPotion, 10); } if (g.Pick > 0) { Give(g.Pick); Give(ItemID.StoneBlock, 200); } Give(ItemID.Torch, 99); },
                     Bot = () => { var m = new Mover(goals[0].X, goals[0].Y - 2, dice.Next()); foreach (var g in goals.Skip(1)) m.Then(g.X, g.Y - 2); Buddy.Bot.Start(new ColumnGoal(goals[0].X, 100000)); Buddy.Bot.Gear = null; Buddy.Bot.Job = m; },
-                    Each = () => { foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC && !n.boss) n.active = false; }, Part = () => flag / 5f, Won = () => flag >= 5
+                    Each = () => { if (Moves.Monsters) return; foreach (NPC n in Main.npc) if (n.active && !n.friendly && !n.CountsAsACritter && !n.townNPC && !n.boss) n.active = false; }, Part = () => flag / 5f, Won = () => flag >= 5
                 };
             }
             return null;
@@ -282,7 +282,7 @@ namespace TerraBot.Core
 
         /// <summary>Some bosses give up or go mad away from home: for the fight one's place counts as theirs.</summary>
         /// <summary>In the boss fights only what was called comes.</summary>
-        public static bool Quiet => On && (setup?.There != null || Moving);
+        public static bool Quiet => On && (setup?.There != null || Moving && !Moves.Monsters);
         public override void PreUpdateNPCs() { if (!On || !Mine || !Buddy.On) return; Own.AtHome(Buddy.Me); if (Now == Phase.BotPlays || Now == Phase.YouPlay && !Calm) Own.Stay(Buddy.Me); }
         public override void PostUpdatePlayers()
         {
