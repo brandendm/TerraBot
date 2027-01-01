@@ -49,8 +49,9 @@ namespace TerraBot.Core
             if (NPC.downedMechBoss1)
             {
                 // The Destroyer is dead. It used to stop here, stand there and get killed over and over. Now: the repeater from the bars it left, then Skeletron Prime and the Twins, whichever still lives.
-                if (Tune.Mechs <= 0f || NPC.downedMechBoss2 && NPC.downedMechBoss3 || round > 12) return default; bool prime = !NPC.downedMechBoss3 && (round % 2 == 0 || NPC.downedMechBoss2); int call = prime ? ItemID.MechanicalSkull : ItemID.MechanicalEye;
-                BotLog.Write($"after the Destroyer, round {round}: on to {(prime ? "Skeletron Prime" : "the Twins")}", true); if (Pack.Count(p, i => i.type == ItemID.HallowedRepeater) == 0) bot.Later.Enqueue(new Quest(ItemID.HallowedRepeater)); if (Pack.Count(p, i => i.type == call) == 0) bot.Later.Enqueue(new Quest(call));
+                if (Tune.Mechs <= 0f || NPC.downedMechBoss2 && NPC.downedMechBoss3 || round > 12) return default; bool prime = !NPC.downedMechBoss3;   // the planner knows no way to lenses yet, so Prime first
+                 int call = prime ? ItemID.MechanicalSkull : ItemID.MechanicalEye;
+                BotLog.Write($"after the Destroyer, round {round}: on to {(prime ? "Skeletron Prime" : "the Twins")}", true); if (Pack.Count(p, i => i.type == ItemID.HallowedRepeater) == 0 && Pack.Count(p, i => i.type == ItemID.HallowedBar) >= 12) bot.Later.Enqueue(new Quest(ItemID.HallowedRepeater)); if (Pack.Count(p, i => i.type == call) == 0) bot.Later.Enqueue(new Quest(call));
                 bot.Later.Enqueue(Trips.WalkHome()); bot.Later.Enqueue(new Bosses.MechFight(!prime)); bot.Later.Enqueue(new Again(round + 1, 0, (int)bot.RunTicks)); return default;
             }
             // Rounds that end at once, one after the other: what is missing can't be had.

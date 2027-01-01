@@ -601,3 +601,9 @@ Coaching (0.26.38): a rating is added to the measured good or bad of every step 
 
 `Clip.cs` keeps the last 75 seconds of the real run; `Real.cs` writes where a game is and a film (30 to 60 KB) of every death and stuck place; workflow `real` plays twelve whole games at a time, `tools/live.sh` picks what goes to the branches `real-live-1..3`. Lessons arrive as issues titled "Lesson: ..." (open until done) or lie in `TerraBot lessons/` on Branden's PC (first word OPEN; never upload those). `Habits` act at once there: careful with an enemy (counted as if it hit harder), heals up to 80 life earlier. They are not in the test games.
 First look: world 30102 beat the Wall in minute 61 and then died 31 times up to minute 133, with 3 defense and 200 life.
+
+## Standing still and dying (1 January, evening, from Branden's phone)
+
+- **After the Destroyer**: `BotPlayer.Think` returned early for `DestroyerFight { Boxed: true }` also when the fight was `Finished`, so the job was never dropped and the bot stood there for the other 77 minutes (real game 100631, 18 deaths). Fixed with `Finished: false` in the pattern. `Mechs=1`: `Again` goes on to Prime. Replay of 100631: souls of night at minute 142. Lenses have no source in the planner (Mechanical Eye "100000000s"), and the hallowed bars were not in the bag after the fight: next.
+- **Corners**: of 510 films about 10 end with seconds of standing still, a pickaxe in the hand, next to a monster. Replays repeat exactly. `Fighter.Attack` asks `CanHitLine` with the whole body, which says no when an edge is near; the arrow would have reached it ("in sight False, clear True", 539 arrows, Skeleton Archer at 100 pixels). `Peer=260` shoots then, `Nook=1` ends a dodge that is only standing. Worlds 29891 to 29970, arms b, p, n.
+- **`Plug`, `Yoyo` in whole games** (53193719184, 110 worlds): won 103, 106 (Plug), 108 (both); deaths 2.80, 2.16, 1.95; all games counted -3.7 +-2.9 and -5.5 +-2.7 minutes. Both on.

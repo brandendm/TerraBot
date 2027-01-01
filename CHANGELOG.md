@@ -2,6 +2,13 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.28.2 (1 January): underwater caves, and what comes after the Destroyer
+
+- **Underwater caves:** it covers its own hole against the water, and goes up for air with the hook and back down. 110 worlds each: 108 won against 103, 1.95 deaths a game against 2.80, about 5 minutes faster counted over all games (twice the margin of error).
+- **After beating the Destroyer it stood still and got killed over and over** (Branden saw it on his phone). A finished fight never gave the controls back. Now it goes on to Skeletron Prime. Checked by replaying the same game; it has not fought Prime in a whole game yet.
+- **"That was dumb" no longer needs GitHub:** pick what it should have done, and one line is copied, to paste to Claude.
+- In test: in corners it stood still with a tool in its hand, because it thought it could not see a monster its arrows would reach.
+
 ## 0.28.1 (1 January): the real games on your phone
 
 - The page `phone/index.html` shows the real games in a browser, with films in pixel art of its own.

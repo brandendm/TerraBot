@@ -645,8 +645,8 @@ namespace TerraBot.Core
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
 
             // In its box over the Destroyer the walls do the dodging.
-            if (Job is Bosses.DestroyerFight { Boxed: true } box) { io = box.Tick(Player, seen, Runner.Synchronous); Doing = box.Doing; wasInterrupted = false; return io; }
-            if (Job is Bosses.DestroyerFight { Napping: true } bed) { io = bed.Tick(Player, seen, Runner.Synchronous); Doing = bed.Doing; wasInterrupted = false; return io; }
+            if (Job is Bosses.DestroyerFight { Finished: false, Boxed: true } box) { io = box.Tick(Player, seen, Runner.Synchronous); Doing = box.Doing; wasInterrupted = false; return io; }
+            if (Job is Bosses.DestroyerFight { Finished: false, Napping: true } bed) { io = bed.Tick(Player, seen, Runner.Synchronous); Doing = bed.Doing; wasInterrupted = false; return io; }
             // On its rope it hangs still or slides, and the only thing to do about monsters is to shoot them.
             if (Job is HellRun { Riding: true } diver)
             {
