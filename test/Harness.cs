@@ -602,6 +602,28 @@ namespace TerraBot
                 }
                 Core.Duel.Quit(); for (int k = 0; k < 5; k++) Tick(); Console.WriteLine($"RESULT team home {Vector2.Distance(h9, p.position):0} errors {errs} a tick {busy9 / Math.Max(1, n9):0.00} ms players {Main.player.Count(q => q.active)}"); return;
             }
+            if (a[0] == "discover")
+            {
+                // discover SEED MINUTES [BUDGET]: plans against the real Twins, evolution on an island of its own. Or: discover try FIGHTS PLAN PLAN ...: the same plans again and again.
+                Settings(); Mobs = true; bp.Stop(); Core.Brain.Bots = 1; Core.Brain.Gear = 0; Core.Brain.Again = false; var clk = Stopwatch.StartNew(); int kt9 = Array.FindIndex(Core.Duel.Tests, q => q.Key == "net"); int fights = 0;
+                (bool Won, float Part, float Secs, int Taken, bool Dead) Once(Core.Bosses.Plan pl)
+                {
+                    Core.Brain.Found = pl; if (!Core.Duel.On) Core.Duel.Begin(kt9); else Core.Duel.Anew(); int e0 = errs; for (int k = 0; k < 20000 && Core.Duel.On && Core.Duel.Now != Core.Duel.Phase.Between; k++) Tick(); fights++; var s9 = Core.Duel.Bots; return (s9.Won, s9.Part, s9.Ticks / 60f, s9.Taken, s9.Dead);
+                }
+                if (a[1] == "try")
+                {
+                    int many9 = int.Parse(a[2]); foreach (string str in a.Skip(3)) { Core.Bosses.Plan pl = str == "net" ? null : Core.Bosses.Plan.Parse(str); int w9 = 0; float t9 = 0, h9 = 0, part = 0; for (int i = 0; i < many9; i++) { var q = Once(pl); if (q.Won) { w9++; t9 += q.Secs; } h9 += q.Taken; part += q.Part; } Console.WriteLine(FormattableString.Invariant($"RESULT tried|{str}|{w9}|{many9}|{(w9 > 0 ? t9 / w9 : 0):0.0}|{h9 / many9:0}|{part / many9:0.000}|{pl?.Work ?? 0:0}|{pl?.Say() ?? "the network as it is"}")); }
+                    Core.Duel.Quit(); return;
+                }
+                var r9 = new Random(int.Parse(a[1])); double mins = double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture); float budget = a.Length > 3 ? float.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture) : 120f; Console.WriteLine("RESULT pool " + Core.Bosses.Plan.Counts); var pop = new List<(Core.Bosses.Plan P, float F)>();
+                while (clk.Elapsed.TotalMinutes < mins)
+                {
+                    Core.Bosses.Plan pl = null; for (int k = 0; k < 400; k++) { Core.Bosses.Plan Pick() => Enumerable.Range(0, 3).Select(_ => pop[r9.Next(pop.Count)]).MaxBy(q => q.F).P; pl = pop.Count < 24 || r9.Next(12) == 0 ? Core.Bosses.Plan.Any(r9) : Core.Bosses.Plan.Child(Pick(), Pick(), r9); if (pl.Work <= budget) break; } if (pl.Work > budget) continue;
+                    var f1 = Once(pl); float Mark((bool Won, float Part, float Secs, int Taken, bool Dead) q) => q.Won ? 1000f - q.Secs - q.Taken * .1f : 500f * q.Part - 100f; float m9 = Mark(f1); int w = f1.Won ? 1 : 0, n = 1; if (m9 > 300f) { var f2 = Once(pl); var f3 = Once(pl); m9 = (m9 + Mark(f2) + Mark(f3)) / 3f; w += (f2.Won ? 1 : 0) + (f3.Won ? 1 : 0); n = 3; }
+                    Console.WriteLine(FormattableString.Invariant($"RESULT plan|{pl}|{w}|{n}|{f1.Secs:0.0}|{f1.Taken}|{f1.Part:0.000}|{pl.Work:0}|{m9:0.0}")); pop.Add((pl, m9)); if (pop.Count > 40) pop.Remove(pop.MinBy(q => q.F));
+                }
+                foreach (var q in pop.OrderByDescending(q => q.F).Take(5)) Console.WriteLine(FormattableString.Invariant($"RESULT best|{q.F:0}|{q.P}|{q.P.Work:0} min|{q.P.Say()}")); Console.WriteLine($"RESULT discover: {fights} fights in {clk.Elapsed.TotalMinutes:0.0} min, errors {errs}"); Core.Duel.Quit(); return;
+            }
             if (a[0] == "prickle")
             {
                 // How a rolling cactus and falling sand behave, measured in the game: what touching costs, how fast they come, what a hit takes.

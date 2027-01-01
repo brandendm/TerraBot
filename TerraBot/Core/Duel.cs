@@ -233,7 +233,7 @@ namespace TerraBot.Core
                 Area = new Rectangle(c - Half - 30, Math.Max(10, row - 110), 2 * Half + 60, 150), At = Feet(c, row),
                 Bag = () =>
                 {
-                    if (own) { Own.Fill(Buddy.Me, (t, n) => Give(t, n), person); return; } if (Netted) { Taught(Buddy.Me); return; }
+                    if (own) { Own.Fill(Buddy.Me, (t, n) => Give(t, n), person); return; } if (Netted && !person && Brain.Found != null) { Life(400); Brain.Found.Fill(Buddy.Me); return; } if (Netted) { Taught(Buddy.Me); return; }
                     Life(400); var p = Buddy.Me; Arms arms = Weapons[person || Weapons[Weapon].Same ? Weapon : 0]; if (arms.Head == ItemID.AdamantiteHeadgear) { p.statManaMax = 200; p.statMana = 200; } int[] set = { arms.Head, ItemID.AdamantiteBreastplate, ItemID.AdamantiteLeggings, ItemID.LightningBoots, ItemID.CloudinaBottle, ItemID.CobaltShield }; for (int i = 0; i < set.Length; i++) p.armor[i].SetDefaults(set[i]); p.miscEquips[4].SetDefaults(ItemID.AmethystHook); if (Place is 2 or 4) p.miscEquips[2].SetDefaults(ItemID.Minecart);
                     foreach (var (t, n) in arms.Bag) Give(t, n); if (person) Give(twins ? ItemID.MechanicalEye : ItemID.MechanicalSkull); Give(ItemID.GreaterHealingPotion, 10); Give(ItemID.IronskinPotion, 2); Give(ItemID.SwiftnessPotion, 2);
                 },
@@ -242,7 +242,7 @@ namespace TerraBot.Core
                     Switch(); NPC.downedMechBoss2 = NPC.downedMechBoss3 = false; Main.dayTime = false; Main.time = 0; var p = Buddy.Me;
                     if (!person) { Come(); if (Netted && Team > 1) foreach (NPC q in Main.ActiveNPCs) if (Foe(q)) q.life = q.lifeMax *= Team; all = Math.Max(1, Left()); }
                 },
-                Bot = () => { Buddy.Bot.Start(new ColumnGoal(c, 100000)); Buddy.Bot.Job = Netted ? new Bosses.NetFight(Brain.Pick, c, row, 100, 3, 9) : new Bosses.MechFight(twins, own) { Arena = c }; }, Part = () => { if (Clock < 240) all = Math.Max(all, Left()); return Math.Clamp(1f - Left() / (float)all, 0f, 1f); }, Won = () => own ? Own.Won : twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3,
+                Bot = () => { Buddy.Bot.Start(new ColumnGoal(c, 100000)); Buddy.Bot.Job = Netted && Brain.Found != null ? new Bosses.Scout(Brain.Found, Brain.Pick, c, row, 100, 3, 9) : Netted ? new Bosses.NetFight(Brain.Pick, c, row, 100, 3, 9) : new Bosses.MechFight(twins, own) { Arena = c }; }, Part = () => { if (Clock < 240) all = Math.Max(all, Left()); return Math.Clamp(1f - Left() / (float)all, 0f, 1f); }, Won = () => own ? Own.Won : twins ? NPC.downedMechBoss2 : NPC.downedMechBoss3,
                 Fill = () => Arena(c, row), Each = Keep
             };
         }

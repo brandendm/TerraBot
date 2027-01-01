@@ -1,0 +1,72 @@
+name: discover
+# What can be had before the Twins, in every mixture, against the real Twins: plans that win have children. Then the best ones again, 25 fights each.
+on: { workflow_dispatch: { inputs: { minutes: { default: '50' }, budget: { default: '90' } } } }
+permissions: { contents: write }
+env: { TML_VERSION: v2026.10.3.1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+  islands:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - run: for i in 0 1 2 3; do s=$((${{ matrix.k }} * 4 + i + 1)); echo "d$s|28996|discover $s ${{ inputs.minutes }} ${{ inputs.budget }}|7000||"; done > /tmp/jobs.txt; mkdir -p ~/tb; bash test/run.sh /tmp/jobs.txt 4 || true; mkdir -p /tmp/o; for f in ~/tb/b/*/*.txt; do grep RESULT $f > /tmp/o/$(basename $f) || true; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "plans-${{ matrix.k }}", path: /tmp/o, retention-days: 30 }
+  pick:
+    needs: islands
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: plans-*, path: /tmp/p, merge-multiple: true }
+      - run: python3 tools/discover.py pick /tmp/p 63 /tmp/again.txt; cat /tmp/again.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: again, path: /tmp/again.txt }
+  again:
+    needs: pick
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - uses: actions/download-artifact@v4
+        with: { name: again, path: /tmp/a }
+      - run: awk 'NR % 4 == ${{ matrix.k }}' /tmp/a/again.txt > /tmp/jobs.txt; mkdir -p ~/tb; bash test/run.sh /tmp/jobs.txt 4 || true; mkdir -p /tmp/o; for f in ~/tb/b/*/*.txt; do grep RESULT $f > /tmp/o/$(basename $f) || true; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "again-${{ matrix.k }}", path: /tmp/o, retention-days: 30 }
+  report:
+    needs: again
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: plans-*, path: /tmp/p, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { pattern: again-*, path: /tmp/a, merge-multiple: true }
+      - run: |
+          python3 tools/discover.py report /tmp/p /tmp/a; git config user.name github-actions; git config user.email actions@github.com; git add data; git commit -qm "What the scouts found against the Twins"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done

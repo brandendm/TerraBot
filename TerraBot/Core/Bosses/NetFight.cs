@@ -9,6 +9,8 @@ namespace TerraBot.Core.Bosses
     public sealed class NetFight : IRaw
     {
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public string Doing { get; private set; } = "getting ready"; public bool AllowShelter => false;
+        /// <summary>Only the feet: somebody else shoots.</summary>
+        public bool Mute;
         readonly Net net; readonly float mid, floor, half; readonly int floors; readonly float gap; readonly float[] see = new float[92]; int tick, act = 1; bool was;
         public NetFight(Net net, int center, int row, int half, int floors, int gap) { this.net = net; mid = center * 16f + 8f; floor = row * 16f; this.half = half * 16f; this.floors = floors; this.gap = gap * 16f; }
 
@@ -44,7 +46,7 @@ namespace TerraBot.Core.Bosses
             // In practice there is a wall at each end.
             if (x > half - 16f && io.Dir > 0 || x < -half + 16f && io.Dir < 0) io.Dir = 0; if (x > half) io.Dir = -1; if (x < -half) io.Dir = 1;
             if (p.statLife < p.statLifeMax2 * 0.45f && p.potionDelay == 0) io.Heal = true;
-            NPC foe = Find(NPCID.Spazmatism) ?? Find(NPCID.Retinazer); if (foe != null) MechFight.Shoot(p, foe, ref io); return io;
+            if (Mute) return io; NPC foe = Find(NPCID.Spazmatism) ?? Find(NPCID.Retinazer); if (foe != null) MechFight.Shoot(p, foe, ref io); return io;
         }
     }
 }
