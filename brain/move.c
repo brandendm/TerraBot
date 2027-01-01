@@ -12,7 +12,7 @@
 #define PY 23
 #define OLD (46 + PX * PY)
 #define MID (OLD + 5 + SEEN * 15 + AIMS * 4)
-#define OBS (MID + 16 * 2 + 14 + 25 + SEEN * 3)
+#define OBS (MID + 16 * 2 + 14 + 25 + SEEN * 3 + 11)
 #define EVERY 4
 #include "foes.h"
 #define FOES 5
@@ -24,7 +24,7 @@ void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h 
 enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN };
 typedef struct { float run, acc, js; int jh, wings; float wup; float hr, hs, hp; int hn, cloud; float ds; int dd, nofall, pick, swing, blocks, life, def, dps, foes; } Gear;
 typedef struct {
-    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves, uses, lesson; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
+    unsigned r; int l, x0, y0, t, limit, jump, was, ground, wing, clouds, face, delay, dashing, over, life, hs[3], fixed, gx, gy, d0, best; float x, y, vx, vy, hx[3], hy[3], hvx, hvy, fall; int shot; float sx, sy; Gear g, set; int far; uint16_t d[CW * CH]; int blocks, cool, dug, harm, safe, heal, next, hitby, kills, again, saves, uses, lesson, idle; float ax, ay, bx, by; Foe f[FOES]; Dart q[DARTS]; uint8_t t0[CW * CH];
 } M;
 static unsigned rnd(M *m) { m->r ^= m->r << 13; m->r ^= m->r >> 17; m->r ^= m->r << 5; return m->r; }
 static float u(M *m) { return (rnd(m) & 0xffffff) / 16777216.f; }
@@ -101,7 +101,7 @@ static void start(M *m)
             if (goal(m, m->lesson, 80)) break;
         }
     }
-    m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = m->g.life ? m->g.life : 200; m->safe = m->heal = m->kills = m->hitby = 0; memset(m->f, 0, sizeof m->f); memset(m->q, 0, sizeof m->q); m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->again = m->saves = 0; m->limit = 60 * (12 + m->d0 / 5);
+    m->idle = 0; m->ax = m->bx = m->x; m->ay = m->by = m->y; m->best = m->d0; m->vx = m->vy = 0; m->t = m->jump = m->was = m->ground = m->delay = m->dashing = m->over = 0; m->life = m->g.life ? m->g.life : 200; m->safe = m->heal = m->kills = m->hitby = 0; memset(m->f, 0, sizeof m->f); memset(m->q, 0, sizeof m->q); m->next = R(m, 0, 200); m->wing = m->g.wings; m->clouds = m->g.cloud; m->face = 1; m->hs[0] = m->hs[1] = m->hs[2] = 0; m->shot = 0; m->blocks = m->g.blocks; m->cool = 0; m->safe = 0; m->dug = -1; m->harm = 0; m->fall = m->y; m->again = m->saves = 0; m->limit = 60 * (12 + m->d0 / 5);
 }
 // The game's TileCollision
 static void box(const M *m, float X, float Y, const float W, const float H, float *VX, float *VY, int down)
@@ -175,20 +175,27 @@ static void foes(M *m, int shoot)
 static int clear(M *m, float x, float y) { for (int i = (int)floorf(x / 16); i <= (int)floorf((x + 19.9f) / 16); i++) for (int j = (int)floorf(y / 16); j <= (int)floorf((y + 41.9f) / 16); j++) { int t = at(m, i, j); if (FULL(t) || (t == HALF && y + 41.9f > j * 16 + 8) || (t == TOP && y < j * 16 + 8)) return 0; } return 1; }
 static int touches(M *m, int what) { for (int i = (int)floorf(m->x / 16); i <= (int)floorf((m->x + 19) / 16); i++) for (int j = (int)floorf((m->y + 4) / 16); j <= (int)floorf((m->y + 38) / 16); j++) if (at(m, i, j) == what) return 1; return 0; }
 static void unhook(M *m) { m->hs[0] = m->hs[1] = m->hs[2] = 0; }
+// The tile such a deed would be done to; 0 if there is none, and then the network may not choose it: it used to stand for half a minute digging at thin air or at what no pick breaks.
+#define DIGS(t) ((t) == SOLID || (t) == SOFT || (t) == HALF || (t) == TOP)
+static int reach(const M *m, int what, int *X, int *Y)
+{
+    int l = (int)floorf(m->x / 16), r = (int)floorf((m->x + 19.9f) / 16), t = (int)floorf(m->y / 16), b = (int)floorf((m->y + 41.9f) / 16), x = -1, y = -1;
+    if (what == 5)
+    {
+        if (m->blocks <= 0) return 0; x = (int)floorf((m->x + 10) / 16); y = (int)ceilf((m->y + 41.99f) / 16); if (y < 2 || y >= CH - 2 || x < 2 || x >= CW - 2) return 0; int k = at(m, x, y); if (k != AIR && k != WATER && k != WEB) return 0;
+        *X = x; *Y = y; static const int dx[] = { 1, -1, 0, 0 }, dy[] = { 0, 0, 1, -1 }; for (int i = 0; i < 4; i++) { int q = at(m, x + dx[i], y + dy[i]); if (HARD(q) || q == PLAT) return 1; } return 0;
+    }
+    if (!m->g.pick) return 0;
+    if (what < 3) { for (int k = 1; k <= 2 && x < 0; k++) { int c = what == 1 ? l - k : r + k; for (int j = t; j <= b; j++) if (DIGS(at(m, c, j))) { x = c; y = j; break; } } }
+    else if (what == 3) { for (int k = 1; k <= 3 && x < 0; k++) for (int i = l; i <= r; i++) if (DIGS(at(m, i, t - k))) { x = i; y = t - k; break; } }
+    else for (int k = 1; k <= 2 && x < 0; k++) for (int i = l; i <= r; i++) if (DIGS(at(m, i, b + k))) { x = i; y = b + k; break; }
+    *X = x; *Y = y; return x >= 2 && y >= 2 && x < CW - 2 && y < CH - 2;
+}
 // The hands: 1 to 4 dig what is in the way to the left, right, above, below; 5 puts a block under the feet. As with a mouse that finds the right tile by itself, never further than three tiles.
 static void hands(M *m, int what)
 {
-    if (m->cool > 0) { m->cool--; return; } if (!what) return; int l = (int)floorf(m->x / 16), r = (int)floorf((m->x + 19.9f) / 16), t = (int)floorf(m->y / 16), b = (int)floorf((m->y + 41.9f) / 16);
-    if (what == 5)
-    {
-        if (m->blocks <= 0) return; int x = (int)floorf((m->x + 10) / 16), y = (int)ceilf((m->y + 41.99f) / 16); if (y < 2 || y >= CH - 2 || x < 2 || x >= CW - 2) return; int k = at(m, x, y); if (k != AIR && k != WATER && k != WEB) return;
-        int by = 0; static const int dx[] = { 1, -1, 0, 0 }, dy[] = { 0, 0, 1, -1 }; for (int i = 0; i < 4; i++) { int q = at(m, x + dx[i], y + dy[i]); by |= HARD(q) || q == PLAT; } if (!by) return; m->t0[y * CW + x] = SOLID; m->blocks--; m->cool = 12; return;
-    }
-    if (!m->g.pick) return; int x = -1, y = -1;
-    if (what < 3) { for (int k = 1; k <= 2 && x < 0; k++) { int c = what == 1 ? l - k : r + k; for (int j = t; j <= b; j++) if (HARD(at(m, c, j))) { x = c; y = j; break; } } }
-    else if (what == 3) { for (int k = 1; k <= 3 && x < 0; k++) for (int i = l; i <= r; i++) if (HARD(at(m, i, t - k))) { x = i; y = t - k; break; } }
-    else for (int k = 1; k <= 2 && x < 0; k++) for (int i = l; i <= r; i++) if (HARD(at(m, i, b + k))) { x = i; y = b + k; break; }
-    if (x < 2 || y < 2 || x >= CW - 2 || y >= CH - 2) return; int c = y * CW + x, k = m->t0[c]; m->cool = m->g.swing - 1; if (k == IRON || k == SPIKE) return; if (c != m->dug) { m->dug = c; m->harm = 0; } m->harm += k == SOFT ? m->g.pick * 2 : m->g.pick; if (m->harm < 100) return;
+    if (m->cool > 0) { m->cool--; return; } int x, y; if (!what || !reach(m, what, &x, &y)) return; if (what == 5) { m->t0[y * CW + x] = SOLID; m->blocks--; m->cool = 12; return; }
+    int c = y * CW + x, k = m->t0[c]; m->cool = m->g.swing - 1; if (c != m->dug) { m->dug = c; m->harm = 0; } m->harm += k == SOFT ? m->g.pick * 2 : m->g.pick; if (m->harm < 100) return;
     m->dug = -1; m->harm = 0; if (k == SOLID || k == SOFT) m->blocks++; int wet = AIR; static const int nx[] = { 0, 1, -1 }, ny[] = { -1, 0, 0 }; for (int i = 0; i < 3; i++) { int q = at(m, x + nx[i], y + ny[i]); if (q == LAVA) wet = LAVA; else if (q == WATER && wet != LAVA) wet = WATER; } m->t0[c] = wet; if (wet == LAVA) for (int j = y + 1; j < CH - 2 && j < y + 14 && m->t0[j * CW + x] == AIR; j++) m->t0[j * CW + x] = LAVA;   // what stands beside it runs in
     for (int i = 0; i < 3; i++) if (m->hs[i] && (int)(m->hx[i] / 16) == x && (int)(m->hy[i] / 16) == y) m->hs[i] = 0;
 }
@@ -249,6 +256,7 @@ static void tick(M *m, int dir, int up, int down, int throw, int dash, int hand)
     if (m->safe > 0) m->safe--; else { int hit = 0; for (int i = (int)floorf((m->x - 2) / 16); i <= (int)floorf((m->x + 22) / 16) && !hit; i++) for (int j = (int)floorf((m->y - 2) / 16); j <= (int)floorf((m->y + 44) / 16); j++) { int t = at(m, i, j); if (t == SPIKE || t == THORN) { hit = 1; break; } } if (hit) { m->life -= 45; m->hitby += 45; m->safe = 40; } }
     if (touches(m, LAVA) || m->life <= 0) m->over = 1; else { float dx = m->x + 10 - (m->gx * 16 + 16), dy = m->y + 42 - (m->gy + 3) * 16; if (fabsf(dx) < 24 && fabsf(dy) < 26) m->over = 2; else if (m->t >= m->limit) m->over = 3; }
 }
+static float far_(float v) { v /= 200; return v > 2 ? 2 : v < -2 ? -2 : v; }
 static void look(M *m, float *o)
 {
     memset(o, 0, OBS * sizeof *o); int n = 0; Gear *g = &m->g; float X = m->x + 10, Y = m->y + 21;
@@ -276,6 +284,8 @@ static void look(M *m, float *o)
     { int c0x = (int)floorf(m->x / 16), c0y = (int)floorf((m->y + 41) / 16) - 2, here = nearest(m, m->x, m->y); for (int b_ = -2; b_ <= 2; b_++) for (int a_ = -2; a_ <= 2; a_++) { int x = c0x + a_ * 4, y = c0y + b_ * 3; float v = -2; if (x > 0 && y > 0 && x < CW - 2 && y < CH - 3 && m->d[y * CW + x] != FAR && here != FAR) { v = (here - m->d[y * CW + x]) / 12.f; v = v > 2 ? 2 : v < -2 ? -2 : v; } o[n++] = v; } }
     // Each monster: when it will be nearest if both go on like this, how near, and whether there is a clear line.
     for (int k = 0; k < SEEN; k++, n += 3) { if (who[k] < 0) continue; Foe *f = m->f + who[k]; float dx = f->x + KIN[f->kin].w / 2.f - X, dy = f->y + KIN[f->kin].h / 2.f - Y, wx = f->vx - m->vx, wy = f->vy - m->vy, t = -(dx * wx + dy * wy) / (wx * wx + wy * wy + .01f); t = t < 0 ? 0 : t > 90 ? 90 : t; dx += wx * t; dy += wy * t; float d = sqrtf(dx * dx + dy * dy) / 100; o[n] = t / 60; o[n + 1] = d > 4 ? 4 : d; o[n + 2] = sight(m, X, Y, f->x + KIN[f->kin].w / 2.f, f->y + KIN[f->kin].h / 2.f); }
+    // What the hands could do here at all, when they are free again, how long it has come no nearer, and where it was two and ten seconds ago: a memory.
+    for (int k = 1; k <= 5; k++) { int x, y; o[n++] = reach(m, k, &x, &y); } o[n++] = m->cool / 20.f; o[n++] = m->idle > 600 ? 1 : m->idle / 600.f; o[n++] = far_(m->x - m->ax); o[n++] = far_(m->y - m->ay); o[n++] = far_(m->x - m->bx); o[n++] = far_(m->y - m->by);
 }
 static Gear gearof(const float *g) { return (Gear){ .run = g[0], .acc = .08f, .js = g[1], .jh = (int)g[2], .hr = g[3], .hs = g[4], .hp = 11, .hn = (int)g[5], .wings = (int)g[6], .wup = 7.5f, .cloud = (int)g[7], .ds = g[8], .dd = (int)g[9], .nofall = (int)g[10], .pick = (int)g[11], .swing = (int)g[12], .blocks = (int)g[13], .life = (int)g[14], .def = (int)g[15], .dps = (int)g[16], .foes = (int)g[17] }; }
 static M *past[2]; static int kept;
@@ -292,9 +302,10 @@ void step(M *m, int n, const int *a, float *r, uint8_t *d, float *o, float *st)
     for (int i = 0; i < n; i++)
     {
         M *q = m + i; const int *k = a + i * 5; int was = nearest(q, q->x, q->y); q->hitby = 0; int life = q->life; for (int t = 0; t < EVERY && !q->over; t++) tick(q, k[0] - 1, k[1] == 1, k[1] == 2, t ? 0 : k[2], t ? 0 : k[3], k[4]);
-        int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) q->best = now;
+        int now = nearest(q, q->x, q->y); if (now == FAR) now = was; if (was == FAR) was = now; if (now < q->best) { q->best = now; q->idle = 0; } else if (q->idle < 100000) q->idle += EVERY; q->ax += (q->x - q->ax) * .033f; q->ay += (q->y - q->ay) * .033f; q->bx += (q->x - q->bx) * .0067f; q->by += (q->y - q->by) * .0067f;
         float hurt = q->g.life ? q->hitby / (float)q->g.life * 1.5f : (life - q->life) / 200.f * .5f;
-        r[i] = .02f * (was - now) - .008f - hurt; if (q->over == 1) r[i] -= 3; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
+        r[i] = .02f * (was - now) - .008f - hurt - (q->idle > 240 ? .02f : 0);   // no nearer for four seconds: that costs, or standing at an edge for ever is cheaper than the jump
+        if (q->over == 1) r[i] -= 3; if (q->over == 2) r[i] += 1; if (q->over == 3) r[i] -= .5f; d[i] = q->over;
         st[i * 4] = q->over; st[i * 4 + 1] = q->over == 2 ? 1 : 1 - (float)q->best / q->d0; st[i * 4 + 2] = q->t / 60.f; st[i * 4 + 3] = q->d0; if (kept == n && !q->over && q->t % 120 < EVERY && q->life > 0) { if (q->saves) past[1][i] = past[0][i]; past[0][i] = *q; q->saves++; if (q->saves > 1) past[0][i].saves = 1; }
         if (q->over) { if (q->again) st[i * 4] += 10; if (kept == n && q->over == 1 && q->saves > 1 && q->again < 3 && u(q) < .5f) { int again = q->again + 1; unsigned seed = q->r; *q = past[1][i]; q->r = seed; q->again = again; q->saves = 0; q->over = 0; for (int z = 0; z < 3; z++) rnd(q); } else start(q); }
         look(q, o + i * OBS);

@@ -13,7 +13,7 @@ class Net(nn.Module):
         super().__init__(); K=H//2; f=lambda k:nn.Sequential(nn.Linear(OBS,H),nn.ReLU(),nn.Linear(H,K),nn.ReLU(),nn.Linear(K,k)); s.p=f(sum(HEADS)); s.v=f(1); nn.init.orthogonal_(s.p[4].weight,.01)
         with torch.no_grad(): s.p[4].bias[6]=2.; s.p[4].bias[16]=2.; s.p[4].bias[18]=1.   # a hook and a dash now and then, not twenty times a second
 def mask(o,q): # what one hasn't got can't be used
-    q=q.clone(); no=o[:,3]==0; q[:,7:16]=torch.where(no[:,None],-1e9,q[:,7:16]); q[:,17]=torch.where(o[:,8]==0,-1e9,q[:,17]); q[:,19:23]=torch.where((o[:,42]==0)[:,None],-1e9,q[:,19:23]); q[:,23]=torch.where(o[:,44]==0,-1e9,q[:,23]); return q
+    q=q.clone(); no=o[:,3]==0; q[:,7:16]=torch.where(no[:,None],-1e9,q[:,7:16]); q[:,17]=torch.where(o[:,8]==0,-1e9,q[:,17]); q[:,19:24]=torch.where(o[:,OBS-11:OBS-6]==0,-1e9,q[:,19:24]); return q
 def load(net,f): # an older net without hands gets them, and all it knew stays
     d=torch.load(f); n=net.state_dict(); k=len(d['p.4.bias'])
     if k<sum(HEADS): n['p.4.weight'][:k]=d['p.4.weight']; n['p.4.bias'][:k]=d['p.4.bias']; d['p.4.weight']=n['p.4.weight']; d['p.4.bias']=n['p.4.bias']
