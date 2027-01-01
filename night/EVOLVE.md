@@ -31,3 +31,18 @@ Today's numbers: score 50.2 on 45 worlds.
 - WayCost=0.174;Pace=20;Aside=42: -7.0 +-3.3 on 45 worlds
 
 None of them better. New ones next time.
+
+## Round 5 (eight changes)
+
+Today's numbers: score 44.0 on 45 worlds.
+
+- Patience=302;WayCost=0.086;MeatFirst=-200: +5.2 +-3.2 on 45 worlds
+- Pace=36;AltarFirst=554;HuntDeep=27: +3.8 +-3.6 on 45 worlds
+- SoulFirst=-200: +3.1 +-2.5 on 45 worlds
+- MeatFirst=-200: +0.8 +-1.0 on 45 worlds
+- Pace=37;Loyal=0.784: +0.2 +-2.7 on 45 worlds
+- MeatFirst=-126: -0.7 +-0.5 on 45 worlds
+- SoulFirst=279;WayCost=0.273;HuntDeep=69: -1.8 +-3.5 on 45 worlds
+- Pace=26: -2.7 +-3.4 on 45 worlds
+
+The first of these goes on to other worlds.
