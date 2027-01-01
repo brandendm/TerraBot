@@ -34,7 +34,9 @@ namespace TerraBot.Core
         public static bool Has(int k) => k == 0 || (k == 3 ? School.Own != null : live[k] != null);
         public static int Age(int k) => k > 2 || when[k] == 0 ? -1 : (int)((DateTimeOffset.UtcNow.ToUnixTimeSeconds() - when[k]) / 60);
         public static bool Learning => Enumerable.Range(1, 2).Any(k => Age(k) is >= 0 and < 25);
-        public static string Label => $"{(Which == 3 && Has(3) ? "yours" : Which > 0 && Has(Which) ? $"learner {Which}, live" : "best so far")}, {Gears[Gear].Name}{(Monsters ? ", monsters" : "")}";
+        /// <summary>The network that leads on GitHub this minute, and how the person's own spots come along there.</summary>
+        public static float[] Lead => live[1]; public static long LeadWhen => when[1]; public static List<string> Spots = new();
+        public static string Label => $"{(Which == 3 && Has(3) ? "yours" : Which > 0 && Has(Which) ? Which == 1 ? "live from GitHub" : "live, after the Wall" : "best so far")}, {Gears[Gear].Name}{(Monsters ? ", monsters" : "")}";
         public static readonly Dictionary<string, Brain.Tally> Here = new();
         public static void Count(string who, int flags, bool all) { if (!Here.TryGetValue(who, out var t)) Here[who] = t = new Brain.Tally(); t.Fights++; if (all) t.Won++; t.Gone += flags / 5f; }
 
@@ -55,7 +57,10 @@ namespace TerraBot.Core
             asking = Task.Run(async () =>
             {
                 string q = "?" + DateTime.UtcNow.Ticks; int got = 0; try { Prices(await web.GetStringAsync(Root + "main/data/moves_worth.csv" + q)); got++; } catch (Exception) { } try { var p = Read(await web.GetStringAsync(Root + "main/brain/moves_history.csv" + q), true); if (p.Count > 0) Past = p; } catch (Exception) { }
-                for (int k = 1; k < 3; k++) try { string at = Root + $"move-live-{k}/"; long t = long.Parse((await web.GetStringAsync(at + "when.txt" + q)).Trim()); if (t == when[k]) continue; var c = Read(await web.GetStringAsync(at + "curve.csv" + q), false); var n = From(await web.GetByteArrayAsync(at + "net.bin" + q)); if (n != null) live[k] = n; if (c.Count > 0) Now[k] = c; when[k] = t; } catch (Exception) { }
+                // 1 is whoever leads among those who practise every trip, 2 the one for after the Wall.
+                int ahead = 0; float top = -9f; foreach (int k in new[] { 4, 5, 6, 7, 8 }) try { var c = Read(await web.GetStringAsync(Root + $"move-live-{k}/curve.csv" + q), false); if (c.Count < 3) continue; float v = c.TakeLast(3).Average(p => p.Won - .5f * p.Gone); long t = long.Parse((await web.GetStringAsync(Root + $"move-live-{k}/when.txt" + q)).Trim()); if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() - t > 6 * 3600) v -= .2f; if (v > top) { top = v; ahead = k; } } catch (Exception) { }
+                foreach (var (k, who) in new[] { (1, ahead), (2, 1) }) try { if (who == 0) continue; string at = Root + $"move-live-{who}/"; long t = long.Parse((await web.GetStringAsync(at + "when.txt" + q)).Trim()); if (t == when[k]) continue; var c = Read(await web.GetStringAsync(at + "curve.csv" + q), false); var n = From(await web.GetByteArrayAsync(at + "net.bin" + q)); if (n != null) live[k] = n; if (c.Count > 0) Now[k] = c; when[k] = t; } catch (Exception) { }
+                try { var l = new List<string>(); foreach (string row in (await web.GetStringAsync(Root + "main/data/spots.csv" + q)).Split('\n').Skip(1)) { var c = row.Trim().Split(','); if (c.Length >= 4) l.Add($"#{c[0]}: {c[1]}% -> {c[2]}%"); } Spots = l; } catch (Exception) { }
                 State = got > 0 || Past.Count > 0 ? "" : "no connection to GitHub: only the best one is here";
             });
         }

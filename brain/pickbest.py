@@ -30,7 +30,7 @@ def moves():
     import movelearn as M; M.lands('test'); sets={**M.SETS,**{k:v for k,v in list(M.AFTER.items())}}
     def score(net,n,seed):
         e=M.exam(net,n,seed,sets); v=list(e.values()); k=len(v); s=[a[0]-.5*a[1]+.02*a[3] for a in v]; err=(sum((a[0]*(1-a[0])+.25*a[1]*(1-a[1])+a[0]*a[1]) for a in v)/n)**.5/k; return sum(s)/k,sum(a[0] for a in v)/k,sum(a[1] for a in v)/k,err
-    pick('move',M.Net,score,200,800)
+    pick("move",M.Net,score,80,400)
 def twins():
     import learn as T
     def score(net,n,seed):
@@ -41,4 +41,20 @@ def twins():
             W.append((res[:,0]==2).mean()); L.append(res[:,1].mean())
         k=len(W); return sum(2*w+l for w,l in zip(W,L))/k,sum(W)/k,1-sum(W)/k,2.5*(sum(w*(1-w) for w in W)/n)**.5/k
     pick('twins',T.Net,score,400,1500)
-moves(); twins(); open(f'{O}/best.txt','w').write('\n'.join(rows)+'\n'); print(open(f'{O}/best.txt').read())
+def spots():
+    # How the winner does on every spot that was sent from the game: 200 trips each from its own start with its own gear. data/spots.csv: number, percent when first looked at, percent now, name.
+    import csv,ctypes as C,lessons,movelearn as M; L=M.L; P=M.P; F=sorted(glob.glob(here+'/lessons/spot *.lvl')); out=here+'/../data/spots.csv'; old={r['spot']:r for r in csv.DictReader(open(out))} if os.path.exists(out) else {}
+    net=into(M.Net(),f'{O}/move.bin'); act=M.play(net); rows=[]; n=200
+    for f in F[-30:]:
+        d=lessons.read(f); k=os.path.basename(f)[5:-4]; t=d['ground']; g=d['gear'] if d['gear'] is not None else np.array(M.wear(run=6),np.float32); z=L.size(); m=np.zeros(n*z,np.uint8); o=np.zeros((n,M.OBS),np.float32); st=np.zeros(6,np.float32); over=np.zeros(n,int); at=lambda i:C.c_void_p(int(m.ctypes.data+i*z))
+        for i in range(n): L.place(at(i),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(i*104729+7))
+        for _ in range(2000):
+            live=np.nonzero(over==0)[0]
+            if not len(live): break
+            L.see(P(m),n,P(o)); a=act(o).astype(np.int32)
+            for i in live: q=a[i].copy(); over[i]=L.one(at(i),P(q),P(st))
+        v=round(100*float((over==2).mean())); rows.append((k,old.get(k,{}).get('first',v),v)); print('spot',rows[-1],flush=True)
+    with open(out,'w') as h: h.write('spot,first,now,\n'); [h.write(f'{a},{b},{c},\n') for a,b,c in rows]
+moves(); twins()
+if glob.glob(here+'/lessons/spot *.lvl'): spots()
+open(f'{O}/best.txt','w').write('\n'.join(rows)+'\n'); print(open(f'{O}/best.txt').read())

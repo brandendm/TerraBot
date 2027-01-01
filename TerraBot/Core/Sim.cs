@@ -191,6 +191,7 @@ namespace TerraBot.Core
             dug = -1; harm = 0; if (k is SOLID or SOFT or SAND) blocks++; int wet = AIR; for (int i = 0; i < 3; i++) { int s = At(X + (i == 0 ? 0 : i == 1 ? 1 : -1), Y + (i == 0 ? -1 : 0)); if (s == LAVA) wet = LAVA; else if (s == WATER && wet != LAVA) wet = WATER; } t0[c] = (byte)wet; if (wet == LAVA) for (int j = Y + 1; j < CH - 2 && j < Y + 14 && t0[j * CW + X] == AIR; j++) t0[j * CW + X] = LAVA;
             for (int i = 0; i < 3; i++) if (hs[i] != 0 && (int)(hx[i] / 16) == X && (int)(hy[i] / 16) == Y) hs[i] = 0; Settle(X, Y);
         }
+        public static float[] Angles => ANGLE;
         static readonly float[] ANGLE = { 0, 25, 50, 70, 90, -25, -50, -70, -90 };
         void Tick(int dir, bool up, bool down, int thrown, bool dash, int hand)
         {

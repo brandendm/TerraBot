@@ -12,7 +12,7 @@ namespace TerraBot.UI
     /// <summary>The crowd on the screen: everybody as a small figure, the one that is watched with its own monsters, cacti and holes, and the panel on the left.</summary>
     public static class CrowdView
     {
-        static bool aiming, over; static int px = 14, py = 130, page; const int PW = 270, PH = 480;
+        static bool aiming, over; static int px = 14, py = 130, page; const int PW = 270, PH = 540;
         internal static void Box(float x, float y, float w, float h, Color c) => Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle((int)x, (int)y, (int)w, (int)h), new Rectangle(0, 0, 1, 1), c);
         internal static void Text(string s, float x, float y, Color c, float size = 0.75f, float room = 9999f) { float w = FontAssets.MouseText.Value.MeasureString(s).X * size; if (w > room) size *= room / w; Utils.DrawBorderString(Main.spriteBatch, s, new Vector2(x, y), c, size); }
         internal static bool Button(int x, int y, int w, string s, bool on = false) { bool over = new Rectangle(x, y, w, 24).Contains(Main.mouseX, Main.mouseY); Box(x, y, w, 24, (over ? new Color(90, 110, 200) : on ? new Color(40, 120, 80) : new Color(55, 65, 130)) * 0.95f); Text(s, x + 7, y + 3, Color.White, 0.72f, w - 12); if (!over || !Main.mouseLeft || !Main.mouseLeftRelease) return false; Main.mouseLeftRelease = false; return true; }
@@ -59,7 +59,7 @@ namespace TerraBot.UI
                 if (over) { Crowd.Paint(default, false); return; } Point m = Main.MouseWorld.ToTileCoordinates(); int kind = Crowd.Paints[Crowd.Brush].Kind, wide = kind < 0 ? 2 : kind == Sim.CACT ? 2 : Crowd.Wide, off = kind < 0 || kind == Sim.CACT ? 0 : (wide - 1) / 2; Box((m.X - off) * 16 - Main.screenPosition.X, (m.Y - off) * 16 - Main.screenPosition.Y, wide * 16, wide * 16, Color.White * .35f); Main.LocalPlayer.mouseInterface = true; Crowd.Paint(m, Main.mouseLeft); return;
             }
             if (Crowd.Chosen is { } ch) { for (int k = 1; k < ch.Path.Count; k++) Line(ch.Path[k - 1] - Main.screenPosition, ch.Path[k] - Main.screenPosition, Color.White * .45f, 3f); Vector2 q = Crowd.World(ch) + new Vector2(10, 21) - Main.screenPosition; Text(ch.S.over == 2 ? "made it" : ch.S.End, q.X - 20, q.Y - 50, ch.S.over == 2 ? Color.LightGreen : Color.OrangeRed, .9f); }
-            foreach (var b in Crowd.All) if (b.S.over == 0 && b != Crowd.Seen) { Figure(b, false); foreach (var h in b.S.z) if (h.on && h.kind == Sim.ROLLER) Cactus(h, .3f); }
+            if (!Crowd.Playing) foreach (var b in Crowd.All) if (b.S.over == 0 && b != Crowd.Seen) { Figure(b, false); foreach (var h in b.S.z) if (h.on && h.kind == Sim.ROLLER) Cactus(h, .3f); }
             if (Crowd.Seen is { } me && me.S.over == 0)
             {
                 foreach (var e in me.S.f) if (e.on) { ref readonly var k = ref Sim.KIN[e.kin]; Main.instance.LoadNPC(k.Npc); var t = TextureAssets.Npc[k.Npc].Value; int high = t.Height / Math.Max(1, Main.npcFrameCount[k.Npc]); Main.spriteBatch.Draw(t, corner + new Vector2(e.x + k.W / 2f, e.y + k.H), new Rectangle(0, 0, t.Width, high), Color.White, 0f, new Vector2(t.Width / 2f, high), 1f, e.vx > 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f); }
@@ -72,10 +72,10 @@ namespace TerraBot.UI
             var hit = Crowd.All.Where(b => b.S.over == 0).MinBy(b => Vector2.DistanceSquared(Crowd.World(b) + new Vector2(10, 21), w)); if (hit != null && Vector2.Distance(Crowd.World(hit) + new Vector2(10, 21), w) < 60f) { Crowd.Picked = hit; Viewer.FreeCam = false; Main.mouseLeftRelease = false; }
         }
 
-        static readonly Color[] TeamInk = { new(235, 80, 80), new(240, 200, 60), new(90, 210, 110), new(90, 160, 255) };
-        static bool Big(int x, int y, int w, int h, string s, Color c, float size = .95f) { bool hit = new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY); Box(x, y, w, h, Color.Black * .8f); Box(x + 2, y + 2, w - 4, h - 4, hit ? Color.Lerp(c, Color.White, .25f) : c); float wide = FontAssets.MouseText.Value.MeasureString(s).X * size; if (wide > w - 10) { size *= (w - 10) / wide; wide = w - 10; } Text(s, x + (w - wide) / 2f, y + h / 2f - 13 * size, Color.White, size); if (!hit || !Main.mouseLeft || !Main.mouseLeftRelease) return false; Main.mouseLeftRelease = false; return true; }
-        static readonly Color Good = new(40, 135, 70), Bad = new(165, 50, 50), Go = new(190, 130, 20);
-        static void Back(int x, int y, int w, int h) { Box(x, y, w, h, new Color(20, 24, 45) * .93f); if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) { Main.LocalPlayer.mouseInterface = true; over = true; } }
+        internal static readonly Color[] TeamInk = { new(235, 80, 80), new(240, 200, 60), new(90, 210, 110), new(90, 160, 255) };
+        internal static bool Big(int x, int y, int w, int h, string s, Color c, float size = .95f) { bool hit = new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY); Box(x, y, w, h, Color.Black * .8f); Box(x + 2, y + 2, w - 4, h - 4, hit ? Color.Lerp(c, Color.White, .25f) : c); float wide = FontAssets.MouseText.Value.MeasureString(s).X * size; if (wide > w - 10) { size *= (w - 10) / wide; wide = w - 10; } Text(s, x + (w - wide) / 2f, y + h / 2f - 13 * size, Color.White, size); if (!hit || !Main.mouseLeft || !Main.mouseLeftRelease) return false; Main.mouseLeftRelease = false; return true; }
+        internal static readonly Color Good = new(40, 135, 70), Bad = new(165, 50, 50), Go = new(190, 130, 20);
+        internal static void Back(int x, int y, int w, int h) { Box(x, y, w, h, new Color(20, 24, 45) * .93f); if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) { Main.LocalPlayer.mouseInterface = true; over = true; } }
         /// <summary>How a run ended, in words.</summary>
         static string How(Crowd.One b) => b.S.over == 2 ? $"made it in {b.S.t / 60f:0.0} s" : b.S.End == "taken out" ? "taken out by you" : b.S.End == "too slow" ? $"never got there ({100f * b.S.Part:0}% of the way)" : $"died: {b.S.End} ({100f * b.S.Part:0}% of the way)";
 
@@ -89,8 +89,9 @@ namespace TerraBot.UI
             int t = y + 168; Text("What they practise", l, t, Color.Silver, .74f); t += 20; if (Button(l, t, w, "Where: " + Crowd.Places[Crowd.Where])) { Crowd.Where = (Crowd.Where + 1) % Crowd.Places.Length; Crowd.Begin(); } if (Button(l, t + 28, w, "Gear: " + Moves.Gears[Moves.Gear].Name)) { Moves.Gear = (Moves.Gear + 1) % Moves.Gears.Length; Crowd.Begin(); }
             if (Button(l, t + 56, h, Moves.Monsters ? "Monsters: yes" : "Monsters: no", Moves.Monsters)) { Moves.Monsters = !Moves.Monsters; Crowd.Line(); } if (Button(l + h + 6, t + 56, h, Crowd.Stay ? "Same spot each try" : "New spot each try", Crowd.Stay)) Crowd.Stay = !Crowd.Stay;
             if (Button(l, t + 84, h, "Other spot now")) Crowd.Begin(); if (Button(l + h + 6, t + 84, h, aiming ? "Click in the world" : "Move the goal", aiming)) aiming = !aiming; if (Button(l, t + 112, w, "BUILD MY OWN COURSE", true)) { aiming = false; Crowd.Build(); }
-            t += 146; if (Crowd.Painted) { if (Button(l, t, h, "Save this course")) Crowd.Save(); if (Button(l + h + 6, t, h, $"Open saved ({Crowd.Saved})")) Crowd.Open(); }
-            string say = Crowd.Note != "" ? Crowd.Note : Crowd.Painted ? Crowd.Ready ? "Mission done! Save the course." : Crowd.Lesson(out _) : "Click a bot to follow it."; Text(say, l, t + 28, Crowd.Note != "" ? Color.Orange : Color.Silver, .7f, w);
+            if (Button(l, t + 140, h, "SHOW THEM HOW", true)) Crowd.Play(); if (Button(l + h + 6, t + 140, h, Crowd.Wheels ? "Start closer: yes" : "Start closer: no", Crowd.Wheels)) Crowd.Wheels = !Crowd.Wheels; if (Button(l, t + 168, w, "SEND THIS SPOT TO GITHUB")) Crowd.Send();
+            t += 202; if (Crowd.Painted) { if (Button(l, t, h, "Save this course")) Crowd.Save(); if (Button(l + h + 6, t, h, $"Open saved ({Crowd.Saved})")) Crowd.Open(); }
+            string say = Crowd.Note != "" ? Crowd.Note : Crowd.Stage > 0 ? $"They start closer: {Crowd.Closeness}% of the way left." : Crowd.Painted ? Crowd.Ready ? "Mission done! Save the course." : Crowd.Lesson(out _) : "Click a bot to follow it."; Text(say, l, t + 28, Crowd.Note != "" ? Color.Orange : Color.Silver, .7f, w);
             t += 52; if (Button(l, t, h, $"Bots: {Crowd.Size}")) { Crowd.Size = Crowd.Sizes[(Array.IndexOf(Crowd.Sizes, Crowd.Size) + 1) % Crowd.Sizes.Length]; Crowd.Line(); } if (Button(l + h + 6, t, h, $"Speed: {FastForward.Speed}x", FastForward.Speed > 1)) FastForward.Speed = FastForward.Speed >= 8 ? 1 : FastForward.Speed * 2;
             if (Button(l, t + 28, h, School.On ? "Learning: on" : "Learning: off", School.On)) { Crowd.Learning = !School.On; if (School.On) School.Stop(); else School.Begin(); Crowd.Line(); } if (Button(l + h + 6, t + 28, h, Crowd.Wait ? "Waits for me: yes" : "Waits for me: no", Crowd.Wait)) { Crowd.Wait = !Crowd.Wait; if (!Crowd.Wait) Crowd.Next(); }
             if (Button(l, t + 56, h, "Free camera (V)", Viewer.FreeCam)) Viewer.ToggleCam(); if (Button(l + h + 6, t + 56, h, "Stop (F7)")) { aiming = false; Crowd.Stop(); }
@@ -114,9 +115,13 @@ namespace TerraBot.UI
         static void Coach()
         {
             if (!School.On || School.All[0] == null) return; const int W = 640; int x = (Main.screenWidth - W) / 2;
+            if (Crowd.Playing)
+            {
+                int yy = Main.screenHeight - 118; Back(x, yy, W, 106); Text("YOUR TURN. Show them how to get to the flag.", x + 14, yy + 8, Color.Gold, .95f, W - 200); Text("A D: run     Space: jump     S: down     right mouse or E: hook to the mouse", x + 14, yy + 38, Color.White, .78f, W - 28); Text("left mouse: dig that way     F: block under you     Left Shift: dash", x + 14, yy + 58, Color.White, .78f, W - 28); Text(Crowd.Note != "" ? Crowd.Note : "You have the same gear as they do. If you make it, all four teams copy you.", x + 14, yy + 80, Color.Orange, .76f, W - 170); if (Big(x + W - 150, yy + 8, 136, 28, "Give up", new Color(60, 68, 120), .8f)) Crowd.GiveUp(); return;
+            }
             if (Crowd.Reviewing)
             {
-                const int H = 176; int y = Main.screenHeight - H - 12; Back(x, y, W, H); Text($"Try {Crowd.Round} is over: {Crowd.There} of {Crowd.All.Count} made it. What do you say?", x + 14, y + 10, Color.Gold, .95f, W - 28);
+                const int H = 176; int y = Main.screenHeight - H - 12; Back(x, y, W, H); Text($"Try {Crowd.Round} is over: {Crowd.There} of {Crowd.All.Count} made it. What do you say?", x + 14, y + 10, Color.Gold, .95f, W - 200); if (Big(x + W - 172, y + 8, 158, 28, "SHOW THEM HOW", new Color(90, 70, 160), .8f)) { Crowd.Play(); return; }
                 if (Crowd.Chosen is { } b)
                 {
                     Box(x + 14, y + 42, 12, 12, TeamInk[b.Fam]); Text($"Bot {b.Number} {How(b)}", x + 32, y + 38, Color.White, .9f, W - 46); int k = Crowd.Like(b); Text($"You are seeing its run again.{(k > 0 ? $" Your word also counts for {k} others that did the same." : "")}", x + 14, y + 62, Color.Silver, .74f, W - 28);

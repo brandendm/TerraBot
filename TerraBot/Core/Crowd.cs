@@ -65,7 +65,7 @@ namespace TerraBot.Core
         /// <summary>The ground as the world has it. What differs in Ground was painted.</summary>
         public static byte[] Real { get; private set; } public static bool Building, Blank, Painted; public static int Brush = 1, Wide = 3; static Point? last;
         public static readonly (string Name, int Kind)[] Paints = { ("Erase", Sim.AIR), ("Stone", Sim.SOLID), ("Hard wall", Sim.IRON), ("Lava", Sim.LAVA), ("Water", Sim.WATER), ("Cactus", Sim.CACT), ("Sand", Sim.SAND), ("Spikes", Sim.SPIKE), ("Cobweb", Sim.WEB), ("Platform", Sim.PLAT), ("Start", -1), ("Goal", -2) };
-        public static void Build() { then = -1f; Building = true; Note = ""; UI.Viewer.FreeCam = true; UI.Viewer.Look(Eye); last = null; }
+        public static void Build() { then = -1f; if (part < 1f) { From = origin; part = 1f; } Playing = false; Building = true; Note = ""; UI.Viewer.FreeCam = true; UI.Viewer.Look(Eye); last = null; }
         /// <summary>An empty hall to fill, with nothing of the world in it.</summary>
         public static void Empty()
         {
@@ -89,7 +89,7 @@ namespace TerraBot.Core
         {
             if (!Sim.Stand(Ground, From.X, From.Y)) { Note = "Nobody can stand at the start. Put it somewhere else."; return false; } if (!Sim.Stand(Ground, Goal.X, Goal.Y)) { Note = "Nobody can stand at the goal. Put it somewhere else."; return false; }
             var d = Sim.Flood(Ground, Goal.X, Goal.Y, Wear()); int far = d[From.Y * Sim.CW + From.X]; if (far >= Sim.FAR) { Note = "There is no way from the start to the goal."; return false; } if (far < 15) { Note = "Start and goal are too close together."; return false; }
-            way = d; Building = false; Stay = true; Round = 0; Runs = Made = 0; Ends.Clear(); Marks.Clear(); Trail.Clear(); Note = ""; UI.Viewer.FreeCam = false; Line(); return true;
+            way = d; origin = From; stuck = 0; part = 1f; leap = .3f; rose = false; Building = false; Stay = true; Round = 0; Runs = Made = 0; Ends.Clear(); Marks.Clear(); Trail.Clear(); Note = ""; UI.Viewer.FreeCam = false; Line(); return true;
         }
         /// <summary>What a lesson is worth: one learns most from what sometimes works.</summary>
         public static string Lesson(out float good)
@@ -116,7 +116,7 @@ namespace TerraBot.Core
             try
             {
                 Directory.CreateDirectory(Shelf); using var f = new System.IO.Compression.GZipStream(File.Create(Path.Combine(Shelf, $"{DateTime.Now:yyyy-MM-dd HH-mm-ss}.lvl")), System.IO.Compression.CompressionLevel.Optimal); using var w = new BinaryWriter(f);
-                w.Write("lesson 1"); foreach (int v in new[] { From.X, From.Y, Goal.X, Goal.Y, Moves.Gear, Moves.Monsters ? 1 : 0, Blank && !outside ? 1 : 0, Runs, Made }) w.Write(v); w.Write(Ground); Note = Mission(true) ? $"MISSION DONE! That makes {Done}." : $"Saved. {Saved + 1} lessons so far.";
+                w.Write("lesson 1"); Body(w, Blank && !outside ? 1 : 0); Note = Mission(true) ? $"MISSION DONE! That makes {Done}." : $"Saved. {Saved + 1} lessons so far.";
             }
             catch (IOException e) { Note = "Could not save: " + e.Message; }
         }
@@ -144,13 +144,13 @@ namespace TerraBot.Core
         public static bool Begin()
         {
             if (Main.netMode == NetmodeID.MultiplayerClient || Duel.On) return false; if (!On) { if (Buddy.On) Buddy.Leave(); Main.LocalPlayer.GetModPlayer<BotPlayer>().Stop(); home = Main.LocalPlayer.position; }
-            Building = false; if (!Elsewhere()) { Note = $"No good place found: {Places[Where]}."; if (!On) Main.NewText(Note, 255, 160, 80); return false; }
+            Building = Playing = false; if (!Elsewhere()) { Note = $"No good place found: {Places[Where]}."; if (!On) Main.NewText(Note, 255, 160, 80); return false; }
             if (!On) { if (Learning && !Main.dedServ) School.Begin(); On = true; UI.Viewer.FreeCam = UI.Viewer.Follow = false; Runs = Made = Round = 0; Ends.Clear(); } Line(); return true;
         }
         /// <summary>Another piece of this world, a goal in it and a start from which it can be reached.</summary>
         static bool Elsewhere()
         {
-            if (Search() is not { } f) return false; Corner = f.Corner; Ground = f.T; Real = (byte[])f.T.Clone(); Blank = Painted = false; Trail.Clear(); way = f.D; Goal = f.Goal; From = f.From; Round = 0; Marks.Clear(); return true;
+            if (Search() is not { } f) return false; Corner = f.Corner; Ground = f.T; Real = (byte[])f.T.Clone(); Blank = Painted = false; Trail.Clear(); way = f.D; Goal = f.Goal; From = origin = f.From; stuck = 0; part = 1f; leap = .3f; rose = false; Round = 0; Marks.Clear(); return true;
         }
         /// <summary>A place for the exam, one try at a time.</summary>
         internal static School.Place Another() => Search(1) is { } f ? new School.Place { T = f.T, D = f.D, A = f.From, B = f.Goal } : null;
@@ -178,13 +178,13 @@ namespace TerraBot.Core
         /// <summary>The goal where the person wants it, and the same start, if there is a way.</summary>
         public static void Aim(Point world)
         {
-            int x = world.X - Corner.X, y = world.Y - Corner.Y; for (int k = 0; k < 40; k++) foreach (int s in new[] { k, -k }) { int v = y - 2 + s; if (x < 5 || v < 5 || x >= Sim.CW - 6 || v >= Sim.CH - 8 || !Sim.Stand(Ground, x, v)) continue; var d = Sim.Flood(Ground, x, v, Wear()); int far = d[From.Y * Sim.CW + From.X]; if (far >= Sim.FAR || far < 15) { Note = far < 15 ? "Too close to the start." : "There is no way to there."; return; } way = d; Goal = new Point(x, v); Stay = true; Trail.Clear(); Round = 0; Marks.Clear(); Note = ""; Line(); return; }
+            int x = world.X - Corner.X, y = world.Y - Corner.Y; for (int k = 0; k < 40; k++) foreach (int s in new[] { k, -k }) { int v = y - 2 + s; if (x < 5 || v < 5 || x >= Sim.CW - 6 || v >= Sim.CH - 8 || !Sim.Stand(Ground, x, v)) continue; var d = Sim.Flood(Ground, x, v, Wear()); int far = d[From.Y * Sim.CW + From.X]; if (far >= Sim.FAR || far < 15) { Note = far < 15 ? "Too close to the start." : "There is no way to there."; return; } way = d; Goal = new Point(x, v); From = origin; stuck = 0; part = 1f; leap = .3f; rose = false; Stay = true; Trail.Clear(); Round = 0; Marks.Clear(); Note = ""; Line(); return; }
             Note = "Nobody can stand there, or it is outside of their piece of the world.";
         }
         /// <summary>Everybody to the start.</summary>
         public static void Line()
         {
-            Reviewing = false; show = Chosen = null; 
+            Reviewing = Playing = false; show = Chosen = null; if (On) From = Closer(); 
             net = Moves.Pick; cells = Mover.Cells(net); var g = Wear(); if (Round > 0 && Marks.Count > 300) Marks.RemoveRange(0, Marks.Count - 300); Round++; Clock = There = Dead = Slow = rest = 0; Best = 0f; Picked = Seen = null; while (All.Count < Size) All.Add(new One()); if (All.Count > Size) All.RemoveRange(Size, All.Count - Size);
             for (int i = 0; i < Size; i++) { var b = All[i]; uint seed = (uint)dice.Next(1, int.MaxValue); b.S.Begin(Ground, way, g, From.X, From.Y, Goal.X, Goal.Y, seed); b.S.Loosen = Where == 1; b.Dice = new Random((int)seed); b.Delay = i % 4; b.Fam = i % School.Many; b.Tint = School.On ? Main.hslToRgb((new[] { 0f, .14f, .36f, .58f }[b.Fam] + .04f * (i / School.Many % 3)) % 1f, .85f, .5f + .06f * (i / School.Many % 4)) : Main.hslToRgb(i * .618f % 1f, .75f, .62f); b.Number = i + 1; b.Vote = 0; b.Echo = 0f; b.Seed = seed; b.Log.Clear(); b.Was = 0f; b.Turn = 0f; b.Path.Clear(); } rank.Clear(); rank.AddRange(All); Eye = Eye == default ? World(All[0]) : Eye;
         }
@@ -230,18 +230,75 @@ namespace TerraBot.Core
         /// <summary>On with it: they learn from the try and the ratings, then the next one begins.</summary>
         public static void Next() { if (!Reviewing) return; Reviewing = false; show = Chosen = null; Seen = null; Note = ""; School.Lesson(All, Ground, way, Wear(), From, Goal); }
         public static void Enough() { foreach (var b in All) if (b.S.over == 0) { b.S.over = 3; b.S.End = "too slow"; } }
+        // ---- spots they can't beat: begin closer, or be shown ----
+        /// <summary>Begin closer to the goal when nobody makes it, and step by step further away as they learn.</summary>
+        public static bool Wheels = true; static Point origin; static int stuck; static float part = 1f, leap = .3f; static bool rose; static int shownThen; public static int Stage => part < 1f ? 1 : 0; public static int Closeness => (int)(100 * part); public static int Solved;
+        static void Wheel(float made)
+        {
+            if (!School.On || !Wheels) { part = 1f; stuck = 0; return; }
+            if (made < .1f) { if (rose) leap = Math.Max(.03f, leap * .5f); rose = false; part = Math.Max(.08f, part - leap); stuck++; Note = "Too hard from there. Next time they start closer."; }
+            else if (made > .5f && part < 1f) { if (!rose) leap = Math.Max(.03f, leap * .6f); rose = true; part = Math.Min(1f, part + leap); stuck++; Note = part >= 1f ? "Well done! Now from the very start." : "They can do that now. Next time from further back."; }
+            else if (part >= 1f && stuck > 0 && made >= .4f) { stuck = 0; Solved++; leap = .3f; rose = false; Note = $"SOLVED! {100 * made:0}% make it from the very start."; foreach (var b in All.Where(b => b.S.over == 2).Take(30)) Pop(b, "SOLVED!", Color.Gold); }
+            else if (stuck > 0 || part < 1f) stuck++;
+            if (stuck > 5 && Shown == shownThen) Note = "They are stuck and need you: press SHOW THEM HOW."; if (stuck == 0) shownThen = Shown;
+            if (stuck > 25 && !Stay) { stuck = 0; part = 1f; leap = .3f; Note = "That one is too hard for now. On to another."; }
+        }
+        /// <summary>A place to stand on the way, with that part of it still to go.</summary>
+        static Point Closer()
+        {
+            if (part >= 1f || way == null || Ground == null) return origin; int want = (int)(way[origin.Y * Sim.CW + origin.X] * part), x = origin.X, y = origin.Y; for (int i = 0; i < 4000 && way[y * Sim.CW + x] > want; i++) { int bx = x, by = y; for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) { int q = x + u, z = y + v; if (q > 1 && z > 1 && q < Sim.CW - 3 && z < Sim.CH - 5 && way[z * Sim.CW + q] < way[by * Sim.CW + bx]) { bx = q; by = z; } } if (bx == x && by == y) break; x = bx; y = by; }
+            Point best = origin; float near = 1e9f; for (int v = Math.Max(3, y - 20); v < Math.Min(Sim.CH - 8, y + 24); v++) for (int u = Math.Max(5, x - 24); u < Math.Min(Sim.CW - 6, x + 25); u++) { int far = way[v * Sim.CW + u]; if (far >= Sim.FAR || far < 6 || far > want * 1.35f + 6 || !Sim.Stand(Ground, u, v)) continue; float d = Math.Abs(far - want) + .5f * (Math.Abs(u - x) + Math.Abs(v - y)); if (d < near) { near = d; best = new Point(u, v); } } return best;
+        }
+        /// <summary>The person plays one of them: same body, same rules, same gear. What arrives is an example for all.</summary>
+        public static bool Playing { get; private set; } static int toss, jumped, over; static bool grip; public static int Shown;
+        public static void Play()
+        {
+            if (!On || Building || Ground == null || School.Busy) return; Playing = true; Reviewing = false; Chosen = show = null; Picked = null; over = toss = jumped = 0; grip = true; var b = new One { Tint = Color.White, Number = 1, Seed = (uint)dice.Next(1, int.MaxValue) }; b.S.Begin(Ground, way, Wear(), origin.X, origin.Y, Goal.X, Goal.Y, b.Seed); b.S.Loosen = Where == 1; Seen = b; UI.Viewer.FreeCam = false; Eye = World(b); Note = "";
+        }
+        public static void GiveUp() { Playing = false; Seen = null; Line(); }
+        /// <summary>For tests: what is pressed.</summary>
+        public static Func<Sim, int[]> Pad;
+        static void Drive()
+        {
+            var b = Seen; if (b == null) { GiveUp(); return; } beat++; Pops.RemoveAll(q => beat - q.Born > 55); var s = b.S; if (s.over != 0) { if (++over < 90) return; if (s.over == 2) { Playing = false; Seen = null; Line(); } else Play(); return; }
+            if (!Main.dedServ) { var k = Terraria.GameInput.PlayerInput.Triggers.Current; bool hook = k.Grapple || k.MouseRight; if (hook && !grip) toss = Aimed(b); grip = hook; if (k.Jump || k.Up) jumped = 4; else jumped--; }
+            if (s.Asks)
+            {
+                var a = Pad != null ? Pad(s) : new int[5]; if (Pad == null) { var k = Terraria.GameInput.PlayerInput.Triggers.Current; var z = Microsoft.Xna.Framework.Input.Keyboard.GetState(); a[0] = 1 + (k.Right ? 1 : 0) - (k.Left ? 1 : 0); a[1] = jumped > 0 ? 1 : k.Down ? 2 : 0; a[2] = toss; toss = 0; a[3] = z.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftShift) ? 1 : 0; a[4] = z.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.F) ? 5 : k.MouseLeft ? Dug(b) : 0; }
+                var see = new float[Sim.OBS]; var o = new float[24]; s.Look(see); School.Forbid(see, o); int f = 0; for (int h = 0; h < 5; h++) { if (o[f + a[h]] < -1f) a[h] = 0; f += School.Heads[h]; } a.CopyTo(b.Keys, 0); s.Step(b.Keys); foreach (int q in a) b.Log.Add((byte)q);
+            }
+            s.Tick(); if (s.t % 6 == 0) b.Path.Add(World(b) + new Vector2(10, 30)); Eye = Vector2.Lerp(Eye, World(b) + new Vector2(10, 21), .2f); if (s.over == 0) return; over = 0;
+            if (s.over == 2) { b.Vote = 1; School.Example(b, Ground, way, origin, Goal, Wear()); Keep(b); Shown++; Note = $"You did it in {s.t / 60f:0.0} s! All four teams will copy it."; Pop(b, "YOU DID IT!", Color.Gold); if (part < 1f) part = Math.Min(1f, part + leap); } else Note = s.over == 1 ? $"You died: {s.End}. Once more..." : "Too slow. Once more...";
+        }
+        static int Aimed(One b) { Vector2 d = Main.MouseWorld - World(b) - new Vector2(10, 21); float a = MathHelper.ToDegrees((float)Math.Atan2(d.X, -d.Y)); int best = 0; for (int i = 1; i < Sim.Angles.Length; i++) if (Math.Abs(Sim.Angles[i] - a) < Math.Abs(Sim.Angles[best] - a)) best = i; return best + 1; }
+        static int Dug(One b) { Vector2 d = Main.MouseWorld - World(b) - new Vector2(10, 21); return Math.Abs(d.X) > Math.Abs(d.Y) ? d.X < 0 ? 1 : 2 : d.Y < 0 ? 3 : 4; }
+
+        static void Body(BinaryWriter w, int kind) { foreach (int v in new[] { origin == default ? From.X : origin.X, origin == default ? From.Y : origin.Y, Goal.X, Goal.Y, Moves.Gear, Moves.Monsters ? 1 : 0, kind, Runs, Made }) w.Write(v); w.Write(Ground); foreach (float v in Floats(Wear())) w.Write(v); }
+        static float[] Floats(Sim.Gear g) => new[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, g.nofall ? 1f : 0f, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes };
+        static string Packed(Action<BinaryWriter> what) { using var m = new MemoryStream(); using (var z = new System.IO.Compression.GZipStream(m, System.IO.Compression.CompressionLevel.SmallestSize, true)) using (var w = new BinaryWriter(z)) what(w); return Convert.ToBase64String(m.ToArray()); }
+        /// <summary>This spot and the person's own run on it, as text for a page of the repository. Nothing leaves this computer before the person presses Submit there.</summary>
+        public static string Letter()
+        {
+            string t = $"A spot the bots can't beat yet, from TerraBot {ModContent.GetInstance<TerraBot>().Version}. {(Runs > 0 ? $"{Made} of {Runs} made it here." : "")}\n\n```\nTBLESSON:{Packed(w => { w.Write("lesson 1"); Body(w, Blank && !outside ? 1 : 2); })}\n"; var g = Wear();
+            foreach (var d in School.Examples(Ground, Goal).Take(2)) t += $"TBRUN:{Packed(w => { w.Write("run 1"); foreach (int v in new[] { origin.X, origin.Y, Goal.X, Goal.Y, 1, 2, (int)d.Seed, d.Loosen ? 1 : 0, Blank && !outside ? 1 : 2, d.Ticks }) w.Write(v); foreach (float v in Floats(d.Gear)) w.Write(v); w.Write(d.Score); w.Write(d.Score - 1f); w.Write(Ground); w.Write(d.Keys.Length); w.Write(d.Keys); })}\n"; return t + "```\n";
+        }
+        public static void Send()
+        {
+            if (Ground == null) return; string t = Letter(), url = "https://github.com/brandendm/TerraBot/issues/new?title=" + Uri.EscapeDataString("Hard spot: " + Moves.Gears[Moves.Gear].Name) + "&body="; string full = url + Uri.EscapeDataString(t);
+            if (full.Length < 7000) { Utils.OpenToURL(full); Note = "Your browser opened. Press the green button there to send it."; } else { ReLogic.OS.Platform.Get<ReLogic.OS.IClipboard>().Value = t; Utils.OpenToURL(url + Uri.EscapeDataString("Click here, select all (Ctrl+A) and paste (Ctrl+V)")); Note = "Your browser opened. Paste with Ctrl+V, then press the green button."; }
+        }
         static readonly Stopwatch watch = new();
         public override void PostUpdateEverything() { if (On) Forward(); }
         internal static void Forward()
         {
-            if (Main.gameMenu) { Stop(); return; } if (Building) return; School.Tick(); if (Reviewing) { Again(); return; } if (There + Dead + Slow >= All.Count) { if (School.Busy) return; if (++rest > (School.On ? 30 : 100)) { rest = 0; if (!Stay) Elsewhere(); Line(); } return; }
+            if (Main.gameMenu) { Stop(); return; } if (Building) return; School.Tick(); if (Playing) { Drive(); return; } if (Reviewing) { Again(); return; } if (There + Dead + Slow >= All.Count) { if (School.Busy) return; if (++rest > (School.On ? 30 : 100)) { rest = 0; if (!Stay && stuck == 0) Elsewhere(); Line(); } return; }
             watch.Restart(); int speed = Math.Clamp(UI.FastForward.Speed, 1, 16), done = 0; while (done < speed && (done == 0 || watch.Elapsed.TotalMilliseconds < 9)) { int n = Math.Min(4, speed - done); Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(0, All.Count, Math.Max(1, All.Count / 16)), r => { for (int i = r.Item1; i < r.Item2; i++) if (All[i].S.over == 0) Play(All[i], n); }); done += n; } Clock += done; Cost += (watch.Elapsed.TotalMilliseconds - Cost) * .05;
             int there = 0, dead = 0, slow = 0; foreach (var b in All)
             {
                 if (b.S.over == 2) there++; else if (b.S.over == 1) dead++; else if (b.S.over == 3) slow++; if (b.S.over == 0 || b.Turn < 0f) continue; b.Turn = -1f; Pop(b, b.S.over == 2 ? "+1 THERE" : b.S.over == 1 ? $"-3 {b.S.End}" : "-0.5 too slow", b.S.over == 2 ? Color.LightGreen : b.S.over == 1 ? Color.Red : Color.Gray); Keep(b);
                 if (b.S.over == 2) { if (Best == 0f || b.S.t < Best * 60f) Best = b.S.t / 60f; } else { Ends[b.S.End] = Ends.GetValueOrDefault(b.S.End) + 1; Marks.Add((World(b) + new Vector2(10, 30), b.S.End)); }
             }
-            (There, Dead, Slow) = (there, dead, slow); Mark(done); if (there + dead + slow >= All.Count) { Runs += All.Count; Made += there; foreach (var b in All) b.Turn = 0f; if (School.On) { if (Waits) Review(); else School.Lesson(All, Ground, way, Wear(), From, Goal); } if (All.Where(b => b.S.over == 2).MinBy(b => b.S.t) is { } won && (Trail.Count == 0 || won.S.t < trail)) { trail = won.S.t; Trail.Clear(); Trail.AddRange(won.Path); } Hard(); }
+            (There, Dead, Slow) = (there, dead, slow); Mark(done); if (there + dead + slow >= All.Count) { if (part >= 1f) { Runs += All.Count; Made += there; } Wheel(there / (float)All.Count); foreach (var b in All) b.Turn = 0f; if (School.On) { if (Waits) Review(); else School.Lesson(All, Ground, way, Wear(), From, Goal); } if (All.Where(b => b.S.over == 2).MinBy(b => b.S.t) is { } won && (Trail.Count == 0 || won.S.t < trail)) { trail = won.S.t; Trail.Clear(); Trail.AddRange(won.Path); } Hard(); }
             if (Picked != null && Picked.S.over != 0) Picked = null; if (Picked != null) Seen = Picked; else { One front = All.Where(b => b.S.over == 0).MinBy(b => b.S.Left); if (front != null && (Seen == null || Seen.S.over != 0 || front.S.Left < Seen.S.Left - 12)) Seen = front; }
             if (Seen != null) Eye = Vector2.Lerp(Eye, World(Seen) + new Vector2(10, 21), Vector2.Distance(Eye, World(Seen)) > 3000f ? 1f : .08f);
         }
@@ -257,7 +314,7 @@ namespace TerraBot.Core
         public override void PostUpdatePlayers() { if (!On) return; var p = Main.LocalPlayer; p.position = home; p.velocity = Vector2.Zero; var k = Terraria.GameInput.PlayerInput.Triggers; if (k != null && !Main.dedServ) { Main.mouseLeft = k.Current.MouseLeft; Main.mouseRight = k.Current.MouseRight; } }
         public static void Stop()
         {
-            if (!On) return; School.Stop(); Reviewing = false; show = Chosen = null; On = false; All.Clear(); Marks.Clear(); Pops.Clear(); Seen = Picked = null; Ground = Real = null; way = null; Building = Blank = Painted = false; Trail.Clear(); Eye = default; Note = ""; UI.Viewer.FreeCam = false; var p = Main.LocalPlayer; if (p == null) return; p.ghost = false; p.position = home; p.velocity = Vector2.Zero; p.fallStart = (int)(home.Y / 16f); p.SetImmuneTimeForAllTypes(120);
+            if (!On) return; School.Stop(); Reviewing = Playing = false; show = Chosen = null; On = false; All.Clear(); Marks.Clear(); Pops.Clear(); Seen = Picked = null; Ground = Real = null; way = null; Building = Blank = Painted = false; Trail.Clear(); Eye = default; Note = ""; UI.Viewer.FreeCam = false; var p = Main.LocalPlayer; if (p == null) return; p.ghost = false; p.position = home; p.velocity = Vector2.Zero; p.fallStart = (int)(home.Y / 16f); p.SetImmuneTimeForAllTypes(120);
         }
         public override void PreSaveAndQuit() => Stop(); public override void OnWorldUnload() => Stop(); public override void Unload() { On = false; All.Clear(); net = null; }
     }

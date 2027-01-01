@@ -2,6 +2,14 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.27.0 (1 January): the whole game as a swarm, and showing them how
+
+- **THE WHOLE GAME** (network page): 50 to 200 runs at once on a map from the start to Moon Lord, each deciding what to get or fight next. Rate whole runs or click single decisions, let them start later in the game, or try **your own idea**: two teams follow it, two don't, and you see which is faster. It is a board game with the bot's real step times, not the real world; fights after the Twins are still guesses.
+- **SHOW THEM HOW**: you play one of the bots yourself, in the same spot with the same gear, and all four teams copy you. In the test one shown run took them from 0 to 75% on a pit of lava nobody had ever jumped.
+- **Start closer**: where nobody makes it, they begin nearer to the flag and move back as they learn. It does not get them over one single hard jump (0% before it, 100% behind it, in 24 tries). Then the game says that they need you.
+- **SEND THIS SPOT TO GITHUB**: opens a page in your browser with the spot and your own run on it. Press the green button there and the learners practise it. The Movement page shows how it comes along. Nothing is sent before you press it. The page is public.
+- **Live from GitHub**: the leading learner is fetched while you train, and takes the place of the weakest team.
+
 ## 0.26.38 (1 January): coaching made simple
 
 - **The crowd waits for you.** After every try it stops, shows you one run after the other again, and you say GOOD, BAD or Skip. The next try begins when you press NEXT TRY.

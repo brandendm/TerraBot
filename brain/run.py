@@ -136,6 +136,22 @@ def player(net):
         with torch.no_grad(): return net(torch.from_numpy(st), torch.from_numpy(f), torch.from_numpy(m)).argmax(-1).numpy()
     return act
 
+def flat(net):
+    import torch.nn as nn; return np.concatenate([np.concatenate([q.weight.detach().numpy().ravel(), q.bias.detach().numpy().ravel()]) for part in (net.a, net.b, net.c, net.v) for q in part if isinstance(q, nn.Linear)]).astype('<f4').tobytes()   # as Journey.cs reads it
+def table(out):
+    """Items, bosses and numbers for the game's copy of this board (TerraBot/Core/Journey.cs)."""
+    g = Game(2, 0, 0.); z = lambda v: format(float(v), '.9g')
+    with open(out, 'w') as h:
+        for i, o in enumerate(g.I): h.write('|'.join(['item', str(o['id']), o['name'], str(o['kind']), str(o['step']), str(o['slot'])] + [z(v[i]) for v in (g.cost, g.hit, g.rate, g.defense, g.wing, g.hook, g.boot, g.pick, g.speed, g.mirror, g.slow)]) + '\n')
+        for b in BOSS: h.write('boss|' + '|'.join([b[0]] + [z(v) for v in b[1:]]) + '\n')
+        h.write('rest|' + '|'.join(z(v) for v in (g.ready['a'], g.ready['b'], g.ready['wings'], g.slowb, g.noise)) + '\n')
+def sample(net, out, n=40, steps=70):
+    """For the test that the copy is the same: states of random and played runs with everything that comes out of them."""
+    import torch; g = Game(n, 3, 0.); rows = []
+    with open(out, 'wb') as h:
+        for k in range(steps):
+            st, f, m = g.see(); q = net(torch.from_numpy(st), torch.from_numpy(f), torch.from_numpy(m)).detach().numpy(); v = net.v(torch.from_numpy(st))[:, 0].detach().numpy(); i = k % n
+            np.concatenate([[g.t[i], g.altar[i], g.hearts[i], g.deaths[i]], g.beat[i], g.tries[i], g.own[i], st[i], f[i].ravel(), m[i], np.where(m[i], q[i], 0), [v[i]]]).astype('<f4').tofile(h); g.step(baseline(g, st, f, m, 'random' if k % 3 else 'greedy'))
 def learn(mins, out, skill=1., start=None):
     import torch, torch.nn as nn; torch.set_num_threads(os.cpu_count()); net = nets()(); N, T = 384, 48; GAM, LAM = 1., .95; LR = 6e-4; opt = torch.optim.Adam(net.parameters(), LR, eps=1e-5); s = Game(N, int(time.time()), skill); t0 = time.time(); k = 0; roll = []; runs = 0
     if start and os.path.exists(start): net.load_state_dict(torch.load(start))
@@ -149,7 +165,12 @@ def learn(mins, out, skill=1., start=None):
         X = tt(np.concatenate(X[60:]).astype(np.float32)); R = tt(np.concatenate(R[60:]).astype(np.float32))
         for _ in range(300): i = torch.randint(len(X), (2048,)); l = ((net.v(X[i])[:, 0] - R[i]) ** 2).mean(); opt.zero_grad(); l.backward(); opt.step()
         print(f'school: copies {loss.item():.2f}, value off by {l.item() ** .5:.2f}', test(player(net), 500, skill=skill), flush=True)
+    live = os.environ.get('LIVE', ''); sent = -1e9; top = None; rows = ['minute,runs,won,median']; worth = lambda q: q['won'] * 3000 - q['won'] * q['median']
     while (used := (time.time() - t0) / 60) < mins:
+        if live and used - sent > 6:   # an exam, always the same runs; what does best so far goes to the game
+            sent = used; q = test(player(net), 1500, skill=skill); rows.append(f"{used:.1f},{runs},{q['won']},{q['median']}"); print('exam', q, flush=True)
+            if top is None or worth(q) > worth(top): top = q; open(live + '/net.tmp', 'wb').write(flat(net)); os.replace(live + '/net.tmp', live + '/net.bin'); torch.save(net.state_dict(), live + '/best.pt'); json.dump(q, open(live + '/exam.json', 'w'))
+            open(live + '/curve.csv', 'w').write('\n'.join(rows) + '\n')
         for g in opt.param_groups: g['lr'] = LR * max(.1, 1 - used / mins)
         X, Fe, M, A, L, V, R, E = [], [], [], [], [], [], [], []
         with torch.no_grad():
@@ -184,6 +205,9 @@ if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else 'check'; sk = float(os.environ.get('SKILL', 1))
     if w == 'check':
         g = Game(10); print(g.K, 'items,', g.A, 'choices'); t = time.time(); [print(f'skill {k}: {h:7}', test(lambda s, st, f, m: baseline(s, st, f, m, h), 1000, skill=k)) for k in (1, 0) for h in ('random', 'rush', 'greedy', 'bot')]; print(round(time.time() - t), 's')
+    if w == 'table': table(sys.argv[2])
+    if w in ('flat', 'sample'):
+        import torch; net = nets()(); net.load_state_dict(torch.load(sys.argv[2])); open(sys.argv[3], 'wb').write(flat(net)) if w == 'flat' else sample(net, sys.argv[3])
     if w == 'learn': learn(float(sys.argv[2]), sys.argv[3], sk, sys.argv[4] if len(sys.argv) > 4 else None)
     if w == 'play':
         import torch; net = nets()(); net.load_state_dict(torch.load(sys.argv[2])); print(test(player(net), skill=sk)); rows, med = plan(player(net), sk); print('typical win', med); [print(f'{t:6.1f}  {k:28} {100 * p:.0f}%') for t, k, p in rows]

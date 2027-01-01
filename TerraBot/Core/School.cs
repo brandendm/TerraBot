@@ -17,9 +17,13 @@ namespace TerraBot.Core
     public class School : ModSystem
     {
         public const int Many = 4, Cut = 5, Halls = 60; /// <summary>How hard the network it began with holds on, so that it doesn't forget the rest.</summary>
-        public static float Hold = .3f; const int OBS = Sim.OBS, OUT = 24, MB = 384; static readonly int[] Heads = { 3, 3, 10, 2, 6 };
+        public static float Hold = .3f; const int OBS = Sim.OBS, OUT = 24, MB = 384; internal static readonly int[] Heads = { 3, 3, 10, 2, 6 };
         public sealed class Family { public float[] Net, M, V; public int Step; public float Rate; public int Vote, Born; public string Name = ""; public readonly List<float> Marks = new(), Made = new(); public float Form => Marks.Count == 0 ? 0f : Marks.Skip(Math.Max(0, Marks.Count - Cut)).Average(); }
         public sealed class Place { public byte[] T; public ushort[] D; public Microsoft.Xna.Framework.Point A, B; public bool Own; }
+        // ---- what the person has shown ----
+        public sealed class Demo { public uint Seed; public bool Loosen; public int Ticks; public byte[] Keys; public float Score; public Place At; public Sim.Gear Gear; }
+        static readonly List<Demo> demos = new(); public static void Example(Crowd.One b, byte[] ground, ushort[] way, Microsoft.Xna.Framework.Point a, Microsoft.Xna.Framework.Point g, Sim.Gear gear) { lock (demos) { demos.Add(new Demo { Seed = b.Seed, Loosen = b.S.Loosen, Ticks = b.S.t, Keys = b.Log.ToArray(), Score = b.S.Score, Gear = gear, At = new Place { T = (byte[])ground.Clone(), D = way, A = a, B = g } }); if (demos.Count > 20) demos.RemoveAt(0); } }
+        public static List<Demo> Examples(byte[] ground, Microsoft.Xna.Framework.Point goal) { lock (demos) return demos.Where(d => d.At.B == goal && d.At.T.AsSpan().SequenceEqual(ground)).Reverse().ToList(); }
         sealed class Run { public uint Seed; public bool Loosen; public int Fam, Ticks; public float Push; public byte[] Keys; public int Over; public float Score; }
 
         public static bool On { get; private set; } public static readonly Family[] All = new Family[Many]; public static int Rounds { get; private set; } public static string Say = ""; public static volatile bool Busy; public static bool Testing;
@@ -33,7 +37,7 @@ namespace TerraBot.Core
         public static void Stop() { On = false; generation++; Say = ""; }
         static string About => $"{Moves.Gear} {Moves.Monsters} {Crowd.Where} {(Crowd.Painted ? Crowd.Ground.GetHashCode() : 0)}";
         /// <summary>One place for the exam at a time, so that the picture doesn't stop.</summary>
-        public static void Tick() { if (!On) return; if (examined != About) { if (Busy) return; examined = About; places.Clear(); Examined = false; champ = All.MaxBy(f => f.Form).Net; } if (places.Count < Halls && (Testing || Crowd.Clock % 8 == 0) && Crowd.Another() is { } p) places.Add(p); }
+        public static void Tick() { if (!On) return; if (!Testing && Crowd.Clock % 1200 == 600) Moves.Refresh(); if (examined != About) { if (Busy) return; examined = About; places.Clear(); Examined = false; champ = All.MaxBy(f => f.Form).Net; } if (places.Count < Halls && (Testing || Crowd.Clock % 8 == 0) && Crowd.Another() is { } p) places.Add(p); }
 
         /// <summary>A try is over: everybody thinks about it.</summary>
         public static void Lesson(List<Crowd.One> bots, byte[] ground, ushort[] way, Sim.Gear gear, Microsoft.Xna.Framework.Point a, Microsoft.Xna.Framework.Point b)
@@ -45,8 +49,8 @@ namespace TerraBot.Core
                 try
                 {
                     for (int i = 0; i < Many; i++) { var r = runs.Where(q => q.Fam == i).ToList(); if (r.Count == 0) continue; All[i].Marks.Add(r.Average(q => q.Score)); All[i].Made.Add(r.Count(q => q.Over == 2) / (float)r.Count); }
-                    var looks = Look(runs, here, gear); for (int i = 0; i < Many && mine == generation; i++) Learn(All[i], looks.Where(q => q.Fam == i).ToArray());
-                    if (cut && mine == generation) { Prune(); if (test.Count >= 30) { Say = "Test: can they do it in places they have never seen?"; Exam(test, gear); } } if (mine == generation && !cut) Say = $"Test in {Cut - Rounds % Cut} {(Cut - Rounds % Cut == 1 ? "try" : "tries")}.";
+                    var looks = Look(runs, here, gear); var shown = Examples(here.T, here.B).Where(d => d.Gear.Equals(gear)).Take(4).SelectMany(d => Look(new List<Run> { new Run { Seed = d.Seed, Loosen = d.Loosen, Keys = d.Keys, Ticks = d.Ticks } }, d.At, gear)).ToList(); foreach (var q in shown) q.Demo = true; for (int i = 0; i < Many && mine == generation; i++) { var own = looks.Where(q => q.Fam == i).ToList(); if (own.Count > 6000) own = own.OrderBy(_ => dice.Next()).Take(6000).ToList(); if (shown.Count > 0) { int times = Math.Clamp(own.Count / 4 / shown.Count, 1, 12); for (int k = 0; k < times; k++) own.AddRange(shown.Select(q => new Seen { X = q.X, K = q.K, Demo = true })); } Learn(All[i], own.ToArray()); }
+                    if (cut && mine == generation) { Prune(); if (Moves.Lead is { } lead && Moves.LeadWhen != joined) { joined = Moves.LeadWhen; int w = 0; for (int k = 1; k < Many; k++) if (All[k].Form < All[w].Form) w = k; All[w] = New(lead, 1e-4f, Names[w]); News = $"{Names[w]} is now the newest network from GitHub. Can it beat yours?"; } if (test.Count >= 30) { Say = "Test: can they do it in places they have never seen?"; Exam(test, gear); } } if (mine == generation && !cut) Say = $"Test in {Cut - Rounds % Cut} {(Cut - Rounds % Cut == 1 ? "try" : "tries")}.";
                 }
                 catch (Exception e) { Say = "Something went wrong: " + e.Message; ModContent.GetInstance<TerraBot>().Logger.Warn("school", e); }
                 Busy = false;
@@ -54,7 +58,7 @@ namespace TerraBot.Core
         }
 
         // ---- what they did, gone through once more ----
-        sealed class Seen { public int Fam; public float[] X; public byte[] K; public float Adv, Lp; public float[] Ref; public int Far; public float R; public bool End; public float Back; }
+        sealed class Seen { public int Fam; public float[] X; public byte[] K; public float Adv, Lp; public float[] Ref; public bool Demo; public int Far; public float R; public bool End; public float Back; }
         static List<Seen> Look(List<Run> runs, Place at, Sim.Gear gear)
         {
             var all = new List<Seen>[runs.Count]; Parallel.For(0, runs.Count, new ParallelOptions { MaxDegreeOfParallelism = Hands }, i =>
@@ -83,8 +87,9 @@ namespace TerraBot.Core
         }
         static void Learn(Family fam, Seen[] data)
         {
-            if (data.Length < 64) return; if (data.Length > 6000) { var few = new Random(Rounds); data = data.OrderBy(_ => few.Next()).Take(6000).ToArray(); } float[] w = (float[])fam.Net.Clone(); int c = Mover.Cells(w), h = c / 2, n = w.Length, two = (OBS + 1) * c, three = two + (c + 1) * h; var po = new ParallelOptions { MaxDegreeOfParallelism = Hands }; var desks = Enumerable.Range(0, Hands).Select(_ => new Desk { G = new float[n] }).ToArray();
-            Parallel.For(0, Hands, po, t => { for (int i = t; i < data.Length; i += Hands) { if (Hold > 0f) { Chances(first, c, data[i], desks[t]); data[i].Ref = (float[])desks[t].P.Clone(); } data[i].Lp = Chances(w, c, data[i], desks[t]); } }); var order = Enumerable.Range(0, data.Length).ToArray(); var r = new Random(Rounds * 31 + fam.Born);
+            float hold = data.Any(q => q.Demo) ? Hold * .25f : Hold;   // somebody showed the way: then the old habits may go
+            if (data.Length < 64) return;  float[] w = (float[])fam.Net.Clone(); int c = Mover.Cells(w), h = c / 2, n = w.Length, two = (OBS + 1) * c, three = two + (c + 1) * h; var po = new ParallelOptions { MaxDegreeOfParallelism = Hands }; var desks = Enumerable.Range(0, Hands).Select(_ => new Desk { G = new float[n] }).ToArray();
+            Parallel.For(0, Hands, po, t => { for (int i = t; i < data.Length; i += Hands) { if (Hold > 0f && !data[i].Demo) { Chances(first, c, data[i], desks[t]); data[i].Ref = (float[])desks[t].P.Clone(); } data[i].Lp = Chances(w, c, data[i], desks[t]); } }); var order = Enumerable.Range(0, data.Length).ToArray(); var r = new Random(Rounds * 31 + fam.Born);
             for (int e = 0; e < 2; e++)
             {
                 for (int i = order.Length - 1; i > 0; i--) { int j = r.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); }
@@ -94,8 +99,8 @@ namespace TerraBot.Core
                     {
                         var d = desks[t]; Array.Clear(d.G); for (int i = t; i < count; i += Hands)
                         {
-                            var s = data[order[from + i]]; float ratio = MathF.Exp(Math.Clamp(Chances(w, c, s, d) - s.Lp, -8f, 8f)), pull = s.Adv > 0f && ratio > 1.2f || s.Adv < 0f && ratio < .8f ? 0f : ratio * s.Adv; int f = 0;
-                            for (int q = 0; q < 5; q++) { float ent = 0f; for (int k = 0; k < Heads[q]; k++) { float p = d.P[f + k]; if (p > 1e-9f) ent -= p * MathF.Log(p); } for (int k = 0; k < Heads[q]; k++) { float p = d.P[f + k]; d.D[f + k] = -(pull * ((k == s.K[q] ? 1f : 0f) - p) + .004f * (p > 1e-9f ? -p * (MathF.Log(p) + ent) : 0f) + (s.Ref != null ? Hold * (s.Ref[f + k] - p) : 0f)) / count; } f += Heads[q]; }
+                            var s = data[order[from + i]]; float ratio = MathF.Exp(Math.Clamp(Chances(w, c, s, d) - s.Lp, -8f, 8f)), pull = s.Demo ? .7f : s.Adv > 0f && ratio > 1.2f || s.Adv < 0f && ratio < .8f ? 0f : ratio * s.Adv; int f = 0;
+                            for (int q = 0; q < 5; q++) { float ent = 0f; for (int k = 0; k < Heads[q]; k++) { float p = d.P[f + k]; if (p > 1e-9f) ent -= p * MathF.Log(p); } for (int k = 0; k < Heads[q]; k++) { float p = d.P[f + k]; d.D[f + k] = -(pull * ((k == s.K[q] ? 1f : 0f) - p) + .004f * (p > 1e-9f ? -p * (MathF.Log(p) + ent) : 0f) + (s.Ref != null ? hold * (s.Ref[f + k] - p) : 0f)) / count; } f += Heads[q]; }
                             Array.Clear(d.D2, 0, h); for (int k = 0; k < OUT; k++) { float g = d.D[k]; if (g == 0f) continue; Axpy(d.G, three + k * h, d.H2, g, h); d.G[three + OUT * h + k] += g; Axpy(d.D2, w, three + k * h, g, h); }
                             Array.Clear(d.D1, 0, c); for (int k = 0; k < h; k++) { float g = d.H2[k] > 0f ? d.D2[k] : 0f; if (g == 0f) continue; Axpy(d.G, two + k * c, d.H1, g, c); d.G[two + h * c + k] += g; Axpy(d.D1, w, two + k * c, g, c); }
                             for (int k = 0; k < c; k++) { float g = d.H1[k] > 0f ? d.D1[k] : 0f; if (g == 0f) continue; Axpy(d.G, k * OBS, s.X, g, OBS); d.G[c * OBS + k] += g; }
@@ -115,7 +120,7 @@ namespace TerraBot.Core
             if (worst >= 0 && worst != best) Split(worst, best); foreach (var f in All) f.Vote = 0;
         }
         static void Split(int gone, int from) { var o = All[from]; All[gone] = New(o.Net, Math.Clamp(o.Rate * (dice.Next(2) == 0 ? .7f : 1.4f), 2e-5f, 6e-4f), Names[gone]); All[gone].M = (float[])o.M.Clone(); All[gone].V = (float[])o.V.Clone(); All[gone].Step = o.Step; All[gone].Marks.AddRange(o.Marks.TakeLast(Cut)); News = $"{Names[gone]} was the weakest. It is now a copy of {Names[from]}."; }
-        public static string News = "";
+        public static string News = ""; static long joined;
         /// <summary>The person prunes or praises a whole family.</summary>
         public static void Vote(int i, int v)
         {

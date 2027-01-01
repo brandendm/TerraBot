@@ -1,7 +1,7 @@
 name: best
-# Every two hours the same exam for every learner's newest network; the winners go to the branch "best", and every game with TerraBot takes them over by itself (TerraBot/Core/Nets.cs, brain/pickbest.py).
+# Every hour the same exam for every learner's newest network; the winners go to the branch "best", and every game with TerraBot takes them over by itself (TerraBot/Core/Nets.cs, brain/pickbest.py).
 on:
-  schedule: [{ cron: "13 */2 * * *" }]
+  schedule: [{ cron: "13 * * * *" }]
   workflow_dispatch: {}
 permissions: { contents: write }
 concurrency: { group: best, cancel-in-progress: false }
@@ -19,4 +19,6 @@ jobs:
           get() { git fetch -q --depth 1 origin $1 2>/dev/null && git show FETCH_HEAD:$2 > $3 2>/dev/null || rm -f $3; }
           for k in 1 2 3 4 5 6 7 8; do get move-live-$k net.bin $C/move/learner-$k.bin; done; for k in 1 2 3; do get brain-live-$k net.bin $C/twins/learner-$k.bin; done
           get best move.bin $C/move/best.bin; get best twins.bin $C/twins/best.bin; get best best.txt $C/best.txt
-          python3 brain/pickbest.py $C /tmp/out; cd /tmp/out; git init -q -b best; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The best networks of the moment"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} best
+          python3 brain/pickbest.py $C /tmp/out
+          git config user.name github-actions; git config user.email actions@github.com; git add data; git diff --cached --quiet || { git commit -qm "How the spots from the game come along"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; }
+          cd /tmp/out; git init -q -b best; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The best networks of the moment"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} best

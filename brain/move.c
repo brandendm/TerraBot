@@ -21,8 +21,9 @@
 #define AIMS 4
 typedef struct { const uint8_t *t; int w, h; } Land; static Land L[64]; static int NL;
 // Lessons somebody built in the game (Crowd.cs): one piece of ground each, with its own start and goal. They make up a small share of practice, whatever they are like.
-typedef struct { const uint8_t *t; int fx, fy, gx, gy; } Lesson; static Lesson LE[512]; static int NLE; static float lessons = .1f; void set_lessons(float p) { lessons = p; }
+typedef struct { const uint8_t *t; int fx, fy, gx, gy, own; float g[18]; } Lesson; static Lesson LE[512]; static int NLE; static float lessons = .1f; void set_lessons(float p) { lessons = p; }
 int lesson(const uint8_t *t, int fx, int fy, int gx, int gy) { if (NLE >= 512) return 0; LE[NLE++] = (Lesson){ t, fx, fy, gx, gy }; return NLE; }
+void lesson_gear(const float *g) { if (NLE) { memcpy(LE[NLE - 1].g, g, sizeof LE[0].g); LE[NLE - 1].own = 1; } }   // what it was hard with: two in three trips there carry just that
 void land(const uint8_t *t, int w, int h) { L[NL].t = t; L[NL].w = w; L[NL++].h = h; }
 enum { AIR, SOLID, PLAT, HALF, LAVA, WATER, TOP, WEB, SOFT, IRON, SPIKE, THORN, SAND, CACT };
 // Sand falls when what it lies on goes; a rolling cactus (two by two) comes loose when it loses its hold or a pick or an arrow hits it, and then it is the worst thing in the caves: about 70 a hit, and spikes wherever it bounces. All numbers measured in the game (drill prickle).
@@ -84,6 +85,7 @@ static Gear after(M *m)
     if (u(m) < .7f) { int k = R(m, 0, 4); static const float r[] = { 300, 330, 400, 440, 400 }, v[] = { 10, 11.5f, 13, 15, 14 }; g.hr = r[k]; g.hs = v[k]; g.hn = k == 4 ? 3 : 1; g.hp = 11; }
     if (u(m) < .35f) { g.pick = 40; g.swing = 13; } else { g.pick = 100; g.swing = 18; } g.blocks = R(m, 30, 250); g.life = 200 + 20 * R(m, 0, 10); g.def = u(m) < .45f ? R(m, 4, 11) : R(m, 12, 40); g.dps = R(m, 30, 100); g.foes = 10 + R(m, 1, 4); return g;
 }
+static Gear gearof(const float *g);
 static Gear some(M *m)
 {
     if (special) return after(m);
@@ -107,7 +109,7 @@ static void start(M *m)
     }
     if (!ok && !m->fixed && NLE && u(m) < lessons * shared / (1 - lessons + lessons * shared))
     {
-        m->built = R(m, 1, NLE); m->lesson = 0; m->x0 = m->y0 = 0; m->g = some(m); const Lesson *l = LE + m->built - 1; copy(m); m->gx = l->gx; m->gy = l->gy; flood(m); int d = m->d[l->fy * CW + l->fx]; if (d > 0 && d < 1500 && stand(m, l->fx, l->fy)) { m->x = l->fx * 16 + 6; m->y = (l->fy + 3) * 16 - 42; m->d0 = d; m->uses = 1; ok = 1; }
+        m->built = R(m, 1, NLE); m->lesson = 0; m->x0 = m->y0 = 0; const Lesson *l = LE + m->built - 1; m->g = l->own && u(m) < .67f ? gearof(l->g) : some(m); copy(m); m->gx = l->gx; m->gy = l->gy; flood(m); int d = m->d[l->fy * CW + l->fx]; if (d > 0 && d < 1500 && stand(m, l->fx, l->fy)) { m->x = l->fx * 16 + 6; m->y = (l->fy + 3) * 16 - 42; m->d0 = d; m->uses = 1; ok = 1; }
     }
     if (!ok)
     {
