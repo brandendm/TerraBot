@@ -4,7 +4,7 @@ How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 
 
 ## 0.26.37 (1 January): the newest movement network
 
-- The winner of last night's round, 10.5 million trips of practice in eight learners. On worlds it never saw, on foot 38 to 48%, Amethyst Hook 74 to 83%, iron pickaxe 67 to 87%. Lava and cactuses with pickaxe and hook: 89 and 96%.
+- The winner of last night's round, 15 million trips of practice in eight learners. On worlds it never saw, on foot 38 to 48%, Amethyst Hook 74 to 83%, iron pickaxe 67 to 87%. Lava and cactuses with pickaxe and hook: 89 and 96%.
 
 ## 0.26.36 (1 January): train networks in the game
 

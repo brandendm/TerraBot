@@ -579,3 +579,7 @@ Fixed: `Fund` and the planner go by the altars really broken. New setting `Encor
 ## The scouts against the Twins (1 January, run 53157664227)
 
 48 islands, 50 minutes each, about 27,000 kits, then the best 63 in 25 fights each. The network with its usual kit: 22 of 25 won, 159 seconds. Best kits 23 to 25 of 25 in 90 to 130 seconds. The wins are within luck, the time is not. Spider Staff (or Sanguine Staff) in all of the best; moving like the network beat the hand-made ways of moving in all of them. Daedalus Stormbow and Titanium Repeater are the bows of the best. The accessories look like chance. Next: the network practises with a Spider Staff, and the real run makes one.
+
+## Movement round of 1 January (run 53127873477)
+
+15 million trips, eight learners, five hours. Exam on worlds nobody practised on: 0.990 to 1.097 (winner learner 6, the team for every trip). Learner 8 alone did as well in practice (0.873 there), so the team again gave nothing clear. The specialist for after the Wall: 5 defense and no hook 60 to 75% there, with a hook 85 to 90%, but the general one reaches about the same. Real game with monsters, `go 261 80 mobs` on worlds 28995 and 28996: network 147 of 160 there, 10 dead; the bot's own legs 131 there, 5 dead. More get there, but not fewer die, so it doesn't drive real runs yet.
