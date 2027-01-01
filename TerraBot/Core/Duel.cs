@@ -59,6 +59,29 @@ namespace TerraBot.Core
         public static bool Hands => Now is Phase.YouCount or Phase.YouPlay;
         public static int Clock { get; private set; } public static int Count { get; private set; }
         public static readonly List<Vector2> Trail = new();
+        /// <summary>One of several networks on the same five flags. Each finds its own way; they meet the same monsters and the same holes that the others dug.</summary>
+        public sealed class Racer { public int Slot, Got, End, Last; public string Name; public Color Tint; public bool Won, Dead; public readonly List<Vector2> Trail = new(); public Player Body => Main.player[Slot]; public float Left => Got >= Flag.Length ? 0f : Vector2.Distance(Body.Center, Flag[Got].ToWorldCoordinates()); }
+        public static readonly List<Racer> Race = new(); static int watch; static readonly Color[] Tints = { new(90, 220, 120), new(90, 170, 255), new(255, 170, 70), new(255, 110, 160), new(190, 140, 255) };
+        /// <summary>The one on the screen: whoever was picked, or if that one is out, the one in front.</summary>
+        public static Racer Watched { get { if (Race.Count < 2 || !On) return null; Racer r = Race[watch % Race.Count]; return r.End == 0 ? r : Standing.FirstOrDefault(q => q.End == 0) ?? Standing.First(); } }
+        public static IEnumerable<Racer> Standing => Race.OrderByDescending(r => r.Won).ThenBy(r => r.Won ? r.End : 0).ThenByDescending(r => r.Got).ThenBy(r => r.Dead).ThenBy(r => r.Left);
+        public static void WatchNext() { for (int k = 1; k <= Race.Count; k++) if (Race[(watch + k) % Race.Count].End == 0) { watch = (watch + k) % Race.Count; return; } }
+        /// <summary>There already, or dead: it waits for the others.</summary>
+        public static bool Out(int slot) { foreach (Racer r in Race) if (r.Slot == slot) return Race.Count > 1 && r.End > 0; return false; }
+        public static void Drop(int slot) { foreach (Racer r in Race) if (r.Slot == slot && r.End == 0) r.End = Math.Max(1, Clock); }
+        static void Lap()
+        {
+            setup.Each?.Invoke(); Clock++; bool over = Clock >= What.Limit * 60;
+            foreach (Racer r in Race)
+            {
+                if (r.End > 0) continue; Player b = r.Body; r.Trail.Add(b.position); Spot s = Runner.Where(b); if (r.Got < Flag.Length && Math.Abs(s.X - Flag[r.Got].X) <= 2 && Math.Abs(s.Y - Flag[r.Got].Y) <= 2) { r.Got++; r.Last = Clock; }
+                r.Won = r.Got >= Flag.Length; r.Dead = b.dead; if (r.Won || r.Dead || over || Clock - r.Last > 75 * 60 || b.GetModPlayer<BotPlayer>().Mode == BotMode.Off) { r.End = Clock; b.velocity = Vector2.Zero; }
+            }
+            flag = Watched.Got; if (Race.Any(r => r.End == 0)) return;
+            Racer best = Standing.First(); Bots = new Score { Won = best.Won, Dead = best.Dead, Ticks = best.End, Part = best.Got / (float)Flag.Length }; Trail.Clear(); Trail.AddRange(best.Trail); flag = best.Got; watch = Race.IndexOf(best);
+            foreach (Racer r in Race) { Moves.Count(Moves.Label, r.Got, r.Won); r.Body.GetModPlayer<BotPlayer>().Stop(); }
+            BotLog.Write($"race of {Race.Count}: {string.Join(", ", Standing.Select(r => $"{r.Name} {r.Got} flags{(r.Won ? " in " + Time(r.End) : r.Dead ? ", dead" : ", stuck")}"))}", true); Now = Phase.Between; rested = 0; Clear();
+        }
         /// <summary>For tests: the same place every time.</summary>
         public static int Seed; static int away, rested; static bool ground; static Setup setup; static Land land; static int life, taken, flag; static Random dice;
 
@@ -272,6 +295,15 @@ namespace TerraBot.Core
             var b = new Player { name = you ? "You" : "TerraBot", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100, hairColor = you ? new Color(200, 120, 60) : new Color(60, 160, 90), shirtColor = you ? new Color(150, 60, 50) : new Color(40, 120, 80), pantsColor = new Color(55, 65, 130) };
             for (int i = 0; i < b.inventory.Length; i++) b.inventory[i] ??= new Item();
             Buddy.Host(b); Buddy.As(setup.Bag); b.selectedItem = 0; b.statLife = b.statLifeMax; Put(b); flag = 0; Clock = 0; taken = 0; Count = 180; Now = you ? Phase.YouCount : Phase.BotCount; UI.Viewer.Follow = !you;
+            Race.Clear(); watch = 0; if (Moving && !you && Moves.Bots > 1) for (int k = 0; k < Moves.Bots; k++)
+            {
+                Color c = Tints[k % Tints.Length]; if (k > 0)
+                {
+                    var m = new Player { name = $"Bot {k + 1}", difficulty = PlayerDifficultyID.SoftCore, statLifeMax = 100, statLife = 100 }; for (int i = 0; i < m.inventory.Length; i++) m.inventory[i] ??= new Item();
+                    Buddy.Mate(Buddy.Slot + k, m); Buddy.As(setup.Bag, Buddy.Slot + k); m.selectedItem = 0; m.statLife = m.statLifeMax; Put(m);
+                }
+                Player q = Main.player[Buddy.Slot + k]; q.shirtColor = q.underShirtColor = q.hairColor = c; Race.Add(new Racer { Slot = Buddy.Slot + k, Name = $"Bot {k + 1}", Tint = c });
+            }
             if (you) { Buddy.Bot.Mode = BotMode.PlayerControl; }
         }
         static void Put(Player b) { b.RemoveAllGrapplingHooks(); b.position = setup.At; b.velocity = Vector2.Zero; b.fallStart = (int)(b.position.Y / 16f); b.immune = true; b.immuneTime = 60; }
@@ -289,8 +321,8 @@ namespace TerraBot.Core
             if (!On) return; if (Main.gameMenu || !Buddy.On) { Quit(); return; } Player b = Buddy.Me; if (Hands) UI.FastForward.Speed = 1;
             if (Now is Phase.BotCount or Phase.YouCount)
             {
-                Put(b); if (--Count > 0) return; life = b.statLife; Buddy.As(setup.Start);
-                if (Now == Phase.BotCount) { Now = Phase.BotPlays; Buddy.As(setup.Bot); } else { Now = Phase.YouPlay; Calm = setup.There != null; } return;
+                Put(b); foreach (Racer r in Race) Put(r.Body); if (--Count > 0) return; life = b.statLife; Buddy.As(setup.Start);
+                if (Now == Phase.BotCount) { Now = Phase.BotPlays; Buddy.As(setup.Bot); foreach (Racer r in Race.Skip(1)) Buddy.As(setup.Bot, r.Slot); } else { Now = Phase.YouPlay; Calm = setup.There != null; } return;
             }
             // The network goes again by itself, with whatever it has learnt since.
             if (Now == Phase.Between && Netted && Brain.Again && ++rested > 150) { rested = 0; land.Back(); setup.Fill?.Invoke(); Ready(false); return; }
@@ -300,6 +332,7 @@ namespace TerraBot.Core
                 rested = 0; var before = (setup, Flag); setup = Travel(); land.Back(); if (setup == null) (setup, Flag) = before; else { land = new Land(setup.Area); ground = false; } Trail.Clear(); Ready(false); return;
             }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
+            if (Now == Phase.BotPlays && Race.Count > 1) { Lap(); return; }
             if (Calm)
             {
                 // Night stays night, nothing else comes, and nothing can go wrong yet.
@@ -349,7 +382,7 @@ namespace TerraBot.Core
 
         public static void Quit()
         {
-            if (!On) return; if (Netted && floorsWas > 0) { Floors = floorsWas; Gap = gapWas; floorsWas = 0; } Tape.End("gave up"); Now = Phase.Off; Clear(); UI.Viewer.Follow = false; Buddy.Leave(); land?.Back(); land?.Rest(); Own.Restore(); land = null; setup = null; Flag = Array.Empty<Point>(); Trail.Clear();
+            if (!On) return; if (Netted && floorsWas > 0) { Floors = floorsWas; Gap = gapWas; floorsWas = 0; } Tape.End("gave up"); Now = Phase.Off; Clear(); UI.Viewer.Follow = false; Buddy.Leave(); land?.Back(); land?.Rest(); Own.Restore(); land = null; setup = null; Flag = Array.Empty<Point>(); Trail.Clear(); Race.Clear();
         }
         public override void PreSaveAndQuit() => Quit();
         public override void OnWorldUnload() => Quit();

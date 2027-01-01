@@ -19,7 +19,11 @@ namespace TerraBot.Core
         public const int Slot = 1, Home = 0;
         public static bool On { get; private set; }
         /// <summary>The player the bot steers: the one at the keyboard, or the second one.</summary>
-        public static Player Me => On ? Main.player[Slot] : Main.LocalPlayer;
+        public static Player Me => On ? Main.player[inside ? seat : Slot] : Main.LocalPlayer;
+        /// <summary>More bodies for a race of the movement network, each with a turn of its own. Never saved.</summary>
+        static readonly System.Collections.Generic.List<int> mates = new(); static int seat = Slot;
+        /// <summary>The one the camera follows.</summary>
+        public static Player Shown => On && Duel.Watched is { } r ? r.Body : Me;
         public static BotPlayer Bot => Me.GetModPlayer<BotPlayer>();
         /// <summary>The person has taken over the bot's character; their own one waits.</summary>
         public static bool Driving { get; private set; }
@@ -83,24 +87,29 @@ namespace TerraBot.Core
                 Main.SmartCursorWanted_Mouse = smart; Main.SmartCursorWanted_GamePad = smart2; Main.npcChatText = talk; Main.mouseItem = held; Main.screenPosition = screen; Main.screenLastPosition = last; Main.BlackFadeIn = (int)fade; PlayerInput.Triggers = keys;
             }
         }
-        static bool own_inv; static int own_shop; static string own_talk = ""; static Item own_held = new();
+        static bool own_inv; static int own_shop; static string own_talk = ""; static Item own_held = new(); static readonly Item[] mate_held = new Item[8];
 
         /// <summary>Does something as the bot's character.</summary>
-        public static void As(Action act)
+        public static void As(Action act, int who = Slot)
         {
             if (!On || inside || Driving) { act(); return; }
-            Kept k = Kept.Take(); inside = true; Main.myPlayer = Slot;
+            Kept k = Kept.Take(); inside = true; seat = who; Main.myPlayer = who; bool mate = who != Slot;
             PlayerInput.Triggers = none; Main.mouseLeft = Main.mouseRight = false; Main.mouseLeftRelease = Main.mouseRightRelease = true;
-            Main.drawingPlayerChat = Main.editSign = Main.editChest = Main.blockInput = Main.mapFullscreen = false; Main.playerInventory = own_inv; Main.SetNPCShopIndex(own_shop); Main.npcChatText = own_talk; Main.mouseItem = own_held; Main.cursorOverride = -1;
+            Main.drawingPlayerChat = Main.editSign = Main.editChest = Main.blockInput = Main.mapFullscreen = false; Main.playerInventory = !mate && own_inv; Main.SetNPCShopIndex(mate ? 0 : own_shop); Main.npcChatText = mate ? "" : own_talk; Main.mouseItem = mate ? mate_held[who] ??= new Item() : own_held; Main.cursorOverride = -1;
             try { act(); }
-            finally { own_inv = Main.playerInventory; own_shop = Main.npcShop; own_talk = Main.npcChatText; own_held = Main.mouseItem; k.Give(); inside = false; if (recipes) { recipes = false; if (Main.playerInventory) Recipe.FindRecipes(true); } }
+            finally { if (mate) mate_held[who] = Main.mouseItem; else { own_inv = Main.playerInventory; own_shop = Main.npcShop; own_talk = Main.npcChatText; own_held = Main.mouseItem; } k.Give(); inside = false; seat = Slot; if (recipes) { recipes = false; if (Main.playerInventory) Recipe.FindRecipes(true); } }
         }
 
         static void Turn(On_Player.orig_Update orig, Player p, int i)
         {
+            if (On && mates.Contains(i))
+            {
+                if (Duel.Still || Duel.Out(i)) return;
+                try { As(() => orig(p, i), i); } catch (Exception e) { ModContent.GetInstance<TerraBot>().Logger.Error("a racer's turn failed", e); Duel.Drop(i); } return;
+            }
             if (On && i == Slot)
             {
-                if (Duel.Still) return;
+                if (Duel.Still || Duel.Out(i)) return;
                 var keys = PlayerInput.Triggers; if (Driving && Loose) PlayerInput.Triggers = none;
                 try { As(() => orig(p, i)); if (bad > 0 && Main.GameUpdateCount % 10 == 0) bad--; }
                 catch (Exception e) { if (bad++ == 0) ModContent.GetInstance<TerraBot>().Logger.Error("the bot's turn failed", e); if (bad > 120) { Main.NewText("TerraBot ran into a problem and has left. Your world is fine; the reason is in the log.", 255, 160, 80); Leave(); } }
@@ -110,11 +119,12 @@ namespace TerraBot.Core
             if (On && i == Home && parked && !p.dead) return;
             orig(p, i);
         }
-        static void Fly(On_Projectile.orig_Update orig, Projectile q, int i) { if (On && !inside && !Driving && q.owner == Slot) As(() => orig(q, i)); else orig(q, i); }
+        static void Fly(On_Projectile.orig_Update orig, Projectile q, int i) { if (On && !inside && !Driving && q.owner == Slot) As(() => orig(q, i)); else if (On && !inside && mates.Contains(q.owner)) { int who = q.owner; As(() => orig(q, i), who); } else orig(q, i); }
         /// <summary>A hostile shot is only held against "my" player: so once for each of the two.</summary>
         static void Hit(On_Projectile.orig_Damage orig, Projectile q)
         {
-            orig(q); if (!On || inside || Driving || !q.active || !q.hostile || q.friendly) return; Player b = Main.player[Slot]; if (b.active && !b.dead && Math.Abs(b.Center.X - q.Center.X) < 400f && Math.Abs(b.Center.Y - q.Center.Y) < 400f) As(() => orig(q));
+            orig(q); if (!On || inside || Driving || !q.active || !q.hostile || q.friendly) return; foreach (int k in mates) { Player m = Main.player[k]; if (m.active && !m.dead && !Duel.Out(k) && q.active && Math.Abs(m.Center.X - q.Center.X) < 400f && Math.Abs(m.Center.Y - q.Center.Y) < 400f) As(() => orig(q), k); }
+            if (Duel.Out(Slot)) return; Player b = Main.player[Slot]; if (b.active && !b.dead && Math.Abs(b.Center.X - q.Center.X) < 400f && Math.Abs(b.Center.Y - q.Center.Y) < 400f) As(() => orig(q));
         }
         static void Share(On_Player.orig_GrabItems orig, Player p, int i)
         {
@@ -122,6 +132,7 @@ namespace TerraBot.Core
             {
                 Player b = Main.player[Slot], a = Main.player[Home];
                 foreach (Item it in Main.ActiveItems) it.playerIndexTheItemIsReservedFor = !b.dead && (a.dead || parked || Vector2.DistanceSquared(it.Center, b.Center) < Vector2.DistanceSquared(it.Center, a.Center)) ? Slot : a.whoAmI;
+                if (mates.Count > 0) foreach (Item it in Main.ActiveItems) { int to = it.playerIndexTheItemIsReservedFor; float far = to == Slot && !Duel.Out(Slot) ? Vector2.DistanceSquared(it.Center, b.Center) : float.MaxValue; foreach (int k in mates) if (!Duel.Out(k) && Vector2.DistanceSquared(it.Center, Main.player[k].Center) is float d && d < far) { far = d; to = k; } it.playerIndexTheItemIsReservedFor = to; }
             }
             orig(p, i);
         }
@@ -150,12 +161,18 @@ namespace TerraBot.Core
         /// <summary>A body for one test only: never saved.</summary>
         public static void Host(Player b)
         {
+            Alone();
             if (On) { Bot.Stop(); Settle(); Main.player[Slot].active = false; } data = null;
             Main.player[Slot] = b; b.whoAmI = Slot; b.active = true; b.dead = false; On = true; Driving = parked = false; own_inv = false; own_shop = 0; own_talk = ""; own_held = new Item(); none = new TriggersPack(); none.Initialize(); bad = 0;
         }
 
+        /// <summary>One more body, in a place of its own among the players.</summary>
+        public static void Mate(int k, Player b) { mates.Add(k); Main.player[k] = b; b.whoAmI = k; b.active = true; b.dead = false; mate_held[k] = new Item(); }
+        static void Alone() { foreach (int k in mates) { Main.player[k].GetModPlayer<BotPlayer>().Stop(); Main.player[k].active = false; Main.player[k] = new Player { whoAmI = k }; } mates.Clear(); }
+
         public static void Leave()
         {
+            Alone();
             if (!On) return; UI.Viewer.Follow = false; Bot.Stop(); Settle(); try { if (data != null) As(() => typeof(Player).GetMethod("InternalSavePlayerFile", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data })); }
             catch (Exception e) { ModContent.GetInstance<TerraBot>().Logger.Error("friend not saved", e); }
             Main.player[Slot].active = false; Main.player[Slot] = new Player { whoAmI = Slot }; On = false;

@@ -21,7 +21,8 @@ namespace TerraBot.Core
             ("Iron Pickaxe", Array.Empty<int>(), 0, ItemID.IronPickaxe), ("Molten Pick, everything", new int[] { ItemID.HermesBoots, ItemID.AngelWings, ItemID.CloudinaBottle, ItemID.Tabi, ItemID.LuckyHorseshoe }, ItemID.IvyWhip, ItemID.MoltenPickaxe),
         };
         public static int Gear = 3, Which; /// <summary>Monsters come as they do in the world, when one watches.</summary>
-        public static bool Monsters;
+        public static bool Monsters; /// <summary>So many race at once, when one watches.</summary>
+        public static int Bots = 1;
         static float[] best; static readonly float[][] live = new float[3][]; static readonly long[] when = new long[3]; public static List<Brain.Point> Past = new(); public static readonly List<Brain.Point>[] Now = { null, null, null };
         public static List<(string Set, float There, float Died, float Speed)> Worth = new();
         public static string State = ""; static Task asking; static DateTime asked = DateTime.MinValue; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) }; const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/";

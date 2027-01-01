@@ -146,13 +146,14 @@ if (Duel.Next is Point f)
             }
             if (Duel.Goal is Vector2 to && (Duel.Hands || Duel.Now is Duel.Phase.BotPlays or Duel.Phase.BotCount or Duel.Phase.Between))
             {
-                Vector2 c = Buddy.Me.Center, d = to - c; float far = d.Length(); if (far > 96f)
+                Vector2 c = Buddy.Shown.Center, d = to - c; float far = d.Length(); if (far > 96f)
                 {
                     d /= far; Vector2 tip = c + d * 130f - Main.screenPosition; float turn = (float)Math.Atan2(d.Y, d.X); Line(c + d * 60f - Main.screenPosition, 62f, 10f, turn, Color.Black * 0.6f); Line(c + d * 62f - Main.screenPosition, 58f, 6f, turn, Color.Gold);
                     foreach (int s in new[] { -1, 1 }) { Line(tip, 34f, 10f, turn + s * 2.5f, Color.Black * 0.6f); Line(tip, 32f, 6f, turn + s * 2.5f, Color.Gold); }
                     string many = $"{far / 16f:0} blocks"; Text(many, tip.X + d.X * 34f - 34f, tip.Y + d.Y * 26f - 10f, Color.Gold, 0.95f);
                 }
             }
+            foreach (var r in Duel.Race) { Vector2 g = r.Body.Top - Main.screenPosition; if (!r.Dead && g.X > -60 && g.X < Main.screenWidth + 60 && g.Y > -20 && g.Y < Main.screenHeight + 60) Text(r.Name, g.X - 18, g.Y - 22, r.Tint, 0.8f); }
             if (Duel.Now == Duel.Phase.YouPlay && Duel.Clock < Duel.Trail.Count) { Vector2 g = Duel.Trail[Duel.Clock] - Main.screenPosition; Box(new Rectangle((int)g.X, (int)g.Y, 20, 42), Color.LimeGreen * 0.45f); }
         }
 
@@ -161,11 +162,18 @@ if (Duel.Next is Point f)
         {
             const int w = 520; int x = (Main.screenWidth - w) / 2, y = 70; bool wait = Duel.Now is Duel.Phase.Between or Duel.Phase.Done; bool fast = Duel.Now is Duel.Phase.BotCount or Duel.Phase.BotPlays; int h = wait ? 150 : 118; Box(new Rectangle(x, y, w, h), new Color(20, 24, 45) * 0.85f);
             if (new Rectangle(x, y, w, h).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true;
-            string head = Duel.Now switch { Duel.Phase.BotCount => $"THE BOT STARTS IN {Duel.Count / 60 + 1}", Duel.Phase.BotPlays => Duel.Netted || Duel.Moving ? "THE NETWORK PLAYS" : "THE BOT'S TURN", Duel.Phase.Between => "NOW YOU", Duel.Phase.YouCount => $"YOU START IN {Duel.Count / 60 + 1}", Duel.Phase.YouPlay => Duel.Calm ? "READY WHEN YOU ARE" : "YOUR TURN", _ => Duel.Result };
+            if (Duel.Race.Count > 1)
+            {
+                // The order they are in, on the left.
+                int bx = 20, by = Math.Max(y + h + 10, Main.screenHeight / 2 - 120), row = 0, bh = 58 + 22 * Duel.Race.Count; Box(new Rectangle(bx, by, 250, bh), new Color(20, 24, 45) * 0.85f); if (new Rectangle(bx, by, 250, bh).Contains(Main.mouseX, Main.mouseY)) Main.LocalPlayer.mouseInterface = true; Text("The race", bx + 10, by + 6, Color.Gold, 0.9f);
+                foreach (var r in Duel.Standing) { Text($"{row + 1}. {r.Name}: {(r.Won ? "all five, " + Duel.Time(r.End) : r.Dead ? $"{r.Got} flags, died" : r.End > 0 ? $"{r.Got} flags, stuck" : $"{r.Got} flags")}{(r == Duel.Watched && !wait ? "  <" : "")}", bx + 10, by + 28 + row * 22, r.Dead ? r.Tint * 0.6f : r.Tint, 0.8f); row++; }
+                if (!wait) Button(bx + 10, by + bh - 28, 230, "Watch the next one", false, Duel.WatchNext);
+            }
+            string head = Duel.Now switch { Duel.Phase.BotCount => $"THE BOT STARTS IN {Duel.Count / 60 + 1}", Duel.Phase.BotPlays => Duel.Race.Count > 1 ? $"{Duel.Race.Count} NETWORKS RACE" : Duel.Netted || Duel.Moving ? "THE NETWORK PLAYS" : "THE BOT'S TURN", Duel.Phase.Between => "NOW YOU", Duel.Phase.YouCount => $"YOU START IN {Duel.Count / 60 + 1}", Duel.Phase.YouPlay => Duel.Calm ? "READY WHEN YOU ARE" : "YOUR TURN", _ => Duel.Result };
             Text(head, x + 14, y + 10, Duel.Now == Duel.Phase.Done ? Color.Gold : Duel.Hands ? Color.Orange : Color.LimeGreen, 1.1f); Fit((Duel.Mine ? Own.Title : Duel.Moving ? Moves.Label : Duel.Netted ? "The Twins: " + Brain.Label + (Brain.Here.TryGetValue(Brain.Label, out var ty) ? $". Won {ty.Won} of {ty.Fights} here" : "") : Duel.What.Name) + (Duel.What.Key is "twins" or "prime" ? ": " + Duel.Weapons[Duel.Hands || Duel.Now == Duel.Phase.Done || Duel.Weapons[Duel.Weapon].Same ? Duel.Weapon : 0].Name + ", " + Duel.Arenas[Duel.Place].Name : ""), x + 14, y + 38, Duel.Next is null && Duel.Ahead == "" ? w - 28 : 250, Color.White, 0.85f);
             if (!wait) Text(Duel.Time(Duel.Clock), x + w - 110, y + 10, Color.White, 1.1f);
             if (Duel.Calm) Fit("Look around. The boss comes when you summon it, and only then the clock starts.", x + 14, y + 62, w - 130, Color.LightGray, 0.75f); else if (Duel.Hands && Duel.Solo) Text("Practice", x + 14, y + 62, Color.LightGray, 0.75f); else if (Duel.Hands) Text("Bot: " + Duel.Say(Duel.Bots), x + 14, y + 62, Color.LightGray, 0.75f); else if (!wait) Fit(Duel.What.Rule, x + 14, y + 62, w - 120, Color.LightGray, 0.75f);
-            if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - Main.LocalPlayer.Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
+            if (Duel.Next is Point f) { Vector2 d = new Vector2(f.X * 16 + 16, f.Y * 16) - (Duel.Race.Count > 1 ? Buddy.Shown : Main.LocalPlayer).Center; Text($"Flag {Duel.Got + 1}: {Math.Abs(d.X) / 16:0} {(d.X < 0 ? "left" : "right")}, {Math.Abs(d.Y) / 16:0} {(d.Y < 0 ? "up" : "down")}", x + 270, y + 40, Color.Gold, 0.75f); }
             else if (!wait && Duel.Ahead != "") Text(Duel.Ahead, x + 270, y + 40, Color.Gold, 0.75f);
             if (fast) Slider(x + 14, y + 90, w - 28); else if (!wait) { Button(x + 14, y + 90, 160, "Restart my turn", false, Duel.YourTurn); if (Duel.Calm) Button(x + 184, y + 90, 200, "SUMMON THE BOSS", true, Duel.Summon); else if (Duel.Try > 1) Text($"Try {Duel.Try}", x + 184, y + 92, Color.Silver, 0.75f); }
             if (!wait) { Button(x + w - 104, y + 62, 94, (Duel.Netted || Duel.Moving) && fast ? "Stop (F7)" : "Give up (F7)", false, Duel.Quit); return; }

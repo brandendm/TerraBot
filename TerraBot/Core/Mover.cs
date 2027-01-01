@@ -30,7 +30,7 @@ namespace TerraBot.Core
         public float[] LastLook => see; public Point Corner => new(x0, y0);
 
         /// <summary>x, y: the upper left tile of the place where the body (two wide, three high) shall stand.</summary>
-        public Mover(int x, int y, int seed = 1) { gx = x; gy = y; dice = new Random(seed); H1 = Cells(Net); H2 = H1 / 2; a = new float[H1]; b = new float[H2]; }
+        public Mover(int x, int y, int seed = 1) { gx = x; gy = y; dice = new Random(seed); every = 160 + Math.Abs(seed % 50); H1 = Cells(Net); H2 = H1 / 2; a = new float[H1]; b = new float[H2]; }
         /// <summary>And from there on to the next place.</summary>
         public void Then(int x, int y) => next.Enqueue(new Point(x, y));
 
@@ -87,7 +87,8 @@ namespace TerraBot.Core
         static readonly int[] DX = { 1, -1, 0, 0 }, DY = { 0, 0, 1, -1 };
         public int Way(int x, int y) { x -= x0; y -= y0; return x < 1 || y < 1 || x >= W - 2 || y >= H - 3 ? Far : d[y * W + x]; }
         static readonly float[] Worth = { 0f, 1f, .4f, .8f, -1f, -.2f, 1f, -.4f, .9f, 1.3f, -.7f, -.6f, 1.15f, -.85f };
-        int harm;
+        int harm; /// <summary>Not all of several at the same moment.</summary>
+        readonly int every;
         static bool Single(int t) => t >= 0 && ProjectileID.Sets.SingleGrappleHook[t];
 
         public void Look(Player p)
@@ -189,7 +190,7 @@ namespace TerraBot.Core
         }
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
-            if (p.dead) { Finished = true; return default; } if (mapped == 0) { Map(p); top = p.position.Y; } else if (!Once && Main.GameUpdateCount - mapped > 180) Fill(p);
+            if (p.dead) { Finished = true; return default; } if (mapped == 0) { Map(p); top = p.position.Y; } else if (!Once && Main.GameUpdateCount - mapped > every) Fill(p);
             float ex = p.position.X + 10f - (gx * 16 + 16), ey = p.position.Y + 42f - (gy + 3) * 16; if (Math.Abs(ex) < 24f && Math.Abs(ey) < 26f) { if (next.Count == 0) { Finished = There = true; return default; } (gx, gy) = next.Dequeue(); Map(p); fresh = true; }
             bool first = tick % 4 == 0; if (tick++ % 4 == 0)
             {
