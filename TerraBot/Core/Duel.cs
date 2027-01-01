@@ -65,7 +65,7 @@ namespace TerraBot.Core
         /// <summary>The one on the screen: whoever was picked, or if that one is out, the one in front.</summary>
         public static Racer Watched { get { if (Race.Count < 2 || !On) return null; Racer r = Race[watch % Race.Count]; return r.End == 0 ? r : Standing.FirstOrDefault(q => q.End == 0) ?? Standing.First(); } }
         public static IEnumerable<Racer> Standing => Race.OrderByDescending(r => r.Won).ThenBy(r => r.Won ? r.End : 0).ThenByDescending(r => r.Got).ThenBy(r => r.Dead).ThenBy(r => r.Left);
-        public static void WatchNext() { for (int k = 1; k <= Race.Count; k++) if (Race[(watch + k) % Race.Count].End == 0) { watch = (watch + k) % Race.Count; return; } }
+        public static void WatchNext() { UI.Viewer.FreeCam = false; for (int k = 1; k <= Race.Count; k++) if (Race[(watch + k) % Race.Count].End == 0) { watch = (watch + k) % Race.Count; return; } }
         /// <summary>There already, or dead: it waits for the others.</summary>
         public static bool Out(int slot) { foreach (Racer r in Race) if (r.Slot == slot) return Race.Count > 1 && r.End > 0; return false; }
         public static void Drop(int slot) { foreach (Racer r in Race) if (r.Slot == slot && r.End == 0) r.End = Math.Max(1, Clock); }
@@ -329,7 +329,7 @@ namespace TerraBot.Core
             if (Now == Phase.Between && Moving && Brain.Again && ++rested > 150)
             {
                 // Somewhere else each time.
-                rested = 0; var before = (setup, Flag); setup = Travel(); land.Back(); if (setup == null) (setup, Flag) = before; else { land = new Land(setup.Area); ground = false; } Trail.Clear(); Ready(false); return;
+                rested = 0; var before = (setup, Flag); setup = Travel(); land.Back(); if (setup == null) (setup, Flag) = before; else { land = new Land(setup.Area); ground = false; UI.Viewer.Look(setup.At); } Trail.Clear(); Ready(false); return;
             }
             if (Now is not (Phase.BotPlays or Phase.YouPlay)) return;
             if (Now == Phase.BotPlays && Race.Count > 1) { Lap(); return; }

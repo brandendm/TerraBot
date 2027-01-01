@@ -45,6 +45,10 @@ How to read this:
 
 - **After a death it goes back to the altars.** Past the Wall, every death threw it back home, and there it went on digging for altars as if it still stood in the corruption. Or it gave up half way back, or forgot the altar it had already seen. Now it remembers where the altars and the corrupted land are, goes back, and doesn't stop to hunt before the first altar is broken. In 100 whole games from nothing: first altar in 47 instead of 34, Mechanical Worm in 28 instead of 19, Destroyer beaten in 11 instead of 6. The way to the Wall is unchanged.
 
+## 0.26.31 (1 January): free camera in races and challenges
+
+- **"Free cam (V)"** in the bar at the top while the bots play. W A S D or arrows fly, Shift is faster, the middle mouse button drags. When the next race starts somewhere else, the camera goes along. "Watch the next one" leads back to a bot.
+
 ## Quick Start 0.2.4 (1 January)
 
 - **No more crash when a new world is made right after an update.** The game went to its list of worlds for a moment, and that needs a chosen character; after the mods had been loaded again there was none.

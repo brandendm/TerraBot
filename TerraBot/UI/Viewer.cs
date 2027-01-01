@@ -49,6 +49,9 @@ namespace TerraBot.UI
 
         public static void ToggleCam() { FreeCam = !FreeCam; eye = Follow ? Buddy.Shown.Center : Main.LocalPlayer.Center; dragFrom = null; }
 
+        /// <summary>The free camera to another place: the next race begins somewhere else.</summary>
+        public static void Look(Vector2 at) => eye = at;
+
         public override void PostUpdateInput()
         {
             if (Main.gameMenu) return;
