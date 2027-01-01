@@ -1,0 +1,22 @@
+name: best
+# Every two hours the same exam for every learner's newest network; the winners go to the branch "best", and every game with TerraBot takes them over by itself (TerraBot/Core/Nets.cs, brain/pickbest.py).
+on:
+  schedule: [{ cron: "13 */2 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: best, cancel-in-progress: false }
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - env: { TOKEN: "${{ github.token }}" }
+        run: |
+          cd brain; gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -w -o move.so move.c -lm; gcc -O3 -march=native -fopenmp -shared -fPIC -w -o twins.so twins.c -lm; cd ..
+          C=/tmp/c; mkdir -p $C/move $C/twins /tmp/out; cp TerraBot/Brain/move.bin $C/move/mod.bin; cp TerraBot/Brain/twins.bin $C/twins/mod.bin
+          get() { git fetch -q --depth 1 origin $1 2>/dev/null && git show FETCH_HEAD:$2 > $3 2>/dev/null || rm -f $3; }
+          for k in 1 2 3 4 5 6 7 8; do get move-live-$k net.bin $C/move/learner-$k.bin; done; for k in 1 2 3; do get brain-live-$k net.bin $C/twins/learner-$k.bin; done
+          get best move.bin $C/move/best.bin; get best twins.bin $C/twins/best.bin; get best best.txt $C/best.txt
+          python3 brain/pickbest.py $C /tmp/out; cd /tmp/out; git init -q -b best; git config user.name github-actions; git config user.email actions@github.com; git add .; git commit -qm "The best networks of the moment"; git push -qf https://x-access-token:$TOKEN@github.com/${{ github.repository }} best
