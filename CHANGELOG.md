@@ -2,6 +2,11 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.27.1 (1 January): a fairer Bad
+
+- **Bad on a bot that made it** now means "made it, but not well": a small push, and only for those as slow or slower. Before, it also counted against all that were quicker.
+- **The swarm's page says "on paper"** and shows how far real games get.
+
 ## 0.27.0 (1 January): the whole game as a swarm, and showing them how
 
 - **THE WHOLE GAME** (network page): 50 to 200 runs at once on a map from the start to Moon Lord, each deciding what to get or fight next. Rate whole runs or click single decisions, let them start later in the game, or try **your own idea**: two teams follow it, two don't, and you see which is faster. It is a board game with the bot's real step times, not the real world; fights after the Twins are still guesses.

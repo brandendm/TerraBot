@@ -42,7 +42,7 @@ namespace TerraBot.Core
         /// <summary>The person's own opinion of a run. It never changes the marks: a good run is kept as an example, a bad one as a place to practise again.</summary>
         public static void Say(One b, int vote) { if (b == null || b.Vote == vote || School.Busy) return; b.Vote = vote; if (School.On)
             {
-                if (vote < 0 && b.S.over == 0) { b.S.over = 3; b.S.End = "taken out"; } Pop(b, vote > 0 ? "GOOD!" : "BAD!", vote > 0 ? Color.Gold : Color.OrangeRed); if (Reviewing) { int n = 0; foreach (var o in All) if (Alike(o, b)) { o.Echo = vote * .5f; n++; } if (b.S.End != "taken out") Keep(b); Note = $"Bot {b.Number}: {(vote > 0 ? "good. They will do more of that" : "bad. They will do less of that")}{(n > 0 ? $". Counts for {n} like it too" : "")}."; if (b == Chosen) Skip(); } else Note = $"Bot {b.Number}: {(vote > 0 ? "good" : "bad, taken out")}."; return;
+                if (vote < 0 && b.S.over == 0) { b.S.over = 3; b.S.End = "taken out"; } Pop(b, vote > 0 ? "GOOD!" : "BAD!", vote > 0 ? Color.Gold : Color.OrangeRed); if (Reviewing) { int n = 0; foreach (var o in All) if (Alike(o, b, vote)) { o.Echo = vote * (b.S.over == 2 && vote < 0 ? .2f : .5f); n++; } if (b.S.End != "taken out") Keep(b); Note = $"Bot {b.Number}: {(vote > 0 ? "good. They will do more of that" : b.S.over == 2 ? "made it, but not well. They will do a little less of that" : "bad. They will do less of that")}{(n > 0 ? $". Counts for {n} like it too" : "")}."; if (b == Chosen) Skip(); } else Note = $"Bot {b.Number}: {(vote > 0 ? "good" : "bad, taken out")}."; return;
             } Pop(b, vote > 0 ? "WELL DONE!" : "NOT LIKE THAT!", vote > 0 ? Color.Gold : Color.OrangeRed); if (b.S.over != 0) Keep(b); Note = vote > 0 ? "Kept as an example if it arrives. The marks stay as they are." : "Noted: this place gets practised more. The marks stay as they are."; }
         public static int Votes { get; private set; }
         static void Keep(One b)
@@ -226,7 +226,8 @@ namespace TerraBot.Core
             if (show.S.over != 0 || show.S.t >= Chosen.S.t || key + 5 > show.Log.Count && show.S.Asks) { if (++pause > 75) Show(Chosen); } Eye = Vector2.Lerp(Eye, World(show) + new Vector2(10, 21), Vector2.Distance(Eye, World(show)) > 1500f ? 1f : .15f);
         }
         /// <summary>The word counts for that bot, and half for all that ended the same way at the same spot (or were at least as quick).</summary>
-        public static int Like(One b) => All.Count(o => Alike(o, b)); static bool Alike(One o, One b) => o != b && o.Vote == 0 && o.S.over == b.S.over && (b.S.over == 2 ? o.S.t <= b.S.t * 1.03f : o.S.End == b.S.End && Vector2.Distance(World(o), World(b)) < 112f);
+        /// A good word for one that arrived counts for all that were as quick, a bad one only for those that were as slow.
+        public static int Like(One b, int vote) => All.Count(o => Alike(o, b, vote)); static bool Alike(One o, One b, int vote) => o != b && o.Vote == 0 && o.S.over == b.S.over && (b.S.over == 2 ? vote > 0 ? o.S.t <= b.S.t * 1.03f : o.S.t >= b.S.t * .97f : o.S.End == b.S.End && Vector2.Distance(World(o), World(b)) < 112f);
         /// <summary>On with it: they learn from the try and the ratings, then the next one begins.</summary>
         public static void Next() { if (!Reviewing) return; Reviewing = false; show = Chosen = null; Seen = null; Note = ""; School.Lesson(All, Ground, way, Wear(), From, Goal); }
         public static void Enough() { foreach (var b in All) if (b.S.over == 0) { b.S.over = 3; b.S.End = "too slow"; } }

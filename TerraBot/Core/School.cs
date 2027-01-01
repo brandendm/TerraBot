@@ -43,7 +43,7 @@ namespace TerraBot.Core
         public static void Lesson(List<Crowd.One> bots, byte[] ground, ushort[] way, Sim.Gear gear, Microsoft.Xna.Framework.Point a, Microsoft.Xna.Framework.Point b)
         {
             if (!On || Busy) return; Busy = true; Rounds++; int mine = generation; bool cut = Rounds % Cut == 0; Say = "They are learning from that try...";
-            var runs = bots.Select(o => new Run { Seed = o.Seed, Loosen = o.S.Loosen, Fam = o.Fam, Push = o.Vote != 0 ? o.Vote * 1.5f : o.Echo, Keys = o.Log.ToArray(), Ticks = o.S.t, Over = o.S.over, Score = o.S.Score }).ToList(); var here = new Place { T = (byte[])ground.Clone(), D = way, A = a, B = b }; var test = places.ToList(); if (Crowd.Painted) for (int i = 0; i < 20; i++) test.Add(new Place { T = here.T, D = way, A = a, B = b, Own = true });
+            var runs = bots.Select(o => new Run { Seed = o.Seed, Loosen = o.S.Loosen, Fam = o.Fam, Push = o.Vote < 0 && o.S.over == 2 ? -.5f : o.Vote != 0 ? o.Vote * 1.5f : o.Echo, Keys = o.Log.ToArray(), Ticks = o.S.t, Over = o.S.over, Score = o.S.Score }).ToList(); var here = new Place { T = (byte[])ground.Clone(), D = way, A = a, B = b }; var test = places.ToList(); if (Crowd.Painted) for (int i = 0; i < 20; i++) test.Add(new Place { T = here.T, D = way, A = a, B = b, Own = true });
             work = Task.Run(() =>
             {
                 try
