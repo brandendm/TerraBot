@@ -9,11 +9,13 @@ namespace TerraBot.Core
 {
     /// <summary>
     /// The network that learned to get from A to B with whatever it carries (brain/move.c, brain/movelearn.py). Here it holds the keys of the real body, fifteen times a second.
-    /// Look() must say the same as look() in move.c, number for number. With a pickaxe in the bag it digs, with blocks it builds under its feet. It doesn't fight.
+    /// Look() must say the same as look() in move.c, number for number. With a pickaxe in the bag it digs, with blocks it builds under its feet. It shoots by itself at whoever is nearest when its hands are free, and knows monsters by the way they move.
     /// </summary>
     public sealed class Mover : IRaw
     {
-        const int W = 220, H = 150, PX = 27, PY = 23, Seen = 46 + PX * PY, H1 = 320, H2 = 160, Out = 24, Far = 65535;
+        const int W = 220, H = 150, PX = 27, PY = 23, Old = 46 + PX * PY, Foes = 5, Darts = 4, Seen = Old + 5 + Foes * 15 + Darts * 4, H1 = 320, H2 = 160, Out = 24, Far = 65535;
+        /// <summary>A net from before it knew monsters: the same with eyes for them that see nothing.</summary>
+        public const int SizeOld = Old * H1 + H1 + H1 * H2 + H2 + H2 * Out + Out; public static float[] Wider(float[] o) { var w = new float[Size]; for (int j = 0; j < H1; j++) Array.Copy(o, j * Old, w, j * Seen, Old); Array.Copy(o, H1 * Old, w, H1 * Seen, o.Length - H1 * Old); return w; }
         public const int Size = Seen * H1 + H1 + H1 * H2 + H2 + H2 * Out + Out; readonly float[] Net = Moves.Pick;
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public bool There { get; private set; } public string Doing => "the movement network"; public bool AllowShelter => false;
         int gx, gy; readonly Queue<Point> next = new(); int x0, y0; readonly ushort[] d = new ushort[W * H]; readonly byte[] ground = new byte[W * H];
@@ -94,7 +96,27 @@ namespace TerraBot.Core
             int bd = Near(x, y, out int bx, out int by); see[n++] = bd == Far ? 2f : bd / 100f;
             for (int s = 1, w = 0; s <= 25 && bd != Far; s++) { for (int z = 0; z < 4; z++) { int q = z + s & 3, i = (by + DY[q]) * W + bx + DX[q]; if (d[i] < bd) { bd = d[i]; bx += DX[q]; by += DY[q]; break; } } if (s is 5 or 12 or 25) { see[n + w] = (bx * 16 + 16 - X) / 200f; see[n + w + 1] = (by * 16 + 27 - Y) / 200f; w += 2; } }
             if (pick > 0) { see[42] = (99 / pick + 1) * swing / 60f; see[43] = (99 / (pick * 2) + 1) * swing / 60f; } int fill = Math.Max(0, Pack.FillerCount(p)); see[44] = fill > 100 ? 2f : fill / 50f; see[45] = harm / 100f;
-            n = 46; int px = (int)MathF.Floor(X / 16f) - PX / 2, py = (int)MathF.Floor(Y / 16f) - PY / 2 - 1; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) see[n++] = Worth[At(px + i, py + j)];
+            n = 46; int px = (int)MathF.Floor(X / 16f) - PX / 2, py = (int)MathF.Floor(Y / 16f) - PY / 2 - 1; for (int j = 0; j < PY; j++) for (int i = 0; i < PX; i++) see[n++] = Worth[At(px + i, py + j)]; Look2(p);
+        }
+        /// <summary>How it moves, as in brain/foes.h: 0 walks, 1 hops, 2 bat, 3 ghost through walls, 4 worm, 5 archer, 6 stands and throws.</summary>
+        static int Way(NPC n) => n.aiStyle switch { 1 or 41 or 25 or 26 => 1, 14 or 2 or 5 or 17 => 2, 22 or 10 or 49 => 3, 6 => 4, 8 => 6, 3 => NPCID.Sets.ProjectileNPC[n.type] || n.type is NPCID.SkeletonArcher or NPCID.GoblinArcher or NPCID.Salamander ? 5 : 0, _ => n.noTileCollide ? 3 : n.noGravity ? 2 : 0 };
+        static bool Hostile(NPC n) => n.active && !n.friendly && !n.CountsAsACritter && n.damage > 0 && n.type is not (NPCID.BurningSphere or NPCID.ChaosBall or NPCID.WaterSphere);
+        readonly List<(float D, NPC N)> near = new();
+        void Look2(Player p)
+        {
+            int n = Old; see[n++] = p.statLifeMax2 / 400f; see[n++] = p.statDefense / 50f; int bow = Pack.BowSlot(p); float gross = 0f; if (bow >= 0) { Item b = p.inventory[bow]; int arrow = 0; for (int i = 57; i >= 0 && arrow == 0; i--) if (p.inventory[i].ammo == b.useAmmo && b.useAmmo > 0) arrow = p.inventory[i].damage; gross = (p.GetWeaponDamage(b) + arrow) * 60f / Math.Max(4, b.useTime); } see[n++] = gross / 100f; see[n++] = Math.Min(1f, p.immuneTime / 40f); see[n++] = p.potionDelay > 0 ? 1f : 0f;
+            near.Clear(); foreach (NPC q in Main.ActiveNPCs) if (Hostile(q) && Math.Abs(q.Center.X - p.Center.X) < 960f && Math.Abs(q.Center.Y - p.Center.Y) < 540f && (q.aiStyle != 6 || q.realLife < 0 || q.realLife == q.whoAmI)) near.Add((Vector2.Distance(q.Center, p.Center), q)); near.Sort((u, v) => u.D.CompareTo(v.D));
+            for (int k = 0; k < Foes && k < near.Count; k++)
+            {
+                NPC f = near[k].N; int o1 = n + k * 15; float hit = Math.Max(1f, f.damage - p.statDefense * .5f) / (p.statLife + 1f); see[o1] = 1f; see[o1 + 1] = (f.Center.X - p.Center.X) / 300f; see[o1 + 2] = (f.Center.Y - p.Center.Y) / 300f; see[o1 + 3] = f.velocity.X / 6f; see[o1 + 4] = f.velocity.Y / 6f; see[o1 + 5 + Way(f)] = 1f; see[o1 + 12] = Math.Min(2f, hit); see[o1 + 13] = Math.Min(4f, f.life / 300f); see[o1 + 14] = f.width / 50f;
+            }
+            n += Foes * 15; int s = 0; void Dart(Vector2 c, Vector2 v) { if (s++ >= Darts) return; see[n++] = (c.X - p.Center.X) / 300f; see[n++] = (c.Y - p.Center.Y) / 300f; see[n++] = v.X / 10f; see[n++] = v.Y / 10f; }
+            foreach (Projectile q in Main.ActiveProjectiles) if (q.hostile && q.damage > 0 && Math.Abs(q.Center.X - p.Center.X) < 900f) Dart(q.Center, q.velocity); foreach (NPC q in Main.ActiveNPCs) if (q.type is NPCID.BurningSphere or NPCID.ChaosBall or NPCID.WaterSphere && Math.Abs(q.Center.X - p.Center.X) < 900f) Dart(q.Center, q.velocity);
+        }
+        /// <summary>With free hands it shoots at whoever is nearest in a clear line, as in practice.</summary>
+        void Shoot(Player p, ref Inputs io)
+        {
+            int slot = Pack.BowSlot(p); if (slot < 0) return; foreach (var (d, f) in near) if (d < 640f && f.active && Fighter.Free(p, f, p.inventory[slot])) { if (Pack.Hold(p, slot)) { io.Use = true; io.Aim = Fighter.Lead(p, f, p.inventory[slot]); } return; }
         }
         int Near(float x, float y, out int bx, out int by)
         {
@@ -111,7 +133,7 @@ namespace TerraBot.Core
         /// <summary>1 to 4: digs what is in the way to the left, right, above, below; 5: a block under the feet. The same tile as in practice.</summary>
         void Hands(Player p, ref Inputs io)
         {
-            harm = 0; if (hand == 0) return; float x = p.position.X, y = p.position.Y; int l = (int)MathF.Floor(x / 16f), r = (int)MathF.Floor((x + 19.9f) / 16f), t = (int)MathF.Floor(y / 16f), b = (int)MathF.Floor((y + 41.9f) / 16f); Point? at = null;
+            harm = 0; if (hand == 0) { Shoot(p, ref io); return; } float x = p.position.X, y = p.position.Y; int l = (int)MathF.Floor(x / 16f), r = (int)MathF.Floor((x + 19.9f) / 16f), t = (int)MathF.Floor(y / 16f), b = (int)MathF.Floor((y + 41.9f) / 16f); Point? at = null;
             if (hand == 5)
             {
                 int c = (int)MathF.Floor((x + 10f) / 16f), q = (int)MathF.Ceiling((y + 41.99f) / 16f); if (Real(c, q) is not (0 or 5 or 7)) return; bool by = false; for (int k = 0; k < 4; k++) { int s = Real(c + DX[k], q + DY[k]); by |= Firm(s) || s == 2; } if (!by) return;
@@ -138,7 +160,7 @@ namespace TerraBot.Core
                 Look(p); int at = Layer(Net, 0, see, Seen, a, H1, true); at = Layer(Net, at, a, H1, b, H2, true); Layer(Net, at, b, H2, o, Out, false); if (see[3] == 0f) for (int i = 7; i < 16; i++) o[i] = -1e9f; if (see[8] == 0f) o[17] = -1e9f; if (see[42] == 0f) for (int i = 19; i < 23; i++) o[i] = -1e9f; if (see[44] == 0f) o[23] = -1e9f;
                 way = Draw(0, 3); up = Draw(3, 3); hook = Draw(6, 10); dash = Draw(16, 2); hand = Draw(18, 6); if (way != 1) face = way - 1; if (dash == 1 && p.dashDelay == 0 && dashing == 0 && p.grappling[0] < 0) dashing = 4;
             }
-            var io = new Inputs { Dir = way - 1, Jump = up == 1, Down = up == 2 }; was = io.Jump;
+            var io = new Inputs { Dir = way - 1, Jump = up == 1, Down = up == 2, Heal = p.statLife < p.statLifeMax2 * .4f && p.potionDelay == 0 }; was = io.Jump;
             Hands(p, ref io); if (first && hook > 0) { float w = Angle[hook - 1] * MathF.PI / 180f; io.Hook = true; io.Use = false; io.Aim = p.Center + new Vector2(MathF.Sin(w), -MathF.Cos(w)) * 200f; }
             // A dash is the same key twice: let go, press, let go, press.
             if (dashing > 0) { io.Dir = (dashing & 1) == 1 ? face : 0; dashing--; }

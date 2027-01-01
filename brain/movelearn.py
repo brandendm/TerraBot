@@ -17,12 +17,15 @@ def mask(o,q): # what one hasn't got can't be used
 def load(net,f): # an older net without hands gets them, and all it knew stays
     d=torch.load(f); n=net.state_dict(); k=len(d['p.4.bias'])
     if k<sum(HEADS): n['p.4.weight'][:k]=d['p.4.weight']; n['p.4.bias'][:k]=d['p.4.bias']; d['p.4.weight']=n['p.4.weight']; d['p.4.bias']=n['p.4.bias']
+    w=d['p.0.weight'].shape[1]
+    if w<OBS: # and one that never saw a monster gets eyes for them, blind at first
+        for a in ('p.0.weight','v.0.weight'): z=torch.zeros_like(n[a]); z[:,:w]=d[a]; d[a]=z
     net.load_state_dict(d); return net
 def parts(q): return [x.log_softmax(-1) for x in q.split(HEADS,-1)]
 # run, jump speed, jump height, hook range, speed, count, wing time, cloud jumps, dash speed, rest, no fall damage
-FOOT=[3,5.01,15,0,0,0,0,0,0,0,0,0,0,0]
-def wear(**k): g=list(map(float,FOOT)); names=['run','js','jh','hr','hs','hn','wings','cloud','ds','dd','nofall','pick','swing','blocks']; [g.__setitem__(names.index(a),b) for a,b in k.items()]; return g
-SETS={'on foot':wear(),'Hermes Boots':wear(run=6),'Cloud in a Bottle':wear(cloud=1),'Shiny Red Balloon':wear(js=6.51,jh=20),'Lucky Horseshoe':wear(nofall=1),'Amethyst Hook':wear(hr=300,hs=10,hn=1),'Diamond-class Hook':wear(hr=440,hs=15,hn=1),'Ivy Whip':wear(hr=400,hs=14,hn=3),'Tabi':wear(ds=16.9,dd=20),'Shield of Cthulhu':wear(ds=14.5,dd=30),'Wings':wear(wings=100),'Boots and Amethyst Hook':wear(run=6,hr=300,hs=10,hn=1),'Boots, Ivy Whip, Cloud':wear(run=6,hr=400,hs=14,hn=3,cloud=1),'Boots and Wings':wear(run=6,wings=100),'Boots, Dual Hook, Wings, Tabi':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1),'Iron pickaxe':wear(pick=40,swing=13,blocks=50),'Pickaxe, Boots, Hook':wear(run=6,hr=300,hs=10,hn=1,pick=40,swing=13,blocks=50),'Molten Pickaxe, Boots, Hook':wear(run=6,hr=300,hs=10,hn=1,pick=100,swing=18,blocks=50),'Molten Pickaxe, everything':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1,pick=100,swing=18,blocks=50)}
+FOOT=[3,5.01,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+def wear(**k): g=list(map(float,FOOT)); names=['run','js','jh','hr','hs','hn','wings','cloud','ds','dd','nofall','pick','swing','blocks','life','def','dps','foes']; [g.__setitem__(names.index(a),b) for a,b in k.items()]; return g
+SETS={'on foot':wear(),'Hermes Boots':wear(run=6),'Cloud in a Bottle':wear(cloud=1),'Shiny Red Balloon':wear(js=6.51,jh=20),'Lucky Horseshoe':wear(nofall=1),'Amethyst Hook':wear(hr=300,hs=10,hn=1),'Diamond-class Hook':wear(hr=440,hs=15,hn=1),'Ivy Whip':wear(hr=400,hs=14,hn=3),'Tabi':wear(ds=16.9,dd=20),'Shield of Cthulhu':wear(ds=14.5,dd=30),'Wings':wear(wings=100),'Boots and Amethyst Hook':wear(run=6,hr=300,hs=10,hn=1),'Boots, Ivy Whip, Cloud':wear(run=6,hr=400,hs=14,hn=3,cloud=1),'Boots and Wings':wear(run=6,wings=100),'Boots, Dual Hook, Wings, Tabi':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1),'Iron pickaxe':wear(pick=40,swing=13,blocks=50),'Pickaxe, Boots, Hook':wear(run=6,hr=300,hs=10,hn=1,pick=40,swing=13,blocks=50),'Molten Pickaxe, Boots, Hook':wear(run=6,hr=300,hs=10,hn=1,pick=100,swing=18,blocks=50),'Molten Pickaxe, everything':wear(run=6.75,hr=440,hs=17,hn=3,wings=160,ds=16.9,dd=20,nofall=1,pick=100,swing=18,blocks=50),'MONSTERS, caves':wear(run=6,hr=300,hs=10,hn=1,pick=40,swing=13,blocks=50,life=200,**{'def':12},dps=20,foes=3),'MONSTERS, after the Wall, today':wear(run=6,hr=300,hs=10,hn=1,pick=100,swing=18,blocks=50,life=400,**{'def':8},dps=40,foes=13),'MONSTERS, after the Wall, armored':wear(run=6,hr=440,hs=15,hn=1,pick=100,swing=18,blocks=50,life=400,**{'def':30},dps=70,foes=13)}
 def flat(net): return np.concatenate([np.concatenate([m.weight.detach().numpy().ravel(),m.bias.detach().numpy().ravel()]) for m in net.p if isinstance(m,nn.Linear)]).astype('<f4').tobytes()   # as Mover.cs reads it
 def play(net):
     def act(o):
@@ -42,7 +45,7 @@ def main():
     lands('practice'); mins,out=float(sys.argv[1]),sys.argv[2]; torch.manual_seed(int(os.environ.get('SEED',1))); net=Net(); trips=steps=0
     for s in sys.argv[3:]:
         if os.path.exists(s): load(net,s); print('goes on from',s)
-    N,T=1024,64; GAM,LAM=.99,.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
+    N,T=1024,64; GAM,LAM=float(os.environ.get('GAM',.99)),.95; LR=float(os.environ.get('LR',3e-4)); ENT=float(os.environ.get('ENT',.004)); opt=torch.optim.Adam(net.parameters(),LR,eps=1e-5); A=Trips(N,int(time.time())); o=torch.from_numpy(A.o.copy()); t0=time.time(); roll=np.zeros((0,4)); k=0; good=None; rows=['minute,trips,there,died,way,speed']; live=os.environ.get('LIVE',''); sent=-1e9; live and os.makedirs(live,exist_ok=True)
     while (used:=time.time()-t0)<mins*60:
         for g in opt.param_groups: g['lr']=LR*max(.1,1-used/mins/60)
         X=torch.empty(T,N,OBS); Ac=torch.empty(T,N,len(HEADS),dtype=torch.long); Lp=torch.empty(T,N); V=torch.empty(T+1,N); R=torch.empty(T,N); D=torch.empty(T,N); St=[]

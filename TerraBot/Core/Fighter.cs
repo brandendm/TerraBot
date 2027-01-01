@@ -508,7 +508,7 @@ namespace TerraBot.Core
         }
 
         /// <summary>Where to point so the arrow and the target arrive together. Arrows fly flat for 15 ticks, then drop.</summary>
-        static Vector2 Lead(Player p, NPC n, Item bow)
+        internal static Vector2 Lead(Player p, NPC n, Item bow)
         {
             float speed = bow.shootSpeed + 3f;
             Vector2 aim = n.Center;

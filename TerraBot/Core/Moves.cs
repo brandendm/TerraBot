@@ -24,7 +24,7 @@ namespace TerraBot.Core
         static float[] best; static readonly float[][] live = new float[3][]; static readonly long[] when = new long[3]; public static List<Brain.Point> Past = new(); public static readonly List<Brain.Point>[] Now = { null, null, null };
         public static List<(string Set, float There, float Died, float Speed)> Worth = new();
         public static string State = ""; static Task asking; static DateTime asked = DateTime.MinValue; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) }; const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/";
-        static float[] From(byte[] raw) { if (raw == null || raw.Length != Mover.Size * 4) return null; var w = new float[Mover.Size]; Buffer.BlockCopy(raw, 0, w, 0, raw.Length); return w.All(float.IsFinite) ? w : null; }
+        static float[] From(byte[] raw) { if (raw == null) return null; if (raw.Length == Mover.SizeOld * 4) { var o = new float[Mover.SizeOld]; Buffer.BlockCopy(raw, 0, o, 0, raw.Length); return Mover.Wider(o); } if (raw.Length != Mover.Size * 4) return null; var w = new float[Mover.Size]; Buffer.BlockCopy(raw, 0, w, 0, raw.Length); return w.All(float.IsFinite) ? w : null; }
         public static float[] Best => best ??= From(ModContent.GetInstance<TerraBot>().GetFileBytes("Brain/move.bin"));
         public static float[] Pick => Which > 0 && live[Which] is float[] n ? n : Best;
         public static bool Has(int k) => k == 0 || k < 3 && live[k] != null;
