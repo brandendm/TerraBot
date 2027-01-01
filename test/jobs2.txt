@@ -1,4 +1,4 @@
-# 1 Jan, whole games of 150 minutes, second start (the first did not build): where do they get stuck (SPOT lines), and does the movement network get them out (r: Rescue=1)?
+# 1 Jan, whole games of 150 minutes, third start (the first did not build): where do they get stuck (SPOT lines), and does the movement network get them out (r: Rescue=1)?
 b-29701|29701|all 150|2900|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
 r-29701|29701|all 150|2900|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1;Rescue=1|
 b-29702|29702|all 150|2900|Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1|
