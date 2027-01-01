@@ -22,7 +22,7 @@ namespace TerraBot.Core
         {
             foreach (int h in Sizes) if (o.Length == Total(Seen, h)) return o; const int H = 320; int rest = Total(Seen, H) - Seen * H, n = (o.Length - rest) / H; if (n < Old || n > Seen || n * H + rest != o.Length) return null; var w = new float[Total(Seen, H)]; for (int j = 0; j < H; j++) Array.Copy(o, j * n, w, j * Seen, n); Array.Copy(o, H * n, w, H * Seen, o.Length - H * n); return w;
         }
-        static int Cells(float[] o) { foreach (int h in Sizes) if (o.Length == Total(Seen, h)) return h; return 320; }
+        internal static int Cells(float[] o) { foreach (int h in Sizes) if (o.Length == Total(Seen, h)) return h; return 320; }
         readonly float[] Net = Moves.Pick; readonly int H1, H2;
         public Runner Legs { get; } = new(); public bool Finished { get; private set; } public bool There { get; private set; } public string Doing => "the movement network"; public bool AllowShelter => false;
         int gx, gy; readonly Queue<Point> next = new(); int x0, y0; readonly ushort[] d = new ushort[W * H]; readonly byte[] ground = new byte[W * H];
@@ -152,7 +152,7 @@ namespace TerraBot.Core
             int cx = (int)MathF.Floor(x / 16f), cy = (int)MathF.Floor((y + 41f) / 16f) - 2, bd = Far; bx = cx; by = cy;
             for (int i = 0; i < 2; i++) for (int j = 0; j > -2; j--) { int u = cx + i, v = cy + j; if (u > 0 && v > 0 && u < W - 2 && v < H - 3 && d[v * W + u] < bd) { bd = d[v * W + u]; bx = u; by = v; } } return bd;
         }
-        static int Layer(float[] w, int at, float[] x, int n, float[] y, int m, bool cut)
+        internal static int Layer(float[] w, int at, float[] x, int n, float[] y, int m, bool cut)
         {
             int bias = at + n * m, wide = System.Numerics.Vector<float>.Count; for (int j = 0; j < m; j++) { var s = System.Numerics.Vector<float>.Zero; int k = 0, r = at + j * n; for (; k + wide <= n; k += wide) s += new System.Numerics.Vector<float>(w, r + k) * new System.Numerics.Vector<float>(x, k); float q = System.Numerics.Vector.Dot(s, System.Numerics.Vector<float>.One); for (; k < n; k++) q += w[r + k] * x[k]; q += w[bias + j]; y[j] = cut && q < 0f ? 0f : q; } return bias + m;
         }

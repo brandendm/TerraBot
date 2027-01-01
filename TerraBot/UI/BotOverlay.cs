@@ -32,7 +32,7 @@ namespace TerraBot.UI
             if (Main.gameMenu || Picker.Typing) return;   // letters belong to the search
             var bot = Buddy.Bot;
             if (control.JustPressed && !Duel.On) bot.ToggleControl();
-            if (stop.JustPressed) { if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
+            if (stop.JustPressed) { if (Crowd.On) Crowd.Stop(); else if (Duel.On) Duel.Quit(); else if (bot.Mode != BotMode.Off) bot.Stop(); }
             if (menuKey.JustPressed && Picker.Open) Picker.Stop(); else if (menuKey.JustPressed && (Lab.Open || Morgue.Open || Ladder.Open)) Lab.Open = Morgue.Open = Ladder.Open = false; else if (menuKey.JustPressed) { menuOpen = !menuOpen; picking = false; }
             if (showPath.JustPressed) pathVisible = !pathVisible;
         }
@@ -49,7 +49,7 @@ namespace TerraBot.UI
 
         void DrawPath()
         {
-            if (picking) PickSpot(); if (Duel.On) DrawFlags();
+            if (Crowd.On) { CrowdView.World(); return; } if (picking) PickSpot(); if (Duel.On) DrawFlags();
             var bot = Buddy.Bot;
             if (!pathVisible || bot.Mode != BotMode.Running) return;
             Runner run = bot.Legs;
@@ -185,7 +185,7 @@ if (Duel.Next is Point f)
 
         void DrawPanel()
         {
-            overPanel = false; if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
+            overPanel = false; if (Crowd.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; CrowdView.Panel(); return; } if (Duel.On) { Picker.Stop(); Lab.Open = Morgue.Open = Ladder.Open = false; DrawDuel(); return; }
             if (Morgue.Open) { if (Main.playerInventory || Main.mapFullscreen) Morgue.Open = false; else { Haven.Hold(); try { Morgue.Draw(); } catch (Exception e) { Morgue.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of deaths could not be drawn", e); } return; } }
             if (Ladder.Open) { if (Main.playerInventory || Main.mapFullscreen) Ladder.Open = false; else { Haven.Hold(); try { Ladder.Draw(); } catch (Exception e) { Ladder.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of stages could not be drawn", e); } return; } }
             if (Lab.Open) { if (Main.playerInventory || Main.mapFullscreen) Lab.Open = false; else { Haven.Hold(); try { Lab.Draw(); } catch (Exception e) { Lab.Open = false; ModContent.GetInstance<TerraBot>().Logger.Warn("the page of the network could not be drawn", e); } return; } }

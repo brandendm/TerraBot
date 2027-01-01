@@ -2,6 +2,11 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## 0.26.32 (1 January): watch a crowd
+
+- **"Watch a crowd" on the Movement page**: 25, 50, 100 or 200 networks at once on the same trip in your world, each in its own copy of the place. Crosses show where they died, a list shows what stopped them. Click a bot to follow it and see its monsters, cacti and holes, or fly with the free camera. Choose the gear, speed, and the kind of place (anywhere, rolling cactuses, lava), or set the goal yourself. Places where most of them fail are noted down on this computer as lessons. Branden's idea.
+- **A newer movement network**, three hours further: much better in lava, better with a hook. Cactuses it still touches too often.
+
 ## Progress at a glance
 
 Whole games from nothing on random small worlds, Classic difficulty, played by the bot alone in the test rig. "Typical" is the middle one of the winning times, in minutes of game time.

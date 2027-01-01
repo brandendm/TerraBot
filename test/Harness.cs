@@ -350,6 +350,8 @@ namespace TerraBot
             }
         }
 
+        [System.Runtime.InteropServices.DllImport("/tmp/mvp.so", EntryPoint = "size")] static extern int mv_size(); [System.Runtime.InteropServices.DllImport("/tmp/mvp.so", EntryPoint = "obs")] static extern int mv_obs();
+        [System.Runtime.InteropServices.DllImport("/tmp/mvp.so", EntryPoint = "see")] static extern void mv_see(byte[] m, int n, float[] o); [System.Runtime.InteropServices.DllImport("/tmp/mvp.so", EntryPoint = "place")] static extern void mv_place(byte[] m, byte[] t, float[] g, int fx, int fy, int tx, int ty, uint seed); [System.Runtime.InteropServices.DllImport("/tmp/mvp.so", EntryPoint = "one")] static extern int mv_one(byte[] m, int[] k, float[] st);
         static void Run(string[] a)
         {
             if (a[0] == "chests") { Chests(); return; }
@@ -555,6 +557,31 @@ namespace TerraBot
                     parts++;
                 }
                 System.IO.File.WriteAllText($"{to}.body{set}", log.ToString()); Console.WriteLine($"RESULT body {parts}, speed {p.maxRunSpeed} {p.accRunSpeed} {p.runAcceleration} {p.runSlowdown} jump {Player.jumpSpeed} {Player.jumpHeight} wings {p.wingTimeMax}, errors {errs}"); return;
+            }
+            if (a[0] == "sim")
+            {
+                // The practice world of the mod against the one of brain/move.c, same ground, same dice, same keys. Needs /tmp/mvp.so.
+                int trips = int.Parse(a[1]), size = mv_size(), obs = mv_obs(); var rs = new Random(5); var m6 = new byte[size + 64]; var o1 = new float[obs]; var o2 = new float[Core.Sim.OBS]; var st6 = new float[6]; Console.WriteLine($"RESULT obs {obs} {Core.Sim.OBS}"); int same = 0, ends = 0; double worstO = 0; var all6 = new Dictionary<string, int>();
+                for (int tr = 0, tries = 0; tr < trips && tries < trips * 40; tries++)
+                {
+                    bool mob = tr % 2 == 1; var g = new Core.Sim.Gear { run = tr % 3 == 0 ? 3 : 6, acc = .08f, js = 5.01f, jh = 15, hp = 11, wup = 7.5f, hr = tr % 4 < 2 ? 300 : 0, hs = tr % 4 < 2 ? 10 : 0, hn = tr % 4 < 2 ? 1 : 0, wings = tr % 5 == 0 ? 100 : 0, cloud = tr % 7 == 0 ? 1 : 0, ds = tr % 6 == 0 ? 16.9f : 0, dd = tr % 6 == 0 ? 20 : 0, pick = tr % 3 == 1 ? 0 : 100, swing = tr % 3 == 1 ? 0 : 18, blocks = tr % 3 == 1 ? 0 : 50, life = mob ? 400 : 0, def = mob ? 12 : 0, dps = mob ? 40 : 0, foes = mob ? 13 : 0 };
+                    int x0 = rs.Next(45, Main.maxTilesX - 265), y0 = rs.Next((int)(Main.maxTilesY * .25f), Main.maxTilesY - 195); var t0 = new byte[Core.Sim.CW * Core.Sim.CH]; for (int y = 0; y < Core.Sim.CH; y++) for (int x = 0; x < Core.Sim.CW; x++) t0[y * Core.Sim.CW + x] = Core.Mover.Kind(x0 + x, y0 + y); Point S() { for (int i = 0; i < 400; i++) { int x = rs.Next(5, Core.Sim.CW - 7), y = rs.Next(5, Core.Sim.CH - 9); if (Core.Sim.Stand(t0, x, y)) return new Point(x, y); } return default; }
+                    Point to = S(), fr = S(); if (to == default || fr == default) continue; var d = Core.Sim.Flood(t0, to.X, to.Y, g); if (d[fr.Y * Core.Sim.CW + fr.X] is < 20 or > 600) continue; uint sd = (uint)rs.Next(1, 1 << 30); var me = new Core.Sim(); me.Begin(t0, d, g, fr.X, fr.Y, to.X, to.Y, sd); var ga = new float[] { g.run, g.js, g.jh, g.hr, g.hs, g.hn, g.wings, g.cloud, g.ds, g.dd, 0, g.pick, g.swing, g.blocks, g.life, g.def, g.dps, g.foes }; mv_place(m6, t0, ga, fr.X, fr.Y, to.X, to.Y, sd); tr++; var keys = new int[5]; string off = null; int st0 = 0;
+                    for (; st0 < 1200; st0++)
+                    {
+                        me.Look(o2); mv_see(m6, 1, o1); for (int i = 0; i < obs && off == null; i++) { double e = Math.Abs(o1[i] - o2[i]); if (e > worstO && e <= .02) worstO = e; if (e > .02) off = $"step {st0} input {i}: {o1[i]} here {o2[i]}"; } if (off != null) break;
+                        if (st0 % 5 == 0) { keys[0] = rs.Next(3); keys[1] = rs.Next(3); } keys[2] = rs.Next(8) == 0 ? rs.Next(1, 10) : 0; keys[3] = rs.Next(10) == 0 ? 1 : 0; keys[4] = rs.Next(6); me.Step(keys); for (int i = 0; i < 4; i++) me.Tick(); int ov = mv_one(m6, keys, st6); if (ov != me.over) { off = $"step {st0} end {ov} here {me.over} {me.End}, life {st6[4]} {me.life}"; break; } if (ov != 0) break;
+                    }
+                    if (off == null) { same++; if (me.over != 0) { ends++; all6[me.over + me.End] = all6.GetValueOrDefault(me.over + me.End) + 1; } } else Console.WriteLine($"RESULT trip {tr} gear {string.Join(",", ga)}: {off}");
+                }
+                Console.WriteLine($"RESULT sim: {same} of {trips} the same to the end, {ends} ended, worst {worstO:0.0000}, {string.Join(", ", all6.Select(q => q.Key + " " + q.Value))}"); return;
+            }
+            if (a[0] == "crowd")
+            {
+                // crowd SIZE GEAR WHERE ROUNDS [mobs]: many networks in this world, as on the page.
+                Settings(); bp.Stop(); Core.Crowd.Dice = 7; Core.Crowd.Size = int.Parse(a[1]); Core.Moves.Gear = int.Parse(a[2]); Core.Crowd.Where = int.Parse(a[3]); Core.Moves.Monsters = a.Contains("mobs"); var h7 = p.position; var w7 = Stopwatch.StartNew(); if (!Core.Crowd.Begin()) { Console.WriteLine("RESULT crowd: no place"); return; } Console.WriteLine($"RESULT begin {w7.ElapsedMilliseconds} ms"); int last7 = 0, rounds7 = 0; double worst7 = 0;
+                for (int k = 0; k < 200000 && rounds7 < int.Parse(a[4]); k++) { w7.Restart(); Tick(); if (Core.Crowd.Clock > 20) worst7 = Math.Max(worst7, w7.Elapsed.TotalMilliseconds); if (Core.Crowd.Runs != last7) { last7 = Core.Crowd.Runs; rounds7++; Console.WriteLine($"RESULT round: {Core.Crowd.There} there {Core.Crowd.Dead} dead {Core.Crowd.Slow} slow, fastest {Core.Crowd.Best:0.0} s, a tick {Core.Crowd.Cost:0.00} ms"); } }
+                Console.WriteLine($"RESULT crowd {a[1]} {Core.Moves.Gears[Core.Moves.Gear].Name} {Core.Crowd.Places[Core.Crowd.Where]}: {Core.Crowd.Made} of {Core.Crowd.Runs}, {string.Join(", ", Core.Crowd.Ends.OrderByDescending(q => q.Value).Select(q => q.Value + " " + q.Key))}; worst tick {worst7:0} ms"); Core.Crowd.Stop(); for (int k = 0; k < 5; k++) Tick(); Console.WriteLine($"RESULT home {Vector2.Distance(h7, p.position):0} ghost {p.ghost} errors {errs}"); return;
             }
             if (a[0] == "prickle")
             {
