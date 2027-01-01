@@ -183,8 +183,8 @@ static void tick(M *m, int dir, int up, int down, int throw, int dash, int hand)
     int fly = 0, rel = !m->was;
     if (hang)
     {
-        float hx = 0, hy = 0; int n = 0; for (int k = 0; k < 3; k++) if (m->hs[k]) { hx += m->hx[k]; hy += m->hy[k]; n++; } hx = hx / n - m->x - 10; hy = hy / n - m->y - 21; float dd = sqrtf(hx * hx + hy * hy), k = dd > g->hp ? g->hp / dd : 1; int still = m->vy == 0; m->vx = hx * k; m->vy = hy * k; m->wing = g->wings; m->clouds = g->cloud; m->fall = m->y; m->jump = 0; (void)still;
-        if (up && rel) { if (fabsf(m->vy) < .02f && !down) { m->vy = -js; m->jump = jh / 2; } else m->vy += .01f; unhook(m); hang = 0; }
+        float fell = m->fall; float hx = 0, hy = 0; int n = 0; for (int k = 0; k < 3; k++) if (m->hs[k]) { hx += m->hx[k]; hy += m->hy[k]; n++; } hx = hx / n - m->x - 10; hy = hy / n - m->y - 21; float dd = sqrtf(hx * hx + hy * hy), k = dd > g->hp ? g->hp / dd : 1; int still = m->vy == 0; m->vx = hx * k; m->vy = hy * k; m->wing = g->wings; m->clouds = g->cloud; m->fall = m->y; m->jump = 0; (void)still;
+        if (up && rel) { if (fabsf(m->vy) < .02f && !down) { m->vy = -js; m->jump = jh / 2; } else m->vy += .01f; if (m->vy != -js) m->fall = fell; unhook(m); hang = 0; }   // letting go in the same tick does not save from a fall
     }
     else
     {
