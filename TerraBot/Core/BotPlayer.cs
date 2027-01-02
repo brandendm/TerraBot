@@ -650,10 +650,11 @@ namespace TerraBot.Core
             if (Breakout(ref io)) { wasInterrupted = true; return io; }
             if (Shake(ref io)) { wasInterrupted = true; return io; }
             if (Wicks(ref io)) { Doing = "away from its own dynamite"; wasInterrupted = true; return io; }
+            bool drives = Wheel.Bold && Legs.pilot.Busy;
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
-            if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
-            if (Fighter.Dodging) Fighter.Dodge(Player, seen, ref io, heading);
+            if (mayHide && !drives && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
+            if (Fighter.Dodging && !drives) Fighter.Dodge(Player, seen, ref io, heading);
             else
             {
                 // A dodge moved us off the path; that is nobody's mistake, just plan again from here.
@@ -679,6 +680,7 @@ namespace TerraBot.Core
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
                 if (Legs.rungs.Busy) return io;   // nothing breaks into a swing
+                if (Wheel.Bold && Wheel.Held == Main.GameUpdateCount) { if (!io.Use && !io.Hook && Fighter.Nearest != null) Fighter.Attack(Player, ref io, false); return io; }   // it runs, the hands shoot
                 if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
