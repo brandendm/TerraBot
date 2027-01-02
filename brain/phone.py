@@ -21,9 +21,9 @@ def keys(s):
     return np.array(k,np.int32)
 def take(text,out=here+'/lessons/',say=print):
     import movelearn as M; L,P=M.L,M.P; L.use_mix(0); good=0
-    for h,seed,code,fast in re.findall(LINE,text)[:40]:
+    for h,seed,code,fast in (text if isinstance(text,list) else re.findall(LINE,text)[:40]):
         try:
-            d=lessons.read(spot(h)); K=keys(code); t=d['ground']; g=d['gear'].copy(); seed=int(seed)
+            d=lessons.read(h if os.path.sep in h else spot(h)); h=os.path.basename(h).split('.')[0]; K=keys(code); t=d['ground']; g=d['gear'].copy(); seed=int(seed)
             if seed>=2**31: raise ValueError('not a seed')
             if fast: g[11]=100; g[12]=13   # played with the better pickaxe, one blow a block: then the example says so too, and the network sees it
             def play(K):
@@ -45,4 +45,18 @@ def take(text,out=here+'/lessons/',say=print):
             gzip.GzipFile(f,'wb',mtime=0).write(b); good+=1; say(f'taken: {h}, {n*4/60:.1f} seconds')
         except Exception as x: say('left out:',h,type(x).__name__,x)
     return good
-if __name__=='__main__': print(take(open(sys.argv[1]).read()),'taken')
+def docs(f):
+    """Runs saved by the trainer page (collection runs, one document a line, or a list): places out of films bring their own ground along."""
+    import json,base64,tempfile; t=open(f).read(); L=json.loads(t) if t.lstrip()[0]=='[' else [json.loads(l) for l in t.split('\n') if l.strip().startswith('{')]; o=[]; tmp=tempfile.mkdtemp()
+    for d in L:
+        d=d.get('data',d)
+        if not re.fullmatch(r'[0-9a-z]{3,24000}',str(d.get('code',''))): continue
+        if d.get('kind')=='film':
+            b=base64.b64decode(d['lvl'])
+            if len(b)>40000: continue
+            h=tmp+'/film'+re.sub(r'\W','',str(d['clip']))[:20]+'.lvl'; open(h,'wb').write(b)
+        elif re.fullmatch('[0-9a-f]{6,20}',str(d.get('spot',''))): h=d['spot']
+        else: continue
+        o.append((h,str(int(d['seed'])),d['code'],bool(d.get('fast'))))
+    return o
+if __name__=='__main__': print(take(docs(sys.argv[1]) if sys.argv[1].endswith('.json') else open(sys.argv[1]).read()),'taken')
