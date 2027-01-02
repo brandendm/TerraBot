@@ -1,215 +1,135 @@
 {
-"run": "53271077690",
-"when": "2027-01-02 14:34",
-"games": 97,
+"run": "53309952809",
+"when": "2027-01-02 15:30",
+"games": 26,
 "steps": {
-"won": 91,
-"pickaxe": 35,
-"altar": 21,
-"worm": 6,
+"won": 25,
+"pickaxe": 12,
+"altar": 8,
+"worm": 2,
 "destroyed": 1
 },
 "deaths": [
-2.3,
-29.5
+3.5,
+23.7
 ],
 "problems": [
-{
-"what": "killed by Armored Skeleton",
-"who": "network",
-"part": "after",
-"min": 5.51,
-"times": 290,
-"games": 80,
-"see": [
-{
-"min": 10,
-"game": "b-30259",
-"tick": 406422,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 10,
-"game": "b-30230",
-"tick": 349663,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 9.1,
-"game": "b-30260",
-"tick": 302578,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 8.9,
-"game": "b-30264",
-"tick": 302234,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 8.2,
-"game": "b-30286",
-"tick": 482871,
-"note": "dodging Armored Skeleton"
-}
-]
-},
 {
 "what": "gives up: glaze",
 "who": "bug",
 "part": "before",
-"min": 4.85,
-"times": 47,
-"games": 47,
+"min": 6.15,
+"times": 16,
+"games": 16,
 "see": [
 {
 "min": 10.0,
-"game": "b-30324",
-"tick": 134917,
+"game": "b-30342",
+"tick": 142067,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30323",
-"tick": 121516,
+"game": "b-30340",
+"tick": 143358,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30321",
-"tick": 151406,
+"game": "b-30337",
+"tick": 154459,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30320",
-"tick": 127307,
+"game": "b-30335",
+"tick": 130706,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30319",
-"tick": 112878,
+"game": "b-30334",
+"tick": 145315,
 "note": ""
 }
 ]
 },
 {
-"what": "woke up at home with a bed in hell",
-"who": "bug",
-"part": "after",
-"min": 4.3,
-"times": 216,
-"games": 41,
-"see": [
-{
-"min": 5.0,
-"game": "b-30254",
-"tick": 215095,
-"note": ""
-},
-{
-"min": 5.0,
-"game": "b-30231",
-"tick": 273271,
-"note": ""
-},
-{
-"min": 4.9,
-"game": "b-30308",
-"tick": 475210,
-"note": ""
-},
-{
-"min": 4.9,
-"game": "b-30281",
-"tick": 282135,
-"note": ""
-},
-{
-"min": 4.8,
-"game": "b-30261",
-"tick": 294651,
-"note": ""
-}
-]
-},
-{
-"what": "killed by Dune Splicer",
+"what": "killed by Armored Skeleton",
 "who": "network",
 "part": "after",
-"min": 3.73,
-"times": 212,
-"games": 42,
+"min": 4.56,
+"times": 71,
+"games": 17,
 "see": [
 {
-"min": 10,
-"game": "b-30271",
-"tick": 396805,
-"note": "dodging Dune Splicer"
+"min": 5.6,
+"game": "b-30341",
+"tick": 516734,
+"note": "off to the any hell"
 },
 {
-"min": 10,
-"game": "b-30259",
-"tick": 325918,
-"note": "dodging Dune Splicer"
+"min": 5.5,
+"game": "b-30342",
+"tick": 509550,
+"note": "dodging Armored Skeleton"
 },
 {
-"min": 7.6,
-"game": "b-30229",
-"tick": 196239,
-"note": "dodging Dune Splicer"
+"min": 3.8,
+"game": "b-30255",
+"tick": 470696,
+"note": "dodging Armored Skeleton"
 },
 {
-"min": 7.1,
-"game": "b-30252",
-"tick": 263237,
-"note": "dodging Dune Splicer"
+"min": 3.6,
+"game": "b-30335",
+"tick": 295199,
+"note": "dodging Armored Skeleton"
 },
 {
-"min": 6.1,
-"game": "b-30233",
-"tick": 466710,
-"note": "dodging Dune Splicer"
+"min": 3.5,
+"game": "b-30334",
+"tick": 455185,
+"note": "dodging Armored Skeleton"
 }
 ]
 },
 {
 "what": "gives up: stood around for",
 "who": "bug",
-"part": "before",
-"min": 3.05,
-"times": 197,
-"games": 39,
+"part": "after",
+"min": 3.0,
+"times": 52,
+"games": 6,
 "see": [
 {
 "min": 1.5,
-"game": "b-30323",
-"tick": 302197,
+"game": "b-30341",
+"tick": 516384,
 "note": ""
 },
 {
 "min": 1.5,
-"game": "b-30323",
-"tick": 76260,
+"game": "b-30339",
+"tick": 425197,
 "note": ""
 },
 {
 "min": 1.5,
-"game": "b-30323",
-"tick": 70632,
+"game": "b-30339",
+"tick": 419797,
 "note": ""
 },
 {
 "min": 1.5,
-"game": "b-30323",
-"tick": 65232,
+"game": "b-30335",
+"tick": 235334,
 "note": ""
 },
 {
 "min": 1.5,
-"game": "b-30323",
-"tick": 59832,
+"game": "b-30328",
+"tick": 534943,
 "note": ""
 }
 ]
@@ -218,38 +138,118 @@
 "what": "gives up: roost",
 "who": "bug",
 "part": "after",
-"min": 3.04,
-"times": 42,
-"games": 42,
+"min": 2.79,
+"times": 14,
+"games": 14,
 "see": [
 {
 "min": 10.0,
-"game": "b-30324",
-"tick": 251079,
+"game": "b-30330",
+"tick": 265770,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30321",
-"tick": 255976,
+"game": "b-30327",
+"tick": 193642,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30317",
-"tick": 310372,
+"game": "b-30309",
+"tick": 395510,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30314",
-"tick": 525366,
+"game": "b-30304",
+"tick": 320875,
 "note": ""
 },
 {
 "min": 10.0,
-"game": "b-30313",
-"tick": 271909,
+"game": "b-30291",
+"tick": 279967,
+"note": ""
+}
+]
+},
+{
+"what": "killed by Burning Sphere",
+"who": "network",
+"part": "before",
+"min": 2.78,
+"times": 24,
+"games": 7,
+"see": [
+{
+"min": 10,
+"game": "b-30342",
+"tick": 255810,
+"note": "dodging Burning Sphere"
+},
+{
+"min": 10,
+"game": "b-30334",
+"tick": 259755,
+"note": "dodging Burning Sphere"
+},
+{
+"min": 10,
+"game": "b-30334",
+"tick": 194471,
+"note": "dodging Burning Sphere"
+},
+{
+"min": 9.7,
+"game": "b-30237",
+"tick": 313876,
+"note": "dodging Burning Sphere"
+},
+{
+"min": 8.3,
+"game": "b-30237",
+"tick": 385315,
+"note": "dodging Burning Sphere"
+}
+]
+},
+{
+"what": "woke up at home with a bed in hell",
+"who": "bug",
+"part": "after",
+"min": 2.73,
+"times": 36,
+"games": 8,
+"see": [
+{
+"min": 3.7,
+"game": "b-30325",
+"tick": 368033,
+"note": ""
+},
+{
+"min": 2.8,
+"game": "b-30336",
+"tick": 521747,
+"note": ""
+},
+{
+"min": 2.8,
+"game": "b-30334",
+"tick": 526387,
+"note": ""
+},
+{
+"min": 2.7,
+"game": "b-30342",
+"tick": 433205,
+"note": ""
+},
+{
+"min": 2.7,
+"game": "b-30325",
+"tick": 450407,
 "note": ""
 }
 ]
@@ -258,38 +258,38 @@
 "what": "killed by Burning Sphere",
 "who": "network",
 "part": "after",
-"min": 2.95,
-"times": 115,
-"games": 57,
+"min": 2.54,
+"times": 41,
+"games": 17,
 "see": [
 {
-"min": 10,
-"game": "b-30311",
-"tick": 439307,
+"min": 5.0,
+"game": "b-30309",
+"tick": 498211,
+"note": "dodging Hellbat"
+},
+{
+"min": 4.5,
+"game": "b-30329",
+"tick": 431360,
 "note": "dodging Burning Sphere"
 },
 {
-"min": 10,
-"game": "b-30225",
-"tick": 451182,
+"min": 4.3,
+"game": "b-30334",
+"tick": 506354,
 "note": "dodging Burning Sphere"
 },
 {
-"min": 9.4,
-"game": "b-30287",
-"tick": 382021,
+"min": 4.3,
+"game": "b-30330",
+"tick": 311436,
 "note": "dodging Burning Sphere"
 },
 {
-"min": 6.9,
-"game": "b-30276",
-"tick": 278008,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 5.8,
-"game": "b-30254",
-"tick": 246253,
+"min": 4.2,
+"game": "b-30326",
+"tick": 245629,
 "note": "dodging Burning Sphere"
 }
 ]
@@ -298,79 +298,199 @@
 "what": "killed by Possessed Armor",
 "who": "network",
 "part": "after",
-"min": 2.62,
-"times": 256,
-"games": 66,
+"min": 2.44,
+"times": 35,
+"games": 17,
 "see": [
 {
-"min": 9.8,
-"game": "b-30224",
-"tick": 504685,
+"min": 10,
+"game": "b-30330",
+"tick": 502166,
 "note": "dodging Possessed Armor"
 },
 {
-"min": 6.6,
-"game": "b-30316",
-"tick": 344355,
-"note": "dodging Possessed Armor"
-},
-{
-"min": 6.1,
+"min": 8.5,
 "game": "b-30229",
-"tick": 421690,
+"tick": 475321,
 "note": "dodging Possessed Armor"
 },
 {
-"min": 5.4,
-"game": "b-30278",
-"tick": 489007,
+"min": 4.4,
+"game": "b-30337",
+"tick": 502366,
 "note": "dodging Possessed Armor"
 },
 {
-"min": 4.9,
-"game": "b-30228",
-"tick": 490858,
+"min": 3.7,
+"game": "b-30334",
+"tick": 428133,
+"note": "dodging Possessed Armor"
+},
+{
+"min": 3.5,
+"game": "b-30337",
+"tick": 454284,
 "note": "dodging Possessed Armor"
 }
 ]
 },
 {
-"what": "gives up: stood around for",
+"what": "killed by lava",
 "who": "bug",
-"part": "after",
-"min": 2.32,
-"times": 150,
-"games": 22,
+"part": "before",
+"min": 2.36,
+"times": 12,
+"games": 8,
 "see": [
 {
-"min": 1.5,
-"game": "b-30316",
-"tick": 322628,
-"note": ""
+"min": 10,
+"game": "b-30334",
+"tick": 325106,
+"note": "picking up obsidian"
 },
 {
-"min": 1.5,
-"game": "b-30315",
-"tick": 534903,
-"note": ""
+"min": 10,
+"game": "b-30328",
+"tick": 125307,
+"note": "mining obsidian"
 },
 {
-"min": 1.5,
-"game": "b-30315",
-"tick": 529503,
-"note": ""
+"min": 10,
+"game": "b-30291",
+"tick": 109758,
+"note": "looking for water, lava and obsidian"
 },
 {
-"min": 1.5,
-"game": "b-30315",
-"tick": 524103,
-"note": ""
+"min": 6.6,
+"game": "b-30332",
+"tick": 516390,
+"note": "getting out of lava"
 },
 {
-"min": 1.5,
-"game": "b-30315",
-"tick": 518703,
-"note": ""
+"min": 4.9,
+"game": "b-30341",
+"tick": 149204,
+"note": "getting out of lava"
+}
+]
+},
+{
+"what": "killed by Dune Splicer",
+"who": "network",
+"part": "after",
+"min": 2.33,
+"times": 39,
+"games": 11,
+"see": [
+{
+"min": 7.6,
+"game": "b-30229",
+"tick": 196239,
+"note": "dodging Dune Splicer"
+},
+{
+"min": 2.7,
+"game": "b-30273",
+"tick": 293415,
+"note": "dodging Dune Splicer"
+},
+{
+"min": 2.5,
+"game": "b-30291",
+"tick": 508171,
+"note": "dodging Dune Splicer"
+},
+{
+"min": 2.3,
+"game": "b-30237",
+"tick": 503065,
+"note": "dodging Dune Splicer"
+},
+{
+"min": 2.2,
+"game": "b-30325",
+"tick": 511548,
+"note": "dodging Dune Splicer"
+}
+]
+},
+{
+"what": "killed by poison or burning",
+"who": "bug",
+"part": "after",
+"min": 2.31,
+"times": 30,
+"games": 18,
+"see": [
+{
+"min": 4.1,
+"game": "b-30309",
+"tick": 365570,
+"note": "dodging Demon"
+},
+{
+"min": 4.1,
+"game": "b-30273",
+"tick": 238384,
+"note": "dodging Bone Serpent"
+},
+{
+"min": 3.8,
+"game": "b-30329",
+"tick": 198602,
+"note": "dodging Sand Poacher"
+},
+{
+"min": 3.4,
+"game": "b-30341",
+"tick": 491543,
+"note": "dodging World Feeder"
+},
+{
+"min": 3.3,
+"game": "b-30255",
+"tick": 430361,
+"note": "blasting Hellstone"
+}
+]
+},
+{
+"what": "killed by lava",
+"who": "bug",
+"part": "after",
+"min": 2.16,
+"times": 13,
+"games": 11,
+"see": [
+{
+"min": 10,
+"game": "b-30330",
+"tick": 347729,
+"note": "on the lifeline"
+},
+{
+"min": 10,
+"game": "b-30328",
+"tick": 264998,
+"note": "wriggling free"
+},
+{
+"min": 8.2,
+"game": "b-30325",
+"tick": 469473,
+"note": "to the Hellforge"
+},
+{
+"min": 7.4,
+"game": "b-30337",
+"tick": 418208,
+"note": "getting out of lava"
+},
+{
+"min": 4.3,
+"game": "b-30331",
+"tick": 418330,
+"note": "on the lifeline"
 }
 ]
 },
@@ -378,27 +498,15 @@
 "what": "killed by Chaos Elemental",
 "who": "network",
 "part": "after",
-"min": 1.99,
-"times": 91,
-"games": 33,
+"min": 2.05,
+"times": 24,
+"games": 10,
 "see": [
-{
-"min": 10,
-"game": "b-30281",
-"tick": 245168,
-"note": "dodging Chaos Elemental"
-},
 {
 "min": 10,
 "game": "b-30268",
 "tick": 458568,
 "note": "dodging Chaos Elemental"
-},
-{
-"min": 8.9,
-"game": "b-30303",
-"tick": 432397,
-"note": "building a shelter"
 },
 {
 "min": 6.6,
@@ -407,570 +515,22 @@
 "note": "dodging Chaos Elemental"
 },
 {
-"min": 5.6,
-"game": "b-30224",
-"tick": 413772,
+"min": 4.5,
+"game": "b-30335",
+"tick": 341576,
 "note": "dodging Chaos Elemental"
-}
-]
-},
-{
-"what": "killed by lava",
-"who": "bug",
-"part": "after",
-"min": 1.98,
-"times": 69,
-"games": 44,
-"see": [
-{
-"min": 10,
-"game": "b-30289",
-"tick": 249976,
-"note": "looking for Obsidian"
-},
-{
-"min": 10,
-"game": "b-30249",
-"tick": 500586,
-"note": "dodging Floaty Gross"
-},
-{
-"min": 10,
-"game": "b-30228",
-"tick": 222484,
-"note": "letting the dust settle"
-},
-{
-"min": 8.4,
-"game": "b-30224",
-"tick": 346400,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 7.0,
-"game": "b-30281",
-"tick": 146966,
-"note": "getting out of lava"
-}
-]
-},
-{
-"what": "killed by poison or burning",
-"who": "bug",
-"part": "after",
-"min": 1.76,
-"times": 89,
-"games": 50,
-"see": [
-{
-"min": 10,
-"game": "b-30315",
-"tick": 226502,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30269",
-"tick": 432045,
-"note": "letting the dust settle"
-},
-{
-"min": 7.2,
-"game": "b-30294",
-"tick": 402426,
-"note": "dodging Tortured Soul"
-},
-{
-"min": 6.9,
-"game": "b-30233",
-"tick": 407145,
-"note": "off the hot floor"
-},
-{
-"min": 6.6,
-"game": "b-30250",
-"tick": 365044,
-"note": "off to the any hell"
-}
-]
-},
-{
-"what": "killed by Floaty Gross",
-"who": "network",
-"part": "after",
-"min": 1.75,
-"times": 95,
-"games": 25,
-"see": [
-{
-"min": 10,
-"game": "b-30299",
-"tick": 285975,
-"note": "dodging Floaty Gross"
-},
-{
-"min": 6.2,
-"game": "b-30240",
-"tick": 425996,
-"note": "dodging Blood Jelly"
-},
-{
-"min": 5.4,
-"game": "b-30253",
-"tick": 260092,
-"note": "dodging Floaty Gross"
-},
-{
-"min": 4.5,
-"game": "b-30270",
-"tick": 340149,
-"note": "on the lifeline"
-},
-{
-"min": 4.0,
-"game": "b-30300",
-"tick": 450777,
-"note": "dodging Floaty Gross"
-}
-]
-},
-{
-"what": "killed by Flaming Arrow",
-"who": "network",
-"part": "after",
-"min": 1.7,
-"times": 102,
-"games": 51,
-"see": [
-{
-"min": 10,
-"game": "b-30240",
-"tick": 312926,
-"note": "healing in shelter"
-},
-{
-"min": 7.6,
-"game": "b-30298",
-"tick": 263822,
-"note": "dodging Corruptor"
-},
-{
-"min": 6.4,
-"game": "b-30259",
-"tick": 302802,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 4.5,
-"game": "b-30302",
-"tick": 498806,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 3.8,
-"game": "b-30295",
-"tick": 307828,
-"note": "healing in shelter"
-}
-]
-},
-{
-"what": "killed by Burning Sphere",
-"who": "network",
-"part": "before",
-"min": 1.57,
-"times": 48,
-"games": 17,
-"see": [
-{
-"min": 10,
-"game": "b-30323",
-"tick": 212268,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30322",
-"tick": 224530,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30319",
-"tick": 185976,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30308",
-"tick": 415783,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30308",
-"tick": 176621,
-"note": "dodging Burning Sphere"
-}
-]
-},
-{
-"what": "killed by Skeleton Archer",
-"who": "network",
-"part": "after",
-"min": 1.39,
-"times": 69,
-"games": 46,
-"see": [
-{
-"min": 9.7,
-"game": "b-30275",
-"tick": 470918,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 8.7,
-"game": "b-30261",
-"tick": 294047,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 6.1,
-"game": "b-30307",
-"tick": 347361,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 6.1,
-"game": "b-30244",
-"tick": 433150,
-"note": "dodging Skeleton Archer"
-},
-{
-"min": 6.0,
-"game": "b-30294",
-"tick": 345176,
-"note": "dodging Skeleton Archer"
-}
-]
-},
-{
-"what": "killed by Illuminant Bat",
-"who": "network",
-"part": "after",
-"min": 1.23,
-"times": 65,
-"games": 31,
-"see": [
-{
-"min": 10,
-"game": "b-30278",
-"tick": 269875,
-"note": "dodging Illuminant Bat"
-},
-{
-"min": 4.4,
-"game": "b-30224",
-"tick": 285020,
-"note": "dodging Illuminant Bat"
-},
-{
-"min": 4.3,
-"game": "b-30282",
-"tick": 511427,
-"note": "dodging Illuminant Bat"
-},
-{
-"min": 3.8,
-"game": "b-30245",
-"tick": 316792,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 3.6,
-"game": "b-30307",
-"tick": 519588,
-"note": "dodging Illuminant Bat"
-}
-]
-},
-{
-"what": "gives up: spoils",
-"who": "bug",
-"part": "after",
-"min": 1.23,
-"times": 17,
-"games": 12,
-"see": [
-{
-"min": 10.0,
-"game": "b-30284",
-"tick": 494698,
-"note": ""
-},
-{
-"min": 10.0,
-"game": "b-30284",
-"tick": 436207,
-"note": ""
-},
-{
-"min": 10.0,
-"game": "b-30263",
-"tick": 494596,
-"note": ""
-},
-{
-"min": 10.0,
-"game": "b-30263",
-"tick": 433187,
-"note": ""
-},
-{
-"min": 10.0,
-"game": "b-30261",
-"tick": 476007,
-"note": ""
-}
-]
-},
-{
-"what": "killed by lava",
-"who": "bug",
-"part": "before",
-"min": 1.22,
-"times": 26,
-"games": 17,
-"see": [
-{
-"min": 10,
-"game": "b-30297",
-"tick": 155570,
-"note": "back to the lava"
-},
-{
-"min": 10,
-"game": "b-30276",
-"tick": 142239,
-"note": "getting out of lava"
-},
-{
-"min": 10,
-"game": "b-30265",
-"tick": 235708,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30224",
-"tick": 101882,
-"note": "getting out of lava"
-},
-{
-"min": 8.2,
-"game": "b-30238",
-"tick": 269505,
-"note": "getting out of lava"
-}
-]
-},
-{
-"what": "killed by Desert Spirit's Curse",
-"who": "network",
-"part": "after",
-"min": 1.18,
-"times": 68,
-"games": 16,
-"see": [
-{
-"min": 8.4,
-"game": "b-30283",
-"tick": 275539,
-"note": "dodging Lamia"
-},
-{
-"min": 4.9,
-"game": "b-30313",
-"tick": 465434,
-"note": "dodging Desert Spirit"
-},
-{
-"min": 4.9,
-"game": "b-30298",
-"tick": 299724,
-"note": "dodging Dune Splicer"
-},
-{
-"min": 3.6,
-"game": "b-30262",
-"tick": 304901,
-"note": "off to the any hell"
-},
-{
-"min": 2.9,
-"game": "b-30286",
-"tick": 460219,
-"note": "dodging Ichor Sticker"
-}
-]
-},
-{
-"what": "killed by Illuminant Slime",
-"who": "network",
-"part": "after",
-"min": 1.15,
-"times": 62,
-"games": 24,
-"see": [
-{
-"min": 6.1,
-"game": "b-30231",
-"tick": 385120,
-"note": "dodging Illuminant Slime"
-},
-{
-"min": 6.0,
-"game": "b-30307",
-"tick": 378523,
-"note": "dodging Illuminant Slime"
-},
-{
-"min": 4.0,
-"game": "b-30302",
-"tick": 387646,
-"note": "dodging Illuminant Slime"
-},
-{
-"min": 3.7,
-"game": "b-30245",
-"tick": 340830,
-"note": "dodging Armored Skeleton"
-},
-{
-"min": 3.5,
-"game": "b-30288",
-"tick": 401063,
-"note": "dodging Illuminant Slime"
-}
-]
-},
-{
-"what": "killed by Basilisk",
-"who": "network",
-"part": "after",
-"min": 1.1,
-"times": 68,
-"games": 28,
-"see": [
-{
-"min": 6.0,
-"game": "b-30250",
-"tick": 415689,
-"note": "dodging Basilisk"
-},
-{
-"min": 5.8,
-"game": "b-30260",
-"tick": 490126,
-"note": "dodging Basilisk"
-},
-{
-"min": 5.1,
-"game": "b-30250",
-"tick": 258350,
-"note": "dodging Basilisk"
-},
-{
-"min": 4.3,
-"game": "b-30293",
-"tick": 478474,
-"note": "dodging Basilisk"
 },
 {
 "min": 2.7,
-"game": "b-30278",
-"tick": 349330,
-"note": "dodging Basilisk"
-}
-]
+"game": "b-30341",
+"tick": 356109,
+"note": "dodging Chaos Elemental"
 },
 {
-"what": "killed by World Feeder",
-"who": "network",
-"part": "after",
-"min": 1.07,
-"times": 52,
-"games": 20,
-"see": [
-{
-"min": 10,
-"game": "b-30281",
-"tick": 479887,
-"note": "dodging World Feeder"
-},
-{
-"min": 6.7,
-"game": "b-30294",
-"tick": 466615,
-"note": "dodging World Feeder"
-},
-{
-"min": 6.3,
-"game": "b-30305",
-"tick": 389777,
-"note": "dodging World Feeder"
-},
-{
-"min": 3.2,
-"game": "b-30242",
-"tick": 342785,
-"note": "dodging World Feeder"
-},
-{
-"min": 3.2,
-"game": "b-30224",
-"tick": 462164,
-"note": "dodging World Feeder"
-}
-]
-},
-{
-"what": "stands still while looking for solid ground in hell",
-"who": "bug",
-"part": "before",
-"min": 1.05,
-"times": 22,
-"games": 20,
-"see": [
-{
-"min": 20.9,
-"game": "b-30243",
-"tick": 196251,
-"note": "(1867, 1058)"
-},
-{
-"min": 7.3,
-"game": "b-30308",
-"tick": 389155,
-"note": "(2258, 1051)"
-},
-{
-"min": 7.3,
-"game": "b-30294",
-"tick": 161102,
-"note": "(2468, 1069)"
-},
-{
-"min": 6.3,
-"game": "b-30322",
-"tick": 151496,
-"note": "(2389, 1057)"
-},
-{
-"min": 6.0,
-"game": "b-30247",
-"tick": 181306,
-"note": "(2037, 1066)"
+"min": 2.6,
+"game": "b-30325",
+"tick": 367429,
+"note": "dodging Chaos Elemental"
 }
 ]
 },
@@ -978,119 +538,159 @@
 "what": "killed by Wraith",
 "who": "network",
 "part": "after",
-"min": 1.02,
-"times": 110,
-"games": 40,
+"min": 1.72,
+"times": 20,
+"games": 10,
 "see": [
 {
-"min": 5.2,
-"game": "b-30299",
-"tick": 377148,
+"min": 10,
+"game": "b-30326",
+"tick": 361040,
 "note": "dodging Wraith"
 },
 {
-"min": 5.0,
-"game": "b-30289",
-"tick": 514981,
+"min": 7.6,
+"game": "b-30327",
+"tick": 418836,
 "note": "dodging Wraith"
 },
 {
-"min": 3.8,
-"game": "b-30277",
-"tick": 336170,
+"min": 5.5,
+"game": "b-30309",
+"tick": 411466,
 "note": "dodging Wraith"
 },
 {
-"min": 3.7,
-"game": "b-30257",
-"tick": 447587,
+"min": 4.4,
+"game": "b-30255",
+"tick": 400455,
 "note": "dodging Wraith"
 },
 {
-"min": 3.6,
-"game": "b-30311",
-"tick": 418689,
+"min": 4.0,
+"game": "b-30327",
+"tick": 395590,
 "note": "dodging Wraith"
 }
 ]
 },
 {
-"what": "killed by Lamia",
+"what": "killed by Illuminant Bat",
 "who": "network",
 "part": "after",
-"min": 1.01,
-"times": 55,
-"games": 28,
+"min": 1.68,
+"times": 22,
+"games": 12,
 "see": [
 {
-"min": 10,
-"game": "b-30298",
-"tick": 355508,
-"note": "dodging Lamia"
+"min": 6.7,
+"game": "b-30335",
+"tick": 250470,
+"note": "dodging Illuminant Bat"
 },
 {
-"min": 7.7,
-"game": "b-30230",
-"tick": 426233,
-"note": "dodging Lamia"
-},
-{
-"min": 5.9,
-"game": "b-30308",
-"tick": 474607,
-"note": "dodging Lamia"
-},
-{
-"min": 3.6,
-"game": "b-30292",
-"tick": 383722,
-"note": "dodging Lamia"
+"min": 6.1,
+"game": "b-30337",
+"tick": 518315,
+"note": "looking for corruption or crimson"
 },
 {
 "min": 3.0,
-"game": "b-30297",
-"tick": 475395,
-"note": "dodging Lamia"
+"game": "b-30329",
+"tick": 212347,
+"note": "off to the any hell"
+},
+{
+"min": 2.6,
+"game": "b-30329",
+"tick": 238177,
+"note": "dodging Illuminant Bat"
+},
+{
+"min": 2.5,
+"game": "b-30326",
+"tick": 269076,
+"note": "dodging Illuminant Bat"
 }
 ]
 },
 {
-"what": "killed by Giant Bat",
-"who": "network",
-"part": "after",
-"min": 0.98,
-"times": 58,
-"games": 33,
+"what": "gives up: stood around for",
+"who": "bug",
+"part": "before",
+"min": 1.62,
+"times": 28,
+"games": 15,
 "see": [
 {
-"min": 10,
-"game": "b-30287",
-"tick": 415779,
-"note": "wriggling free"
+"min": 1.5,
+"game": "b-30340",
+"tick": 358553,
+"note": ""
 },
 {
-"min": 5.4,
-"game": "b-30317",
-"tick": 479682,
-"note": "dodging Giant Bat"
+"min": 1.5,
+"game": "b-30337",
+"tick": 357937,
+"note": ""
 },
 {
-"min": 3.3,
-"game": "b-30240",
-"tick": 301032,
-"note": "dodging Giant Bat"
+"min": 1.5,
+"game": "b-30336",
+"tick": 447811,
+"note": ""
 },
 {
-"min": 3.2,
-"game": "b-30284",
-"tick": 190674,
-"note": "dodging Giant Bat"
+"min": 1.5,
+"game": "b-30335",
+"tick": 113794,
+"note": ""
 },
 {
-"min": 3.1,
-"game": "b-30270",
-"tick": 295175,
-"note": "dodging Giant Bat"
+"min": 1.5,
+"game": "b-30334",
+"tick": 361491,
+"note": ""
+}
+]
+},
+{
+"what": "killed by Flaming Arrow",
+"who": "network",
+"part": "after",
+"min": 1.4,
+"times": 21,
+"games": 11,
+"see": [
+{
+"min": 7.0,
+"game": "b-30329",
+"tick": 277616,
+"note": "healing in shelter"
+},
+{
+"min": 5.2,
+"game": "b-30338",
+"tick": 411150,
+"note": "dodging Skeleton Archer"
+},
+{
+"min": 2.6,
+"game": "b-30325",
+"tick": 356585,
+"note": "healing in shelter"
+},
+{
+"min": 2.3,
+"game": "b-30341",
+"tick": 376370,
+"note": "healing in shelter"
+},
+{
+"min": 2.1,
+"game": "b-30329",
+"tick": 447547,
+"note": "dodging Possessed Armor"
 }
 ]
 },
@@ -1098,79 +698,79 @@
 "what": "killed by Hellbat",
 "who": "network",
 "part": "before",
-"min": 0.96,
-"times": 19,
-"games": 13,
+"min": 1.26,
+"times": 12,
+"games": 4,
 "see": [
 {
 "min": 10,
-"game": "b-30319",
-"tick": 284123,
-"note": "leaving the camp"
+"game": "b-30332",
+"tick": 218118,
+"note": "dodging Voodoo Demon"
 },
 {
-"min": 10,
-"game": "b-30302",
-"tick": 214804,
+"min": 5.8,
+"game": "b-30237",
+"tick": 359072,
 "note": "dodging Hellbat"
 },
 {
-"min": 10,
-"game": "b-30259",
-"tick": 187787,
+"min": 5.4,
+"game": "b-30237",
+"tick": 423247,
+"note": "getting well at the camp"
+},
+{
+"min": 4.8,
+"game": "b-30331",
+"tick": 319841,
 "note": "dodging Hellbat"
 },
 {
-"min": 10,
-"game": "b-30244",
-"tick": 152986,
-"note": "dodging Hellbat"
-},
-{
-"min": 10,
-"game": "b-30243",
-"tick": 277536,
-"note": "hunting for a Voodoo Demon"
+"min": 2.1,
+"game": "b-30309",
+"tick": 262953,
+"note": "on the lifeline"
 }
 ]
 },
 {
-"what": "stands still while off to the any hell",
-"who": "bug",
+"what": "killed by Illuminant Slime",
+"who": "network",
 "part": "after",
-"min": 0.92,
-"times": 45,
-"games": 33,
+"min": 1.25,
+"times": 18,
+"games": 7,
 "see": [
 {
-"min": 3.6,
-"game": "b-30307",
-"tick": 499582,
-"note": "(2224, 533)"
+"min": 5.4,
+"game": "b-30336",
+"tick": 465572,
+"note": "dodging Illuminant Slime"
 },
 {
-"min": 3.3,
-"game": "b-30272",
-"tick": 447669,
-"note": "(2006, 478)"
-},
-{
-"min": 3.3,
-"game": "b-30272",
-"tick": 261980,
-"note": "(2006, 478)"
+"min": 3.1,
+"game": "b-30329",
+"tick": 367669,
+"note": "off to the any hell"
 },
 {
 "min": 2.8,
-"game": "b-30284",
-"tick": 321405,
-"note": "(2051, 691)"
+"game": "b-30255",
+"tick": 339056,
+"note": "dodging Illuminant Slime"
 },
 {
-"min": 2.7,
-"game": "b-30317",
-"tick": 488463,
-"note": "(1951, 821)"
+"min": 2.5,
+"game": "b-30304",
+"tick": 439130,
+"note": "dodging Illuminant Slime"
+},
+{
+"min": 2.2,
+"game": "b-30329",
+"tick": 332183,
+"note": "dodging Illuminant Slime"
 }
 ]
 },
@@ -1178,399 +778,39 @@
 "what": "killed by Herpling",
 "who": "network",
 "part": "after",
-"min": 0.9,
-"times": 59,
-"games": 25,
+"min": 1.19,
+"times": 15,
+"games": 9,
 "see": [
 {
-"min": 5.3,
-"game": "b-30223",
-"tick": 294108,
+"min": 9.7,
+"game": "b-30330",
+"tick": 401201,
 "note": "dodging Herpling"
 },
 {
-"min": 5.1,
-"game": "b-30257",
-"tick": 312753,
+"min": 5.6,
+"game": "b-30339",
+"tick": 441836,
 "note": "dodging Herpling"
-},
-{
-"min": 5.1,
-"game": "b-30249",
-"tick": 318787,
-"note": "dodging Herpling"
-},
-{
-"min": 4.3,
-"game": "b-30299",
-"tick": 340888,
-"note": "dodging Herpling"
-},
-{
-"min": 3.9,
-"game": "b-30249",
-"tick": 356298,
-"note": "dodging Herpling"
-}
-]
-},
-{
-"what": "killed by poison or burning",
-"who": "bug",
-"part": "before",
-"min": 0.89,
-"times": 21,
-"games": 14,
-"see": [
-{
-"min": 10,
-"game": "b-30288",
-"tick": 153351,
-"note": "dodging Fire Imp"
-},
-{
-"min": 10,
-"game": "b-30280",
-"tick": 228951,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 10,
-"game": "b-30238",
-"tick": 300742,
-"note": "going to the Demolitionist"
-},
-{
-"min": 10,
-"game": "b-30231",
-"tick": 56014,
-"note": "going for a life crystal"
-},
-{
-"min": 10,
-"game": "b-30228",
-"tick": 68718,
-"note": "dodging Hellbat"
-}
-]
-},
-{
-"what": "killed by Bone Serpent",
-"who": "network",
-"part": "before",
-"min": 0.83,
-"times": 12,
-"games": 11,
-"see": [
-{
-"min": 10,
-"game": "b-30300",
-"tick": 140413,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 10,
-"game": "b-30235",
-"tick": 174829,
-"note": "off the hot floor"
-},
-{
-"min": 10,
-"game": "b-30232",
-"tick": 225406,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 10,
-"game": "b-30230",
-"tick": 158571,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 7.8,
-"game": "b-30308",
-"tick": 356928,
-"note": "dodging Bone Serpent"
-}
-]
-},
-{
-"what": "killed by Bone Serpent",
-"who": "network",
-"part": "after",
-"min": 0.8,
-"times": 31,
-"games": 20,
-"see": [
-{
-"min": 5.9,
-"game": "b-30270",
-"tick": 251717,
-"note": "blasting Hellstone"
-},
-{
-"min": 4.5,
-"game": "b-30306",
-"tick": 221785,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 4.2,
-"game": "b-30235",
-"tick": 507833,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 4.0,
-"game": "b-30249",
-"tick": 232115,
-"note": "dodging Bone Serpent"
-},
-{
-"min": 3.8,
-"game": "b-30272",
-"tick": 401665,
-"note": "dodging Bone Serpent"
-}
-]
-},
-{
-"what": "killed by Mushi Ladybug",
-"who": "network",
-"part": "after",
-"min": 0.76,
-"times": 50,
-"games": 24,
-"see": [
-{
-"min": 6.5,
-"game": "b-30248",
-"tick": 446500,
-"note": "dodging Mushi Ladybug"
-},
-{
-"min": 3.6,
-"game": "b-30257",
-"tick": 333273,
-"note": "dodging Mushi Ladybug"
-},
-{
-"min": 3.2,
-"game": "b-30264",
-"tick": 464951,
-"note": "dodging Mushi Ladybug"
-},
-{
-"min": 3.2,
-"game": "b-30262",
-"tick": 384009,
-"note": "dodging Mushi Ladybug"
 },
 {
 "min": 2.9,
-"game": "b-30263",
-"tick": 465737,
-"note": "dodging Mushi Ladybug"
-}
-]
+"game": "b-30330",
+"tick": 389714,
+"note": "dodging Herpling"
 },
 {
-"what": "killed by Digger",
-"who": "network",
-"part": "after",
-"min": 0.75,
-"times": 40,
-"games": 29,
-"see": [
-{
-"min": 7.1,
-"game": "b-30303",
-"tick": 464377,
-"note": "looking for Palladium Ore"
+"min": 2.3,
+"game": "b-30237",
+"tick": 511393,
+"note": "dodging Herpling"
 },
 {
-"min": 4.1,
-"game": "b-30266",
-"tick": 452265,
-"note": "dodging Digger"
-},
-{
-"min": 3.7,
-"game": "b-30282",
-"tick": 526899,
-"note": "dodging Digger"
-},
-{
-"min": 3.7,
-"game": "b-30241",
-"tick": 407232,
-"note": "building a shelter"
-},
-{
-"min": 3.5,
-"game": "b-30248",
-"tick": 314530,
-"note": "dodging Digger"
-}
-]
-},
-{
-"what": "killed by Ghoul",
-"who": "network",
-"part": "after",
-"min": 0.72,
-"times": 34,
-"games": 20,
-"see": [
-{
-"min": 6.1,
-"game": "b-30271",
-"tick": 214187,
-"note": "dodging Ghoul"
-},
-{
-"min": 5.9,
-"game": "b-30252",
-"tick": 397276,
-"note": "dodging Ghoul"
-},
-{
-"min": 5.1,
-"game": "b-30259",
-"tick": 383272,
-"note": "dodging Ghoul"
-},
-{
-"min": 5.0,
-"game": "b-30269",
-"tick": 375736,
-"note": "dodging Ghoul"
-},
-{
-"min": 3.6,
-"game": "b-30279",
-"tick": 280077,
-"note": "dodging Ghoul"
-}
-]
-},
-{
-"what": "gives up: camp",
-"who": "bug",
-"part": "before",
-"min": 0.7,
-"times": 505,
-"games": 17,
-"see": [
-{
-"min": 3.3,
-"game": "b-30319",
-"tick": 516496,
-"note": ""
-},
-{
-"min": 3.3,
-"game": "b-30319",
-"tick": 484719,
-"note": ""
-},
-{
-"min": 3.3,
-"game": "b-30319",
-"tick": 435949,
-"note": ""
-},
-{
-"min": 3.3,
-"game": "b-30319",
-"tick": 422469,
-"note": ""
-},
-{
-"min": 3.3,
-"game": "b-30312",
-"tick": 504787,
-"note": ""
-}
-]
-},
-{
-"what": "gives up: ore at {X",
-"who": "bug",
-"part": "before",
-"min": 0.68,
-"times": 6600,
-"games": 97,
-"see": [
-{
-"min": 0.0,
-"game": "b-30324",
-"tick": 76668,
-"note": ""
-},
-{
-"min": 0.0,
-"game": "b-30324",
-"tick": 76664,
-"note": ""
-},
-{
-"min": 0.0,
-"game": "b-30324",
-"tick": 76661,
-"note": ""
-},
-{
-"min": 0.0,
-"game": "b-30324",
-"tick": 72855,
-"note": ""
-},
-{
-"min": 0.0,
-"game": "b-30324",
-"tick": 68698,
-"note": ""
-}
-]
-},
-{
-"what": "killed by Enchanted Sword",
-"who": "network",
-"part": "after",
-"min": 0.62,
-"times": 31,
-"games": 18,
-"see": [
-{
-"min": 5.9,
-"game": "b-30275",
-"tick": 285285,
-"note": "dodging Enchanted Sword"
-},
-{
-"min": 4.3,
-"game": "b-30275",
-"tick": 261700,
-"note": "dodging Enchanted Sword"
-},
-{
-"min": 4.0,
-"game": "b-30295",
-"tick": 244684,
-"note": "off to the any hell"
-},
-{
-"min": 3.1,
-"game": "b-30245",
-"tick": 369541,
-"note": "dodging Enchanted Sword"
-},
-{
-"min": 2.8,
-"game": "b-30231",
-"tick": 455445,
-"note": "dodging Enchanted Sword"
+"min": 2.2,
+"game": "b-30337",
+"tick": 492557,
+"note": "dodging Herpling"
 }
 ]
 },
@@ -1578,39 +818,39 @@
 "what": "killed by The Hungry",
 "who": "network",
 "part": "before",
-"min": 0.62,
-"times": 10,
-"games": 8,
+"min": 1.14,
+"times": 6,
+"games": 4,
 "see": [
 {
 "min": 10,
-"game": "b-30312",
-"tick": 486112,
+"game": "b-30332",
+"tick": 167095,
 "note": "dodging The Hungry"
 },
 {
-"min": 10,
-"game": "b-30312",
-"tick": 221021,
+"min": 7.5,
+"game": "b-30332",
+"tick": 297528,
 "note": "dodging The Hungry"
 },
 {
-"min": 10,
-"game": "b-30265",
-"tick": 305877,
+"min": 3.7,
+"game": "b-30332",
+"tick": 456076,
 "note": "Wall"
 },
 {
-"min": 10,
-"game": "b-30251",
-"tick": 194601,
+"min": 3.7,
+"game": "b-30331",
+"tick": 219304,
 "note": "dodging The Hungry"
 },
 {
-"min": 6.1,
-"game": "b-30323",
-"tick": 250271,
-"note": "Wall"
+"min": 2.7,
+"game": "b-30268",
+"tick": 246678,
+"note": "dodging The Hungry"
 }
 ]
 },
@@ -1618,10 +858,16 @@
 "what": "killed by Dynamite",
 "who": "bug",
 "part": "after",
-"min": 0.61,
-"times": 22,
-"games": 19,
+"min": 1.11,
+"times": 8,
+"games": 7,
 "see": [
+{
+"min": 5.6,
+"game": "b-30325",
+"tick": 328558,
+"note": "away from the blast"
+},
 {
 "min": 4.9,
 "game": "b-30268",
@@ -1629,15 +875,9 @@
 "note": "away from the blast"
 },
 {
-"min": 4.4,
-"game": "b-30259",
-"tick": 367477,
-"note": "dodging Burning Sphere"
-},
-{
-"min": 4.3,
-"game": "b-30299",
-"tick": 192495,
+"min": 4.7,
+"game": "b-30334",
+"tick": 396763,
 "note": "away from the blast"
 },
 {
@@ -1647,170 +887,646 @@
 "note": "dodging Hellbat"
 },
 {
-"min": 4.2,
-"game": "b-30252",
-"tick": 216599,
-"note": "dodging Fire Imp"
+"min": 3.0,
+"game": "b-30342",
+"tick": 529460,
+"note": "dodging Hellbat"
 }
 ]
 },
 {
-"what": "killed by Wall Creeper",
-"who": "network",
-"part": "before",
-"min": 0.61,
-"times": 10,
-"games": 8,
-"see": [
-{
-"min": 10,
-"game": "b-30307",
-"tick": 111716,
-"note": "looking for water, lava and obsidian"
-},
-{
-"min": 10,
-"game": "b-30241",
-"tick": 98806,
-"note": "dodging Wall Creeper"
-},
-{
-"min": 10,
-"game": "b-30238",
-"tick": 135697,
-"note": "dodging Wall Creeper"
-},
-{
-"min": 10,
-"game": "b-30234",
-"tick": 197713,
-"note": "looking for water, lava and obsidian"
-},
-{
-"min": 7.7,
-"game": "b-30238",
-"tick": 48376,
-"note": "going straight up for air"
-}
-]
-},
-{
-"what": "killed by Sand Poacher",
+"what": "killed by World Feeder",
 "who": "network",
 "part": "after",
-"min": 0.56,
-"times": 30,
-"games": 15,
+"min": 1.1,
+"times": 12,
+"games": 4,
 "see": [
 {
-"min": 10,
-"game": "b-30254",
-"tick": 476686,
-"note": "dodging Sand Poacher"
-},
-{
-"min": 3.5,
-"game": "b-30274",
-"tick": 285400,
-"note": "off to the any hell"
-},
-{
-"min": 3.0,
-"game": "b-30324",
-"tick": 298789,
+"min": 5.8,
+"game": "b-30335",
+"tick": 308262,
 "note": "looking for Obsidian"
 },
 {
-"min": 2.4,
-"game": "b-30292",
-"tick": 400477,
-"note": "dodging Sand Poacher"
+"min": 4.1,
+"game": "b-30331",
+"tick": 484718,
+"note": "dodging World Feeder"
+},
+{
+"min": 3.1,
+"game": "b-30341",
+"tick": 296754,
+"note": "dodging World Feeder"
+},
+{
+"min": 2.7,
+"game": "b-30341",
+"tick": 264466,
+"note": "dodging World Feeder"
+},
+{
+"min": 2.6,
+"game": "b-30341",
+"tick": 434578,
+"note": "off to the any hell"
+}
+]
+},
+{
+"what": "gives up: spoils",
+"who": "bug",
+"part": "after",
+"min": 1.0,
+"times": 4,
+"games": 4,
+"see": [
+{
+"min": 8.0,
+"game": "b-30304",
+"tick": 271316,
+"note": ""
+},
+{
+"min": 8.0,
+"game": "b-30237",
+"tick": 518043,
+"note": ""
+},
+{
+"min": 5.0,
+"game": "b-30335",
+"tick": 199571,
+"note": ""
+},
+{
+"min": 5.0,
+"game": "b-30291",
+"tick": 236820,
+"note": ""
+}
+]
+},
+{
+"what": "killed by Skeleton Archer",
+"who": "network",
+"part": "after",
+"min": 0.94,
+"times": 19,
+"games": 11,
+"see": [
+{
+"min": 2.9,
+"game": "b-30340",
+"tick": 486121,
+"note": "building a shelter"
 },
 {
 "min": 2.3,
-"game": "b-30250",
-"tick": 221218,
-"note": "dodging Sand Poacher"
+"game": "b-30326",
+"tick": 260835,
+"note": "dodging Skeleton Archer"
+},
+{
+"min": 2.0,
+"game": "b-30255",
+"tick": 245856,
+"note": "dodging Skeleton Archer"
+},
+{
+"min": 1.8,
+"game": "b-30329",
+"tick": 325608,
+"note": "dodging Skeleton Archer"
+},
+{
+"min": 1.7,
+"game": "b-30304",
+"tick": 394097,
+"note": "dodging Skeleton Archer"
 }
 ]
 },
 {
-"what": "killed by Mimic",
-"who": "network",
+"what": "stands still while off to the any hell",
+"who": "bug",
 "part": "after",
-"min": 0.53,
-"times": 25,
-"games": 20,
+"min": 0.9,
+"times": 13,
+"games": 9,
 "see": [
 {
-"min": 7.4,
-"game": "b-30311",
-"tick": 255498,
-"note": "dodging Mimic"
+"min": 2.4,
+"game": "b-30334",
+"tick": 512279,
+"note": "(2005, 600)"
 },
 {
-"min": 6.3,
-"game": "b-30264",
-"tick": 213804,
-"note": "dodging Mimic"
+"min": 2.3,
+"game": "b-30341",
+"tick": 255833,
+"note": "(1909, 724)"
 },
 {
-"min": 4.0,
-"game": "b-30242",
-"tick": 328392,
-"note": "dodging Mimic"
+"min": 2.1,
+"game": "b-30229",
+"tick": 203796,
+"note": "(1846, 854)"
 },
 {
-"min": 3.5,
-"game": "b-30289",
-"tick": 429468,
-"note": "dodging Mimic"
+"min": 1.8,
+"game": "b-30341",
+"tick": 510332,
+"note": "(1874, 1003)"
 },
 {
-"min": 2.8,
-"game": "b-30260",
-"tick": 335487,
-"note": "dodging Mimic"
+"min": 1.8,
+"game": "b-30334",
+"tick": 460282,
+"note": "(2044, 727)"
 }
 ]
 },
 {
-"what": "stands still while wriggling free",
-"who": "bug",
-"part": "before",
-"min": 0.47,
-"times": 5,
+"what": "killed by Icewater Spit",
+"who": "network",
+"part": "after",
+"min": 0.85,
+"times": 3,
+"games": 3,
+"see": [
+{
+"min": 10,
+"game": "b-30339",
+"tick": 301190,
+"note": "dodging Icy Merman"
+},
+{
+"min": 10,
+"game": "b-30338",
+"tick": 342522,
+"note": "dodging Icy Merman"
+},
+{
+"min": 2.1,
+"game": "b-30340",
+"tick": 400199,
+"note": "dodging Icy Merman"
+}
+]
+},
+{
+"what": "killed by Floaty Gross",
+"who": "network",
+"part": "after",
+"min": 0.78,
+"times": 8,
 "games": 5,
 "see": [
 {
-"min": 29.2,
-"game": "b-30280",
-"tick": 370276,
-"note": "(1888, 1047)"
+"min": 7.8,
+"game": "b-30229",
+"tick": 442501,
+"note": "on the lifeline"
 },
 {
-"min": 7.0,
-"game": "b-30322",
-"tick": 279801,
-"note": "(1874, 1039)"
+"min": 4.0,
+"game": "b-30339",
+"tick": 461879,
+"note": "dodging Floaty Gross"
 },
 {
-"min": 4.3,
-"game": "b-30300",
-"tick": 241524,
-"note": "(2425, 1039)"
+"min": 2.5,
+"game": "b-30327",
+"tick": 409937,
+"note": "dodging Floaty Gross"
 },
 {
-"min": 2.9,
-"game": "b-30308",
-"tick": 198039,
-"note": "(1725, 396)"
+"min": 1.8,
+"game": "b-30273",
+"tick": 287102,
+"note": "dodging Dune Splicer"
+},
+{
+"min": 1.6,
+"game": "b-30237",
+"tick": 497143,
+"note": "dodging Floaty Gross"
+}
+]
+},
+{
+"what": "stands still while looking for solid ground in hell",
+"who": "bug",
+"part": "before",
+"min": 0.77,
+"times": 6,
+"games": 4,
+"see": [
+{
+"min": 5.8,
+"game": "b-30334",
+"tick": 235910,
+"note": "(2043, 1040)"
+},
+{
+"min": 4.8,
+"game": "b-30268",
+"tick": 128015,
+"note": "(2276, 1057)"
+},
+{
+"min": 3.1,
+"game": "b-30339",
+"tick": 117314,
+"note": "(1976, 1059)"
 },
 {
 "min": 2.4,
-"game": "b-30226",
-"tick": 339433,
-"note": "(2527, 1054)"
+"game": "b-30342",
+"tick": 170287,
+"note": "(2186, 1064)"
+},
+{
+"min": 1.9,
+"game": "b-30342",
+"tick": 236783,
+"note": "(2426, 1057)"
+}
+]
+},
+{
+"what": "killed by Demon",
+"who": "network",
+"part": "before",
+"min": 0.77,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 10,
+"game": "b-30268",
+"tick": 175994,
+"note": "Wall"
+},
+{
+"min": 10,
+"game": "b-30237",
+"tick": 169548,
+"note": "dodging Demon"
+}
+]
+},
+{
+"what": "killed by Basilisk",
+"who": "network",
+"part": "after",
+"min": 0.71,
+"times": 12,
+"games": 5,
+"see": [
+{
+"min": 1.9,
+"game": "b-30291",
+"tick": 415240,
+"note": "dodging Basilisk"
+},
+{
+"min": 1.9,
+"game": "b-30291",
+"tick": 244568,
+"note": "dodging Basilisk"
+},
+{
+"min": 1.9,
+"game": "b-30229",
+"tick": 249868,
+"note": "dodging Basilisk"
+},
+{
+"min": 1.8,
+"game": "b-30291",
+"tick": 272549,
+"note": "dodging Basilisk"
+},
+{
+"min": 1.8,
+"game": "b-30291",
+"tick": 254139,
+"note": "dodging Basilisk"
+}
+]
+},
+{
+"what": "killed by Lamia",
+"who": "network",
+"part": "after",
+"min": 0.7,
+"times": 12,
+"games": 5,
+"see": [
+{
+"min": 3.6,
+"game": "b-30291",
+"tick": 231004,
+"note": "dodging Lamia"
+},
+{
+"min": 2.3,
+"game": "b-30273",
+"tick": 253186,
+"note": "dodging Lamia"
+},
+{
+"min": 1.7,
+"game": "b-30291",
+"tick": 449585,
+"note": "dodging Lamia"
+},
+{
+"min": 1.6,
+"game": "b-30291",
+"tick": 534512,
+"note": "dodging Lamia"
+},
+{
+"min": 1.6,
+"game": "b-30229",
+"tick": 256804,
+"note": "dodging Lamia"
+}
+]
+},
+{
+"what": "stands still while leaving the camp",
+"who": "bug",
+"part": "before",
+"min": 0.68,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 13.3,
+"game": "b-30337",
+"tick": 171738,
+"note": "(2202, 1044)"
+},
+{
+"min": 4.3,
+"game": "b-30325",
+"tick": 238984,
+"note": "(1969, 1044)"
+}
+]
+},
+{
+"what": "killed by unknown",
+"who": "bug",
+"part": "before",
+"min": 0.68,
+"times": 4,
+"games": 4,
+"see": [
+{
+"min": 8.6,
+"game": "b-30325",
+"tick": 236753,
+"note": "Wall"
+},
+{
+"min": 3.8,
+"game": "b-30337",
+"tick": 334820,
+"note": "Wall"
+},
+{
+"min": 2.7,
+"game": "b-30304",
+"tick": 154055,
+"note": "getting out of lava"
+},
+{
+"min": 2.5,
+"game": "b-30333",
+"tick": 302214,
+"note": "Wall"
+}
+]
+},
+{
+"what": "gives up: ore at {X",
+"who": "bug",
+"part": "before",
+"min": 0.66,
+"times": 1704,
+"games": 26,
+"see": [
+{
+"min": 0.0,
+"game": "b-30342",
+"tick": 95166,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30342",
+"tick": 94694,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30342",
+"tick": 94123,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30342",
+"tick": 92113,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30342",
+"tick": 86324,
+"note": ""
+}
+]
+},
+{
+"what": "killed by poison or burning",
+"who": "bug",
+"part": "before",
+"min": 0.57,
+"times": 6,
+"games": 4,
+"see": [
+{
+"min": 10,
+"game": "b-30331",
+"tick": 163642,
+"note": "off the hot floor"
+},
+{
+"min": 2.1,
+"game": "b-30333",
+"tick": 311138,
+"note": "getting out of lava"
+},
+{
+"min": 1.3,
+"game": "b-30309",
+"tick": 29117,
+"note": "healing in shelter"
+},
+{
+"min": 0.5,
+"game": "b-30331",
+"tick": 305821,
+"note": "dodging Bone Serpent"
+},
+{
+"min": 0.5,
+"game": "b-30255",
+"tick": 143116,
+"note": "looking for water, lava and obsidian"
+}
+]
+},
+{
+"what": "killed by Mushi Ladybug",
+"who": "network",
+"part": "after",
+"min": 0.56,
+"times": 9,
+"games": 5,
+"see": [
+{
+"min": 3.2,
+"game": "b-30335",
+"tick": 458000,
+"note": "dodging Mushi Ladybug"
+},
+{
+"min": 2.9,
+"game": "b-30329",
+"tick": 406394,
+"note": "dodging Mushi Ladybug"
+},
+{
+"min": 1.9,
+"game": "b-30335",
+"tick": 409047,
+"note": "dodging Mushi Ladybug"
+},
+{
+"min": 1.9,
+"game": "b-30334",
+"tick": 384905,
+"note": "dodging Mushi Ladybug"
+},
+{
+"min": 1.7,
+"game": "b-30335",
+"tick": 415743,
+"note": "dodging Mushi Ladybug"
+}
+]
+},
+{
+"what": "killed by Cursed Flame",
+"who": "network",
+"part": "after",
+"min": 0.51,
+"times": 6,
+"games": 4,
+"see": [
+{
+"min": 4.4,
+"game": "b-30335",
+"tick": 385757,
+"note": "dodging Clinger"
+},
+{
+"min": 3.8,
+"game": "b-30334",
+"tick": 441589,
+"note": "dodging Anomura Fungus"
+},
+{
+"min": 1.5,
+"game": "b-30334",
+"tick": 422584,
+"note": "dodging Clinger"
+},
+{
+"min": 1.4,
+"game": "b-30338",
+"tick": 287683,
+"note": "dodging Armored Skeleton"
+},
+{
+"min": 1.2,
+"game": "b-30304",
+"tick": 524069,
+"note": "dodging Giant Bat"
+}
+]
+},
+{
+"what": "killed by Crimson Mimic",
+"who": "network",
+"part": "after",
+"min": 0.49,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 10,
+"game": "b-30330",
+"tick": 455085,
+"note": "dodging Crimson Mimic"
+},
+{
+"min": 2.6,
+"game": "b-30326",
+"tick": 410594,
+"note": "dodging Crimson Mimic"
+}
+]
+},
+{
+"what": "stands still while heading home",
+"who": "bug",
+"part": "before",
+"min": 0.46,
+"times": 4,
+"games": 3,
+"see": [
+{
+"min": 4.5,
+"game": "b-30333",
+"tick": 213273,
+"note": "(2098, 261)"
+},
+{
+"min": 3.0,
+"game": "b-30332",
+"tick": 351671,
+"note": "(2107, 908)"
+},
+{
+"min": 2.9,
+"game": "b-30337",
+"tick": 244455,
+"note": "(2100, 222)"
+},
+{
+"min": 1.6,
+"game": "b-30332",
+"tick": 429998,
+"note": "(2129, 462)"
 }
 ]
 },
@@ -1818,439 +1534,163 @@
 "what": "killed by Golden Shower",
 "who": "network",
 "part": "after",
-"min": 0.45,
-"times": 25,
-"games": 15,
+"min": 0.46,
+"times": 4,
+"games": 3,
 "see": [
 {
-"min": 6.9,
-"game": "b-30313",
-"tick": 426103,
-"note": "blasting Hellstone"
-},
-{
-"min": 3.7,
-"game": "b-30296",
-"tick": 215272,
-"note": "healing in shelter"
+"min": 6.8,
+"game": "b-30326",
+"tick": 437623,
+"note": "dodging Crimslime"
 },
 {
 "min": 2.9,
-"game": "b-30266",
-"tick": 296496,
-"note": "on the lifeline"
+"game": "b-30339",
+"tick": 501800,
+"note": "dodging Herpling"
 },
 {
-"min": 2.3,
-"game": "b-30316",
-"tick": 292021,
-"note": "dodging Ichor Sticker"
+"min": 1.9,
+"game": "b-30339",
+"tick": 512227,
+"note": "healing in shelter"
 },
 {
-"min": 2.2,
-"game": "b-30257",
-"tick": 504241,
-"note": "dodging Ichor Sticker"
+"min": 0.3,
+"game": "b-30229",
+"tick": 539060,
+"note": "dodging Armored Skeleton"
 }
 ]
 },
 {
-"what": "killed by Tortured Soul",
+"what": "killed by Explosives",
+"who": "bug",
+"part": "before",
+"min": 0.46,
+"times": 3,
+"games": 2,
+"see": [
+{
+"min": 9.2,
+"game": "b-30330",
+"tick": 119330,
+"note": "looking for water, lava and obsidian"
+},
+{
+"min": 1.6,
+"game": "b-30342",
+"tick": 222247,
+"note": "going back to the bridge"
+},
+{
+"min": 1.2,
+"game": "b-30342",
+"tick": 104907,
+"note": "looking for water, lava and obsidian"
+}
+]
+},
+{
+"what": "killed by Digger",
 "who": "network",
 "part": "after",
 "min": 0.45,
-"times": 15,
-"games": 13,
+"times": 8,
+"games": 8,
 "see": [
 {
-"min": 8.5,
-"game": "b-30282",
-"tick": 228220,
-"note": "dodging Tortured Soul"
+"min": 2.4,
+"game": "b-30329",
+"tick": 490101,
+"note": "dodging Digger"
 },
 {
-"min": 6.9,
-"game": "b-30294",
-"tick": 438684,
-"note": "dodging Tortured Soul"
+"min": 1.8,
+"game": "b-30334",
+"tick": 467873,
+"note": "dodging Digger"
 },
 {
-"min": 4.9,
-"game": "b-30302",
-"tick": 306739,
-"note": "dodging Tortured Soul"
+"min": 1.4,
+"game": "b-30330",
+"tick": 238346,
+"note": "dodging Digger"
 },
 {
-"min": 4.0,
-"game": "b-30323",
-"tick": 345084,
-"note": "dodging Tortured Soul"
+"min": 1.4,
+"game": "b-30291",
+"tick": 374773,
+"note": "dodging Digger"
 },
 {
-"min": 3.7,
-"game": "b-30297",
-"tick": 306964,
-"note": "dodging Tortured Soul"
+"min": 1.4,
+"game": "b-30255",
+"tick": 354389,
+"note": "dodging Digger"
 }
 ]
 },
 {
-"what": "killed by Angler Fish",
-"who": "network",
-"part": "after",
-"min": 0.44,
-"times": 9,
-"games": 9,
-"see": [
-{
-"min": 10,
-"game": "b-30323",
-"tick": 359329,
-"note": "dodging Angler Fish"
-},
-{
-"min": 10,
-"game": "b-30242",
-"tick": 213725,
-"note": "dodging Angler Fish"
-},
-{
-"min": 6.5,
-"game": "b-30275",
-"tick": 516699,
-"note": "dodging Angler Fish"
-},
-{
-"min": 4.7,
-"game": "b-30236",
-"tick": 239480,
-"note": "dodging Angler Fish"
-},
-{
-"min": 3.6,
-"game": "b-30226",
-"tick": 463839,
-"note": "dodging Angler Fish"
-}
-]
-},
-{
-"what": "stands still while going to the camp site",
-"who": "bug",
-"part": "before",
-"min": 0.44,
-"times": 15,
-"games": 10,
-"see": [
-{
-"min": 6.5,
-"game": "b-30265",
-"tick": 258583,
-"note": "(1619, 1044)"
-},
-{
-"min": 4.8,
-"game": "b-30256",
-"tick": 427904,
-"note": "(1529, 1044)"
-},
-{
-"min": 3.7,
-"game": "b-30267",
-"tick": 269982,
-"note": "(2065, 1041)"
-},
-{
-"min": 3.2,
-"game": "b-30319",
-"tick": 271929,
-"note": "(2318, 1039)"
-},
-{
-"min": 3.1,
-"game": "b-30319",
-"tick": 408931,
-"note": "(2303, 1039)"
-}
-]
-},
-{
-"what": "killed by Corruptor",
+"what": "killed by Bone Serpent",
 "who": "network",
 "part": "after",
 "min": 0.43,
-"times": 22,
-"games": 15,
+"times": 4,
+"games": 3,
 "see": [
 {
-"min": 7.5,
-"game": "b-30282",
-"tick": 201339,
-"note": "dodging Corruptor"
+"min": 3.6,
+"game": "b-30255",
+"tick": 442070,
+"note": "dodging Bone Serpent"
 },
 {
-"min": 4.8,
-"game": "b-30264",
-"tick": 522793,
-"note": "dodging Corruptor"
+"min": 3.2,
+"game": "b-30237",
+"tick": 528706,
+"note": "dodging Bone Serpent"
 },
 {
-"min": 4.2,
-"game": "b-30258",
-"tick": 215849,
-"note": "dodging Corruptor"
-},
-{
-"min": 2.5,
-"game": "b-30225",
-"tick": 516248,
-"note": "dodging Corruptor"
+"min": 2.4,
+"game": "b-30255",
+"tick": 213118,
+"note": "dodging Bone Serpent"
 },
 {
 "min": 2.0,
-"game": "b-30264",
-"tick": 277296,
-"note": "dodging Corruptor"
+"game": "b-30229",
+"tick": 223708,
+"note": "dodging Bone Serpent"
 }
 ]
 },
 {
-"what": "killed by Crimson Axe",
+"what": "killed by Armored Viking",
 "who": "network",
 "part": "after",
-"min": 0.39,
-"times": 18,
-"games": 14,
+"min": 0.43,
+"times": 3,
+"games": 2,
 "see": [
 {
-"min": 10,
-"game": "b-30289",
-"tick": 453880,
-"note": "dodging Floaty Gross"
+"min": 4.7,
+"game": "b-30338",
+"tick": 301937,
+"note": "dodging Armored Viking"
 },
 {
-"min": 3.9,
-"game": "b-30316",
-"tick": 214142,
-"note": "dodging Crimson Axe"
+"min": 4.4,
+"game": "b-30338",
+"tick": 326704,
+"note": "dodging Armored Viking"
 },
 {
-"min": 2.5,
-"game": "b-30236",
-"tick": 357500,
-"note": "dodging Crimson Axe"
-},
-{
-"min": 2.1,
-"game": "b-30310",
-"tick": 366094,
-"note": "going straight up for air"
-},
-{
-"min": 2.1,
-"game": "b-30247",
-"tick": 286544,
-"note": "dodging Crimson Axe"
-}
-]
-},
-{
-"what": "killed by Cursed Hammer",
-"who": "network",
-"part": "after",
-"min": 0.39,
-"times": 16,
-"games": 10,
-"see": [
-{
-"min": 9.7,
-"game": "b-30301",
-"tick": 202733,
-"note": "dodging Cursed Hammer"
-},
-{
-"min": 3.3,
-"game": "b-30232",
-"tick": 378996,
-"note": "dodging Cursed Hammer"
-},
-{
-"min": 2.9,
-"game": "b-30282",
-"tick": 162988,
-"note": "dodging Cursed Hammer"
-},
-{
-"min": 2.8,
-"game": "b-30274",
-"tick": 501460,
-"note": "dodging Cursed Hammer"
-},
-{
-"min": 2.8,
-"game": "b-30262",
-"tick": 422133,
-"note": "dodging Cursed Hammer"
-}
-]
-},
-{
-"what": "killed by Demon Sickle",
-"who": "network",
-"part": "after",
-"min": 0.38,
-"times": 10,
-"games": 9,
-"see": [
-{
-"min": 9.0,
-"game": "b-30235",
-"tick": 219244,
-"note": "healing in shelter"
-},
-{
-"min": 6.7,
-"game": "b-30302",
-"tick": 282573,
-"note": "healing in shelter"
-},
-{
-"min": 5.4,
-"game": "b-30275",
-"tick": 317724,
-"note": "healing in shelter"
-},
-{
-"min": 3.9,
-"game": "b-30244",
-"tick": 513866,
-"note": "off to the any hell"
-},
-{
-"min": 3.4,
-"game": "b-30286",
-"tick": 470787,
-"note": "dodging Hellbat"
-}
-]
-},
-{
-"what": "stands still while gathering dirt",
-"who": "bug",
-"part": "before",
-"min": 0.37,
-"times": 17,
-"games": 16,
-"see": [
-{
-"min": 3.1,
-"game": "b-30238",
-"tick": 334102,
-"note": "(2066, 290)"
-},
-{
-"min": 2.9,
-"game": "b-30238",
-"tick": 8732,
-"note": "(2225, 288)"
-},
-{
-"min": 2.6,
-"game": "b-30308",
-"tick": 6530,
-"note": "(2083, 299)"
-},
-{
-"min": 2.6,
-"game": "b-30302",
-"tick": 5063,
-"note": "(2091, 256)"
-},
-{
-"min": 2.5,
-"game": "b-30240",
-"tick": 16341,
-"note": "(1999, 297)"
-}
-]
-},
-{
-"what": "stands still while looking for water, lava and obsidian",
-"who": "bug",
-"part": "before",
-"min": 0.37,
-"times": 16,
-"games": 15,
-"see": [
-{
-"min": 7.3,
-"game": "b-30311",
-"tick": 150300,
-"note": "(595, 1058)"
-},
-{
-"min": 3.3,
-"game": "b-30223",
-"tick": 116534,
-"note": "(2875, 866)"
-},
-{
-"min": 3.0,
-"game": "b-30313",
-"tick": 158362,
-"note": "(2910, 889)"
-},
-{
-"min": 2.1,
-"game": "b-30307",
-"tick": 103092,
-"note": "(2176, 613)"
-},
-{
-"min": 2.0,
-"game": "b-30302",
-"tick": 99585,
-"note": "(1992, 726)"
-}
-]
-},
-{
-"what": "stands still while looking for Obsidian",
-"who": "bug",
-"part": "after",
-"min": 0.37,
-"times": 18,
-"games": 16,
-"see": [
-{
-"min": 3.7,
-"game": "b-30311",
-"tick": 296976,
-"note": "(1945, 626)"
-},
-{
-"min": 3.3,
-"game": "b-30270",
-"tick": 259612,
-"note": "(2023, 739)"
-},
-{
-"min": 2.8,
-"game": "b-30272",
-"tick": 350094,
-"note": "(1999, 696)"
-},
-{
-"min": 2.7,
-"game": "b-30292",
-"tick": 249553,
-"note": "(2094, 247)"
-},
-{
-"min": 2.1,
-"game": "b-30244",
-"tick": 333392,
-"note": "(1841, 773)"
+"min": 2.2,
+"game": "b-30335",
+"tick": 287136,
+"note": "dodging Chaos Elemental"
 }
 ]
 },
@@ -2258,119 +1698,157 @@
 "what": "killed by fall",
 "who": "bug",
 "part": "after",
-"min": 0.35,
-"times": 14,
-"games": 7,
+"min": 0.42,
+"times": 4,
+"games": 4,
 "see": [
-{
-"min": 8.6,
-"game": "b-30246",
-"tick": 483205,
-"note": "dodging Dune Splicer"
-},
-{
-"min": 7.6,
-"game": "b-30263",
-"tick": 434242,
-"note": "nothing to do"
-},
-{
-"min": 4.9,
-"game": "b-30263",
-"tick": 199505,
-"note": "going for the Pwnhammer"
-},
-{
-"min": 2.6,
-"game": "b-30305",
-"tick": 308541,
-"note": "going to break an altar"
-},
-{
-"min": 2.5,
-"game": "b-30234",
-"tick": 480347,
-"note": "dodging Hellbat"
-}
-]
-},
-{
-"what": "killed by Toxic Sludge",
-"who": "network",
-"part": "after",
-"min": 0.35,
-"times": 31,
-"games": 19,
-"see": [
-{
-"min": 4.8,
-"game": "b-30268",
-"tick": 425581,
-"note": "dodging Toxic Sludge"
-},
-{
-"min": 3.1,
-"game": "b-30257",
-"tick": 493064,
-"note": "dodging Toxic Sludge"
-},
-{
-"min": 2.5,
-"game": "b-30298",
-"tick": 462983,
-"note": "off to the any hell"
-},
-{
-"min": 1.7,
-"game": "b-30290",
-"tick": 207586,
-"note": "dodging Toxic Sludge"
-},
-{
-"min": 1.7,
-"game": "b-30253",
-"tick": 348966,
-"note": "dodging Toxic Sludge"
-}
-]
-},
-{
-"what": "stands still while going to the Demolitionist",
-"who": "bug",
-"part": "before",
-"min": 0.35,
-"times": 8,
-"games": 7,
-"see": [
-{
-"min": 10.9,
-"game": "b-30318",
-"tick": 321735,
-"note": "(2067, 240)"
-},
-{
-"min": 8.5,
-"game": "b-30238",
-"tick": 302030,
-"note": "(2161, 291)"
-},
 {
 "min": 3.6,
-"game": "b-30251",
-"tick": 414522,
-"note": "(2002, 258)"
+"game": "b-30336",
+"tick": 521141,
+"note": "dodging Lamia"
 },
 {
-"min": 3.3,
-"game": "b-30312",
-"tick": 507791,
-"note": "(1980, 261)"
+"min": 2.8,
+"game": "b-30325",
+"tick": 449803,
+"note": "looking for Hellstone"
 },
+{
+"min": 2.5,
+"game": "b-30291",
+"tick": 440564,
+"note": "dodging Baby Slime"
+},
+{
+"min": 1.9,
+"game": "b-30334",
+"tick": 477091,
+"note": "dodging Giant Bat"
+}
+]
+},
+{
+"what": "killed by Bomb",
+"who": "bug",
+"part": "before",
+"min": 0.41,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 10,
+"game": "b-30335",
+"tick": 63776,
+"note": "away from the bomb"
+},
+{
+"min": 0.7,
+"game": "b-30330",
+"tick": 162103,
+"note": "digging down to hell"
+}
+]
+},
+{
+"what": "killed by Corruptor",
+"who": "network",
+"part": "after",
+"min": 0.41,
+"times": 7,
+"games": 3,
+"see": [
 {
 "min": 2.4,
-"game": "b-30322",
-"tick": 124636,
-"note": "(2061, 222)"
+"game": "b-30338",
+"tick": 264811,
+"note": "dodging Corruptor"
+},
+{
+"min": 1.9,
+"game": "b-30338",
+"tick": 254042,
+"note": "dodging Corruptor"
+},
+{
+"min": 1.5,
+"game": "b-30341",
+"tick": 444016,
+"note": "dodging Corruptor"
+},
+{
+"min": 1.4,
+"game": "b-30335",
+"tick": 522721,
+"note": "dodging Corruptor"
+},
+{
+"min": 1.3,
+"game": "b-30335",
+"tick": 476817,
+"note": "off to the any hell"
+}
+]
+},
+{
+"what": "killed by Enchanted Sword",
+"who": "network",
+"part": "after",
+"min": 0.41,
+"times": 6,
+"games": 5,
+"see": [
+{
+"min": 2.7,
+"game": "b-30255",
+"tick": 384674,
+"note": "dodging Enchanted Sword"
+},
+{
+"min": 2.3,
+"game": "b-30333",
+"tick": 472935,
+"note": "dodging Enchanted Sword"
+},
+{
+"min": 2.1,
+"game": "b-30340",
+"tick": 469973,
+"note": "dodging Enchanted Sword"
+},
+{
+"min": 1.5,
+"game": "b-30340",
+"tick": 444238,
+"note": "dodging Enchanted Sword"
+},
+{
+"min": 1.0,
+"game": "b-30304",
+"tick": 272549,
+"note": "dodging Enchanted Sword"
+}
+]
+},
+{
+"what": "killed by Wall Creeper",
+"who": "network",
+"part": "before",
+"min": 0.4,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 10,
+"game": "b-30332",
+"tick": 109288,
+"note": "going for a life crystal"
+},
+{
+"min": 0.5,
+"game": "b-30309",
+"tick": 103952,
+"note": "dodging Wall Creeper"
 }
 ]
 },
@@ -2378,83 +1856,359 @@
 "what": "killed by Black Recluse",
 "who": "network",
 "part": "after",
-"min": 0.34,
-"times": 21,
-"games": 13,
+"min": 0.36,
+"times": 3,
+"games": 2,
 "see": [
 {
-"min": 5.5,
-"game": "b-30246",
-"tick": 307602,
-"note": "going to the camp site"
-},
-{
-"min": 4.0,
-"game": "b-30313",
-"tick": 370052,
+"min": 5.0,
+"game": "b-30229",
+"tick": 510940,
 "note": "dodging Black Recluse"
 },
 {
 "min": 2.4,
-"game": "b-30267",
-"tick": 513959,
-"note": "off to the any hell"
+"game": "b-30273",
+"tick": 303134,
+"note": "dodging Black Recluse"
 },
 {
-"min": 2.2,
-"game": "b-30306",
-"tick": 373929,
-"note": "off to the any hell"
+"min": 1.9,
+"game": "b-30273",
+"tick": 353471,
+"note": "dodging Black Recluse"
+}
+]
+},
+{
+"what": "killed by Dreamer Ghoul",
+"who": "network",
+"part": "after",
+"min": 0.35,
+"times": 6,
+"games": 3,
+"see": [
+{
+"min": 2.5,
+"game": "b-30304",
+"tick": 484004,
+"note": "dodging Dreamer Ghoul"
+},
+{
+"min": 2.3,
+"game": "b-30330",
+"tick": 249478,
+"note": "dodging Dreamer Ghoul"
+},
+{
+"min": 1.5,
+"game": "b-30291",
+"tick": 279009,
+"note": "dodging Dreamer Ghoul"
+},
+{
+"min": 1.2,
+"game": "b-30304",
+"tick": 344402,
+"note": "dodging Dreamer Ghoul"
+},
+{
+"min": 1.2,
+"game": "b-30291",
+"tick": 370498,
+"note": "dodging Dreamer Ghoul"
+}
+]
+},
+{
+"what": "killed by Bone Serpent",
+"who": "network",
+"part": "before",
+"min": 0.34,
+"times": 4,
+"games": 4,
+"see": [
+{
+"min": 3.3,
+"game": "b-30237",
+"tick": 462351,
+"note": "dodging Bone Serpent"
+},
+{
+"min": 3.0,
+"game": "b-30332",
+"tick": 283895,
+"note": "dodging Bone Serpent"
 },
 {
 "min": 2.0,
-"game": "b-30260",
-"tick": 406906,
-"note": "dodging Black Recluse"
+"game": "b-30333",
+"tick": 410551,
+"note": "dodging Bone Serpent"
+},
+{
+"min": 0.7,
+"game": "b-30340",
+"tick": 284111,
+"note": "dodging Bone Serpent"
+}
+]
+},
+{
+"what": "killed by Crimslime",
+"who": "network",
+"part": "after",
+"min": 0.33,
+"times": 3,
+"games": 3,
+"see": [
+{
+"min": 8.0,
+"game": "b-30339",
+"tick": 272468,
+"note": "dodging Crimslime"
+},
+{
+"min": 0.3,
+"game": "b-30330",
+"tick": 500923,
+"note": "dodging Crimslime"
+},
+{
+"min": 0.3,
+"game": "b-30327",
+"tick": 392018,
+"note": "dodging Crimslime"
+}
+]
+},
+{
+"what": "stands still while resuming",
+"who": "bug",
+"part": "before",
+"min": 0.32,
+"times": 3,
+"games": 3,
+"see": [
+{
+"min": 3.3,
+"game": "b-30255",
+"tick": 181597,
+"note": "(1895, 1044)"
+},
+{
+"min": 2.6,
+"game": "b-30325",
+"tick": 162372,
+"note": "(2123, 1050)"
+},
+{
+"min": 2.4,
+"game": "b-30336",
+"tick": 138954,
+"note": "(1949, 1044)"
+}
+]
+},
+{
+"what": "stands still while looking for water, lava and obsidian",
+"who": "bug",
+"part": "before",
+"min": 0.3,
+"times": 4,
+"games": 4,
+"see": [
+{
+"min": 2.6,
+"game": "b-30335",
+"tick": 108499,
+"note": "(1965, 807)"
+},
+{
+"min": 1.9,
+"game": "b-30328",
+"tick": 92994,
+"note": "(1965, 743)"
+},
+{
+"min": 1.7,
+"game": "b-30330",
+"tick": 104266,
+"note": "(2070, 758)"
+},
+{
+"min": 1.6,
+"game": "b-30229",
+"tick": 95143,
+"note": "(2192, 726)"
+}
+]
+},
+{
+"what": "killed by Derpling",
+"who": "network",
+"part": "after",
+"min": 0.3,
+"times": 2,
+"games": 2,
+"see": [
+{
+"min": 7.1,
+"game": "b-30268",
+"tick": 514640,
+"note": "dodging Derpling"
+},
+{
+"min": 0.8,
+"game": "b-30339",
+"tick": 370598,
+"note": "dodging Derpling"
+}
+]
+},
+{
+"what": "gives up: camp",
+"who": "bug",
+"part": "before",
+"min": 0.29,
+"times": 86,
+"games": 5,
+"see": [
+{
+"min": 3.3,
+"game": "b-30304",
+"tick": 200251,
+"note": ""
+},
+{
+"min": 3.3,
+"game": "b-30273",
+"tick": 207385,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30332",
+"tick": 515991,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30332",
+"tick": 515030,
+"note": ""
+},
+{
+"min": 0.0,
+"game": "b-30332",
+"tick": 504593,
+"note": ""
+}
+]
+},
+{
+"what": "killed by Corrupt Slime",
+"who": "network",
+"part": "after",
+"min": 0.27,
+"times": 4,
+"games": 3,
+"see": [
+{
+"min": 2.2,
+"game": "b-30331",
+"tick": 529420,
+"note": "dodging Corrupt Slime"
+},
+{
+"min": 1.9,
+"game": "b-30341",
+"tick": 468244,
+"note": "dodging Corrupt Slime"
+},
+{
+"min": 1.5,
+"game": "b-30331",
+"tick": 466009,
+"note": "dodging Corrupt Slime"
+},
+{
+"min": 1.5,
+"game": "b-30255",
+"tick": 224537,
+"note": "on the lifeline"
+}
+]
+},
+{
+"what": "killed by Pixie",
+"who": "network",
+"part": "after",
+"min": 0.27,
+"times": 3,
+"games": 2,
+"see": [
+{
+"min": 3.6,
+"game": "b-30255",
+"tick": 523106,
+"note": "dodging Pixie"
+},
+{
+"min": 2.2,
+"game": "b-30339",
+"tick": 209852,
+"note": "dodging Pixie"
+},
+{
+"min": 1.1,
+"game": "b-30255",
+"tick": 518987,
+"note": "dodging Pixie"
 }
 ]
 }
 ],
 "foes": {
-"Armored Skeleton": 290,
-"Possessed Armor": 256,
-"Dune Splicer": 212,
-"Burning Sphere": 163,
-"Wraith": 110,
-"Flaming Arrow": 102,
-"Floaty Gross": 95,
-"Chaos Elemental": 91,
-"Skeleton Archer": 69,
-"Desert Spirit's Curse": 68,
-"Basilisk": 68,
-"Illuminant Bat": 65,
-"Illuminant Slime": 62,
-"Herpling": 59,
-"Giant Bat": 58,
-"Lamia": 55,
-"World Feeder": 52,
-"Mushi Ladybug": 50,
-"Bone Serpent": 43,
-"Digger": 40,
-"Hellbat": 35,
-"Ghoul": 34,
-"Enchanted Sword": 31,
-"Toxic Sludge": 31,
-"Sand Poacher": 30,
-"Mimic": 25,
-"Golden Shower": 25,
-"Corruptor": 22,
-"Black Recluse": 21,
-"Tainted Ghoul": 21,
-"Dreamer Ghoul": 20,
-"Crimson Axe": 18,
-"Anomura Fungus": 18,
-"Cursed Hammer": 16,
-"Tortured Soul": 15,
-"Giant Fungi Bulb": 15,
-"Demon Sickle": 14,
-"Blood Jelly": 13,
-"touching RollingCactus": 12,
-"Derpling": 11
+"Armored Skeleton": 71,
+"Burning Sphere": 65,
+"Dune Splicer": 39,
+"Possessed Armor": 35,
+"Chaos Elemental": 24,
+"Illuminant Bat": 22,
+"Flaming Arrow": 21,
+"Wraith": 20,
+"Skeleton Archer": 19,
+"Illuminant Slime": 18,
+"Herpling": 15,
+"Hellbat": 12,
+"World Feeder": 12,
+"Basilisk": 12,
+"Lamia": 12,
+"Mushi Ladybug": 9,
+"Floaty Gross": 8,
+"Digger": 8,
+"Bone Serpent": 8,
+"Corruptor": 7,
+"The Hungry": 6,
+"Cursed Flame": 6,
+"Enchanted Sword": 6,
+"Dreamer Ghoul": 6,
+"Mimic": 5,
+"Golden Shower": 4,
+"Corrupt Slime": 4,
+"Sand Poacher": 4,
+"touching RollingCactus": 4,
+"Icewater Spit": 3,
+"Armored Viking": 3,
+"Black Recluse": 3,
+"Crimslime": 3,
+"Pixie": 3,
+"Toxic Sludge": 3,
+"Tortured Soul": 3,
+"Cursed Hammer": 3,
+"Blood Jelly": 3,
+"Giant Bat": 3,
+"Ghoul": 3
 }
 }
