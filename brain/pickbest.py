@@ -26,10 +26,24 @@ def pick(kind,fresh,score,small,big):
     old=[l.split('|') for l in open(f'{D}/best.txt')] if os.path.exists(f'{D}/best.txt') else []; old=[l for l in old if l[0]==kind]
     if who=='best' and old: when,who=old[0][4],old[0][5].strip()
     rows.append(f"{kind}|{MAKE}|{hashlib.sha256(b).hexdigest()}|{100*res[best][1]:.0f}% {'there' if kind=='move' else 'won'}, {100*res[best][2]:.0f}% dead|{when}|{who}")
+def trips(net,f,n,seed=7):
+    """n tries at a stuck place from its own start with its own gear: 1 dead, 2 there, for each."""
+    import ctypes as C,lessons,movelearn as M; L=M.L; P=M.P; act=M.play(net); d=lessons.read(f); t=d['ground']; g=d['gear'] if d['gear'] is not None else np.array(M.wear(run=6),np.float32); z=L.size(); m=np.zeros(n*z,np.uint8); o=np.zeros((n,M.OBS),np.float32); st=np.zeros(6,np.float32); over=np.zeros(n,int); at=lambda i:C.c_void_p(int(m.ctypes.data+i*z))
+    for i in range(n): L.place(at(i),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(i*104729+seed))
+    for _ in range(2000):
+        live=np.nonzero(over==0)[0]
+        if not len(live): break
+        L.see(P(m),n,P(o)); a=act(o).astype(np.int32)
+        for i in live: q=a[i].copy(); over[i]=L.one(at(i),P(q),P(st))
+    return over
 def moves():
-    import movelearn as M; M.lands('test'); sets={**M.SETS,**{k:v for k,v in list(M.AFTER.items())}}
+    import movelearn as M; M.lands('test'); sets={**M.SETS,**{k:v for k,v in list(M.AFTER.items())}}; I=here+'/../data/stuck/index.txt'; hard=[here+'/../data/stuck/'+l for l in (open(I).read().split() if os.path.exists(I) else []) if os.path.exists(here+'/../data/stuck/'+l)][:24]
     def score(net,n,seed):
-        e=M.exam(net,n,seed,sets); v=list(e.values()); k=len(v); s=[a[0]-.5*a[1]+.02*a[3] for a in v]; err=(sum((a[0]*(1-a[0])+.25*a[1]*(1-a[1])+a[0]*a[1]) for a in v)/n)**.5/k; return sum(s)/k,sum(a[0] for a in v)/k,sum(a[1] for a in v)/k,err
+        e=M.exam(net,n,seed,sets); v=list(e.values()); k=len(v); s=[a[0]-.5*a[1]+.02*a[3] for a in v]; err=(sum((a[0]*(1-a[0])+.25*a[1]*(1-a[1])+a[0]*a[1]) for a in v)/n)**.5/k; all_=sum(s)/k
+        # A quarter of the mark is for the places where real games got stuck. Without them a network that had learned four of those (0 to 49% before, 98 to 100% after, 2 January) was passed over, because on ordinary trips it was only a little better.
+        if hard:
+            q=max(10,n//10); h=[trips(net,f,q,seed) for f in hard]; there=[(o==2).mean() for o in h]; w=.25; all_=(1-w)*all_+w*sum((o==2).mean()-.5*(o==1).mean() for o in h)/len(h); err=(((1-w)*err)**2+(w*1.5/len(h))**2*sum(p*(1-p) for p in there)/q)**.5; print('   stuck places',round(100*sum(there)/len(h)),'%',flush=True)
+        return all_,sum(a[0] for a in v)/k,sum(a[1] for a in v)/k,err
     pick("move",M.Net,score,80,400)
 def twins():
     import learn as T
