@@ -51,7 +51,7 @@ namespace TerraBot.Core
                     if (!weighed && Legs.Current != null)
                     {
                         weighed = true; float need = Legs.Left(); int n = Around(target, mines ? Near : 4);
-                        if (!Legs.Reaches || need > 60f * (5f + Math.Min(20, n) * 2f)) { GiveUp($"{n} pieces, would take {need / 60:0} s"); return false; }
+                        if (!Legs.Reaches || need > 60f * (Tune.Drench > 1f && Glaze.On ? 15f + Math.Min(20, n) * 8f : 5f + Math.Min(20, n) * 2f)) { GiveUp($"{n} pieces, would take {need / 60:0} s"); return false; }
                         BotLog.Write($"obsidian at {target}, {n} pieces, {need / 60:0} s away, {(mines ? "mining it" : "with a bomb")}, {Has(p)} so far", true); allowed = ticks + (int)(need * 2.2f) + 60 * 45;
                     }
                     noWay = Legs.Current == null && ground ? noWay + 1 : 0; if (noWay > 120) { GiveUp("no way to it"); return false; }
@@ -103,7 +103,7 @@ namespace TerraBot.Core
         void GiveUp(string why) { Mark(ticks > 60 * 20 && Has(Buddy.Me) == start ? 4 : 1); BotLog.Write($"leaving the obsidian at {target}: {why}"); Stop(); }
         public void Stop() { if (Busy) { Busy = false; Legs.Forget(); } }
 
-        static int Around(Point q, int r) { int n = 0; for (int x = q.X - r; x <= q.X + r; x++) for (int y = q.Y - r; y <= q.Y + r; y++) if (Tile(x, y)) n++; return n; }
+        public static int Around(Point q, int r) { int n = 0; for (int x = q.X - r; x <= q.X + r; x++) for (int y = q.Y - r; y <= q.Y + r; y++) if (Tile(x, y)) n++; return n; }
 
         /// <summary>The next piece of the same vein.</summary>
         Point? Next(Spot here, int pick)

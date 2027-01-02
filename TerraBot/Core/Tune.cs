@@ -135,6 +135,10 @@ namespace TerraBot.Core
         public static float Glaze = 0f;
         /// <summary>Rows below the middle between caves and bottom where it looks for water and lava together. 0: higher up, as before.</summary>
         public static float LavaRow = 0f;
+        /// <summary>1: all the buckets over the same lava, one after the other once the water has settled, instead of one there and the rest carried on. 2: while looking for obsidian it also goes further for what it has seen (eight seconds a piece, 45 to a pool).</summary>
+        public static float Drench = 0f;
+        /// <summary>Seconds to get a gold or platinum pickaxe before it looks for obsidian. Without one 15 of 110 searches brought twenty pieces, with one 68 of 101, so without one it does not look at all. 1: no time for the pickaxe either. 0: looks with any pickaxe.</summary>
+        public static float Nugget = 0f;
         /// <summary>Buckets for it. One brings about five pieces.</summary>
         public static float Buckets = 3f;
         /// <summary>After the Wall in a whole run: the planner goes on, Molten Pickaxe, Mechanical Worm, Destroyer.</summary>
