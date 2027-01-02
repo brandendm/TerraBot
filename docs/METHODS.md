@@ -630,3 +630,4 @@ Branden asked for everything deprecated to go. Git keeps it all: the last commit
 - Kept though off: `Route` (hook moves in the planner), `Wheel` and `Rescue` (the mover drives), `Keep`, `Bother`, `Meat`, `Curfew`, `Shun`, and what whole games past the Wall switch on.
 - Gone as well: seven workflows nobody used since December (`night`, `school`, `train`, `lab`, `tuner`, `exam`, `collect`), `tuner/`, the trainers in `mini/`, the Wall comparisons of 0.9.x in `test/`, one-off scripts in `night/`.
 - Check: two games played again, tick for tick the same as before.
+- The bed test (53244231340) ran into the two-hour limit of `tests`: 104 games of b, 6 of k, no answer. The limit is four hours now, and the missing games run by themselves. From b: with the bed used for most deaths 4 of 6 have the pickaxe, typically 11 minutes after the Wall; never used 23 of 77, after 51 minutes.
