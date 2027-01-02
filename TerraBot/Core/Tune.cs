@@ -132,7 +132,7 @@ namespace TerraBot.Core
         /// <summary>1: after the Destroyer on to Skeletron Prime and the Twins. 0: it stops there.</summary>
         public static float Mechs = 1f;
         /// <summary>Up to this far it also shoots what the game's line of sight does not see but an arrow would reach: in a corner it stood there and let itself be shot. 0: off.</summary>
-        public static float Peer = 0f;
+        public static float Peer = 260f;
         /// <summary>1: when "dodging" means standing in a corner and losing life without a shot, it stops that and gets on with what it was doing. 0: off.</summary>
         public static float Nook = 0f;
         /// <summary>1: on the way to the altars it knows what it is doing after a death: back to the altar it saw instead of a tunnel at home, the walk back is no lost time, no second look at a stretch without altars, and no search for corruption in hell. 2: the same patience on the way to souls and chunks. 0: as before.</summary>
