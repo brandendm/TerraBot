@@ -55,7 +55,7 @@ namespace TerraBot.Core
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Real.Event(this, "died", $"Died: {Cause(source)}, while {Doing}"); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); }
+            if (Mode == BotMode.Running) Odds.Died(); if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Real.Event(this, "died", $"Died: {Cause(source)}, while {Doing}"); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
@@ -86,7 +86,8 @@ namespace TerraBot.Core
 
         public readonly Fighter Fighter = new();
         public readonly Surface Air = new();
-        public readonly Shelter Shelter = new();
+        public readonly Shelter Shelter = new(); public readonly Odds Odds = new();
+        public override void OnHitByNPC(NPC npc, Player.HurtInfo hurt) => Odds.Hit(npc.whoAmI, hurt.Damage);
         public Gear Gear;
         /// <summary>What it is busy with besides travelling: looting, a boss, building.</summary>
         public IJob Job;
@@ -621,7 +622,7 @@ namespace TerraBot.Core
             Stash.Drink(Player, Fighter); Stash.Hurry(Player, this);
             if (Gear == null && Main.GameUpdateCount % 60 == 0 && Fighter.NearestDistance > (Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow) == 0 ? 200f : 400f) && Wall == null) Gear = Gear.ForArrows(Player);
             if (Job is IRaw play) { io = play.Tick(Player, seen, true); Doing = play.Doing; return io; }   // nobody helps it: what one sees is the network
-            Fighter.Look4Threats(Player);
+            Fighter.Look4Threats(Player); Odds.Tick(Player);
 
             if (Job is Spoils { Diving: true } diving && !Spoils.Has(Player)) { io = diving.Tick(Player, seen, Runner.Synchronous); Doing = diving.Doing; wasInterrupted = true; return io; }
             Trail();
@@ -633,6 +634,7 @@ namespace TerraBot.Core
             if (Tune.Air > 0f && Air.Tick(Player, seen, ref io, Legs)) { Doing = Air.Doing; wasInterrupted = true; return io; }
             Runner legs = Legs;
             int heading = legs.Goal is ColumnGoal c ? Math.Sign(c.X * 16f - Player.position.X) : 0;
+            bool leaves = Odds.Now == Core.Odds.Say.Leave && Odds.Away != 0; if (leaves) heading = Odds.Away;
 
             // In its box over the Destroyer the walls do the dodging.
             if (Job is Bosses.DestroyerFight { Finished: false, Boxed: true } box) { io = box.Tick(Player, seen, Runner.Synchronous); Doing = box.Doing; wasInterrupted = false; return io; }
@@ -681,7 +683,9 @@ namespace TerraBot.Core
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
                 if (Legs.rungs.Busy) return io;   // nothing breaks into a swing
                 if (Wheel.Bold && Wheel.Held == Main.GameUpdateCount) { if (!io.Use && !io.Hook && Fighter.Nearest != null) Fighter.Attack(Player, ref io, false); return io; }   // it runs, the hands shoot
-                if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
+                // Too dear: no digging or building next to it, off it goes.
+                if (leaves && Job is not HellRun and not Bosses.DestroyerFight && Fighter.NearestDistance < 380f && Player.grappling[0] < 0 && !Player.wet) { io.Use = false; io.Aim = null; io.Down = false; io.Dir = Odds.Away; if (Math.Abs(Player.velocity.X) < 0.4f) io.Jump = Player.velocity.Y == 0f ? Player.releaseJump : Player.jump > 0; wasInterrupted = true; }
+                if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (Odds.Now == Core.Odds.Say.Fight && Fighter.NearestDistance < 260f) busy = false; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
             Doing = "dodging " + (Fighter.Nearest?.TypeName ?? "");

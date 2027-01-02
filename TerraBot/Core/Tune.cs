@@ -166,6 +166,8 @@ namespace TerraBot.Core
         /// <summary>Who is on the way, tallied up (Toll.cs): ticks of detour it is worth to stay clear of something that would cost all the life it has now. 0: off. Steel: heals first once what is near costs more life than it has, up to this part of the full life. 0: off.</summary>
         public static float Tally = 0f;
         public static float Steel = 0f;
+        /// <summary>Fight or leave (Odds.cs): from this part of the life it has now a fight is too dear and it gets away; below four tenths of that it kills first and works afterwards. 0: off. OddsLog: writes every meeting down. OddsPush: how strongly a dodge leans away.</summary>
+        public static float Odds = 0f, OddsLog = 0f, OddsPush = 5f;
         public static float WayCost = 0.12f;
         public static float Pace = 22f;
         public static float HuntDeep = 40f;

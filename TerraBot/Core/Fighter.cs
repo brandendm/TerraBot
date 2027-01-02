@@ -174,7 +174,7 @@ namespace TerraBot.Core
             float carry = fore.Cost(io.Dir, io.Jump, (int)Tune.PeekFar, 2); Belief = carry; BeliefAt = Main.GameUpdateCount;
             if (carry <= (LongShots ? Tune.PeekHunt : Tune.PeekCare)) { calmFor = 3; fore.Forget(); return false; }
             if (heading == 0) { var legs = p.GetModPlayer<BotPlayer>().Legs; if (legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); } }
-            (foreDir, foreJump) = fore.Think(heading, (int)Tune.PeekFar, 1, Tune.PeekWay, 12, 6); foreFor = 5; Dodges++;
+            (foreDir, foreJump) = fore.Think(heading, (int)Tune.PeekFar, 1, Flees(p) ? Tune.PeekWay * Tune.OddsPush : Tune.PeekWay, 12, 6); foreFor = 5; Dodges++;
             io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true;
         }
 
@@ -341,9 +341,10 @@ namespace TerraBot.Core
                 if (Grid.BadLiquid(cx, cy + k) || Grid.BadLiquid(cx + 1, cy + k)) { risk += Tune.Burn; break; }
             }
             if (Grid.HeadUnder((int)Math.Round((g.Pos.X - 6f) / 16f), cy)) risk += Tune.Head;
-            return risk - (g.Pos.X - p.position.X) * heading * (boss ? 0.012f : Tune.Press);
+            return risk - (g.Pos.X - p.position.X) * heading * (boss ? 0.012f : Flees(p) ? Tune.Press * Tune.OddsPush : Tune.Press);
         }
 
+        static bool Flees(Player p) => Tune.Odds > 0f && p.GetModPlayer<BotPlayer>().Odds.Now == Odds.Say.Leave;
         /// <summary>Seconds of shooting until it is dead, if every shot lands. An Armored Skeleton with 340 life and 36 defense against a tungsten bow: a minute.</summary>
         public static float Long(Player p, NPC n)
         {

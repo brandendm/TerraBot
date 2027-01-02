@@ -1,0 +1,66 @@
+name: tests3
+# Runs the list in test/jobs3.txt whenever it changes, and puts the outcome on the results branch.
+on:
+  push:
+    branches: [main]
+    paths: [test/jobs3.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tests3-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TML_VERSION: v2026.10.3.1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          n=$(grep -v '^#' test/jobs3.txt | grep -c .); c=$(( (n + 3) / 4 )); [ $c -gt 18 ] && c=18
+          echo "count=$c" >> $GITHUB_OUTPUT; echo "shards=[$(seq -s, 0 $((c-1)))]" >> $GITHUB_OUTPUT; echo "$n tests on $c machines"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - run: bash test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: ~/tb/mods, retention-days: 3 }
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: mkdir -p ~/tml && curl -sSL -o /tmp/t.zip https://github.com/tModLoader/tModLoader/releases/download/$TML_VERSION/tModLoader.zip && unzip -q /tmp/t.zip -d ~/tml
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: ~/tb/mods }
+      - name: worlds after the Wall
+        run: |
+          mkdir -p ~/tb; cp -r test/checkpoints ~/tb/checkpoints; if grep -v '^#' test/jobs3.txt | cut -d'|' -f2 | grep -q -e '-down$'; then git fetch -q --depth 1 origin gym; git show origin/gym:down.tar.xz | tar xJ -C ~/tb/checkpoints; fi
+          W=$(grep -v '^#' test/jobs3.txt | cut -d'|' -f2 | grep -e '-after$' | sort -u) || exit 0
+          git fetch -q --depth 1 origin after; for s in $W; do git show origin/after:$s.tar.xz | tar xJ -C ~/tb/checkpoints; done; ls ~/tb/checkpoints | wc -l
+      - run: |
+          git config user.name tests; git config user.email tests@users.noreply.github.com
+          CLAIMS=refs/claims/$GITHUB_RUN_ID bash test/run.sh test/jobs3.txt 4 ${{ matrix.shard }} ${{ needs.build.outputs.count }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.shard }}", path: ~/tb/b, retention-days: 7 }
+  tidy:
+    needs: [build, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git ls-remote origin "refs/claims/$GITHUB_RUN_ID/*" | cut -f2 | xargs -r -n 100 git push -q origin --delete || true

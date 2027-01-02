@@ -22,7 +22,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 |---|---|
 | `TerraBot/` | The mod. `Core/`: `BotPlayer` (each tick), `HellRun` (bridge, demon hunt), `Caver`, `Market` and `Lodge` (shops, houses), `Trips`, `Quest` + `Blueprint` + `Book` (the planner after the Wall), `Keeper` (bed in hell), `Runner` + `PathFinder` + `Ghost` (movement), `LifeLine` (hook), `Fighter` + `Mini` (looks ahead in fights), `Tomb` (pyramids), `Bosses/`, `Tune` (all settings). `UI/`: the menu and its pages. `Brain/`: the networks it ships |
 | `QuickStart/` | The second mod: takes updates from the branch `release` |
-| `test/` | The rig: the mod plus a harness on a dedicated server. `Harness.cs` has the drills, `library/` 771 recorded moments, `checkpoints/` saved games, `jobs.txt` and `jobs2.txt` the whole-game tests, `gym.txt` the gym |
+| `test/` | The rig: the mod plus a harness on a dedicated server. `Harness.cs` has the drills, `library/` 771 recorded moments, `checkpoints/` saved games, `jobs.txt`, `jobs2.txt` and `jobs3.txt` the whole-game tests, `gym.txt` the gym |
 | `tools/` | Starting and reading tests: `game.sh`, `fetch.sh RUN`, `arms.py` (compare), `deaths.py`, `why.py`, `phases.py`, `wallfights.py`, `averages.py`, `census.py` (what the bot has at each step, `docs/AVERAGES.md`), `evolve.py` + `score.py` (the planner tunes its numbers at night), `spots.py`, `release.sh` |
 | `night/` | `loop.py` (what costs the most, `STUCK.md`), `scout.py` (the same for the way to the Wall), `ROUTINE.md`, `LOG.md`, `EVOLVE.md` |
 | `brain/` | The networks that learn on GitHub: Twins (`twins.c`, `learn.py`), movement (`move.c`, `movelearn.py`), the game on paper (`run.py`), lessons and spots from the game |
@@ -42,7 +42,7 @@ Workflows by themselves: `tests`, `tests2`, `gym` (a push to their list), `loop`
    GitHub builds with .NET 10 (other rules for spans): a push that starts a test isn't a running test, look at its `build` job after two minutes.
 6. Fetch before every push. The nightly run (3:37 AM Central) pushes to `main` too; never overwrite its changes.
 
-Used seeds: up to 30730. Take new ones above that, but not the gym's 26001 to 26100.
+Used seeds: up to 30830. Take new ones above that, but not the gym's 26001 to 26100.
 
 ## Where it stands (2 January 2027, 0.28.3)
 
