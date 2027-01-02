@@ -1,26 +1,26 @@
 set,there,died,way,blocks_a_second
-"on foot",0.488,0.08,0.717,13.2
-"Hermes Boots",0.48,0.08,0.711,13.87
-"Cloud in a Bottle",0.723,0.063,0.873,14.73
-"Shiny Red Balloon",0.607,0.102,0.803,14.08
-"Lucky Horseshoe",0.498,0.048,0.72,14.16
-"Amethyst Hook",0.853,0.042,0.926,12.04
-"Diamond-class Hook",0.92,0.038,0.96,13.73
-"Ivy Whip",0.908,0.047,0.953,13.49
-"Tabi",0.668,0.075,0.838,23.43
-"Shield of Cthulhu",0.622,0.107,0.811,22.32
-"Wings",0.953,0.015,0.976,13.83
-"Boots and Amethyst Hook",0.88,0.038,0.936,11.46
-"Boots, Ivy Whip, Cloud",0.968,0.015,0.985,15.68
-"Boots and Wings",0.953,0.012,0.977,13.77
-"Boots, Dual Hook, Wings, Tabi",0.988,0.002,0.994,25.61
-"Iron pickaxe",0.865,0.07,0.941,10.38
-"Pickaxe, Boots, Hook",0.948,0.037,0.978,12.21
-"Molten Pickaxe, Boots, Hook",0.95,0.032,0.978,13.88
-"Molten Pickaxe, everything",0.982,0.007,0.996,26.64
-"MONSTERS, caves",0.948,0.033,0.978,12.28
-"MONSTERS, after the Wall, today",0.925,0.062,0.971,14.02
-"MONSTERS, after the Wall, armored",0.952,0.037,0.978,16.02
-"DANGER, lava: pickaxe, hook",0.912,0.075,0.961,13.33
-"DANGER, cactus and sand: pickaxe, hook",0.96,0.027,0.981,13.73
-"DANGER, cactus and sand: 200 life",0.878,0.065,0.952,11.12
+"on foot",0.498,0.082,0.724,13.05
+"Hermes Boots",0.498,0.08,0.725,13.48
+"Cloud in a Bottle",0.73,0.063,0.873,14.32
+"Shiny Red Balloon",0.627,0.088,0.81,13.56
+"Lucky Horseshoe",0.507,0.055,0.726,12.93
+"Amethyst Hook",0.875,0.05,0.939,12.12
+"Diamond-class Hook",0.945,0.027,0.968,14.17
+"Ivy Whip",0.922,0.042,0.959,13.63
+"Tabi",0.697,0.062,0.841,22.73
+"Shield of Cthulhu",0.643,0.093,0.812,22.89
+"Wings",0.943,0.015,0.972,13.98
+"Boots and Amethyst Hook",0.878,0.052,0.945,11.83
+"Boots, Ivy Whip, Cloud",0.965,0.018,0.98,16.2
+"Boots and Wings",0.95,0.008,0.976,14.14
+"Boots, Dual Hook, Wings, Tabi",0.983,0.003,0.994,27.11
+"Iron pickaxe",0.887,0.063,0.952,10.78
+"Pickaxe, Boots, Hook",0.95,0.035,0.977,12.76
+"Molten Pickaxe, Boots, Hook",0.953,0.028,0.975,14.26
+"Molten Pickaxe, everything",0.983,0.003,0.995,27.51
+"MONSTERS, caves",0.93,0.057,0.968,12.5
+"MONSTERS, after the Wall, today",0.922,0.062,0.97,14.34
+"MONSTERS, after the Wall, armored",0.945,0.042,0.974,16.21
+"DANGER, lava: pickaxe, hook",0.903,0.088,0.957,13.91
+"DANGER, cactus and sand: pickaxe, hook",0.955,0.033,0.981,14.17
+"DANGER, cactus and sand: 200 life",0.888,0.072,0.955,11.32
