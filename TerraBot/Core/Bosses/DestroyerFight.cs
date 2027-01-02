@@ -119,7 +119,7 @@ namespace TerraBot.Core.Bosses
         /// <summary>In a closed box high up, over a hole one block wide in its floor. Chests on the ground right below catch the sticks, dynamite doesn't break them.</summary>
         public bool Boxed;
         /// <summary>Side of the platform with chests hanging below it, for the sticks to land on: dynamite doesn't break those. 0: none.</summary>
-        internal int Shelf; internal (int Center, int Row, bool Ready) Deck => (perch.Center, perch.Row, perch.Ready);
+        internal (int Center, int Row, bool Ready) Deck => (perch.Center, perch.Row, perch.Ready);
         uint used; int thrown, left; bool swinging;
         Vector2 aim; int aimed, best;
 
@@ -208,11 +208,11 @@ namespace TerraBot.Core.Bosses
                 foreach (NPC n in Main.ActiveNPCs) if (n.realLife == head.whoAmI && Math.Abs(n.Center.X - p.Center.X) < 16 * 25) { under = true; break; }
                 if (under || swinging)
                 {
-                    if (Shelf != 0) s = Shelf; float to = perch.Center + 0.5f + s * (Perch.Half + (Shelf != 0 ? 0.9f : -1f)); io.Dir = Steer.To(p.Center.X, p.velocity.X, to * 16, stats.Slow);
-                    if (Math.Abs(p.Center.X - to * 16) < (Shelf != 0 ? 5f : 14f) && p.velocity.Y == 0f && Math.Abs(p.velocity.X) < 1f)
+                    float to = perch.Center + 0.5f + s * (Perch.Half - 1f); io.Dir = Steer.To(p.Center.X, p.velocity.X, to * 16, stats.Slow);
+                    if (Math.Abs(p.Center.X - to * 16) < 14f && p.velocity.Y == 0f && Math.Abs(p.velocity.X) < 1f)
                     {
                         int now = Pack.Count(p, i => i.type == ItemID.Dynamite); if (now < left) thrown++; left = now; swinging = p.itemAnimation > 0;
-                        if (Pack.Hold(p, stick)) { io.Aim = p.Center + (Shelf != 0 ? new Vector2(s * 40f, 200f) : new Vector2(s * 90f, 130f)); io.Use = true; } return io;
+                        if (Pack.Hold(p, stick)) { io.Aim = p.Center + new Vector2(s * 90f, 130f); io.Use = true; } return io;
                     }
                 }
             }

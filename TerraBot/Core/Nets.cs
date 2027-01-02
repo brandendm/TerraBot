@@ -17,7 +17,7 @@ namespace TerraBot.Core
     {
         const int Make = 1; const string Root = "https://raw.githubusercontent.com/brandendm/TerraBot/best/"; static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(60) };
         public static string Folder => Path.Combine(Main.SavePath, "TerraBot networks"); static string Off => Path.Combine(Folder, "off.txt");
-        static Task asking; static DateTime asked = DateTime.MinValue; static bool? auto; public static string State = ""; static string loaded = "";
+        static Task asking; static DateTime asked = DateTime.MinValue; static bool? auto; public static string State = "";
         public static bool Auto { get => auto ??= !File.Exists(Off); set { auto = value; try { Directory.CreateDirectory(Folder); if (value) File.Delete(Off); else File.WriteAllText(Off, "networks are not taken over by themselves"); } catch (IOException) { } Moves.Forget(); Brain.Forget(); if (value) Look(true); } }
         static string Hash(byte[] b) => Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant();
         static string[] Row(string text, string kind) => text.Split('\n').Select(l => l.Trim().Split('|')).FirstOrDefault(c => c.Length >= 6 && c[0] == kind);

@@ -78,7 +78,7 @@ namespace TerraBot.Core
         public static void Quaff(Player p) { if (p.QuickHeal_GetItemToUse() != null) p.QuickHeal(); }
         public static void Drink(Player p, Fighter f)
         {
-            if ((p.statLife < p.statLifeMax2 * (Fighter.Meek(p) ? 0.55f : Tune.Drink) || Tune.Mortal > 0f && p.statLife < p.statLifeMax2 * 0.75f && f.Mortal(p)) && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
+            if ((p.statLife < p.statLifeMax2 * Tune.Drink || Tune.Mortal > 0f && p.statLife < p.statLifeMax2 * 0.75f && f.Mortal(p)) && p.potionDelay == 0 && p.QuickHeal_GetItemToUse() != null)
             {
                 int was = p.statLife;
                 p.QuickHeal();

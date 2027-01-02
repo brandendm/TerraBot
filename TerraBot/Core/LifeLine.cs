@@ -75,7 +75,7 @@ namespace TerraBot.Core
             Item hook = p.miscEquips[4]; float range = Zip.Reach(hook), pull = Zip.Speed(hook); if (range <= 0f) return false;
             // Saved from the same spot three times in a few minutes: then it is this that keeps it there. One game hung on for an hour and a half.
             Spot here = Runner.Where(p);
-            if (Tune.Widow > 0f || Tune.Knot > 0f)
+            if (Tune.Knot > 0f)
             {
                 saved.RemoveAll(q => Main.GameUpdateCount - q.When > 60 * 60 * 4); int same = 0; foreach (var q in saved) if (Math.Abs(q.At.X - here.X) < 9 && Math.Abs(q.At.Y - here.Y) < 9) same++;
                 if (same >= 3 && !Grid.InLava(p)) { rest = Main.GameUpdateCount + 60 * 6; if (same < 5) { Deathbed.Add(here); Deathbed.Add(here); saved.Add((new Point(here.X, here.Y), Main.GameUpdateCount)); BotLog.Write($"lifeline: here again at {here}, letting it be", true); } return false; }

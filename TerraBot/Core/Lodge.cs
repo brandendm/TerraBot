@@ -26,7 +26,7 @@ namespace TerraBot.Core
         {
             int dir = b.To > b.From ? 1 : -1; if (Find(b, b.From, dir)) return true;
             if (!all) return false;
-            if (Find(b, b.To, -dir)) return true; if (Tune.Rooms <= 0f && Tune.Loose <= 0f && (Tune.Anew <= 0f || failed.Count == 0)) return false;
+            if (Find(b, b.To, -dir)) return true; if (Tune.Anew <= 0f || failed.Count == 0) return false;
             // Nowhere perfect. A stick takes seven rows of rock along with the floor, and a step in the deck next to the room does no harm.
             level = roof = burns = 0; return Find(b, b.From, dir, true) || Find(b, b.To, -dir, true);
         }
@@ -57,7 +57,7 @@ namespace TerraBot.Core
         void Elsewhere()
         {
             failed.Add(Way > 0 ? site.X : site.X + Wide - 1); village = null; Village1 = false; ticks = 0; looked = false;
-            if (Tune.Rooms <= 0f && Tune.Anew <= 0f || failed.Count >= 3) off = true;
+            if (Tune.Anew <= 0f || failed.Count >= 3) off = true;
         }
         /// <summary>Shut in there itself: then it has to get out, room or no room.</summary>
         public bool Around(Player p) => Stands && p.Center.X > site.X * 16 && p.Center.X < (site.X + Wide) * 16 && p.Center.Y > (site.Y - Village.High - 1) * 16 && p.Center.Y < site.Y * 16;
@@ -79,7 +79,7 @@ namespace TerraBot.Core
         bool Stick(Player p) => Tune.Blast > 0f && sticks < 2 && Pack.Count(p, i => i.type == ItemID.Dynamite) > HellRun.Sticks;
 
         /// <summary>While the bridge is being built, as soon as there is a stretch of it to put the room on.</summary>
-        static int Planks(Player p) => Tune.Stony > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) >= 30 ? Pack.Slot(p, i => i.createTile == TileID.WorkBenches) >= 0 ? 6 : 16 : Tune.Rooms > 0f ? 24 : 34;
+        static int Planks(Player p) => Tune.Stony > 0f && Pack.Count(p, i => i.type == ItemID.StoneBlock) >= 30 ? Pack.Slot(p, i => i.createTile == TileID.WorkBenches) >= 0 ? 6 : 16 : 34;
         /// <summary>No room yet, and it isn't to be had without more wood.</summary>
         public bool Short(Player p) => !off && !Stands && village == null && Gear.Wood(p) < Planks(p) + 10;
         public bool Build(Player p, Spot here, Bosses.WallBridge b, in MoveStats stats, bool sync, Runner legs, bool on, bool all, out Inputs io)
@@ -94,9 +94,9 @@ namespace TerraBot.Core
                 from = b.From;
                 village = new Village { Here = site, Flip = Way < 0 }; BotLog.Write($"a room for the Guide at {site}, over the lava", true);
             }
-            if ((Tune.Rooms > 0f || Tune.Anew > 0f) && (Math.Abs(here.X - site.X) > 45 || Math.Abs(here.Y - site.Y) > 40))
+            if (Tune.Anew > 0f && (Math.Abs(here.X - site.X) > 45 || Math.Abs(here.Y - site.Y) > 40))
                 return Tune.Anew > 0f && on && Trek(p, b, legs, out io);   // died, or fell: the way back is the bridge's business. On the bridge: back to work, not on patrol
-            if (++ticks > 60 * (Tune.Rooms > 0f ? 75 : 150)) { BotLog.Write("that room is taking too long, back to the bridge", true); Elsewhere(); b.Resume(); legs.Forget(); return false; }
+            if (++ticks > 60 * 150) { BotLog.Write("that room is taking too long, back to the bridge", true); Elsewhere(); b.Resume(); legs.Forget(); return false; }
             // The village at home keeps its own place.
             var (s, r, st) = (Village.Site, Village.Rooms, Village.Standing);
             bool livable;

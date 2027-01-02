@@ -74,7 +74,7 @@ namespace TerraBot.Core
         int ticks, targetTicks, leg, looked = -999, chestWait;
         int dir;
         bool down;
-        int jungleTrips, crossX, deaths, paceTicks, paceLo, paceHi;
+        int crossX, deaths, paceTicks, paceLo, paceHi;
 
         static int Depth => (int)Math.Min(Main.rockLayer + 60, Main.UnderworldLayer - 200);
 
@@ -179,7 +179,7 @@ namespace TerraBot.Core
             if (!down)
             {
                 Doing = "heading down to the caves";
-                if (here.Y > Main.rockLayer + 20) { down = true; dir = here.X < Main.maxTilesX / 2 ? 1 : -1; if (Tune.Jungle > 0f && jungleTrips++ < 2) dir = Main.dungeonX > Main.maxTilesX / 2 ? -1 : 1; }
+                if (here.Y > Main.rockLayer + 20) { down = true; dir = here.X < Main.maxTilesX / 2 ? 1 : -1; }
                 else if (legs.Want is not SpotGoal sg || legs.Finished) legs.Begin(new SpotGoal(here.X, (int)Main.rockLayer + 30, 6));
                 else if (Deathbed.Times(new Point(sg.Target.X, here.Y + 10)) >= 2 || Deathbed.Times(new Point(sg.Target.X, here.Y + 40)) >= 2)
                 {
@@ -303,7 +303,6 @@ namespace TerraBot.Core
             float pot = Tune.Silver > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant) ? Tune.Silver : 11f;
             // Him by the first evening, and the dynamite man right after: half the game shorter. For as long as that can still work, coins count for more.
             if (Tune.Dawn > 0f && Main.dayTime && Main.time < 50000 && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant)) pot = Math.Max(pot, Tune.Dawn);
-            bool rush = Tune.Rush > 0f && Market.Purse(p) < 5000 && !NPC.AnyNPCs(NPCID.Merchant); if (rush) { oreWanted = false; pot = Math.Max(pot, 18f); }
             for (int x = Math.Max(50, here.X - SightX); x < Math.Min(Main.maxTilesX - 50, here.X + SightX); x++)
                 for (int y = Math.Max(50, here.Y - SightY); y < Math.Min(Main.maxTilesY - 50, here.Y + SightY); y++)
                 {
@@ -313,7 +312,7 @@ namespace TerraBot.Core
                     if (TileID.Sets.BasicChest[t.TileType])
                     {
                         if (t.TileFrameX % 36 != 0 || t.TileFrameY % 36 != 0 || Chest.IsLocked(x, y) || Rigged(t) || Buddy.Yours.Contains(new Point(x, y))) continue;
-                        worth = Strong || rush ? 105f : 75f;
+                        worth = Strong ? 105f : 75f;
                     }
                     else if (t.TileType == TileID.Heart)
                     {

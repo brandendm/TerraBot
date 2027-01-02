@@ -19,23 +19,16 @@ namespace TerraBot.Core
         public static float Nearby = 1f;
         /// <summary>1: walkers that are being left behind don't get an arrow.</summary>
         public static float Pass = 1f;
-        public static float Stand = 0f, StandSeconds = 12f;
         /// <summary>Closer than this it swings a sword rather than shooting, in pixels.</summary>
         public static float Swing = 0f;
-        /// <summary>1 swings the sword up close when that does clearly more damage than the bow. Off: 27 more deaths out of 342 with it.</summary>
-        public static float Blade = 0f;
-        /// <summary>1 weighs the air it has left against the way out, 0 turns back at fixed marks. Off: it ended up building its way up more often.</summary>
-        public static float Breath = 0f;
-        /// <summary>1: under water it goes on while the air lasts for the way ahead, and turns back at half a breath if it doesn't know the way out. 0: turns back once a quarter is gone, even right before the exit (Branden beat it 13 seconds to 74 there).</summary>
-        public static float Puddle = 0f;  // lava that burns the feet but does not count as being in it (the game says so only when the middle of the body is in) is lava too
         public static float Below = 1f;   // the challenge through hell: stay in hell. The old goal drew it up to the surface
         /// <summary>1: with a hook, up to the last air by the hook alone, breathe hanging there, let go and dig on (Branden's way). No building up, no turning back early.</summary>
         public static float Yoyo = 1f;
         /// <summary>1: the lid over its own hole goes on under water too. What is in the hole sinks down with it, air stays above, and a jump is a breath.</summary>
         public static float Plug = 1f;
         public static float Lungs = 1f;   // 2: and the planner may use life as air
-        /// <summary>Straight up when out of breath, and straight down when caught out at night (off: no fewer deaths with it). 0 is off.</summary>
-        public static float Air = 1f, Dig = 0f, Lid = 1f, Guard = 1f;
+        /// <summary>Straight up when out of breath. 0 is off.</summary>
+        public static float Air = 1f, Lid = 1f, Guard = 1f;
         /// <summary>1 fights the Eye of Cthulhu on the way, 0 leaves it out.</summary>
         public static float Eye = 0f;
         /// <summary>Minutes at most in the caves before going to hell.</summary>
@@ -44,8 +37,6 @@ namespace TerraBot.Core
         public static float Dunes = 1f;
         /// <summary>Throws a grenade at a Bone Serpent when it catches at least this many parts of it. 0 never does.</summary>
         public static float Grenades = 3f;
-        /// <summary>Waits for the Voodoo Demon on the best stretch of the bridge, this many tiles long. 0 patrols all of it.</summary>
-        public static float Haunt = 0f;
         /// <summary>How far off, in pixels, it walks toward a Voodoo Demon. They are born 1000 to 1300 out, and are let go of when nobody comes near.</summary>
         public static float Seek = 1700f;
         /// <summary>Seconds it will spend on a Voodoo Demon that turns up while the bridge is being built.</summary>
@@ -54,8 +45,6 @@ namespace TerraBot.Core
         public static float Lodge = 1f;
         /// <summary>1: a stick of dynamite through the wall for the Guide's floor, instead of the pickaxe.</summary>
         public static float Blast = 1f;
-        /// <summary>1: tries harder for a room for the Guide: less than perfect places, with less wood, and another place after a failed one.</summary>
-        public static float Rooms = 0f;
         /// <summary>1: digs him out at nine tenths of its life, without waiting another 75 seconds for the rest.</summary>
         public static float Eager = 1f;
         /// <summary>Houses with roof and inner walls of platforms: half a wood each, and hardly any dirt to dig. The ends stay solid, zombies walk through platforms.</summary>
@@ -80,14 +69,8 @@ namespace TerraBot.Core
         public static float Route = 0f;
         /// <summary>1: a vein is mined out before it sets up to smith. 0: as soon as there is enough for one piece.</summary>
         public static float Lode = 1f;
-        /// <summary>1: out of breath twice in the same water, and the way goes around it. 0: down and up again for as long as it takes.</summary>
-        public static float Pool = 0f;
-        /// <summary>1: went for hell without dynamite, woke up at home, and he who sells it has moved in: buy it now, not after the bridge. 0: straight down again.</summary>
-        public static float Errand = 0f;
         /// <summary>1: the Guide lives over the lava, so no doll is needed. 0.5: the usual 20 sticks will do. 1: 24, and with fewer it goes and buys them (no gain). 0: with money for more than it has it waited for a doll, for good. 2: hurt, it gets well next to his room as well, not on patrol (lost: 78 of 98 hunts won against 86).</summary>
         public static float Settled = 0.5f;
-        /// <summary>The bridge: how much of its life is enough to build on while no potion can be drunk yet. 0: under 80% it stands and waits, up to a minute.</summary>
-        public static float Onward = 0f;
         /// <summary>Yanking itself along: a throw at the floor ahead is worth it from this many ticks saved, however long the rest of the way is. 0: every throw has to save a fifth of the whole way.</summary>
         public static float Yank = 30f;
         /// <summary>The bridge under fire. 1: sidesteps what would hit and keeps building, instead of walking off from every shot in sight. 2: also shoots whoever fires at it before it lays the next block. 0: walks off.</summary>
@@ -95,16 +78,8 @@ namespace TerraBot.Core
         /// <summary>1: no arrow into a block. Against the Wall every shot is flown ahead first, the arrow counts at its full width, and when one enemy is behind a block the next one is aimed at.</summary>
         // Sure: 0.5 only in the fight with the Wall, 1 everywhere.
         public static float Sure = 0f;
-        /// <summary>1: woke up at home short of dynamite, with the man who sells it right there: that before arrows and potions, after every death. 0: only the Merchant, once a trip.</summary>
-        public static float Supply = 0f;
-        /// <summary>Blocks for the bridge out of dirt and mud wherever the way down passes some; stone only in the last so many rows above hell. 0: a tunnel right below the first stone.</summary>
-        public static float Soft = 0f;
         /// <summary>1: the Guide's room, once blown to pieces, is built again from the nearest piece of deck that still stands, the way back to it doesn't count as building time, and what fails is tried somewhere else. 0: it tried to lay a floor in mid-air, gave up after 150 s, and never had a room again.</summary>
         public static float Anew = 1f;
-        /// <summary>Hardmode, and still the bow and armor from before: nothing out there is worth a fight. 1: swings away along its route, takes no risk in passing. 2: also walls itself in and heals much earlier. 0: as ever.</summary>
-        public static float Meek = 0f;
-        /// <summary>While meek: what a tile of open cave costs the planner, in ticks, so that it digs its own way through the rock instead, where nothing can get at it.</summary>
-        public static float Mole = 0f;
         /// <summary>1: after the Wall it gets away from its own last sticks before it heals, crafts or goes for the loot.</summary>
         public static float Wicks = 1f;
         /// <summary>1: after the Wall it fetches the Pwnhammer and the rest of what it dropped.</summary>
@@ -135,8 +110,6 @@ namespace TerraBot.Core
         public static float Mechs = 1f;
         /// <summary>Up to this far it also shoots what the game's line of sight does not see but an arrow would reach: in a corner it stood there and let itself be shot. 0: off.</summary>
         public static float Peer = 260f;
-        /// <summary>1: when "dodging" means standing in a corner and losing life without a shot, it stops that and gets on with what it was doing. 0: off.</summary>
-        public static float Nook = 0f;
         /// <summary>1: on the way to the altars it knows what it is doing after a death: back to the altar it saw instead of a tunnel at home, the walk back is no lost time, no second look at a stretch without altars, and no search for corruption in hell. 2: the same patience on the way to souls and chunks. 0: as before.</summary>
         public static float Retrace = 2f;
         /// <summary>1: no stopping to hunt for chunks before the first altar is broken (it pays for the bow). 0: hunts on the way there.</summary>
@@ -208,28 +181,16 @@ namespace TerraBot.Core
         public static float Through = 1f;
         /// <summary>A Voodoo Demon under solid rock, where no window can be opened: after so many seconds it is left behind, for the next one to be born. 0: walks up and down above it for as long as it lives.</summary>
         public static float Shun = 0f;
-        /// <summary>1: no perfect place for the Guide's room on the whole bridge, then one with a step next to it, or with rock under the floor that a stick will take along.</summary>
-        public static float Loose = 0f;
         /// <summary>1: walls and platforms of the Guide's room out of stone when wood is short. 16 wood will do instead of 34.</summary>
         public static float Stony = 1f;
         /// <summary>1: at home with too little wood for the Guide's room, some trees before going down again.</summary>
         public static float Logs = 1f;
-        /// <summary>What a row of height costs when it looks for a place to blast down from, in ticks. 0: the nearest place, even on top of a mountain.</summary>
-        public static float Low = 0f;
         /// <summary>How far it goes out of its way for gems while it has no hook yet.</summary>
         public static float Gems = 24f;
-        /// <summary>Which way to go down in the caves: 1 keeps to the side the jungle is on (test only, it is told which), 0 the old way.</summary>
-        public static float Jungle = 0f;
         /// <summary>Finishes a crossing in the caves, even where the way leads up.</summary>
         public static float Cross = 1f;
         /// <summary>How far out of its way it goes for a pot until it has the 50 silver the Merchant wants to see.</summary>
         public static float Silver = 0f;
-        /// <summary>1: until there are 50 silver for the Merchant, no ore, only chests, crystals and pots.</summary>
-        public static float Rush = 0f;
-        /// <summary>1: hangs a new rope from wherever a shaft ended with bombs left.</summary>
-        public static float Relay = 0f;
-        /// <summary>1: goes up for air only where the pocket stays dry, and looks further to the sides for one.</summary>
-        public static float Pocket = 0f;
         /// <summary>1: the hook as a lifeline when nothing else keeps it out of lava.</summary>
         public static float Line = 1f;
         /// <summary>1: swaps the hot tiles on its way for plain blocks before it steps on them.</summary>
@@ -238,14 +199,8 @@ namespace TerraBot.Core
         public static float Span = 520f, Blocks = 650f;
         /// <summary>Wood in the bag before it goes down into the caves. 0 is whatever the houses left over.</summary>
         public static float Timber = 60f;
-        /// <summary>1: 24 sticks are enough to go without another trip home, and a flooded hole that took its breath four times is left alone.</summary>
-        public static float Lean = 0f;
-        /// <summary>1: goes home to see to the Guide when he is dead or has no room, and doesn't let the lifeline catch it over and over in one spot.</summary>
-        public static float Widow = 0f;
         /// <summary>1: knows that cobweb stops a fall, lets go of a hook that leads nowhere, and gives a lost girl a wide berth.</summary>
         public static float Knot = 1f;
-        /// <summary>1: the hook may end a dodge, by swinging on along the route, and no dodge breaks into a swing.</summary>
-        public static float Evade = 0f;
         /// <summary>1: knows a pyramid by its tunnel as well, down in the caves.</summary>
         public static float Under = 1f;
         /// <summary>Tiles it stays away from the ends of the bridge while it hunts. New monsters turn up 62 to 84 tiles away, where there is ground.</summary>
@@ -262,14 +217,10 @@ namespace TerraBot.Core
         public static float Ahead = 1f;
         /// <summary>Sticks for the Wall before the first bomb for the shaft. With 24 it lost four first fights in ten, out of sticks; with 39 one in twenty-five.</summary>
         public static float Sticks = 36f;
-        /// <summary>1: a roof of blocks over its head when water runs down the shaft.</summary>
-        public static float Roof = 0f;
         /// <summary>How much stone is kept for arrows on the way through hell.</summary>
         public static float Quiver = 24f;
         /// <summary>Picks the place to drop the doll from all of the bridge, before walking there; and only where the lava is deep enough to burn it.</summary>
         public static float Lips = 1f;
-        /// <summary>So many monsters stuck below, and it goes to its other place.</summary>
-        public static float Clog = 2.5f;
         /// <summary>Seconds it waits for somebody to move in before it goes to build the bridge. 0 waits as long as it takes.</summary>
         public static float Idle = 0f;
         /// <summary>1 brakes at the edge of a deep drop when no jump works out.</summary>
@@ -305,12 +256,10 @@ namespace TerraBot.Core
         public static float Open = 1f, HotFight = 1f;
         /// <summary>1 keeps the bow at point blank. 1 aims by the way the target moves. Range at which it stops digging to shoot. How much a point of life makes a target less attractive.</summary>
         public static float Point = 1f, Aim = 1f, Hands = 190f, Weak = 0.5f;
-        /// <summary>1 weighs dodges of two moves in a row as well.</summary>
-        public static float Plans = 0f;
         /// <summary>Extra cost of a step through a spider nest. 1 doesn't try to dodge while stuck in cobweb.</summary>
         public static float Nest = 90f, Web = 1f;
-        /// <summary>1 digs itself out of sand first. 1 sticks to one way off hot ground (off: it changes nothing).</summary>
-        public static float Sand = 1f, Steady = 0f, Cool = 1f, Toast = 25f, Breather = 0.3f;
+        /// <summary>1 digs itself out of sand first.</summary>
+        public static float Sand = 1f, Cool = 1f, Toast = 25f, Breather = 0.3f;
         /// <summary>Part of its life below which it drinks a potion.</summary>
         public static float Drink = 0.42f;
         /// <summary>Columns of the bridge it should have seen in two and a half minutes of hunting, or it goes to the other end.</summary>
@@ -336,7 +285,7 @@ namespace TerraBot.Core
         /// <summary>How much the judge's opinion counts, after how many ticks of looking ahead it is asked, and from what outlook on it moves without a hit in sight. Explore is for teaching it.</summary>
         public static float Judge = 0.3f, JudgeAt = 40f, JudgeCare = 0.25f, Explore = 0f, Gen = 1f;
         /// <summary>In a fight: how fast it calms down, how much better a dodge has to be, when it thinks two moves ahead, what a jump costs, from how far it sees them coming.</summary>
-        public static float Calm = 0.04f, Gain = 1f, PlanAt = 4f, Leap = 0f, See = 600f;
+        public static float Calm = 0.04f, Gain = 1f, Leap = 0f, See = 600f;
         /// <summary>Extra damage it counts for what sets it on fire, and extra for a hit that kills. How much hurt ahead makes it think again halfway a dodge (0 is never). 1 tries more kinds of jumps.</summary>
         public static float Scald = 0f, Fatal = 0f, Again = 0f, Fine = 0f;
         /// <summary>1 drinks when the next hit could kill. Part of its life below which it takes fighting potions.</summary>
@@ -359,15 +308,9 @@ namespace TerraBot.Core
         public static float Snatch = 15f;
         /// <summary>A chest in sight while cutting wood or digging dirt up top is emptied first, if it is no more seconds away than this.</summary>
         public static float Crate = 15f;
-        /// <summary>The network that steers in a fight: 0 off, 1 when it is time to dodge, 2 whenever something it knows is this close. Which one: 0 is pilot.bin, n is pilotn.bin.</summary>
-        public static float Pilot = 0f, PilotNear = 260f, PilotGen = 0f;
         public static float Leg = 200f;
-        /// <summary>1 walls in on the bridge too when hurt and out of potions.</summary>
-        public static float HellBox = 0f;
         /// <summary>After each leg it goes back this many tiles, then on again: what appeared behind it gets a chance to catch up. 0 turns around for good.</summary>
         public static float Back = 70f;
-        /// <summary>Platform windows spread over the bridge, so that what gets under it comes up and gets shot instead of taking up room. 0 is none.</summary>
-        public static float Glass = 0f;   // 12 before it went to the demons by itself. Now they only cost: a minute to put in, one to brick up, and a holed deck in the fight
         /// <summary>1: looking ahead, hot tiles hurt as in the game: 5 life every 10 ticks, and life grows back. Before, they cost twice that.</summary>
         public static float Ember = 1f;
         /// <summary>How far it shoots, in pixels.</summary>

@@ -20,7 +20,7 @@ namespace TerraBot.UI
     [Autoload(Side = ModSide.Client)]
     public class PhonePack : ModSystem
     {
-        public static string Note = ""; public static bool Busy => jobs != null; static Queue<(string Name, Func<Texture2D> Get)> jobs; static int all; static FileStream file; static string path; static Dictionary<string, long[]> index; static List<int[]> sets;
+        public static string Note = ""; public static bool Busy => jobs != null; static Queue<(string Name, Func<Texture2D> Get)> jobs; static int all; static FileStream file; static string path; static Dictionary<string, long[]> index;
         public static string Folder => Path.Combine(Main.SavePath, "TerraBot for your phone");
         static Texture2D Own(Asset<Texture2D> a) => a == null || string.IsNullOrEmpty(a.Name) ? null : a.State == AssetState.Loaded ? a.Value : Main.Assets.Request<Texture2D>(a.Name, AssetRequestMode.ImmediateLoad).Value;
         static readonly int[][] Armor =

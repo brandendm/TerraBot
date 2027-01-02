@@ -8,8 +8,8 @@ For the Claude session that does it. One problem a night, proven or dropped. Nob
 3. **Understand it.** Download the runs (`gh run list -w scout`, `gh run download ID -D DIR`) and read the logs of the worst worlds around the moment. Artifacts are kept 7 days.
 4. **Fix it** in `TerraBot/`, behind a setting in `TerraBot/Core/Tune.cs` so that old and new can be compared. Rules: `TerraBot/AGENTS.md`. Player inputs only, no cheats.
 5. **Build**: a tModLoader release in `~/tml` (version in `.github/workflows/tests.yml`), then `bash test/build.sh`. If the container can't, the workflow's build job will tell.
-6. **Prove it**: whole games, old against new, on the same 100 worlds nobody used yet. Write `a0-WORLD|WORLD|all 150|1900|Setting=0|` and `a1-WORLD|WORLD|all 150|1900||` lines into `test/jobs2.txt`, push to `main`, wait for the `tests2` run (about 30 minutes), download, and compare:
-   `python3 night/arms.py DIR a0 a1`, `python3 night/phases.py DIR a0 a1`, `python3 night/wallfights.py 'DIR/**/a1-*.log'`.
+6. **Prove it**: whole games, old against new, on the same 100 worlds nobody used yet. Write `b-WORLD|WORLD|all 150|1900|Setting=0|` and `a1-WORLD|WORLD|all 150|1900||` lines into `test/jobs2.txt`, push to `main`, wait for the `tests2` run (about 30 minutes), download, and compare:
+   `bash tools/fetch.sh RUN` (name the unchanged arm `b`), `python3 tools/arms.py RUN`, `python3 tools/phases.py DIR b a1`, `python3 tools/wallfights.py 'DIR/**/a1-*.log'`.
    Two sets of the same version differ by 4 wins and 4 minutes. Keep a change if it clearly wins, or if the log shows the bug is gone and nothing got worse. Otherwise set it off by default.
    `drill` jobs (`from 60 613-bridge hunt grenades drill`) test the demon hunt quickly.
 7. **Write down** the outcome, good or bad: a line in `night/LOG.md` with date, problem, change, numbers and verdict, and the table in `docs/METHODS.md`. README numbers only from sets of 100 or more, never the best set alone.
@@ -17,11 +17,7 @@ For the Claude session that does it. One problem a night, proven or dropped. Nob
 
 At most two proving runs a night. Leave `main` building. Don't touch the `chatgpt` branch.
 
-Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from test games: `python3 night/averages.py GLOB`, on sets of 100 or more, when a new version is delivered. Branden does not want his own play to change them, so the mod never writes them.
-
-## First thing next (added 28 Dec)
-
-Prove on the same worlds, small and medium: `Ahead=0` against `1`, `Hearty=160;Plated=7` against the default, `Bump=0` against `1`, `Pass=0` against `1` (deaths, hits taken and arrows, not time), `Nearby=0` against `1`, `Lodge=0` against `1`, `Planks=0` against `1`, `Cross=0` against `1`, `Hurry=0` against `1`, `Shaft=0` against `1`, `Dive=0` against `1050` (count "low on air" in the logs), `Hook=0` against `25` (first of all: compare deaths as well as time). Watch for: houses that fail for want of torches (`Village.Second` is untested), rooms with fewer townspeople alive, the Guide not moving in.
+Goal times on the panel (`Average` in `TerraBot/Core/Goals.cs`) come only from test games: `python3 tools/averages.py GLOB`, on sets of 100 or more, when a new version is delivered. Branden does not want his own play to change them, so the mod never writes them.
 
 ## Standing still at home (added 29 Dec, asked by Branden)
 

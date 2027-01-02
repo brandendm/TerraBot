@@ -621,3 +621,12 @@ Branden said yes to armor first. Looked before building: armor is not it (529198
 ## The loop (1 January, night, Branden's idea)
 
 He asked whether networks could brute force the whole game and find the problems by getting stuck. The whole game at once: no, GitHub plays some hundred whole games an hour and a choice shows its price hours later. But finding the problems can run by itself: `night/loop.py` counts minutes a game for every death (until it is back where it was), standing still, and job given up on, before and after the Wall, and says whether practice or a fix is needed. Check: on the 120 games in which the broken bed had been found by hand after two days it puts that bug second by itself (4.2 minutes a game). First: 65 of 120 games look for obsidian before the Wall, up to ten minutes, and give up (`glaze`, 5.4 minutes a game).
+
+## Clean-up (2 January)
+
+Branden asked for everything deprecated to go. Git keeps it all: the last commit with it is `b75adff75`.
+
+- **Settings taken out, with the code behind them** (each had lost its test or proven nothing, see above): `Widow`, `Lean`, `HellBox`, `Rooms`, `Loose`, `Rush`, `Relay`, `Roof`, `Evade`, `Pool`, `Low`, `Errand`, `Nook`, `Pocket`, `Glass` (windows in the bridge), `Stand`, `Blade`, `Breath`, `Puddle`, `Dig`, `Haunt`, `Mole`, `Meek`, `Soft`, `Supply`, `Onward`, `Jungle`, `Plans`, `Steady`, and the first fighting network (`Pilot`, 28 December). Don't try them again without a new reason.
+- Kept though off: `Route` (hook moves in the planner), `Wheel` and `Rescue` (the mover drives), `Keep`, `Bother`, `Meat`, `Curfew`, `Shun`, and what whole games past the Wall switch on.
+- Gone as well: seven workflows nobody used since December (`night`, `school`, `train`, `lab`, `tuner`, `exam`, `collect`), `tuner/`, the trainers in `mini/`, the Wall comparisons of 0.9.x in `test/`, one-off scripts in `night/`.
+- Check: two games played again, tick for tick the same as before.

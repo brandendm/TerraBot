@@ -34,7 +34,6 @@ namespace TerraBot.Core
         public sealed class Point { public int Round, Learner; public float Minute, Fights, Won, Gone, Seconds; public float[] Exam; }
         public static readonly string[] Gears = { "Adamantite, wings", "Adamantite, no wings", "Hallowed, wings", "Hallowed, no wings" };
         /// <summary>The exam that belongs to each gear, as numbered in the curves; -1 none.</summary>
-        public static readonly int[] ExamOf = { 2, 1, 3, -1 };
         /// <summary>It has only ever practised with the first; the others show how far that carries.</summary>
         public static readonly (string Name, int Item, int Ammo)[] Arms = { ("Hallowed Repeater", Terraria.ID.ItemID.HallowedRepeater, Terraria.ID.ItemID.HolyArrow), ("Daedalus Stormbow", Terraria.ID.ItemID.DaedalusStormbow, Terraria.ID.ItemID.HolyArrow), ("Megashark", Terraria.ID.ItemID.Megashark, Terraria.ID.ItemID.CrystalBullet), ("Adamantite Repeater", Terraria.ID.ItemID.AdamantiteRepeater, Terraria.ID.ItemID.HolyArrow), ("Marrow", Terraria.ID.ItemID.Marrow, Terraria.ID.ItemID.HolyArrow) };
         /// <summary>A plan that the scouts found, instead of the usual gear and the usual way.</summary>

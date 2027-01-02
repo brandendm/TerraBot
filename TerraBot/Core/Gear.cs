@@ -339,7 +339,7 @@ namespace TerraBot.Core
             {
                 // Go early when nothing is around, late when something is.
                 bool dark = SitOutNights && !Main.dayTime && Main.time < 28000 && p.position.Y / 16f < Main.worldSurface;
-                if ((!dark && hp > Math.Min(f.NearestDistance > 220f ? 0.6f : 0.45f, (Tune.Meek > 1f && Fighter.Meek(p) ? 0.55f * p.statLifeMax2 : Tune.HealAt + Habits.Heal) / p.statLifeMax2)) || p.velocity.Y != 0f || p.wet || Pack.FillerCount(p) < 9 || Main.GameUpdateCount < noBlocks) return false;
+                if ((!dark && hp > Math.Min(f.NearestDistance > 220f ? 0.6f : 0.45f, (Tune.HealAt + Habits.Heal) / p.statLifeMax2)) || p.velocity.Y != 0f || p.wet || Pack.FillerCount(p) < 9 || Main.GameUpdateCount < noBlocks) return false;
                 if (f.NearestDistance < 70f) return false;         // too late to build, dodge first
                 if (Tune.Open > 0f && f.Diggers > 0) return false;   // walls keep no worm out, they only keep it in
                 Spot s = Runner.Where(p);

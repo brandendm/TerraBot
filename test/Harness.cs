@@ -124,7 +124,7 @@ namespace TerraBot
                 System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.wld", wp, true); System.IO.File.Copy($"{Home}/checkpoints/{snap}/w.twld", System.IO.Path.ChangeExtension(wp, ".twld"), true);
                 Main.gameMenu = true; Main.netMode = 2; Terraria.IO.WorldFile.LoadWorld(false); Main.netMode = 0; Main.gameMenu = false;
                 foreach (var n in Main.npc) if (n.active && !n.townNPC) n.active = false; foreach (var q in Main.projectile) q.active = false; foreach (var i in Main.item) i.active = false;
-                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); Surface.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
+                Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); NPC.setFireFlyChance(); BotLog.Recent.Clear(); tally.Clear(); seenFirst.Clear();
                 foreach (var f in was) f.Key.SetValue(null, f.Value); Environment.SetEnvironmentVariable("TB_SET", arms[arm]); gymSay = $"GYM {snap} {(arm == 0 ? "b" : arm.ToString())} {r}";
                 try { Run(new[] { "from", a[2], snap, "gym", a[1] }); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); }
                 BotLog.Write(Arrows.Say(), true);
@@ -240,7 +240,6 @@ namespace TerraBot
         /// Many short tests in one server: multi label minutes mode from-rep to-rep checkpoint,checkpoint,... [seconds]
         /// Reloads the checkpoint's world in place, so nothing is spent on starting the game again.
         /// </summary>
-        public static bool StockHunt;
         static bool Demons => Environment.GetEnvironmentVariable("TB_DEMONS") != null;
         static void Multi(string[] a)
         {
@@ -263,12 +262,10 @@ namespace TerraBot
                     foreach (var i in Main.item) i.active = false;
                     Main.bloodMoon = false; Main.eclipse = false; Main.wofNPCIndex = -1; Deathbed.Clear(); BotLog.Recent.Clear(); tally.Clear();
                     double t1 = sw.Elapsed.TotalSeconds;
-                    StockHunt=a[3]=="paired" && (r%2==0)==(int.Parse(a[8])%2==0);
                     string[] command=a[3]=="paired"
                         ? new[]{"from",a[2],snap,"measure",(((r-1)/2)*17).ToString()}
                         : new[]{"from",a[2],snap,a[3]};
                     try { Run(command); } catch (Exception e) { Console.WriteLine("FAIL " + e.ToString().Replace("\n", " / ")); }
-                    StockHunt=false;
                     BotLog.Close();
                     System.IO.File.Copy(System.IO.Path.Combine(Main.SavePath, "TerraBot-log.txt"), $"{outDir}/{snap}-{r}.log", true);
                     System.IO.File.WriteAllText($"{outDir}/{snap}-{r}.txt", $"load {t1 - t0:0.0}s run {sw.Elapsed.TotalSeconds - t1:0.0}s\n");
@@ -372,7 +369,6 @@ namespace TerraBot
             bp.Runner.Synchronous = !a.Contains("async"); Slow = a.Contains("async");
             if (a[0] == "tune") { Moments.TuneRun(a, p, bp, Tick); return; }
             if (a[0] is "moments" or "walls") { Moments.Replay(a, p, bp, Tick); return; }
-            if (a[0] == "evolve") { Evolve.Run(a, p, bp, Tick); return; }
             if (a[0] == "land") { Trace.Land(a); return; }
             if (a[0] == "foresee") { Mobs = true; foreach (var id in a[2].Split(',')) Trace.Foresee(new[] { a[0], a[1], id, a[3] }, p, bp, Tick); return; }
             if (a[0] == "cockpit") { if (a.Length > 1 && a[1] != "fresh") { Restore(p, a[1]); if (bp.Mode != BotMode.Running) Trips.Hell(); } else Trips.Everything(); Mobs = true; Cockpit.Fly(a, p, bp, Tick); return; }
@@ -1395,7 +1391,7 @@ namespace TerraBot
                         m.Sample(p,bp);
                     }
                 }finally{HuntMeter.Active=null;}
-                Console.WriteLine($"RESULT HUNT {a[2]} stock={(StockHunt?1:0)} settle={settle} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
+                Console.WriteLine($"RESULT HUNT {a[2]} settle={settle} t={frames} under={under} doll={(HellRun.HasDoll(p)?1:0)} deaths={bp.Runner.Deaths} s={m.Spawns} k={m.Kills} vd={m.Demons} seen={m.Seen.Count} skip={m.Skip.Count} unsafeOnly={m.Skip.Except(m.Safe).Count()} safe={m.Safe.Count} vk={m.Dead} ammo={ammo} empty={empty} removed={(removed?1:0)} errs={errs-start}");
                 return;
             }
             if(a[0]=="from" && a.Length>3 && a[3].StartsWith("wall-"))

@@ -194,8 +194,6 @@ namespace TerraBot.Core
         static bool Free(int x, int y) { Tile t = Main.tile[x, y]; return !t.HasTile && (t.LiquidAmount == 0 || Tune.Plug > 0f && t.LiquidType == Terraria.ID.LiquidID.Water); }
         uint lidAt; int lidTicks;
 
-        /// <summary>In the middle of a dodge: off on the hook, further along the route, if there is a throw that comes down on it.</summary>
-        public bool Away(Player p, ref Inputs io) => (Tune.Evade > 0f || Fighter.Meek(p)) && Steps.Count > Index && Goal is not AirGoal && !p.wet && Swing(p, ref io);
         /// <summary>The hook's turn. True when it did the steering, or just came down somewhere.</summary>
         bool Swing(Player p, ref Inputs io)
         {
@@ -231,7 +229,7 @@ namespace TerraBot.Core
                 if (Goal is not RestockGoal) mainGoal = Goal;
                 Goal = new AirGoal();
                 emptyPlans = 0; Forget();
-                BotLog.Write("low on air, heading up", true); Surface.Dived(here);
+                BotLog.Write("low on air, heading up", true);
             }
             else if (Goal is AirGoal && Grounded(p) && !noAir && p.breath > p.breathMax * 0.8f)
             {
@@ -316,7 +314,6 @@ namespace TerraBot.Core
             }
             return false;
         }
-        int blind;
         /// <summary>Air left, in ticks: one breath every seven.</summary>
         public static int AirLeft(Player p) => p.breath * 7;
         /// <summary>Time to look for air? Not while the way ahead comes out in time.</summary>
@@ -340,13 +337,7 @@ namespace TerraBot.Core
                 if (pathReachesGoal && Steps.Count > Index) { float t = 0f; for (int k = Index; k < Steps.Count; k++) t += Steps[k].Time; return t * 1.15f + 360f > air; }
                 return air < 850;
             }
-            if (Tune.Breath <= 0f) return p.breath < p.breathMax * 0.75f;
-            if (p.breath >= p.breathMax * 0.75f) return false;
-            int dry = DryIn();
-            if (dry > 9999) return ++blind > 45 && (Tune.Dive <= 0f || p.breath < p.breathMax * 0.6f);   // no path for a moment, or one that stays under
-            blind = 0;
-            if (Tune.Dive > 0f && Through(p, dry)) return false;
-            return dry * 1.3f + 150f > AirLeft(p);
+            return p.breath < p.breathMax * 0.75f;
         }
 
         // ---- planning ----
@@ -367,7 +358,7 @@ namespace TerraBot.Core
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
-                Mole = Fighter.Meek(p) ? Tune.Mole : 0f, Unbreakable = new HashSet<Point>(unbreakable), Danger = Menace(p), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
+                Unbreakable = new HashSet<Point>(unbreakable), Danger = Menace(p), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
                 Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
             };
             rejoin = null;

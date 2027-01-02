@@ -231,8 +231,7 @@ namespace TerraBot.Core.Bosses
                 BotLog.Write($"Bridge fall at {Runner.Where(p)} edge {edge},{floor}",true);
             }
             // Waiting for the potion to be ready again is a minute of standing there. Hurt but not badly, it builds on.
-            bool onward=Tune.Onward>0 && p.potionDelay>0;
-            if(p.statLife<p.statLifeMax2*(onward?Tune.Onward:0.8f)) resting=true;
+            if(p.statLife<p.statLifeMax2*0.8f) resting=true;
             if(p.statLife*5<p.statLifeMax2*4 && p.potionDelay==0 && p.QuickHeal_GetItemToUse()!=null)
             {
                 p.QuickHeal();
@@ -321,7 +320,7 @@ namespace TerraBot.Core.Bosses
                     if(flee>0)retreat=inbound?6:limit;
                     else retreat=Math.Clamp(behind,Math.Min(25,limit),limit);
                 }
-                if(p.statLife>=p.statLifeMax2*(onward?Math.Min(0.88f,Tune.Onward+0.08f):0.88f)) resting=false;
+                if(p.statLife>=p.statLifeMax2*0.88f) resting=false;
                 Doing=quiet>0 || flee>0 ? $"defending {Length}" : $"healing {Length}";
                 io.Dir=Steer.To(p.Center.X,p.velocity.X,(edge-dir*Math.Min(Math.Max(0,Length-3),Math.Max(0,retreat)))*16+8,stats.Slow);
                 if(Length>10 && io.Dir!=0 && p.velocity.X==0 && p.velocity.Y==0 && Grid.Solid(x+io.Dir,floor-1))

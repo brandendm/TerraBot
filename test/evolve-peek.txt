@@ -1,9 +1,0 @@
-PeekWay 0.02 0.16
-PeekCare 0 0.06
-PeekHunt 0.1 0.5
-PeekFar 60 110
-PeekNear 400 800
-Commit 6 12
-Hands 160 260
-Weak 0.2 0.9
-Clear 0 1

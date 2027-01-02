@@ -114,8 +114,6 @@ namespace TerraBot.Core
             if (threats.Count == 0 || !boss && Main.GameUpdateCount < Brave) { hold = 0; return false; }
             // What it knows by heart it plays out before it moves.
             if (Tune.Peek > 0f && !boss && !(LongShots && Tune.PeekPrey < 1f && Prey(p)) && Foresight.Knows(p, Tune.PeekNear)) return Foresee(p, stats, ref io, heading);
-            // The network that taught itself: 1 lets it pick the way out once there is reason to dodge, 2 lets it steer whenever something is close.
-            if (Tune.Pilot >= 2f && !boss && Pilot.Ready && Pilot.Knows(p, Tune.PilotNear)) return Fly(p, stats, ref io, heading);
             if (hold > 0)
             {
                 hold--; jumpAge++;
@@ -128,11 +126,9 @@ namespace TerraBot.Core
             nerve = Math.Max(0f, nerve - Tune.Calm);
             float asPlanned = Risk(p, stats, io.Dir, io.Jump ? 12 : 0, heading);
             // A scratch isn't worth stopping for, and the longer it has been hopping about the braver it gets.
-            if (boss || Meek(p)) nerve = 0f;   // no getting used to a boss, nor to anything in hardmode with a gold bow
-            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge * (Meek(p) ? 0.5f : 1f) + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
+            if (boss) nerve = 0f;   // no getting used to a boss
+            if (Tune.Judge > 0f && !boss && Judge.Ready ? hurt < Tune.Dodge + nerve * (p.statLife / (float)p.statLifeMax2) && outlook < (LongShots ? Math.Max(Tune.JudgeCare, Tune.HuntCare) : Tune.JudgeCare)
                 : asPlanned < (boss ? 3f : Tune.Dodge) + nerve * (p.statLife / (float)p.statLifeMax2)) return false;
-
-            if (Tune.Pilot == 1f && !boss && Pilot.Ready && Pilot.Knows(p, 1000f)) { flying = 0; return Fly(p, stats, ref io, heading, (int)Tune.Commit); }
 
             float best = asPlanned - (boss ? 1f : Tune.Gain); int bd = 0, bj = -1;
             bool ground = p.velocity.Y == 0f && p.releaseJump;
@@ -151,21 +147,6 @@ namespace TerraBot.Core
                         if (r < best) { best = r; bd = d; bj = 0; }
                     }
             // One move is rarely the whole answer: over it and then back, wait and then jump. Only the first part is done, then it looks again.
-            float ask = boss ? 4f : Tune.PlanAt;
-            if (Tune.Plans > 0f && best > ask)
-            {
-                long stop = Unhurried ? long.MaxValue : System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency / 400;   // at most 2.5 ms of it
-                for (int d = -1; d <= 1 && best > ask; d++)
-                    foreach (int j in ground ? jumpsGround : p.jump > 0 ? jumpsAir : jumpsNone)
-                        for (int turn = 14; turn <= 34; turn += 20)
-                            for (int e = -1; e <= 1; e++)
-                                for (int h = 0; h <= 14; h += 14)
-                                {
-                                    if (e == d && h == 0 || System.Diagnostics.Stopwatch.GetTimestamp() > stop) continue;
-                                    float r = Risk(p, stats, d, j, heading, 0, turn, e, h) + 0.7f;
-                                    if (r < best) { best = r; bd = d; bj = j; }
-                                }
-            }
             // Only while it is being taught: something else now and then, or it never finds out what that would have done.
             if (Tune.Explore > 0f && Main.rand.NextFloat() < Tune.Explore) { bd = Main.rand.Next(-1, 2); bj = ground ? jumpsGround[Main.rand.Next(jumpsGround.Length)] : 0; }
             if (bj < 0) return false;
@@ -176,9 +157,6 @@ namespace TerraBot.Core
             return true;
         }
 
-        /// <summary>A weapon and armor for hardmode: a cobalt repeater does 35 a shot, and below 20 defense a Skeleton Archer needs three arrows.</summary>
-        public static bool Worthy(Player p) => Gear.Shot(p) >= 33f && p.statDefense >= 20;
-        public static bool Meek(Player p) => Tune.Meek > 0f && Main.hardMode && Main.wofNPCIndex < 0 && !Worthy(p);
         /// <summary>The one it is hunting is in reach: then it is about shooting, not about getting away.</summary>
         static bool Prey(Player p) { foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon && Vector2.Distance(n.Center, p.Center) < 900f) return true; return false; }
         /// <summary>What it last thought carrying on would cost, and when it thought so.</summary>
@@ -200,21 +178,6 @@ namespace TerraBot.Core
             io.Dir = foreDir; io.Jump = foreJump; io.Down = false; return true;
         }
 
-        int flying, flyDir; bool flyJump;
-        bool Fly(Player p, in MoveStats stats, ref Inputs io, int heading, int keep = 0)
-        {
-            if (flying <= 0)
-            {
-                // Which way the trip goes, a few steps ahead.
-                var legs = p.GetModPlayer<BotPlayer>().Legs; if (heading == 0 && legs.Steps.Count > legs.Index) { int far = legs.Steps[Math.Min(legs.Steps.Count - 1, legs.Index + 10)].To.X - Runner.Where(p).X; heading = Math.Abs(far) < 3 ? 0 : Math.Sign(far); }
-                (flyDir, flyJump) = Pilot.Steer(p, stats, heading); flying = 3; Dodges++;
-            }
-            flying--;
-            // When it only picks the way out, it keeps at it for a bit.
-            if (keep > 0) { hold = 2; heldDir = flyDir; heldJump = flyJump ? 99 : 0; jumpAge = 0; } else hold = 0;
-            io.Dir = flyDir; io.Jump = flyJump; io.Down = false;
-            return true;
-        }
 
         /// <summary>Would its leading edge end up in a wall? Two points are enough for a prediction.</summary>
         static bool Hits(Vector2 pos, Vector2 vel, int w, int h)
@@ -390,25 +353,7 @@ namespace TerraBot.Core
         /// <summary>Nobody close who means harm.</summary>
         public static bool QuietFor(Player p) { foreach (NPC n in Main.ActiveNPCs) if (!n.friendly && n.damage > 0 && !n.CountsAsACritter && Vector2.DistanceSquared(n.Center, p.Center) < 260f * 260f) return false; return true; }
         public string Aimed => aimed?.TypeName ?? "";
-        NPC foe, aimed; int foeLife, foeTicks;
-        /// <summary>Worth stopping for: close, in plain sight, and getting hurt by what we throw at it.</summary>
-        public bool Engaged(Player p)
-        {
-            if (Tune.Stand <= 0f || boss || Main.GameUpdateCount < Brave) return false;
-            NPC near = null; float best = Tune.Stand;
-            foreach (NPC n in Main.ActiveNPCs)
-            {
-                if (n.friendly || n.damage <= 0 || n.dontTakeDamage || n.CountsAsACritter || n.townNPC || n.realLife >= 0) continue;
-                float d = Vector2.Distance(n.Center, p.Center) - n.width * 0.5f;
-                if (d > 48f && Tedious(p, n)) continue;
-                if (d < best && Collision.CanHitLine(p.position, p.width, p.height, n.position, n.width, n.height) && (n.type != Terraria.ID.NPCID.VoodooDemon || HellRun.Shoot(n))) { best = d; near = n; }
-            }
-            if (near == null) { if (foeTicks > 0) foeTicks--; return false; }
-            if (near != foe || near.life < foeLife) { foe = near; foeLife = near.life; if (near.life < near.lifeMax) foeTicks = Math.Min(foeTicks, 120); }
-            // Not getting anywhere with this one: carry on with the trip for a while.
-            if (++foeTicks > 60 * Tune.StandSeconds) { if (foeTicks > 60 * Tune.StandSeconds + 300) foeTicks = 0; return false; }
-            return true;
-        }
+        NPC aimed;
 
         /// <summary>Shoot or swing at the best target. Returns true if the hands are now busy with a weapon.</summary>
         int vainAt = -1, vainLife, vainTicks; readonly uint[] vain = new uint[Main.maxNPCs + 1];
@@ -451,7 +396,7 @@ namespace TerraBot.Core
             float reach = melee < 0 ? 0f : p.inventory[melee].useStyle == ItemUseStyleID.Rapier ? 46f : 52f;
             // With a bow and arrows, stay out of arm's reach business: a swing locks it in place next to the enemy and hits for less.
             // Unless the sword is simply the better weapon: then whatever comes close gets that.
-            if (bow >= 0 && !(Tune.Blade > 0f && melee >= 0 && Better(p, p.inventory[melee], p.inventory[bow], target, ref reach))) reach = Math.Min(reach, Tune.Swing);
+            if (bow >= 0) reach = Math.Min(reach, Tune.Swing);
             // Right on top of it counts as closer than nothing: still the bow, not whatever sword is in the bag.
             int slot = gap < reach && melee >= 0 && (Tune.Point <= 0f || bow < 0 || reach > 0f) ? melee : bow >= 0 ? bow : gap < reach + 40f ? melee : -1;
             if (slot < 0) return false;
@@ -493,21 +438,6 @@ namespace TerraBot.Core
             return true;
         }
 
-        /// <summary>Damage per second after defense, up close: is the sword worth it? A longer blade reaches further.</summary>
-        static bool Better(Player p, Item sword, Item bow, NPC n, ref float reach)
-        {
-            if (sword.pick > 0 || sword.axe > 0 || sword.noMelee || p.HasBuff(Terraria.ID.BuffID.Burning)) return false;
-            int arrow = 0;
-            for (int i = 54; i < 58 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
-            for (int i = 0; i < 54 && arrow == 0; i++) if (p.inventory[i].ammo == bow.useAmmo) arrow = p.inventory[i].damage;
-            float Rate(float damage, int every) => Math.Max(1f, damage - n.defense * 0.5f) * 60f / Math.Max(1, every);
-            float cut = Rate(p.GetWeaponDamage(sword), sword.useAnimation), shot = Rate(p.GetWeaponDamage(bow) + arrow, bow.useTime);
-            if (sword.useStyle == ItemUseStyleID.Swing) reach = Math.Max(40f, sword.width * sword.scale * p.GetAdjustedItemScale(sword) / Math.Max(0.01f, sword.scale) + 14f);
-            // A swing hits everything in front, and knocks it back.
-            int close = 0;
-            foreach (NPC o in Main.ActiveNPCs) if (!o.friendly && o.damage > 0 && !o.dontTakeDamage && Vector2.Distance(o.Center, p.Center) - o.width * 0.5f < reach) close++;
-            return cut * Math.Max(1, close) > shot * 1.15f;
-        }
 
         /// <summary>Where to point so the arrow and the target arrive together. Arrows fly flat for 15 ticks, then drop.</summary>
         internal static Vector2 Lead(Player p, NPC n, Item bow)

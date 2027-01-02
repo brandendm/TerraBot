@@ -94,13 +94,12 @@ namespace TerraBot
         }
         static readonly Foresight fore = new(); static readonly System.Diagnostics.Stopwatch clockP = new(); static int thinks;
         public static Func<Inputs?> Hands;
-        /// <summary>loop folder setup out policy shard shards: the fights the small copy set up, played here. policy is pilot, still, run or bot.</summary>
+        /// <summary>loop folder setup out policy shard shards: the fights the small copy set up, played here. policy is still, run, peek or bot.</summary>
         public static void Loop(string[] a, Player p, BotPlayer bp, Action tick)
         {
             if (a[1] == "LIB") a[1] = Environment.GetEnvironmentVariable("HERE") + "/library";
             var files = Directory.GetFiles(a[1], "*.mom", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray(); var ok = new List<string>(); foreach (var f in files) { var m = Moment.Load(f); if (m.MaxX == Main.maxTilesX && m.MaxY == Main.maxTilesY) ok.Add(f); }
             using var r = new BinaryReader(File.OpenRead(a[2])); int n = r.ReadInt32(), shard = int.Parse(a[5]), shards = int.Parse(a[6]); string pol = a[4]; var clock = System.Diagnostics.Stopwatch.StartNew(); int most = a.Length > 7 ? int.Parse(a[7]) : 99999; using var w = new StreamWriter(a[3]);
-            using var eyes = Environment.GetEnvironmentVariable("TB_EYES") != null ? new BinaryWriter(File.Create(a[3] + ".eyes")) : null;
             // script,file: what somebody pressed, one digit for three ticks each: 0 left, 1 nothing, 2 right, 3 to 5 the same and jump. TB_FILM: every third tick written down, for the studio.
             Dictionary<int, string> script = null; if (pol.StartsWith("script,")) script = File.ReadAllLines(pol.Substring(7)).Select(l => l.Split(' ')).Where(q => q.Length == 2).ToDictionary(q => int.Parse(q[0]), q => q[1]);
             using var filmTo = Environment.GetEnvironmentVariable("TB_FILM") is string ft ? new StreamWriter(ft) : null; var order = new List<int>();
@@ -123,8 +122,6 @@ namespace TerraBot
                         var q = pol.Split(','); int every = int.Parse(q[1]); if (kc-- <= 0) { kc = every - 1; int B(int id) { int z = p.FindBuffIndex(id); return z < 0 ? 0 : p.buffTime[z]; } clockP.Start(); fore.See(p, LoopHands.Stats, B(24), B(67)); (kd, kj) = fore.Think(head, int.Parse(q[2]), int.Parse(q[3]), float.Parse(q[4]) / 100f, 12, every); clockP.Stop(); thinks++; }
                         io.Dir = kd; io.Jump = kj;
                     }
-                    else if (pol == "pilot") { if (kc-- <= 0) { kc = 2; Pilot.Knows(p, 99999f); (kd, kj) = Pilot.Steer(p, LoopHands.Stats, head); } io.Dir = kd; io.Jump = kj; }
-                    if (eyes != null && t % 3 == 1 && t < 180) { Pilot.Knows(p, 99999f); Pilot.Steer(p, LoopHands.Stats, head); eyes.Write(f); eyes.Write(t - 1); eyes.Write((io.Dir + 1) + (io.Jump ? 3 : 0)); eyes.Write(p.position.X); eyes.Write(p.position.Y); foreach (float v in Pilot.Seen) eyes.Write(v); }
                     bp.Fighter.Look4Threats(p); if (pol == "bot" || pol == "botrun") { if (pol == "botrun") io.Dir = head; bp.Fighter.Dodge(p, LoopHands.Stats, ref io, head); }
                     bp.Fighter.Attack(p, ref io, false); return io;
                 };

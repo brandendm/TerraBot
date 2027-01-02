@@ -18,7 +18,7 @@ namespace TerraBot.Core
         };
 
         /// <summary>
-        /// Seconds each of them takes on average, in 98 test games of 0.25.7 that beat the Wall. Fixed numbers from night/averages.py:
+        /// Seconds each of them takes on average, in 98 test games of 0.25.7 that beat the Wall. Fixed numbers from tools/averages.py:
         /// nothing that is played with the mod changes them, or somebody trying things out would spoil them.
         /// </summary>
         public static readonly int[] Average = { 81, 205, 1071, 201, 951, 476, 130 };

@@ -2,6 +2,10 @@
 
 How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 of 100 worlds. Newest first. The details, including everything that failed, are in [docs/METHODS.md](docs/METHODS.md).
 
+## Next version
+
+- Cleaned up: 30 settings that had lost their tests are gone, with the code behind them. It plays exactly the same.
+
 ## 0.28.3 (1 January, evening): no more standing in corners
 
 - Squeezed into a corner it thought it could not see a monster its arrows would reach, and stood there until it was dead (Branden saw a bot do nothing and die). On 120 worlds that was logged 306 times before and 7 times now. Molten Pickaxes 55 against 49, altars 40 against 29, worms 14 against 10, all of it perhaps luck; Wall (112 each) and deaths (about 30 a game over 150 minutes) as before.

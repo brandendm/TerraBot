@@ -1,1 +1,0 @@
-wall, third go: throwing range tied to the distance it keeps, smaller steps

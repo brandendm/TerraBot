@@ -14,7 +14,7 @@ namespace TerraBot.UI
     /// <summary>The page with the real games on GitHub, and the cards with which one tells the bot what it did wrong.</summary>
     static class RealView
     {
-        public static bool Open; static Real.Game picked; static int page, scroll, wasX; static string name = ""; public static Real.Game Of; public static Real.Event_ What; static bool words;
+        public static bool Open; static Real.Game picked; static int page, scroll; static string name = ""; public static Real.Game Of; public static Real.Event_ What; static bool words;
         static readonly Color[] Ink = { new(235, 80, 80), new(240, 200, 60), new(90, 210, 110), new(90, 160, 255), new(220, 120, 230), new(250, 150, 70), new(110, 230, 220), new(200, 200, 210) };
         static Color Tint(Real.Game g) => Ink[Math.Abs(g.Seed * 7 + g.Name.Length) % Ink.Length];
         static void Icon(int k, float x, float y, float a) { var (_, npc, item) = Real.Stops[k]; if (npc > 0) { int h = npc < NPCID.Sets.BossHeadTextures.Length ? NPCID.Sets.BossHeadTextures[npc] : -1; if (h < 0) return; var t = TextureAssets.NpcHeadBoss[h].Value; Main.spriteBatch.Draw(t, new Vector2(x, y), null, Color.White * a, 0f, t.Size() / 2f, Math.Min(1.2f, 34f / Math.Max(t.Width, t.Height)), SpriteEffects.None, 0f); } else { Main.instance.LoadItem(item); var t = TextureAssets.Item[item].Value; Main.spriteBatch.Draw(t, new Vector2(x, y), null, Color.White * a, 0f, t.Size() / 2f, Math.Min(1f, 28f / Math.Max(t.Width, t.Height)), SpriteEffects.None, 0f); } }

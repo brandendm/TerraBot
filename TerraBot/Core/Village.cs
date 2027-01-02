@@ -48,7 +48,7 @@ namespace TerraBot.Core
 
         enum Do { Stock, Dig, Block, Wall, Platform, Bench, Chair, Torch }
         readonly record struct Op(Do What, int X, int Y);
-        List<Op> plan; int ticks, opTicks, at, passes, restocks, crafted, wood; Op last;
+        List<Op> plan; int ticks, opTicks, at, passes, restocks; Op last;
         readonly Dictionary<Op, int> tries = new();
 
         static bool Air(int x, int y) => !Main.tile[x, y].HasTile || Main.tileCut[Main.tile[x, y].TileType];

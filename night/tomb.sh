@@ -1,1 +1,0 @@
-s=$1; D=/root/fr/tb-$s; rm -rf $D; mkdir -p $D/Mods; cp /root/save/Mods/* $D/Mods/; cp /root/fresh/$s.wld $D/w.wld; cp /root/fresh/$s.twld $D/w.twld; cd /root/tml; TB_HOME=/root TB_FAST=1 TB_CMD="tomb $2 $3" timeout -k 3 100 dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 </dev/null

@@ -99,7 +99,7 @@ namespace TerraBot.Core
         public Inputs Tick(Player p, in MoveStats stats, bool sync)
         {
             // A hole in the wall, a torch gone: nobody lives there any more, and then he can be waited for until the end of days. The same when somebody else has taken his room.
-            if ((ticks == 0 || waited == 60 * 60 * 3) && !(Repaired && (Built || Tune.Widow <= 0f)) && !NPC.AnyNPCs(NPCID.Guide) && Village.Site != default && !Village.Vacancy() && (Village.Count() < Village.Rooms || Tune.Widow > 0f))
+            if ((ticks == 0 || waited == 60 * 60 * 3) && !Repaired && !NPC.AnyNPCs(NPCID.Guide) && Village.Site != default && !Village.Vacancy() && Village.Count() < Village.Rooms)
             {
                 bool mend = !Repaired && Village.Count() < Village.Rooms;
                 var bot = p.GetModPlayer<BotPlayer>(); var rest = bot.Later.ToArray(); bot.Later.Clear();

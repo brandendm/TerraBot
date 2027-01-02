@@ -12,7 +12,7 @@ namespace TerraBot.Core
     public class Shaft
     {
         enum Part { Walk, Up, Beam, Hang, Drop, Ride, Back, Loot, Over }
-        Part part; int ticks, since, col, row, ropeX, stuck, deepest, dry, backs, sweep, thrown, startY; bool bombLast; uint nextUse;
+        Part part; int ticks, since, col, row, ropeX, stuck, deepest, dry, backs, thrown, startY; bool bombLast; uint nextUse;
         public string Doing { get; private set; } = "";
         public bool Finished => part == Part.Over;
         /// <summary>On the rope, or about to be: no dodging about now.</summary>
@@ -26,22 +26,6 @@ namespace TerraBot.Core
 
         readonly int hand = 1;
         public Shaft() { }
-        /// <summary>From down here: straight to the pillar, with the rope on that side.</summary>
-        Shaft(Spot at, int side) { hand = side; ticks = 1; col = at.X; row = startY = deepest = at.Y; part = Part.Up; BotLog.Write($"shaft: once more from row {at.Y}, rope at {at.X + 4 * side}", true); }
-        /// <summary>Knocked off, or landed on something, with bombs left: a new rope from here, where there is the headroom for it. Its own shaft has that.</summary>
-        public static Shaft Again(Player p, Spot here)
-        {
-            if (Tune.Shaft < 1f || Tune.Relay <= 0f || p.velocity.Y != 0f || p.wet || p.statLife < p.statLifeMax2 * 0.5f || Bombs(p) < 12 || Ropes(p) < 50 || Pack.FillerCount(p) < 14 || here.Y > Main.UnderworldLayer - 80 || here.Y < Main.worldSurface + 15) return null;
-            foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.type == ProjectileID.Bomb) return null;
-            foreach (int side in new[] { 1, -1 })
-            {
-                bool ok = true;
-                for (int i = 0; i <= 5 && ok; i++) for (int h = 0; h <= 12 && ok; h++) { int x = here.X + i * side, y = here.Y - h; ok = Grid.InBounds(x, y) && !Grid.Blocks(x, y) && Main.tile[x, y].LiquidAmount == 0 && !Rope(x, y); }
-                for (int h = 1; h <= 12 && ok; h++) ok = Main.tile[here.X + 4 * side, here.Y + h].LiquidAmount == 0;
-                if (ok) return new Shaft(here, side);
-            }
-            return null;
-        }
 
         void Go(Part n) { part = n; since = 0; }
         void End(string why) { Go(Part.Over); BotLog.Write($"shaft: {why}, row {startY} to {deepest} in {ticks / 60}s, {thrown} bombs, {Bombs(Buddy.Me)} bombs and {Ropes(Buddy.Me)} rope left", true); }
@@ -49,7 +33,6 @@ namespace TerraBot.Core
         /// <summary>Open sky, dry ground, nobody's house, near that column.</summary>
         static int Place(int near)
         {
-            int pick = -1; float least = float.MaxValue;
             for (int k = 0; k < 90; k++) foreach (int x in new[] { near + k, near - k })
             {
                 int y = Grid.SurfaceY(x); bool ok = Grid.InBounds(x, y);
@@ -59,11 +42,9 @@ namespace TerraBot.Core
                     for (int h = 1; h <= 15 && ok; h++) ok = !Main.tile[x + i, y - 4 - h].HasTile;
                     for (int h = -4; h <= 25 && ok; h++) ok = Main.tile[x + i, y + h].LiquidAmount == 0;
                 }
-                if (!ok) continue; if (Tune.Low <= 0f) return x;
-                // Up a mountain is work twice: the climb, and then all of it to blast through again.
-                float cost = k * 5.4f + ((int)Main.worldSurface - y) * Tune.Low; if (cost < least) { least = cost; pick = x; }
+                if (!ok) continue; return x;
             }
-            return pick;
+            return -1;
         }
         static bool Rope(int x, int y) => Main.tile[x, y].HasTile && Main.tileRope[Main.tile[x, y].TileType];
 
@@ -130,38 +111,10 @@ namespace TerraBot.Core
         }
 
         static bool Wall(int x, int y) => Main.tile[x, y].HasTile && Main.tileSolid[Main.tile[x, y].TileType] && !Main.tileSolidTop[Main.tile[x, y].TileType];
-        int cut;
-        int Bottom() { int y = Math.Max(row + 1, cut); while (Rope(ropeX, y + 1)) y++; return y; }
+        int Bottom() { int y = row + 1; while (Rope(ropeX, y + 1)) y++; return y; }
 
         void Use(Player p, int slot, int x, int y, ref Inputs io) { if (slot >= 0 && Pack.Hold(p, slot)) { io.Aim = new Vector2(x * 16 + 8, y * 16 + 8); io.Use = true; } }
 
-        int roof = -1, roofs, roofTicks; uint dryAt;
-        /// <summary>
-        /// Water running down onto its head: hanging there costs the breath, and then the rope. Five blocks right above the hands, and it runs past on both sides.
-        /// The way is down, so the rope above isn't needed any more. In a pool that doesn't help: up, out of it.
-        /// </summary>
-        bool Roof(Player p, Spot here, ref Inputs io)
-        {
-            if (Tune.Roof <= 0f) return false;
-            if (roof < 0)
-            {
-                if (Main.GameUpdateCount < dryAt || !Grid.HeadUnder(p) || p.breath > p.breathMax * 0.7f) return false;
-                if (Grid.Wet(ropeX - 3, here.Y - 2) && Grid.Wet(ropeX + 3, here.Y - 2)) { if (p.breath < p.breathMax * 0.45f) { io.Up = true; return true; } return false; }
-                if (roofs >= 6 || Pack.FillerCount(p) < 12) return false;
-                roof = (int)((p.position.Y - 16f) / 16f) - 1; roofs++; roofTicks = 0;
-            }
-            if (++roofTicks > 60 * 6) { roof = -1; return false; }
-            // Not right above a bomb about to go off.
-            foreach (Projectile q in Main.ActiveProjectiles) if (q.owner == p.whoAmI && q.type is ProjectileID.Bomb && Math.Abs(q.Center.Y - p.Center.Y) < 16f * 6.5f && q.timeLeft < 70) { io.Up = true; return true; }
-            if (p.itemAnimation > 0 && p.HeldItem.type is ItemID.Bomb or ItemID.Rope) return true;
-            foreach (int k in new[] { 1, -1, 2, -2, 0 })
-            {
-                int x = ropeX + k; if (Grid.Blocks(x, roof)) continue;
-                if (Main.tile[x, roof].HasTile) { Use(p, Pack.BestPick(p), x, roof, ref io); return true; }
-                Use(p, Pack.FillerSlot(p), x, roof, ref io); return true;
-            }
-            BotLog.Write($"shaft: a roof against the water at {roof}, breath {p.breath}"); cut = roof + 1; roof = -1; dryAt = Main.GameUpdateCount + 150; return false;
-        }
 
         Inputs Ride(Player p, Spot here)
         {
@@ -174,7 +127,6 @@ namespace TerraBot.Core
                 return io;
             }
             stuck = 0;
-            if (Roof(p, here, ref io)) return io;
             // The floor, as far as can be seen. Lava or water before that is where this ends.
             int floor = here.Y + 45, bottom = Bottom(); bool lava = false, seen = false;
             for (int y = here.Y + 1; y < here.Y + 45 && !seen; y++)

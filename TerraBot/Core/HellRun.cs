@@ -81,7 +81,7 @@ namespace TerraBot.Core
         int errands, roof, planned, paceTicks, paceX, paceWas;
         readonly System.Collections.Generic.List<int> lips = new(); int fights, missed, endX, endTicks, endPlan, endTotal;
         /// <summary>Twenty can do it, a fight takes about thirty. With the money for more in the bag, get them.</summary>
-        int Needed(Player p) => errands < 2 && Dynamite(p) >= Sticks && Dynamite(p) < (Tune.Lean > 0f ? 24 : 28) && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
+        int Needed(Player p) => errands < 2 && Dynamite(p) >= Sticks && Dynamite(p) < 28 && Market.Purse(p) >= (30 - Dynamite(p)) * 2100L && NPC.AnyNPCs(NPCID.Demolitionist) ? 28 : Sticks;
         /// <summary>The same for dropping the Guide himself. Waiting for more only makes sense if it also goes and gets it.</summary>
         int Plenty(Player p) => Tune.Settled >= 1f ? Math.Min(24, Needed(p)) : Tune.Settled > 0f ? Sticks : Needed(p);
         static int Dynamite(Player p) => Pack.Count(p, i => i.type == ItemID.Dynamite);
@@ -95,7 +95,7 @@ namespace TerraBot.Core
         readonly System.Collections.Generic.HashSet<Point> no = new();
 
         /// <summary>Walls keep nothing out down there: fireballs, sickles and bone serpents all go through.</summary>
-        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Buddy.Me.position.Y / 16f < Main.UnderworldLayer - 45 || Tune.HellBox > 1f && !HasDoll(Buddy.Me) && (Buddy.Me.GetModPlayer<BotPlayer>().Shelter.Active || Buddy.Me.potionDelay > 300 || Pack.Count(Buddy.Me, i => i.healLife > 0 && i.potion) == 0) || Tune.HellBox > 0f && done != null && fetch == null && !HasDoll(Buddy.Me) && (Buddy.Me.GetModPlayer<BotPlayer>().Shelter.Active || Buddy.Me.potionDelay > 0 || Pack.Count(Buddy.Me, i => i.healLife > 0 && i.potion) == 0) && OnDeck(done, Runner.Where(Buddy.Me)));
+        public bool AllowShelter => Fight == null && Main.wofNPCIndex < 0 && (Buddy.Me.position.Y / 16f < Main.UnderworldLayer - 45);
 
         /// <summary>The Wall has been beaten on this much bridge many times over.</summary>
         static int Enough => (int)(Tune.Span * 0.808f);
@@ -142,9 +142,8 @@ namespace TerraBot.Core
         /// <summary>Bridge first, dynamite later.</summary>
         public bool Scout;
         int deckAt = -9999;
-        Lodge lodge; Shaft shaft; int relays;
+        Lodge lodge; Shaft shaft;
         public bool Riding => shaft is { Riding: true };
-        Haunt haunt;
         int footing;
         /// <summary>Nothing to land on in this column for a good while.</summary>
         static bool Drops(int x, int y)
@@ -358,16 +357,8 @@ namespace TerraBot.Core
                 return default;
             }
             if (done != null) return Hunt(p, here, stats);
-
-            if (Tune.Errand > 0f && Scout && done == null && Building == null && !p.dead && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60 && p.velocity.Y == 0f && Dynamite(p) < Sticks && NPC.AnyNPCs(NPCID.Demolitionist) && Market.Purse(p) >= Sticks * 2000L)
-            {
-                Finished = true; BotLog.Write("woke up at home, and the Demolitionist is here by now: dynamite first, that saves a trip", true);
-                var bot = p.GetModPlayer<BotPlayer>(); bot.Later.Enqueue(new Market(15)); bot.Later.Enqueue(new HellRun { column = column });
-                return default;
-            }
             if (Tune.Rearm > 0f && (shaft == null || shaft.Finished) && Rearm(p, here, out Inputs shopping)) { if (!p.dead) return shopping; }
             if (shaft == null && !InHell(p) && here.Y < Main.worldSurface && Building == null && Shaft.Ready(p)) { shaft = new Shaft(); legs.Forget(); }
-            if (shaft is { Finished: true } && relays < 6 && ticks % 20 == 0 && !InHell(p) && Building == null && Shaft.Again(p, here) is Shaft next) { shaft = next; relays++; legs.Forget(); }
             if (shaft is { Finished: false }) { var dive = shaft.Tick(p, stats, legs, column); Doing = shaft.Doing; if (shaft.Finished) { legs.Forget(); if (shaft.Column > 0) column = shaft.Column; } return dive; }
 
             int have = Pack.FillerCount(p);
@@ -397,20 +388,12 @@ namespace TerraBot.Core
             }
             if (sinking > 0) { if (--sinking > 60 && p.velocity.Y != 0f) { Doing = $"digging straight down ({have}/{BlocksWanted})"; return new Inputs { Dir = Steer.To(p.position.X, p.velocity.X, Steer.ColumnX(here.X), stats.Slow) }; } if (sinking <= 60) { if (here.Y - sinkFrom > 8) BotLog.Write($"dug straight down from {sinkFrom} to {here.Y}, {have - sinkHad} blocks"); sinking = 0; legs.Forget(); } }
             // Blocks come from the caves above; there is plenty of lava and little else further down.
-            if (InHell(p) || have >= BlocksWanted || quarry > 60 * 60 * 14 || here.Y < (Tune.Soft > 0f ? Main.worldSurface + 5 : Main.rockLayer - 40)) tunnel = 0;
-            else if (tunnel == 0 && ticks > noQuarry && (Tune.Sink <= 0f || here.Y > Main.UnderworldLayer - 60 - Tune.Sink) && have < BlocksWanted - 40 && here.Y > (Tune.Soft > 0f ? Main.worldSurface + 20 : Main.rockLayer + 15) && here.Y < Main.UnderworldLayer - 60)
+            if (InHell(p) || have >= BlocksWanted || quarry > 60 * 60 * 14 || here.Y < Main.rockLayer - 40) tunnel = 0;
+            else if (tunnel == 0 && ticks > noQuarry && (Tune.Sink <= 0f || here.Y > Main.UnderworldLayer - 60 - Tune.Sink) && have < BlocksWanted - 40 && here.Y > Main.rockLayer + 15 && here.Y < Main.UnderworldLayer - 60)
             {
                 int side = here.X < Main.maxTilesX / 2 ? 1 : -1;
-                if (Tune.Soft <= 0f) { tunnel = side; quarryHad = have; quarryGain = ticks; }
-                else if (ticks % 10 == 0 && p.velocity.Y == 0f)
-                {
-                    // Dirt and mud take one blow where stone takes two or three. There is some of that along almost every way down; stone only when hell is near.
-                    float l = Hardness(p, here, -1), r = Hardness(p, here, 1), best = Math.Min(l, r); bool last = here.Y > Main.UnderworldLayer - 60 - Tune.Soft;
-                    if (last || best < 1.45f) { tunnel = last && Math.Abs(l - r) < 0.4f ? side : l < r ? -1 : 1; quarryHad = have; quarryGain = ticks; BotLog.Write($"quarry at {here}, {best:0.0} blows a block going {(tunnel > 0 ? "right" : "left")}, {have} blocks{(last ? ", last chance" : "")}"); }
-                }
+                tunnel = side; quarryHad = have; quarryGain = ticks;
             }
-            else if (tunnel != 0 && Tune.Soft > 0f && ticks % 60 == 0 && here.Y < Main.UnderworldLayer - 60 - Tune.Soft && Hardness(p, here, tunnel, 12) > 1.9f)
-            { BotLog.Write($"it gets hard at {here}, further down, {have} blocks"); tunnel = 0; noQuarry = ticks + 60 * 6; legs.Forget(); }
             if (tunnel != 0)
             {
                 quarry++;
@@ -499,7 +482,7 @@ namespace TerraBot.Core
         Refill refill; int noRefill, refills;
         int sinking, sinkFrom, sinkHad, sinkRow, sinkStuck, noSink;
         int paneless, panelessLast, through, throughLast;
-        Market shop; bool shopped; int shopTicks, shopDeaths = -1;
+        Market shop; bool shopped; int shopTicks;
         Gear wood; int woodTrips, woodTicks, nudge, arrivals;
         bool under;
         /// <summary>At home, on whatever trip down: no arrows, nor anything to make them from, means trees first, and the Merchant if he is right here.</summary>
@@ -516,13 +499,6 @@ namespace TerraBot.Core
             {
                 if (wood.Finished || ++woodTicks > 60 * 150 || here.Y > Main.worldSurface + 30) { wood = null; legs.Forget(); }
                 else { Doing = wood.Doing; io = wood.Tick(p, legs.Stats, legs.Synchronous); return true; }
-            }
-            // At home anyway, with coins from hell: the Merchant is right here. Not at the price of a long walk.
-            if (Tune.Supply > 0f && shop == null && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60 && p.velocity.Y == 0f && !p.dead && shopDeaths != p.GetModPlayer<BotPlayer>().Runner.Deaths)
-            {
-                shopDeaths = p.GetModPlayer<BotPlayer>().Runner.Deaths; NPC d = null; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.Demolitionist && Math.Abs(n.Center.X / 16f - here.X) < 130f) d = n;
-                if (d != null && Dynamite(p) < 28 && Market.Worth(p) >= 5 * 2100L)
-                { shopped = true; shop = new Market(0) { CoinTrips = 3 }; shopTicks = 0; BotLog.Write($"supply: {Dynamite(p)} dynamite and worth {Market.Worth(p) / 100} silver, to the Demolitionist while it is here", true); }
             }
             if (shop == null && !shopped && !InHell(p) && here.Y < Main.worldSurface && Math.Abs(here.X - Main.spawnTileX) < 60)
             {
@@ -569,7 +545,6 @@ namespace TerraBot.Core
         }
 
         /// <summary>Up and down the finished bridge. Whatever drops above it lands on it.</summary>
-        int widow, barren;
         Inputs Hunt(Player p, Spot here, in MoveStats stats)
         {
             int lo = Math.Min(done.From, done.To) + (int)Tune.Rim, hi = Math.Max(done.From, done.To) - (int)Tune.Rim;
@@ -662,21 +637,6 @@ namespace TerraBot.Core
                 bot0.Later.Enqueue(new HellRun { done = done, lodge = lodge, camp = camp, camped = Tune.Bunk > 0f ? camp is { Slept: false } : camp is not { Slept: true }, column = column, errands = errands + 1 });
                 return default;
             }
-            // A lost fight costs the Guide his life, and somebody else may have his old room by now. Without him the Wall can't be woken at all, doll or no doll, and he only comes by day, to a room of his own.
-            // The same trip when there was no wood for his room down here: another ten minutes of hoping for a demon is worth less than a few trees.
-            if (Tune.Widow > 0f && Main.wofNPCIndex < 0 && !Scout && errands < 12 && p.velocity.Y == 0f && Walk.Mirror(p) >= 0)
-            {
-                bool gone = !NPC.AnyNPCs(NPCID.Guide); if (!gone) widow = 0; else if (Main.dayTime) widow++;
-                bool bare = !gone && !HasDoll(p) && lodge is { Bare: true } && Gear.Wood(p) < 34; if (bare) barren++; else barren = 0;
-                if (widow > 60 * 150 || barren > 60 * 60 * 6 && errands < 4)
-                {
-                    Finished = true; BotLog.Write(gone ? "the Guide is dead and isn't coming back by himself: home, to see to a room for him" : "no wood for the Guide's room and no demon: home for some trees", true);
-                    var bot2 = p.GetModPlayer<BotPlayer>(); bot2.Later.Enqueue(Trips.WalkHome());
-                    if (Dynamite(p) < Needed(p)) bot2.Later.Enqueue(new Market(15)); if (gone) bot2.Later.Enqueue(new AwaitGuide());
-                    bot2.Later.Enqueue(new Chop(80)); bot2.Later.Enqueue(new HellRun { done = done, lodge = bare ? null : lodge, column = column, errands = errands + 1 });
-                    return default;
-                }
-            }
             // Shut in upstairs in a ruin on the bridge: walking off it and hunting took turns running into the same wall for half an hour.
             if (Tune.Seek > 0f && InHell(p) && Main.wofNPCIndex < 0 && here.X >= lo && here.X <= hi)
             {
@@ -737,11 +697,6 @@ namespace TerraBot.Core
                 Pack.Count(p,i=>i.type==ItemID.WoodenArrow)>=10)
                 Gear.Make(p,r=>r.createItem.type==ItemID.FlamingArrow);
             Doing = "hunting for a Voodoo Demon";
-            if (Tune.Haunt > 0f)
-            {
-                haunt ??= new Haunt(done, lo, hi); haunt.Think();
-                haunt.Watch(p, done.DeckAt(here.X)); if (haunt.Done) { lo = Math.Max(lo, haunt.From); hi = Math.Min(hi, haunt.To); }
-            }
             if (walk == 0) walk = 1;
             // Out of its own box again: the planner digs the way, running into the wall doesn't.
             if (Grid.Blocks(here.X - 1, here.Y) && Grid.Blocks(here.X + 2, here.Y) && Grid.Blocks(here.X, here.Y - 3)) planned = Math.Max(planned, 60 * 6);
@@ -759,7 +714,6 @@ namespace TerraBot.Core
                 { lastSay = ticks; BotLog.Write($"Voodoo Demon, {(DollSafe(n) ? "over the bridge" : Ready ? "over lava, and that will do" : "over lava, holding fire")}", true); }
             var patch = new Inputs();
             if (Mend(p, here, ref patch)) return patch;
-            if (Glaze(p, here, stats, out Inputs glaze)) return glaze;
             if (Window(p, here, stats, out Inputs window)) return window;
             // Given up on one is not given up on the next.
             if (Tune.Seek > 0f) { int one = -1; foreach (NPC n in Main.ActiveNPCs) if (n.type == NPCID.VoodooDemon) { one = n.whoAmI; break; } if (one >= 0 && one != chased) { chased = one; following = 0; givenUp = 0; windowRest = Math.Min(windowRest, 60); } else if (one < 0) chased = -1; }
@@ -880,7 +834,6 @@ namespace TerraBot.Core
             for (int k = -4; k <= 5; k++)
             {
                 int x = here.X + k, y = done.DeckAt(x);
-                if (glazing > 0 && x >= glazing && x < glazing + Glass) continue;
                 if (windowAt > 0 && !windowDone && x >= windowAt && x < windowAt + Pane) continue; if (lodge != null && lodge.Dug(x)) continue;   // that one is on purpose
                 if (x <= Math.Min(done.From, done.To) + 1 || x >= Math.Max(done.From, done.To) - 1 || Math.Abs(y - here.Y - 1) > 3) continue;
                 if (Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType] || Main.tile[x, y].LiquidAmount > 0 && Main.tile[x, y].LiquidType != LiquidID.Water) continue;
@@ -895,8 +848,6 @@ namespace TerraBot.Core
             return false;
         }
         int mend, mendTicks;
-        const int Glass = 5;
-        int glazing, glazeTicks; bool planned8; readonly System.Collections.Generic.List<int> panes = new(), finished = new();
         /// <summary>Is the deck level and free around these columns, above and below?</summary>
         bool Clear(int x, int wide)
         {
@@ -908,35 +859,6 @@ namespace TerraBot.Core
                 for (int h = 1; h <= 3; h++) if (Grid.Blocks(x + k, y - h)) return false;
                 for (int h = 1; h <= 5 && k >= 0 && k < wide; h++) if (Grid.Blocks(x + k, y + h)) return false;
             }
-            return true;
-        }
-        /// <summary>Small platform windows all along the bridge, put in on the way past.</summary>
-        bool Glaze(Player p, Spot here, in MoveStats stats, out Inputs io)
-        {
-            io = default;
-            if (Tune.Glass <= 0f || HasDoll(p)) { glazing = 0; return false; }
-            if (!planned8)
-            {
-                planned8 = true; int lo = Math.Min(done.From, done.To) + 45, hi = Math.Max(done.From, done.To) - 45, n = (int)Tune.Glass;
-                for (int i = 0; i < n; i++) { int c = lo + (hi - lo) * (2 * i + 1) / (2 * n); for (int k = 0; k < 20; k++) if (Clear(c + k, Glass)) { panes.Add(c + k); break; } else if (Clear(c - k, Glass)) { panes.Add(c - k); break; } }
-            }
-            if (glazing == 0) foreach (int x in panes) if (!finished.Contains(x) && Math.Abs(x + 2 - here.X) < 6 && OnDeck(done, here) && p.velocity.Y == 0f) { glazing = x; glazeTicks = 0; break; }
-            if (glazing == 0) return false;
-            int deck = done.DeckAt(glazing), next = -1;
-            for (int k = 0; k < Glass; k++) if (!Grid.Platform(glazing + k, deck)) { next = glazing + k; break; }
-            int planks = Pack.Slot(p, i => i.createTile == TileID.Platforms);
-            if (next < 0 || ++glazeTicks > 60 * 15 || Math.Abs(here.X - glazing) > 25 || planks < 0 && (Gear.Wood(p) < 5 || !Gear.Make(p, r => r.createItem.createTile == TileID.Platforms)))
-            { finished.Add(glazing); if (next >= 0) BotLog.Write($"no window at {glazing}, {Gear.Wood(p)} wood"); glazing = 0; return false; }
-            Doing = "hunting, putting in a window";
-            float stand = Steer.ColumnX(next - 3);
-            if (Math.Abs(p.position.X - stand) > 10f || p.velocity.Y != 0f)
-            {
-                io.Dir = Steer.To(p.position.X, p.velocity.X, stand, stats.Slow);
-                io.Jump = Hop(p, here, io.Dir);
-                return true;
-            }
-            io.Aim = new Vector2(next * 16 + 8, deck * 16 + 8);
-            io.Use = Pack.Hold(p, Grid.Blocks(next, deck) ? Pack.BestPick(p) : Pack.Slot(p, i => i.createTile == TileID.Platforms));
             return true;
         }
 
@@ -990,7 +912,7 @@ namespace TerraBot.Core
 
         int Pane = 8;
         /// <summary>Busy putting the window in. Hands off the bow, except for what is right on top of it.</summary>
-        public bool Glazing => glazing > 0 || Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
+        public bool Glazing => Doing.StartsWith("hunting through") && windowAt > 0 && !windowDone;
         readonly System.Collections.Generic.List<int> blind = new(); int noShot;
         int lastNoPane; int stretch, stretchX, paceLo, paceHi;
         int shut, shutX, outX, outTicks;
@@ -1044,7 +966,6 @@ namespace TerraBot.Core
                 {
                     if (paneless == 0 || ticks - panelessLast > 60 * 20) paneless = ticks; panelessLast = ticks;   // nothing to open anywhere near, for so many seconds: this one stays down there, and keeps the bot walking above it
                     if (blind.Count > 0 || Tune.Shun > 0f && ticks - paneless > 60 * Tune.Shun) { paneless = 0; Leave(); } else { windowRest = 90; if (ticks - lastNoPane > 1200) { lastNoPane = ticks; int fit = 0, opens = 0; for (int q = here.X - 90; q < here.X + 90; q++) { if (Fits(q)) fit++; if (Opens(q)) opens++; } BotLog.Write($"no place for a window near {here}, Voodoo Demon at {(int)(below.Center.X / 16f)},{(int)(below.Center.Y / 16f)}, {fit} fit, {opens} open, air {air.Count}, blind {blind.Count}, over {over}"); } } return false; }
-                foreach (int g in finished) if (Math.Abs(g - windowAt) < 35 && !blind.Exists(o => Math.Abs(o - g) < Pane) && Grid.Platform(g + 2, done.DeckAt(g)) && Opens(g - 1)) { windowAt = g - 1; break; }
                 BotLog.Write($"Voodoo Demon under the bridge, making a window at {windowAt}", true);
             }
             Doing = "hunting through a window in the bridge";
@@ -1067,17 +988,6 @@ namespace TerraBot.Core
             return true;
         }
 
-        /// <summary>Blows it takes for a block in the tunnel ahead, on average. A stretch that is mostly air counts as hard.</summary>
-        static float Hardness(Player p, Spot here, int way, int far = 30)
-        {
-            int pick = Pack.BestPick(p); if (pick < 0) return 99f; int n = 0; float sum = 0f;
-            for (int k = 1; k <= far; k++) for (int h = 0; h <= 4; h++)
-            {
-                int x = here.X + way * k + (way > 0 ? 1 : 0), y = here.Y - h; if (!Grid.InBounds(x, y) || x < 380 || x > Main.maxTilesX - 380 || Grid.Lava(x, y)) return 99f;
-                if (!Grid.Blocks(x, y) || Main.tile[x, y].TileType == TileID.Platforms) continue; int d = Grid.DigTicks(x, y, p.inventory[pick].pick, 10); if (d < 0) { sum += 6f; continue; } n++; sum += d / 10f;
-            }
-            return n < far * 5 * 0.6f ? 99f : sum / n;
-        }
 
         /// <summary>A tunnel five tiles high: everything falls to the floor and is picked up on the way through.</summary>
         Inputs Quarry(Player p, Spot here, in MoveStats stats, int have)

@@ -55,7 +55,7 @@ namespace TerraBot.Core
 
         public override void Kill(double damage, int hitDirection, bool pvp, Terraria.DataStructures.PlayerDeathReason source)
         {
-            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Real.Event(this, "died", $"Died: {Cause(source)}, while {Doing}"); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); Burrow.Reset(); }
+            if (Mode == BotMode.Running && Player.whoAmI == Main.myPlayer) { if (!Duel.On) Deaths.Mine(Cause(source), Doing, RunTicks); Help.Died(this); Real.Event(this, "died", $"Died: {Cause(source)}, while {Doing}"); Runner.OnDeath(Player, Cause(source) + (Main.dayTime ? " (day)" : " (night)") + $", {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)} arrows, max {Player.statLifeMax2}", Doing); Gear?.Legs.Forget(); Job?.Legs.Forget(); Shelter.Reset(); }
         }
 
         /// <summary>Which kind of block is hurting it, for the log.</summary>
@@ -87,7 +87,6 @@ namespace TerraBot.Core
         public readonly Fighter Fighter = new();
         public readonly Surface Air = new();
         public readonly Shelter Shelter = new();
-        public readonly Burrow Burrow = new();
         public Gear Gear;
         /// <summary>What it is busy with besides travelling: looting, a boss, building.</summary>
         public IJob Job;
@@ -121,8 +120,6 @@ namespace TerraBot.Core
             {
                 Spot at = Runner.Where(p); bool rope = false;
                 for (int x = on.To.X; x <= on.To.X + 1; x++) for (int y = on.To.Y - 2; y <= on.To.Y + 1; y++) rope |= Grid.InBounds(x, y) && Main.tile[x, y].HasTile && Main.tileRope[Main.tile[x, y].TileType];
-                // Or to a ledge it can come down on in one piece.
-                rope |= Tune.Widow > 0f && on.Kind is Move.Jump or Move.Fall or Move.Drop && on.To.Y - (p.fallStart + 2) < 25 + p.extraFall && (Grid.Support(on.To.X, on.To.Y + 1) || Grid.Support(on.To.X + 1, on.To.Y + 1));
                 if (rope && on.To.Y >= at.Y && on.To.Y - at.Y <= 24 && Math.Abs(on.To.X - at.X) <= 8) return false;
             }
             // Straight down it may be deadly, but it is not going straight down: play out the jump or the drop as planned, and see where it really lands, and how hard.
@@ -313,16 +310,9 @@ namespace TerraBot.Core
         {
             if (!Hotfoot(ref io)) { if (hotDir != 0 && --hotCool <= 0) hotDir = 0; return false; }
             hotCool = 50;
-            // One way and no other, or it shuffles about on the edge until it is cooked.
-            if (Tune.Steady > 0f && io.Dir != 0 && !io.Use)
-            {
-                if (hotDir != 0 && hotKeep > 0 && io.Dir != hotDir && !Player.wet) { Spot h = Runner.Where(Player); if (!Grid.Blocks(h.X + (hotDir > 0 ? 2 : -1), h.Y - 1)) io.Dir = hotDir; }
-                else if (io.Dir != hotDir) { hotDir = io.Dir; hotKeep = 200; }
-                hotKeep--;
-            }
             return true;
         }
-        int hotDir, hotKeep, hotCool;
+        int hotDir, hotCool;
 
         /// <summary>Sand came down on its head: that kills in seconds, so out of there before anything else.</summary>
         bool Buried(ref Inputs io)
@@ -363,7 +353,7 @@ namespace TerraBot.Core
             if (!Legs.HotStretch(out float until, out float on) || until > 25f || p.statLife > Math.Min(p.statLifeMax2 * 0.9f, Burnt(on) + p.statLifeMax2 * Tune.Breather)) return false;
             breaths++; io.Dir = 0; return true;
         }
-        int hopTo = -1, hopRow, hopTicks, hopStill, hopNot, hopAgain; uint hopAt, hopRest; float hopX, hopGiveUp; bool hopBuild, hopping, hopSwap; readonly System.Collections.Generic.HashSet<(int, int, int)> hopFailed = new();
+        int hopTo = -1, hopRow, hopTicks, hopStill, hopNot, hopAgain; uint hopAt, hopRest; float hopX; bool hopBuild, hopping, hopSwap; readonly System.Collections.Generic.HashSet<(int, int, int)> hopFailed = new();
         /// <summary>Exactly what the game looks at: every tile the body's outline touches, walls and ceiling as well. Flush against counts.</summary>
         public static bool Toasting(Player p)
         {
@@ -552,7 +542,6 @@ namespace TerraBot.Core
             return has;
         }
 
-        public static int swings;
         int webSide; uint webAt;
         /// <summary>
         /// Hanging in cobweb with something after it: a bow does nothing about the web. A blade or a tool swung around cuts everything it sweeps through, and hits what is there.
@@ -663,21 +652,13 @@ namespace TerraBot.Core
             if (Wicks(ref io)) { Doing = "away from its own dynamite"; wasInterrupted = true; return io; }
             bool mayHide = Gear != null || Job == null || Job.AllowShelter;
             if (!mayHide) Shelter.Reset();
-            if (Tune.Dig > 0f && mayHide && Burrow.Tick(Player, Fighter, Shelter, seen, ref io)) { Doing = Burrow.Doing; wasInterrupted = true; return io; }
             if (mayHide && Shelter.Tick(Player, Fighter, seen, ref io)) { Doing = Shelter.Doing; wasInterrupted = true; return io; }
-
-            if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Wall == null && Bridge == null && Player.position.Y / 16f < Main.UnderworldLayer - 30 && (Fighter.Dodging || wasInterrupted && Doing.StartsWith("dodging")) && !tomb.Busy && !snatch.Busy)
-            {
-                var away = new Inputs();
-                if (Legs.Away(Player, ref away)) { Doing = "swinging away"; swings++; if (!away.Hook) Fighter.Attack(Player, ref away, false); wasInterrupted = false; return away; }
-            }
             if (Fighter.Dodging) Fighter.Dodge(Player, seen, ref io, heading);
             else
             {
                 // A dodge moved us off the path; that is nobody's mistake, just plan again from here.
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
-                else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
                 else if (Gear == null && keeper.Tick(Player, Job, seen, Runner.Synchronous, ref io)) Doing = keeper.Doing;
                 else if (Tombs(ref io)) Doing = tomb.Doing;
                 else if (Fetch(ref io)) Doing = crate.Doing;
@@ -697,7 +678,7 @@ namespace TerraBot.Core
                 }
                 else { io = Runner.Tick(Player); Doing = Runner.Doing; }
                 if (Wall == null && Grenadier.Throw(Player, ref io)) { return io; }
-                if ((Tune.Evade > 0f || Fighter.Meek(Player)) && Legs.zip.Busy || Legs.rungs.Busy) return io;   // nothing breaks into a swing
+                if (Legs.rungs.Busy) return io;   // nothing breaks into a swing
                 if (!Fighter.Dodge(Player, seen, ref io, heading)) { bool busy = io.Use || Tune.Body > 0f && Legs.Placing; if (busy && Tune.Poise > 1f && Bridge is { Length: >= 8 } && Bosses.WallBridge.Gunner(Player)) busy = false; if (busy) Working++; if (Fighter.Attack(Player, ref io, busy) && busy) { Taken++; if (Fighter.Nearest != null) { string who = Fighter.Aimed; Takers[who] = Takers.GetValueOrDefault(who) + 1; } } if (Main.GameUpdateCount % 18000 == 0) BotLog.Write($"hands: {Working} ticks of work, {Taken} of them spent shooting: {string.Join(", ", System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Takers, t => t.Value), 9))}"); return io; }
             }
             wasInterrupted = true;
@@ -714,7 +695,6 @@ namespace TerraBot.Core
         {
             if (shot || Vector2.Distance(cornerAt, Player.position) > 24f) { cornerAt = Player.position; cornerLife = Player.statLife; cornerFor = 0; return; }
             if (++cornerFor < 90 || Player.statLife >= cornerLife) return;
-            if (Tune.Nook > 0f) { Fighter.Brave = (int)Main.GameUpdateCount + 240; cornerFor = 0; cornerLife = Player.statLife; }
             if (Main.GameUpdateCount > cornerTold + 1200) { cornerTold = (int)Main.GameUpdateCount; var n = Fighter.Nearest; int b = Pack.BowSlot(Player), m = Pack.MeleeSlot(Player); BotLog.Map($"cornered {cornerFor} ticks, life {cornerLife} to {Player.statLife}, {n?.TypeName} at {Fighter.NearestDistance:0} {(n == null ? "" : (n.Center - Player.Center).ToString())}, life {n?.life}, bow {(b < 0 ? "none" : Player.inventory[b].Name)}, arrows {Pack.Count(Player, i => i.ammo == Terraria.ID.AmmoID.Arrow)}, melee {(m < 0 ? "none" : Player.inventory[m].Name)}, in sight {n != null && Collision.CanHitLine(Player.position, Player.width, Player.height, n.position, n.width, n.height)}, clear {n != null && b >= 0 && Fighter.Free(Player, n, Player.inventory[b])}, move {io.Dir} {io.Jump}, sticks {Pack.Count(Player, i => i.type == Terraria.ID.ItemID.Dynamite)}, {Job?.Doing}", Runner.Where(Player).X, Runner.Where(Player).Y, 20, 9); }
         }
 

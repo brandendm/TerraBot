@@ -1,10 +1,10 @@
 #!/bin/bash
 # run.sh jobs-file [parallel] [shard] [shards]: runs the tests in a list, results in $OUT/b and $OUT/summary.
-# A line is name|world seed or checkpoint|command|time limit in seconds|settings|TB_DEMONS|variant
+# A line is name|world seed or checkpoint|command|time limit in seconds|settings|TB_DEMONS
 export HERE=$(cd "$(dirname "$0")" && pwd) TML=${TML:-$HOME/tml} OUT=${OUT:-$HOME/tb}
 P=${2:-$(nproc)}; SHARD=${3:-0}; SHARDS=${4:-1}
 mkdir -p $OUT/b $OUT/r $OUT/summary $OUT/worlds; [ -e $OUT/checkpoints ] || cp -r $HERE/checkpoints $OUT/checkpoints
-one(){ IFS='|' read -r n w c l s demons variant <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; if [ "$variant" = control ] || [ "$variant" = control-v2 ]; then cp "$OUT/mods/$variant/TerraBot.tmod" "$D/Mods/"; else cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"; fi
+one(){ IFS='|' read -r n w c l s demons <<< "$1"; D=$OUT/r/$n; rm -rf $D; mkdir -p $D/Mods $OUT/b/$n; cp "$OUT/mods/enabled.json" "$D/Mods/"; cp "$OUT/mods/TerraBot.tmod" "$D/Mods/"
   # All games on a world load the same file. It is made first, by a server that does nothing else: a game in the process that made the world runs differently.
   local W="$OUT/checkpoints/$w"; if [ ! -d "$W" ]; then W="$OUT/worlds/${SIZE:-1}-$w"
     ( flock 8; [ -d "$W" ] && exit; A="-autocreate ${SIZE:-1} -worldname s$w -seed $w"; [[ "$w" == m* ]] && A="-autocreate 2 -worldname s$w -seed ${w#m}"

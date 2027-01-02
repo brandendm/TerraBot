@@ -15,7 +15,7 @@ Goal: speedrun Terraria (Moon Lord, Normal, random worlds) using only the inputs
 - `Core/Bosses/`: boss fights, one job each
 - `Core/PickUp.cs`: collects what a boss dropped
 - `Core/HellRun.cs`: down to hell, bridge, guide doll
-- `Core/Burrow.cs`, `Core/Tune.cs`: digging in at night; the numbers tests may vary
+- `Core/Tune.cs`: the numbers tests may vary
 - `Core/DirtRun.cs`: gathers dirt on the surface for boss runways
 - `Core/IJob.cs`: the shape every job has. New work goes in as a new job
 - `UI/Viewer.cs`, `UI/FastForward.cs`: for the viewer only (night vision, free camera, speed)

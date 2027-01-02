@@ -15,7 +15,7 @@ namespace TerraBot.Core
     {
         /// <summary>The tick in which a network last held the keys: then the bot's own rules about the hook stay out of it.</summary>
         public static uint Held; public static int Runs, Good; public static double Saved, Worst; static readonly System.Diagnostics.Stopwatch watch = new();
-        Mover mover; Task<Mover> maps; Point was; int to, left, clock, expected, rest; uint last; float life; Spot from, aim; float high;
+        Mover mover; Task<Mover> maps; Point was; int to, clock, expected, rest; uint last; float life; Spot from, aim; float high;
         public bool Busy => mover != null;
         public void Drop() { mover = null; maps = null; }
 

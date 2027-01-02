@@ -1,3 +1,0 @@
-# loop.sh policy most [settings]: plays setup.bin in the real game on two cores
-for k in 0 1; do ( D=/root/fr/lo$1$k; rm -rf $D; mkdir -p $D/Mods; cp /root/save/Mods/* $D/Mods/; cp /root/snap/303-hell/w.* $D/; cd /root/tml
- TB_FAST=1 TB_SET="$3" TB_CMD="loop /root/lib/train /root/mini/setup.bin /tmp/loop-$1-$k $1 $k 2 $2" timeout -k 3 560 dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) > $D.txt 2>&1 < /dev/null; grep -a "RESULT loop\|FAIL\|xception" $D.txt | head -3; grep -a "^HIT\|^STRIKE" $D.txt > /tmp/hit-$1-$k; rm -rf $D ) & done; wait; cat /tmp/loop-$1-0 /tmp/loop-$1-1 > /tmp/loop-$1

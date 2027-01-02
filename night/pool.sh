@@ -1,3 +1,0 @@
-export CMD="pool 3307,900;3309,908;3312,930;3312,940;3318,936;3318,951;3436,470;3361,650"
-for d in "$@"; do D=/root/fr/pool-$d; rm -rf $D; mkdir -p $D/Mods; cp /root/save/Mods/* $D/Mods/; cp /root/fresh/777164052.wld $D/w.wld; cp /root/fresh/777164052.twld $D/w.twld; (cd /root/tml; TB_HOME=/root TB_FAST=1 TB_CMD="$CMD" TB_SET="Dive=$d" timeout -k 3 170 dotnet tModLoader.dll -server -nosteam -tmlsavedirectory $D -savedirectory $D -world $D/w.wld -port $((RANDOM%20000+20000)) > $D/o.txt 2>&1 </dev/null) & done; wait
-for d in "$@"; do echo "== Dive=$d"; grep "RESULT\|xception" /root/fr/pool-$d/o.txt; done
