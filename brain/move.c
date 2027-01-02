@@ -156,7 +156,7 @@ static void come(M *m)
 {
     for (int i = 0; i < FOES; i++) if (!m->f[i].on) for (int k = 0; k < 30; k++)
     {
-        int hard = m->g.foes >= 10, kin = R(m, 0, KINS - 1); if (KIN[kin].hard > hard) continue; int dx = R(m, -60, 60), dy = R(m, -35, 35); if (abs(dx) < 28 && abs(dy) < 20) continue;
+        int hard = m->g.foes >= 10, kin = R(m, 0, KINS - 1); if (mixing && u(m) < .5f) { float z = u(m) * mixed; for (kin = 0; kin < KINS - 1 && (z -= mix[kin]) > 0; kin++) ; } if (KIN[kin].hard > hard) continue; int dx = R(m, -60, 60), dy = R(m, -35, 35); if (abs(dx) < 28 && abs(dy) < 20) continue;
         int x = (int)(m->x / 16) + dx, y = (int)(m->y / 16) + dy; if (x < 4 || y < 4 || x >= CW - 6 || y >= CH - 6) continue; int w = KIN[kin].way, free = w == GHOST || w == WORM || (at(m, x, y) == AIR && at(m, x + 1, y) == AIR && at(m, x, y + 1) == AIR && at(m, x + 1, y + 1) == AIR && at(m, x, y + 2) == AIR && at(m, x + 1, y + 2) == AIR); if (!free) continue;
         if (w != GHOST && w != WORM && w != BAT) { int d = 0; while (d < 12 && !wall(m, x, y + 3 + d) && at(m, x, y + 3 + d) != PLAT) d++; if (d == 12) continue; y += d; if (at(m, x, y + 2) != AIR) continue; }
         float z = .75f + .5f * u(m); m->f[i] = (Foe){ 1, kin, 1, R(m, 0, 60), 0, 0, 0, x * 16, (y + 3) * 16 - KIN[kin].h - .1f, 0, 0, KIN[kin].life * (.75f + .5f * u(m)), KIN[kin].dmg * (.75f + .5f * u(m)), KIN[kin].v * z }; return;

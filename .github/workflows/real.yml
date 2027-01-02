@@ -25,3 +25,6 @@ jobs:
           export OUT=~/tb; end=$((SECONDS + MINUTES * 60)); B="Beyond=1;Cash=100000;Bunk=420;Bed=1;Bombard=1;Glaze=600;Obsidian=24;Pails=7;Pour=1"
           lane(){ local k=0 s; while [ $((end - SECONDS)) -gt 1500 ]; do s=$((100000 + (GITHUB_RUN_NUMBER * 36 + (M - 1) * 12 + $1 * 3) * 10 + k)); echo "g$s|$s|all 200|3400|$B|" > /tmp/mine/$1.txt; bash test/run.sh /tmp/mine/$1.txt 1 > /tmp/mine/$1.log 2>&1; rm -rf $OUT/worlds/*-$s; k=$((k+1)); done; }
           for i in 0 1 2 3; do lane $i & sleep 20; done; wait %2 %3 %4 %5; sleep 120
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.machine }}", path: ~/tb/b, retention-days: 5 }

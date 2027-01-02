@@ -22,5 +22,7 @@ static const struct { int way, w, h, dmg, def, life; float kb, v, a; int hard; }
     { CASTER, 18, 40, 30, 16, 70, .5f, 0, 0, 0 },        // Fire Imp and other casters
 };
 #define KINS ((int)(sizeof KIN / sizeof KIN[0]))
+// Which monsters come: all alike, or half of them by how often each kills the bot in whole games (data/loop.json, movelearn.py). Off while a run from the game is gone through again.
+static float mix[KINS], mixed; static int mixing; void set_mix(const float *w, int n) { mixed = 0; for (int i = 0; i < KINS; i++) mixed += mix[i] = i < n && w[i] > 0 ? w[i] : 0; mixing = mixed > 0; } void use_mix(int on) { mixing = on && mixed > 0; } int kins(void) { return KINS; }
 typedef struct { int on, kin, dir, t, stuck, cx, cy; float x, y, vx, vy, life, dmg, v; } Foe;
 typedef struct { int on, t; float x, y, vx, vy, dmg, g; } Dart;

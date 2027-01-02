@@ -43,10 +43,10 @@ def twins():
     pick('twins',T.Net,score,400,1500)
 def spots():
     # How the winner does on every spot that was sent from the game: 200 trips each from its own start with its own gear. data/spots.csv: number, percent when first looked at, percent now, name.
-    import csv,ctypes as C,lessons,movelearn as M; L=M.L; P=M.P; F=sorted(glob.glob(here+'/lessons/spot *.lvl')); out=here+'/../data/spots.csv'; old={r['spot']:r for r in csv.DictReader(open(out))} if os.path.exists(out) else {}
+    import csv,ctypes as C,lessons,movelearn as M; L=M.L; P=M.P; F=sorted(glob.glob(here+'/lessons/spot *.lvl'))[-30:]+sorted(glob.glob(here+'/../data/stuck/*.lvl'))[:80]; out=here+'/../data/spots.csv'; old={r['spot']:r for r in csv.DictReader(open(out))} if os.path.exists(out) else {}
     net=into(M.Net(),f'{O}/move.bin'); act=M.play(net); rows=[]; n=200
-    for f in F[-30:]:
-        d=lessons.read(f); k=os.path.basename(f)[5:-4]; t=d['ground']; g=d['gear'] if d['gear'] is not None else np.array(M.wear(run=6),np.float32); z=L.size(); m=np.zeros(n*z,np.uint8); o=np.zeros((n,M.OBS),np.float32); st=np.zeros(6,np.float32); over=np.zeros(n,int); at=lambda i:C.c_void_p(int(m.ctypes.data+i*z))
+    for f in F:
+        d=lessons.read(f); k=os.path.basename(f)[:-4]; k=k[5:] if k.startswith('spot ') else k; t=d['ground']; g=d['gear'] if d['gear'] is not None else np.array(M.wear(run=6),np.float32); z=L.size(); m=np.zeros(n*z,np.uint8); o=np.zeros((n,M.OBS),np.float32); st=np.zeros(6,np.float32); over=np.zeros(n,int); at=lambda i:C.c_void_p(int(m.ctypes.data+i*z))
         for i in range(n): L.place(at(i),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(i*104729+7))
         for _ in range(2000):
             live=np.nonzero(over==0)[0]
@@ -56,5 +56,5 @@ def spots():
         v=round(100*float((over==2).mean())); rows.append((k,old.get(k,{}).get('first',v),v)); print('spot',rows[-1],flush=True)
     with open(out,'w') as h: h.write('spot,first,now,\n'); [h.write(f'{a},{b},{c},\n') for a,b,c in rows]
 moves(); twins()
-if glob.glob(here+'/lessons/spot *.lvl'): spots()
+if glob.glob(here+'/lessons/spot *.lvl') or glob.glob(here+'/../data/stuck/*.lvl'): spots()
 open(f'{O}/best.txt','w').write('\n'.join(rows)+'\n'); print(open(f'{O}/best.txt').read())

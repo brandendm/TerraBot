@@ -1,0 +1,20 @@
+name: loop
+# The loop (night/loop.py): after every set of whole games, what cost the most and who can fix it. Places where the bot got stuck become practice, and the mover meets the monsters that really kill it.
+on:
+  workflow_run: { workflows: [tests, real], types: [completed] }
+  workflow_dispatch: { inputs: { run: { description: "run id of a finished test", required: true } } }
+permissions: { contents: write, actions: read }
+concurrency: { group: loop, cancel-in-progress: false }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: /tmp/all, run-id: "${{ inputs.run || github.event.workflow_run.id }}", github-token: "${{ github.token }}" }
+      - env: { RUN: "${{ inputs.run || github.event.workflow_run.id }}" }
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]; python3 night/loop.py /tmp/all "$RUN" > /tmp/l.md || { cat /tmp/l.md; exit 0; }
+          cat /tmp/l.md >> $GITHUB_STEP_SUMMARY; python3 tools/spots.py /tmp/all
+          git config user.name github-actions; git config user.email actions@github.com; git add data night; git diff --cached --quiet && exit 0; git commit -qm "The loop: what cost the most in run $RUN"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; git rebase --abort || true; sleep 5; done; exit 1
