@@ -2,7 +2,7 @@
 Text from outside: bounded, never run. Each is played again in move.c and kept only if it arrives here too."""
 import sys,os,re,gzip,struct,glob,subprocess,ctypes as C,numpy as np
 here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here); import lessons
-LINE=r'TBPHONE:([0-9a-f]{6,20}):(\d{1,10}):([0-9a-z]{3,24000})(?![0-9a-z])'; LVL=here+'/../data/stuck/'
+LINE=r'TBPHONE:([0-9a-f]{6,20}):(\d{1,10}):([0-9a-z]{3,24000})(:fast)?(?![0-9a-z])'; LVL=here+'/../data/stuck/'
 def spot(h):
     """The place, also when it has since left the list: then out of the history."""
     f=LVL+h+'.lvl'
@@ -21,10 +21,11 @@ def keys(s):
     return np.array(k,np.int32)
 def take(text,out=here+'/lessons/',say=print):
     import movelearn as M; L,P=M.L,M.P; L.use_mix(0); good=0
-    for h,seed,code in re.findall(LINE,text)[:40]:
+    for h,seed,code,fast in re.findall(LINE,text)[:40]:
         try:
-            d=lessons.read(spot(h)); K=keys(code); t=d['ground']; g=d['gear']; seed=int(seed)
+            d=lessons.read(spot(h)); K=keys(code); t=d['ground']; g=d['gear'].copy(); seed=int(seed)
             if seed>=2**31: raise ValueError('not a seed')
+            if fast: g[11]=100; g[12]=13   # played with the better pickaxe, one blow a block: then the example says so too, and the network sees it
             m=np.zeros(L.size(),np.uint8); st=np.zeros(6,np.float32); L.place(P(m),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(seed)); over=0; n=0
             for k in K:
                 k=k.copy(); over=L.one(P(m),P(k),P(st)); n+=1
