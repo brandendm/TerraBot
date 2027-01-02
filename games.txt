@@ -1,0 +1,374 @@
+GAME|g101336|101336|1798910854|playing|64|7|2|0|240|5|to the Hellforge|to the Hellforge
+1|got|Starter gear done|
+3|got|Village done|
+28|got|Caves done|
+33|got|Dynamite done|
+38|got|Hell bridge done|
+39|got|Guide doll done|
+40|got|Wall of Flesh done|g101336 0.film
+48|died|Died: Giant Bat, while dodging Giant Bat|g101336 1.film
+55|died|Died: Burning Sphere, while dodging Burning Sphere|g101336 2.film
+64|died|Died: Burning Sphere, while to the Hellforge|g101336 3.film
+GAME|g101396|101396|1798910853|playing|138|7|32|0|340|6|healing in shelter|healing in shelter
+1|got|Starter gear done|
+6|got|Village done|
+15|died|Died: Boulder, while dodging |
+29|got|Caves done|
+42|got|Dynamite done|
+49|got|Hell bridge done|
+68|got|Guide doll done|
+69|died|Died: lava, while getting out of lava|
+73|died|Died: Antlion Charger, while dodging Antlion Charger|
+75|died|Died: touching RollingCactus at (1730,446), while going back to the bridge|
+84|got|Wall of Flesh done|
+89|died|Died: Dynamite, while away from the blast|
+91|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+92|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+98|died|Died: Bone Serpent, while dodging Bone Serpent|
+99|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+101|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+102|died|Died: Flaming Arrow, while dodging Chaos Elemental|
+103|died|Died: Mushi Ladybug, while dodging Mushi Ladybug|g101396 12.film
+105|died|Died: Flaming Arrow, while dodging Chaos Elemental|g101396 13.film
+106|died|Died: Armored Skeleton, while dodging Illuminant Bat|g101396 14.film
+112|died|Died: Dynamite, while blasting Hellstone|g101396 15.film
+114|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101396 16.film
+117|died|Died: Burning Sphere, while on the lifeline|g101396 17.film
+118|died|Died: Enchanted Sword, while dodging Enchanted Sword|g101396 18.film
+119|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101396 19.film
+120|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101396 20.film
+121|died|Died: Mushi Ladybug, while dodging Mushi Ladybug|g101396 21.film
+122|died|Died: Chaos Elemental, while dodging Illuminant Slime|g101396 22.film
+124|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101396 23.film
+125|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101396 24.film
+126|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101396 25.film
+128|stuck|Needs help: dying at the same place, 4 times by now|g101396 26.film
+128|died|Died: Flaming Arrow, while healing in shelter|g101396 27.film
+129|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101396 28.film
+130|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101396 29.film
+132|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101396 30.film
+134|died|Died: Illuminant Slime, while dodging Illuminant Slime|g101396 31.film
+136|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101396 32.film
+137|died|Died: Mushi Ladybug, while dodging Mushi Ladybug|g101396 33.film
+138|stuck|Needs help: dying at the same place, 4 times by now|g101396 34.film
+138|died|Died: Flaming Arrow, while healing in shelter|g101396 35.film
+GAME|g101366|101366|1798910843|playing|75|9|2|340|340|4|going to break an altar|going to break an altar
+1|got|Starter gear done|
+4|got|Village done|
+29|got|Dynamite done|
+38|got|Hell bridge done|
+41|died|Died: Dynamite, while calling on the Guide|g101366 0.film
+41|got|Guide doll done|
+62|got|Wall of Flesh done|g101366 1.film
+71|got|Molten Pick done|g101366 2.film
+74|died|Died: Crimson Mimic, while dodging Crimson Mimic|g101366 3.film
+75|got|Altars done|g101366 4.film
+GAME|g101425|101425|1798910839|playing|180|10|20|360|360|6|fighting the Destroyer (0%)|fighting the Destroyer (0%)
+0|got|Starter gear done|
+3|got|Village done|
+39|got|Dynamite done|
+47|got|Hell bridge done|
+51|got|Guide doll done|
+52|got|Wall of Flesh done|
+55|died|Died: Burning Sphere, while dodging Burning Sphere|g101425 1.film
+73|died|Died: poison or burning, while dodging Burning Sphere|g101425 2.film
+75|died|Died: Mimic, while dodging Mimic|g101425 3.film
+79|died|Died: Bomb, while dodging Fire Imp|g101425 4.film
+83|died|Died: Clinger, while dodging Clinger|g101425 5.film
+86|got|Molten Pick done|g101425 6.film
+86|died|Died: Corruptor, while dodging Corruptor|g101425 7.film
+90|died|Died: Toxic Sludge, while dodging Toxic Sludge|g101425 8.film
+91|died|Died: Corrupt Slime, while dodging Corrupt Slime|g101425 9.film
+91|died|Died: Possessed Armor, while dodging Possessed Armor|g101425 10.film
+94|got|Altars done|g101425 11.film
+94|died|Died: Wraith, while dodging Wraith|g101425 12.film
+96|died|Died: World Feeder, while dodging World Feeder|g101425 13.film
+98|died|Died: Digger, while dodging Digger|g101425 14.film
+107|died|Died: World Feeder, while dodging World Feeder|g101425 15.film
+113|died|Died: Black Recluse, while dodging Black Recluse|g101425 16.film
+115|died|Died: Black Recluse, while hunting for Soul of Night (4 to go)|g101425 17.film
+116|died|Died: Rock, while healing in shelter|g101425 18.film
+117|stuck|Needs help: dying at the same place, 4 times by now|g101425 19.film
+117|died|Died: Flaming Arrow, while dodging Armored Skeleton|g101425 20.film
+122|died|Died: Black Recluse, while hunting for Soul of Night (4 to go)|g101425 21.film
+138|died|Died: World Feeder, while on the lifeline|g101425 22.film
+145|died|Died: Ebonsand Ball, while digging itself out|g101425 23.film
+180|got|Destroyer done|g101425 24.film
+GAME|g101365|101365|1798910455|over|199|7|67|190|400|5|to the Hellforge|to the Hellforge
+77|died|Died: Basilisk, while dodging Basilisk|
+86|died|Died: Dynamite, while blasting Hellstone|
+93|died|Died: Burning Sphere, while on the lifeline|
+94|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+99|died|Died: Burning Sphere, while dodging Burning Sphere|
+109|died|Died: Corruptor, while to the Hellforge|
+111|died|Died: Vile Ghoul, while dodging Vile Ghoul|
+112|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+113|died|Died: Desert Spirit's Curse, while healing in shelter|
+115|died|Died: Lamia, while dodging Lamia|
+116|died|Died: Desert Spirit's Curse, while healing in shelter|
+118|died|Died: Dune Splicer, while dodging Dune Splicer|
+123|died|Died: Burning Sphere, while dodging Burning Sphere|
+124|died|Died: Sand Poacher, while to the Hellforge|
+125|died|Died: Black Recluse, while dodging Black Recluse|
+126|died|Died: Desert Spirit, while dodging Desert Spirit|
+128|died|Died: Desert Spirit's Curse, while healing in shelter|
+129|died|Died: Dune Splicer, while dodging Dune Splicer|
+131|died|Died: Desert Spirit's Curse, while to the Hellforge|
+132|died|Died: Dune Splicer, while dodging Dune Splicer|
+133|died|Died: Desert Spirit's Curse, while dodging Basilisk|
+136|died|Died: Desert Spirit's Curse, while healing in shelter|
+137|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+138|died|Died: Lamia, while dodging Lamia|
+140|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+141|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+143|died|Died: Dune Splicer, while dodging Dune Splicer|
+145|died|Died: Desert Spirit's Curse, while to the Hellforge|
+147|died|Died: Basilisk, while dodging Basilisk|
+148|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+149|died|Died: Digger, while dodging Digger|
+151|died|Died: Sand Poacher, while dodging Sand Poacher|
+154|died|Died: Desert Spirit's Curse, while dodging Antlion Swarmer|
+156|died|Died: Dune Splicer, while dodging Dune Splicer|
+157|died|Died: Dune Splicer, while dodging Dune Splicer|
+159|died|Died: Possessed Armor, while dodging Possessed Armor|
+160|died|Died: Possessed Armor, while dodging Possessed Armor|g101365 44.film
+161|died|Died: Possessed Armor, while dodging Possessed Armor|g101365 45.film
+162|died|Died: Wandering Eye, while dodging Wandering Eye|g101365 46.film
+166|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 47.film
+167|died|Died: Giant Bat, while dodging Giant Bat|g101365 48.film
+171|died|Died: World Feeder, while dodging World Feeder|g101365 49.film
+172|died|Died: Basilisk, while dodging Basilisk|g101365 50.film
+173|died|Died: poison or burning, while dodging Skeleton Archer|g101365 51.film
+174|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101365 52.film
+175|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 53.film
+176|died|Died: Black Recluse, while dodging Black Recluse|g101365 54.film
+179|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101365 55.film
+180|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 56.film
+181|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101365 57.film
+183|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 58.film
+184|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 59.film
+185|died|Died: Flaming Arrow, while dodging Skeleton Archer|g101365 60.film
+187|died|Died: Desert Spirit's Curse, while to the Hellforge|g101365 61.film
+188|died|Died: Basilisk, while dodging Basilisk|g101365 62.film
+190|died|Died: Desert Spirit, while dodging Desert Spirit|g101365 63.film
+192|died|Died: Dune Splicer, while on the lifeline|g101365 64.film
+195|died|Died: Dune Splicer, while dodging Dune Splicer|g101365 65.film
+196|died|Died: Flaming Arrow, while healing in shelter|g101365 66.film
+197|died|Died: Dune Splicer, while to the Hellforge|g101365 67.film
+GAME|g101335|101335|1798910425|over|199|7|56|240|240|5|dodging Clinger|dodging Clinger
+57|died|Died: poison or burning, while looking for solid ground in hell|
+66|got|Hell bridge done|
+67|got|Guide doll done|
+67|got|Wall of Flesh done|
+72|died|Died: Pixie, while dodging Pixie|
+73|died|Died: Unicorn, while dodging Unicorn|
+78|died|Died: Dynamite, while away from the blast|
+84|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+85|died|Died: Possessed Armor, while dodging Possessed Armor|
+86|died|Died: Possessed Armor, while dodging Possessed Armor|
+88|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+90|died|Died: Flaming Arrow, while healing in shelter|
+92|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+96|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+97|died|Died: Green Jellyfish, while dodging Green Jellyfish|
+100|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+102|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+107|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+108|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+111|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+113|died|Died: Possessed Armor, while dodging Possessed Armor|
+115|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+117|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+119|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+120|died|Died: Rock, while healing in shelter|
+122|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+125|died|Died: Flaming Arrow, while dodging Illuminant Bat|
+127|stuck|Needs help: dying at the same place, 4 times by now|
+127|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+129|died|Died: Dune Splicer, while dodging Dune Splicer|
+130|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+133|died|Died: Flaming Arrow, while off to the any hell|
+134|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+135|died|Died: poison or burning, while building a shelter|
+136|died|Died: Possessed Armor, while dodging Possessed Armor|
+136|died|Died: Wraith, while going straight up for air|
+138|died|Died: Illuminant Slime, while dodging Illuminant Slime|g101335 34.film
+140|died|Died: Possessed Armor, while dodging Possessed Armor|g101335 35.film
+142|died|Died: Illuminant Slime, while dodging Illuminant Slime|g101335 36.film
+143|died|Died: Flaming Arrow, while healing in shelter|g101335 37.film
+145|died|Died: Illuminant Slime, while dodging Illuminant Slime|g101335 38.film
+147|died|Died: Desert Spirit's Curse, while healing in shelter|g101335 39.film
+149|died|Died: Dune Splicer, while dodging Dune Splicer|g101335 40.film
+153|died|Died: Illuminant Slime, while dodging Illuminant Slime|g101335 41.film
+154|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101335 42.film
+159|died|Died: Desert Spirit's Curse, while dodging Dune Splicer|g101335 43.film
+161|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101335 44.film
+164|died|Died: Enchanted Sword, while dodging Enchanted Sword|g101335 45.film
+166|died|Died: Desert Spirit's Curse, while dodging Desert Spirit|g101335 46.film
+168|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101335 47.film
+170|died|Died: poison or burning, while off to the any hell|g101335 48.film
+178|died|Died: Dynamite, while away from the blast|g101335 49.film
+180|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101335 50.film
+183|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101335 51.film
+184|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101335 52.film
+188|died|Died: Geyser, while dodging Corruptor|g101335 53.film
+191|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101335 54.film
+193|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101335 55.film
+195|died|Died: Desert Spirit's Curse, while looking for Obsidian|g101335 56.film
+197|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101335 57.film
+GAME|g101395|101395|1798910091|over|199|7|44|135|200|7|off to the any hell|off to the any hell
+1|got|Starter gear done|
+4|got|Village done|
+41|died|Died: Antlion Swarmer, while dodging Antlion Swarmer|
+44|got|Dynamite done|
+59|died|Died: Demon Sickle, while dodging Lava Slime|
+62|died|Died: touching RollingCactus at (1815,808), while going back to the bridge|
+68|got|Guide doll done|
+73|died|Died: Tomb Crawler, while dodging Tomb Crawler|
+94|got|Wall of Flesh done|
+95|died|Died: lava, while dodging World Feeder|
+98|died|Died: Dune Splicer, while dodging Dune Splicer|
+102|died|Died: Skeleton Archer, while dodging Skeleton Archer|
+108|died|Died: Poison Dart, while dodging World Feeder|
+110|died|Died: World Feeder, while dodging World Feeder|
+113|died|Died: Desert Spirit's Curse, while dodging Desert Spirit|
+116|died|Died: poison or burning, while dodging Sand Poacher|
+119|died|Died: poison or burning, while healing in shelter|
+122|died|Died: Cursed Flame, while dodging Armored Skeleton|
+124|died|Died: Vile Spit, while dodging Corruptor|
+126|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+130|died|Died: Digger, while dodging Digger|
+133|died|Died: Desert Spirit's Curse, while off to the any hell|
+137|died|Died: Dune Splicer, while dodging Dune Splicer|
+139|died|Died: Desert Spirit's Curse, while dodging Lamia|
+141|died|Died: Rock, while dodging Rock Golem|
+144|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101395 21.film
+147|died|Died: Tomb Crawler, while off to the any hell|g101395 22.film
+150|died|Died: Black Recluse, while dodging Black Recluse|g101395 23.film
+153|died|Died: Vile Ghoul, while dodging Vile Ghoul|g101395 24.film
+155|died|Died: Desert Spirit's Curse, while building a shelter|g101395 25.film
+158|died|Died: Dune Splicer, while dodging Dune Splicer|g101395 26.film
+161|died|Died: Vile Ghoul, while dodging Vile Ghoul|g101395 27.film
+162|died|Died: Possessed Armor, while dodging Possessed Armor|g101395 28.film
+165|died|Died: Desert Spirit's Curse, while dodging Skeleton Archer|g101395 29.film
+167|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101395 30.film
+169|died|Died: Vile Ghoul, while dodging Vile Ghoul|g101395 31.film
+172|died|Died: Desert Spirit's Curse, while off to the any hell|g101395 32.film
+174|died|Died: World Feeder, while dodging World Feeder|g101395 33.film
+176|died|Died: Armored Skeleton, while dodging Armored Skeleton|g101395 34.film
+179|died|Died: Dune Splicer, while off to the any hell|g101395 35.film
+182|died|Died: Ghoul, while off to the any hell|g101395 36.film
+184|died|Died: Dune Splicer, while dodging Dune Splicer|g101395 37.film
+187|died|Died: World Feeder, while off to the any hell|g101395 38.film
+189|died|Died: Desert Spirit's Curse, while dodging World Feeder|g101395 39.film
+191|died|Died: Clinger, while dodging Clinger|g101395 40.film
+193|died|Died: Corrupt Slime, while dodging Corrupt Slime|g101395 41.film
+195|died|Died: Basilisk, while dodging Dune Splicer|g101395 42.film
+196|died|Died: Slimer, while dodging Slimer|g101395 43.film
+198|died|Died: Vile Ghoul, while dodging Vile Ghoul|g101395 44.film
+GAME|g101424|101424|1798909649|over|199|7|97|130|260|7|off to the any hell|off to the any hell
+120|died|Died: Dreamer Ghoul, while dodging Dreamer Ghoul|
+121|died|Died: Flaming Arrow, while dodging Armored Skeleton|
+122|died|Died: Basilisk, while dodging Basilisk|
+124|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+125|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+126|died|Died: Skeleton Archer, while dodging Skeleton Archer|
+128|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+129|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+133|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+135|died|Died: Chaos Elemental, while dodging Illuminant Slime|
+136|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+137|died|Died: Dune Splicer, while dodging Dune Splicer|
+138|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+139|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+141|died|Died: Flaming Arrow, while healing in shelter|
+143|died|Died: Light Mummy, while dodging Light Mummy|
+145|died|Died: Sand Poacher, while dodging Sand Poacher|
+146|died|Died: Illuminant Bat, while off to the any hell|
+146|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+147|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+149|died|Died: Armored Skeleton, while dodging Dreamer Ghoul|
+149|died|Died: Flaming Arrow, while healing in shelter|
+150|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+152|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+153|died|Died: Lamia, while dodging Lamia|
+154|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+155|died|Died: Dune Splicer, while dodging Dune Splicer|
+156|died|Died: Possessed Armor, while dodging Possessed Armor|
+160|died|Died: Dreamer Ghoul, while dodging Dreamer Ghoul|
+162|died|Died: Sand Poacher, while on the lifeline|
+163|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+164|died|Died: Giant Bat, while dodging Giant Bat|
+167|died|Died: Chaos Elemental, while dodging Chaos Elemental|
+168|died|Died: Hallowed Mimic, while dodging Hallowed Mimic|
+169|died|Died: Illuminant Bat, while dodging Illuminant Bat|
+170|died|Died: Illuminant Slime, while dodging Illuminant Slime|
+171|died|Died: Dune Splicer, while dodging Dune Splicer|g101424 76.film
+173|died|Died: Sand Poacher, while dodging Sand Poacher|g101424 77.film
+174|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101424 78.film
+175|died|Died: Dune Splicer, while dodging Dune Splicer|g101424 79.film
+176|died|Died: Illuminant Bat, while dodging Illuminant Bat|g101424 80.film
+178|died|Died: Dune Splicer, while dodging Dune Splicer|g101424 81.film
+178|died|Died: Chaos Elemental, while building a shelter|g101424 82.film
+179|died|Died: Hallowed Mimic, while dodging Hallowed Mimic|g101424 83.film
+181|died|Died: Armored Skeleton, while dodging Illuminant Bat|g101424 84.film
+184|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 85.film
+185|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 86.film
+186|died|Died: Chaos Elemental, while dodging Skeleton Archer|g101424 87.film
+187|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 88.film
+188|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 89.film
+190|stuck|Needs help: dying at the same place, 4 times by now|g101424 90.film
+190|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 91.film
+191|died|Died: Dune Splicer, while dodging Dune Splicer|g101424 92.film
+192|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 93.film
+195|died|Died: Dune Splicer, while dodging Dune Splicer|g101424 94.film
+196|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 95.film
+197|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 96.film
+198|died|Died: Chaos Elemental, while building a shelter|g101424 97.film
+199|died|Died: Chaos Elemental, while dodging Chaos Elemental|g101424 98.film
+199|died|Died: Enchanted Sword, while dodging Enchanted Sword|g101424 99.film
+GAME|g101334|101334|1798909433|over|199|9|34|320|320|9|waiting for dark|waiting for dark
+1|got|Starter gear done|
+6|got|Village done|
+27|got|Caves done|
+42|got|Dynamite done|
+52|got|Hell bridge done|
+57|got|Guide doll done|
+58|got|Wall of Flesh done|
+59|died|Died: World Feeder, while dodging World Feeder|
+62|died|Died: Bone Serpent, while dodging Bone Serpent|
+64|died|Died: Wraith, while dodging Wraith|
+65|died|Died: Possessed Armor, while dodging Possessed Armor|
+74|died|Died: Sand Poacher, while dodging Sand Poacher|
+76|died|Died: World Feeder, while dodging World Feeder|
+77|died|Died: Armored Skeleton, while dodging Armored Skeleton|
+78|died|Died: Vile Spit, while dodging Vile Spit|
+81|died|Died: Explosives, while dodging Digger|
+91|got|Molten Pick done|
+96|died|Died: Derpling, while dodging Derpling|
+98|died|Died: Armored Viking, while dodging Armored Viking|
+102|died|Died: World Feeder, while dodging World Feeder|
+106|died|Died: World Feeder, while dodging World Feeder|g101334 14.film
+107|died|Died: Wraith, while dodging Wraith|g101334 15.film
+109|died|Died: Wraith, while dodging Wraith|g101334 16.film
+110|died|Died: Wraith, while dodging Wraith|g101334 17.film
+110|died|Died: Wraith, while dodging Wraith|g101334 18.film
+113|died|Died: Dune Splicer, while dodging Dune Splicer|g101334 19.film
+114|died|Died: Possessed Armor, while dodging Wraith|g101334 20.film
+118|died|Died: Icewater Spit, while dodging Possessed Armor|g101334 21.film
+121|died|Died: Derpling, while dodging Derpling|g101334 22.film
+124|got|Altars done|g101334 23.film
+125|died|Died: Wraith, while dodging Wraith|g101334 24.film
+128|died|Died: Flaming Arrow, while dodging Corrupt Slime|g101334 25.film
+132|died|Died: Toxic Sludge, while back to an altar I saw|g101334 26.film
+135|died|Died: World Feeder, while dodging World Feeder|g101334 27.film
+138|died|Died: Corrupt Mimic, while dodging Corrupt Mimic|g101334 28.film
+144|died|Died: Icewater Spit, while healing in shelter|g101334 29.film
+149|died|Died: Cursed Flame, while dodging Giant Bat|g101334 30.film
+159|died|Died: Possessed Armor, while dodging Possessed Armor|g101334 31.film
+160|died|Died: Happy Bomb, while healing in shelter|g101334 32.film
+160|died|Died: Happy Bomb, while healing in shelter|g101334 33.film
+161|died|Died: Possessed Armor, while dodging Possessed Armor|g101334 34.film
+162|stuck|Needs help: dying at the same place, 4 times by now|g101334 35.film
+162|died|Died: Possessed Armor, while dodging Possessed Armor|g101334 36.film
+162|died|Died: Possessed Armor, while dodging Possessed Armor|g101334 37.film
