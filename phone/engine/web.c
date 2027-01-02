@@ -1,0 +1,23 @@
+// The practice world itself (../../brain/move.c), with a door for the phone page (play.html). build.sh makes practice.wasm.
+#include "../../brain/move.c"
+static M W[16]; static float O[OBS], ST[6], G[18]; static uint8_t T[CW * CH]; static int K[16][5], N[16];
+uint8_t *tiles(void) { return T; } float *gear_(void) { return G; } float *eyes(void) { return O; } int *keys(int i) { return K[i]; } uint8_t *now(int i) { return W[i].t0; } int every(void) { return EVERY; } int cw(void) { return CW; } int ch(void) { return CH; }
+void put(int i, int fx, int fy, int tx, int ty, unsigned seed) { place(W + i, T, G, fx, fy, tx, ty, seed); N[i] = 0; }
+void eye(int i) { look(W + i, O); }
+// One tick; every fourth one takes the keys anew, the same as one() does. 1: at the next tick it wants new keys.
+int asks(int i) { return N[i] % EVERY == 0; }
+int tic(int i) { M *q = W + i; const int *k = K[i]; if (q->over) return q->over; int t = N[i]++ % EVERY; tick(q, k[0] - 1, k[1] == 1, k[1] == 2, t ? 0 : k[2], t ? 0 : k[3], k[4]);
+    if (t == EVERY - 1 || q->over) { int n = nearest(q, q->x, q->y); if (n != FAR && n < q->best) { q->best = n; q->idle = 0; } else if (q->idle < 100000) q->idle += EVERY; q->ax += (q->x - q->ax) * .033f; q->ay += (q->y - q->ay) * .033f; q->bx += (q->x - q->bx) * .0067f; q->by += (q->y - q->by) * .0067f; } return q->over; }
+// 0 x, 1 y, 2 vx, 3 vy, 4 life, 5 over, 6 ticks, 7 ticks at most, 8 way left, 9 way at first, 10 blocks, 11 face, 12 on the ground, 13 tile being dug (or -1), 14 line on its way, 15 16 its end, then three hooks: on, x, y
+float *body(int i) { static float b[32]; M *q = W + i; b[0] = q->x; b[1] = q->y; b[2] = q->vx; b[3] = q->vy; b[4] = q->life; b[5] = q->over; b[6] = q->t; b[7] = q->limit; int n = nearest(q, q->x, q->y); b[8] = n == FAR ? -1 : n; b[9] = q->d0; b[10] = q->blocks; b[11] = q->face; b[12] = q->ground; b[13] = q->dug; b[14] = q->shot; b[15] = q->sx; b[16] = q->sy; for (int k = 0; k < 3; k++) { b[17 + k * 3] = q->hs[k]; b[18 + k * 3] = q->hx[k]; b[19 + k * 3] = q->hy[k]; } return b; }
+// Everything that moves: kind (0 to KINS-1 a monster, 100 a shot, 101 rolling cactus, 102 sand, 103 a spine), x, y, w, h, way it looks, part of its life. Gives back how many.
+static float TH[(FOES + DARTS + HAZ) * 7]; float *things(void) { return TH; }
+int moving(int i) { M *q = W + i; int c = 0; float *p = TH; for (int k = 0; k < FOES; k++) if (q->f[k].on) { Foe *f = q->f + k; float v[7] = { f->kin, f->x, f->y, KIN[f->kin].w, KIN[f->kin].h, f->vx >= 0, f->life / KIN[f->kin].life }; memcpy(p, v, sizeof v); p += 7; c++; }
+    for (int k = 0; k < DARTS; k++) if (q->q[k].on) { float v[7] = { 100, q->q[k].x, q->q[k].y, 10, 10, 0, 1 }; memcpy(p, v, sizeof v); p += 7; c++; } for (int k = 0; k < HAZ; k++) if (q->z[k].on) { float v[7] = { 100 + q->z[k].kind, q->z[k].x, q->z[k].y, 32, 32, 0, 1 }; memcpy(p, v, sizeof v); p += 7; c++; } return c; }
+// The way to the goal as the bots see it: every third step, x and y in tiles.
+static short WAY[400]; short *way(void) { return WAY; }
+int route(int i) { M *m = W + i; int cx = (int)floorf(m->x / 16), cy = (int)floorf((m->y + 41) / 16) - 2, bx = cx, by = cy, bd = FAR, c = 0; for (int a = 0; a < 2; a++) for (int b = 0; b > -2; b--) { int x = cx + a, y = cy + b; if (x > 0 && y > 0 && x < CW - 2 && y < CH - 3 && m->d[y * CW + x] < bd) { bd = m->d[y * CW + x]; bx = x; by = y; } }
+    for (int k = 0; k < 590 && bd && bd != FAR; k++) { static const int dx[] = { 1, -1, 0, 0 }, dy[] = { 0, 0, 1, -1 }; int z = 0; for (; z < 4; z++) { int q = (z + k) & 3, x = bx + dx[q], y = by + dy[q]; if (x > 0 && y > 0 && x < CW - 1 && y < CH - 1 && m->d[y * CW + x] < bd) { bd = m->d[y * CW + x]; bx = x; by = y; break; } } if (z == 4) break; if (k % 3 == 2 && c < 199) { WAY[c * 2] = bx; WAY[c * 2 + 1] = by; c++; } } return c; }
+// A network of three layers, as Mover.cs reads it: H cells, H/2 cells, 24 answers.
+static float *net; static int H; static float A1[1024], A2[512], Q[24]; float *room_(int n) { net = malloc(n * 4); return net; } void cells(int h) { H = h; } float *answers(void) { return Q; }
+void think(int i) { look(W + i, O); const float *w = net, *b; int J = H / 2; b = w + OBS * H; for (int j = 0; j < H; j++) { float s = b[j]; const float *v = w + j * OBS; for (int k = 0; k < OBS; k++) s += v[k] * O[k]; A1[j] = s > 0 ? s : 0; } w = b + H; b = w + H * J; for (int j = 0; j < J; j++) { float s = b[j]; const float *v = w + j * H; for (int k = 0; k < H; k++) s += v[k] * A1[k]; A2[j] = s > 0 ? s : 0; } w = b + J; b = w + J * 24; for (int j = 0; j < 24; j++) { float s = b[j]; const float *v = w + j * J; for (int k = 0; k < J; k++) s += v[k] * A2[k]; Q[j] = s; } }

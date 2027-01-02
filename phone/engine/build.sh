@@ -1,0 +1,2 @@
+# Compiles the practice world for the phone. Needs clang and wasm-ld. Run it again after every change to brain/move.c or brain/foes.h.
+cd "$(dirname "$0")"; clang --target=wasm32 -O3 -ffast-math -msimd128 -DNDEBUG -nostdlib -ffreestanding -fno-builtin-memset -fno-builtin-memcpy -Iinc -w -Wl,--no-entry -Wl,--export-all -Wl,--allow-undefined -Wl,--initial-memory=33554432 web.c shim.c -o practice.wasm && ls -l practice.wasm

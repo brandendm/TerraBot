@@ -9,4 +9,6 @@ for k,(kind,b) in enumerate(re.findall(r'^(TBLESSON|TBRUN):([A-Za-z0-9+/=]{20,65
         if not ok: os.remove(f); raise ValueError('not a spot')
         got.append(kind)
     except Exception as x: print('left out:',type(x).__name__,x); os.path.exists(f) and os.remove(f) if 'f' in dir() else None
-open(sys.argv[2],'w').write(('' if not got else f"Taken: {got.count('TBLESSON')} spot, {got.count('TBRUN')} of your own runs. The learners get it within minutes if a round is on, else with the next one. The game shows how it comes along (Movement page), renewed about every hour.") or 'There was no whole spot in this. Please send it from the game once more.'); print(got)
+phone=0
+if 'TBPHONE:' in body: import phone as ph; phone=ph.take(body)
+open(sys.argv[2],'w').write((f'Taken: {phone} of your runs from the phone. The bots copy them in their next practice.' if phone else '' if not got else f"Taken: {got.count('TBLESSON')} spot, {got.count('TBRUN')} of your own runs. The learners get it within minutes if a round is on, else with the next one. The game shows how it comes along (Movement page), renewed about every hour.") or 'There was no whole spot in this. Please send it from the game once more.'); print(got)
