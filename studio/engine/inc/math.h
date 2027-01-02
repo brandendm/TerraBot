@@ -1,3 +1,0 @@
-float cosf(float); float sinf(float); 
-static inline float fabsf(float x){return __builtin_fabsf(x);} static inline float sqrtf(float x){return __builtin_sqrtf(x);} static inline float hypotf(float a,float b){return __builtin_sqrtf(a*a+b*b);} static inline float floorf(float x){return __builtin_floorf(x);} static inline float ceilf(float x){return __builtin_ceilf(x);} static inline double fabs(double x){return __builtin_fabs(x);} static inline double sqrt(double x){return __builtin_sqrt(x);}
-static inline float roundf(float x){return x<0?-__builtin_floorf(-x+0.5f):__builtin_floorf(x+0.5f);} static inline float fmodf(float a,float b){return a-b*__builtin_truncf(a/b);}

@@ -2,7 +2,7 @@
 
 A tModLoader mod (C#, Terraria 1.4.4.9) that plays Terraria by itself and speedruns it on random worlds. It goes ranger. Today it gets from an empty character to beating the Wall of Flesh. The goal is Moon Lord, and in the end a world class player, "the Stockfish of Terraria", that improves with little babysitting.
 
-Branden owns it and gives ideas; Claude makes the decisions. Be direct and concise with him, no jargon, say plainly when something may be luck. Also read `TerraBot/AGENTS.md` (hard rules), `docs/METHODS.md` (everything tried, with numbers: don't repeat it), `studio/README.md` and `night/ROUTINE.md`.
+Branden owns it and gives ideas; Claude makes the decisions. Be direct and concise with him, no jargon, say plainly when something may be luck. Also read `TerraBot/AGENTS.md` (hard rules), `docs/METHODS.md` (everything tried, with numbers: don't repeat it) and `night/ROUTINE.md`.
 
 ## Rules he set
 
@@ -26,9 +26,7 @@ Branden owns it and gives ideas; Claude makes the decisions. Be direct and conci
 | `tools/` | Starting and reading tests: `game.sh`, `fetch.sh RUN`, `arms.py` (compare), `deaths.py`, `why.py`, `phases.py`, `wallfights.py`, `averages.py`, `census.py` (what the bot has at each step, `docs/AVERAGES.md`), `evolve.py` + `score.py` (the planner tunes its numbers at night), `spots.py`, `release.sh` |
 | `night/` | `loop.py` (what costs the most, `STUCK.md`), `scout.py` (the same for the way to the Wall), `ROUTINE.md`, `LOG.md`, `EVOLVE.md` |
 | `brain/` | The networks that learn on GitHub: Twins (`twins.c`, `learn.py`), movement (`move.c`, `movelearn.py`), the game on paper (`run.py`), lessons and spots from the game |
-| `mini/` | `fight.c`, a fast copy of the fights, for the studio. `gunzip -k mini/*.bin.gz` before use |
 | `data/`, `films/`, `phone/` | Numbers made by the workflows; saved films; the page for the phone |
-| `studio/` | The Terraria studio, a page he and Claude share |
 | `docs/` | `METHODS.md` (everything tried), `ROUTE.md` (the plan to Moon Lord), `HISTORY.md` (older states and plans) |
 
 Workflows by themselves: `tests`, `tests2`, `gym` (a push to their list), `loop` (after tests and real games), `real` (games to watch), `scout`, `evolve` (nights), `brain`, `move`, `journey` (practice), `best` (hourly exam), `spot` (issues from the game), `discover` (by hand).
@@ -62,7 +60,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 
 ## Next
 
-1. **The bed in hell** (`Keep=120`, in test on worlds 30103 to 30222): 37 of 2443 deaths before the pickaxe ended in it. Then the half of games that never get a working bed.
+1. **The bed in hell:** `Keep=120` uses it (348 of 2714 deaths instead of 46 of 2637), but brought no more pickaxes (44 against 43 of 120) and 4.6 +-1.5 more deaths. Off. Before trying again: find out what it dies of down there, right after waking up.
 2. **Obsidian** (`Glaze`): 65 of 120 games look for it up to ten minutes before the Wall and give up, 5.4 minutes a game.
 3. **A better bow before the pickaxe:** it is the weapon that stops the dying, not the armor (27.6 deaths an hour, 11.2 with a Molten Fury, 25.5 with platinum armor).
 4. After the Destroyer: pick up the hallowed bars, a source of lenses for the planner, then Prime and the Twins (the network for the Twins is there).

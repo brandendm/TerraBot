@@ -8,7 +8,7 @@ namespace TerraBot.Core
 {
     /// <summary>
     /// A small copy of the parts of the game that a fight underground needs: the same order and the same arithmetic as the real thing, a thousand times faster.
-    /// The bot plays out what it could do in it before it does it. mini/ in the repository holds the same thing in C, and the test that both agree with the game.
+    /// The bot plays out what it could do in it before it does it.
     /// </summary>
     public sealed class Mini
     {
