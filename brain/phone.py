@@ -2,7 +2,7 @@
 Text from outside: bounded, never run. Each is played again in move.c and kept only if it arrives here too."""
 import sys,os,re,gzip,struct,glob,subprocess,ctypes as C,numpy as np
 here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here); import lessons
-LINE=r'TBPHONE:([0-9a-f]{6,20}):(\d{1,10}):([0-9a-z]{3,24000})(:fast)?(?![0-9a-z])'; LVL=here+'/../data/stuck/'
+LINE=r'TBPHONE:([0-9a-f]{6,20}):(\d{1,10}):([0-9a-z]{3,24000})(:fast)?(?::odd[-0-9.,]*)?(?![0-9a-z])'; LVL=here+'/../data/stuck/'
 def spot(h):
     """The place, also when it has since left the list: then out of the history."""
     f=LVL+h+'.lvl'
@@ -26,12 +26,22 @@ def take(text,out=here+'/lessons/',say=print):
             d=lessons.read(spot(h)); K=keys(code); t=d['ground']; g=d['gear'].copy(); seed=int(seed)
             if seed>=2**31: raise ValueError('not a seed')
             if fast: g[11]=100; g[12]=13   # played with the better pickaxe, one blow a block: then the example says so too, and the network sees it
-            m=np.zeros(L.size(),np.uint8); st=np.zeros(6,np.float32); L.place(P(m),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(seed)); over=0; n=0
-            for k in K:
-                k=k.copy(); over=L.one(P(m),P(k),P(st)); n+=1
-                if over: break
+            def play(K):
+                "How it ends, after how many moves, its marks, and at which move the hands first did what was not possible there (the page only ever writes down what was)."
+                m=np.zeros(L.size(),np.uint8); st=np.zeros(6,np.float32); o=np.zeros(M.OBS,np.float32); L.place(P(m),P(t),P(g),*map(int,d['start']),*map(int,d['goal']),C.c_uint(seed)); odd=[]
+                for n,k in enumerate(K):
+                    L.see(P(m),1,P(o)); k=k.copy(); k[4] and o[M.OBS-12+k[4]]==0 and odd.append(n); over=L.one(P(m),P(k),P(st))
+                    if over: return over,n+1,float(st[5]),odd
+                return 0,len(K),float(st[5]),odd
+            over,n,s,odd=play(K)
+            if over!=2 and odd:   # once a run came with one move written down a little wrong (2 January). Mended only if then everything fits: each deed of the hands possible, and the flag reached with the very last move.
+                for p in range(odd[0],max(-1,odd[0]-40),-1):
+                    for w in ([K[p]]*2,[],[[2,*K[p][1:]]],[[0,*K[p][1:]]],[[1,*K[p][1:]]]):
+                        Q=np.array([*K[:p],*w,*K[p+1:]],np.int32); r=play(Q)
+                        if r[0]==2 and not r[3] and r[1]==len(Q): K=Q; over,n,s,odd=r; say(f'mended: {h}, one move of {len(Q)}, number {p}'); break
+                    if over==2: break
             if over!=2: raise ValueError('does not arrive when played again')
-            f=f'{out}phone {h}-{seed}.run'; s=float(st[5]); b=b'\x05run 1'+struct.pack('<10i',*d['start'],*d['goal'],1,2,seed,0,2,n*M.EVERY if hasattr(M,'EVERY') else n*4)+g.astype('<f4').tobytes()+struct.pack('<2f',s,s)+t.tobytes()+struct.pack('<i',n*5)+K[:n].astype(np.uint8).tobytes()
+            f=f'{out}phone {h}-{seed}.run'; b=b'\x05run 1'+struct.pack('<10i',*d['start'],*d['goal'],1,2,seed,0,2,n*M.EVERY if hasattr(M,'EVERY') else n*4)+g.astype('<f4').tobytes()+struct.pack('<2f',s,s)+t.tobytes()+struct.pack('<i',n*5)+K[:n].astype(np.uint8).tobytes()
             gzip.GzipFile(f,'wb',mtime=0).write(b); good+=1; say(f'taken: {h}, {n*4/60:.1f} seconds')
         except Exception as x: say('left out:',h,type(x).__name__,x)
     return good
