@@ -1,54 +1,54 @@
 # What costs the most
 
-Made by `night/loop.py` from 214 whole games (run 53246601104, 2027-01-02 12:18 UTC). Minutes a game. Overlaps are possible, so the column does not add up to a game.
-Reached: won 210, pickaxe 131, altar 96, worm 51, destroyed 21. See a place again: the same world and settings repeat exactly, the tick is in the log.
+Made by `night/loop.py` from 97 whole games (run 53271077690, 2027-01-02 14:34 UTC). Minutes a game. Overlaps are possible, so the column does not add up to a game.
+Reached: won 91, pickaxe 35, altar 21, worm 6, destroyed 1. See a place again: the same world and settings repeat exactly, the tick is in the log.
 
 ## Bugs and bad decisions (Claude)
 
 | minutes a game | what | when | times | games | worst places (game, tick) |
 |---|---|---|---|---|---|
-| 5.8 | woke up at home with a bed in hell | after the Wall | 568 | 97 | g100910 282257, g101059 662470, g101059 494908 |
-| 4.91 | gives up: glaze | before the Wall | 105 | 105 | g101067 91769, g101065 100685, g101063 119310 |
-| 3.34 | killed by poison or burning | after the Wall | 329 | 152 | g101058 263699, g100818 308854, g100784 540596 |
-| 3.28 | gives up: stood around for | after the Wall | 468 | 94 | g101065 375836, g101062 465179, g101058 485985 |
-| 2.79 | gives up: roost | after the Wall | 93 | 93 | g101067 281615, g101065 192988, g101064 202400 |
-| 1.96 | killed by lava | after the Wall | 147 | 97 | g100823 562107, g100720 256014, g100820 509014 |
-| 1.93 | gives up: stood around for | before the Wall | 275 | 82 | g101062 234777, g101057 106508, g101054 220668 |
-| 1.46 | killed by lava | before the Wall | 47 | 40 | g101063 122648, g101061 105177, g101051 449982 |
-| 1.16 | stands still while off to the any hell | after the Wall | 128 | 80 | g100756 242862, g100861 252532, g100968 537151 |
-| 1.1 | gives up: spoils | after the Wall | 34 | 22 | g100999 707517, g100999 652233, g100999 587515 |
-| 0.99 | killed by Dynamite | after the Wall | 78 | 59 | g101031 219395, g100992 381479, g100780 681866 |
-| 0.94 | stands still while looking for solid ground in hell | before the Wall | 62 | 50 | g100993 430972, g100873 201762, g100962 471765 |
-| 0.82 | stands still while recovering | before the Wall | 5 | 5 | g100750 154176, g100879 223575, g100922 201963 |
-| 0.7 | gives up: ore at {X | before the Wall | 14881 | 214 | g101067 40971, g101067 32477, g101067 32313 |
-| 0.69 | killed by poison or burning | before the Wall | 33 | 28 | g101066 256963, g101052 185024, g100993 362163 |
-| 0.55 | gives up: camp | before the Wall | 804 | 23 | g101051 490714, g101022 583456, g101022 557563 |
-| 0.52 | stands still while back to an altar I saw | after the Wall | 44 | 22 | g100994 560767, g100878 352064, g100720 564250 |
-| 0.51 | stands still while going to the camp site | after the Wall | 34 | 27 | g100756 196877, g100761 176222, g100780 146536 |
-| 0.45 | stands still while looking for corruption or crimson | after the Wall | 35 | 20 | g100811 435757, g100942 697806, g100942 666772 |
-| 0.43 | stands still while gathering dirt | before the Wall | 43 | 43 | g100973 9038, g100812 8007, g100733 6362 |
+| 4.85 | gives up: glaze | before the Wall | 47 | 47 | b-30324 134917, b-30323 121516, b-30321 151406 |
+| 4.3 | woke up at home with a bed in hell | after the Wall | 216 | 41 | b-30254 215095, b-30231 273271, b-30308 475210 |
+| 3.05 | gives up: stood around for | before the Wall | 197 | 39 | b-30323 302197, b-30323 76260, b-30323 70632 |
+| 3.04 | gives up: roost | after the Wall | 42 | 42 | b-30324 251079, b-30321 255976, b-30317 310372 |
+| 2.32 | gives up: stood around for | after the Wall | 150 | 22 | b-30316 322628, b-30315 534903, b-30315 529503 |
+| 1.98 | killed by lava | after the Wall | 69 | 44 | b-30289 249976, b-30249 500586, b-30228 222484 |
+| 1.76 | killed by poison or burning | after the Wall | 89 | 50 | b-30315 226502, b-30269 432045, b-30294 402426 |
+| 1.23 | gives up: spoils | after the Wall | 17 | 12 | b-30284 494698, b-30284 436207, b-30263 494596 |
+| 1.22 | killed by lava | before the Wall | 26 | 17 | b-30297 155570, b-30276 142239, b-30265 235708 |
+| 1.05 | stands still while looking for solid ground in hell | before the Wall | 22 | 20 | b-30243 196251, b-30308 389155, b-30294 161102 |
+| 0.92 | stands still while off to the any hell | after the Wall | 45 | 33 | b-30307 499582, b-30272 447669, b-30272 261980 |
+| 0.89 | killed by poison or burning | before the Wall | 21 | 14 | b-30288 153351, b-30280 228951, b-30238 300742 |
+| 0.7 | gives up: camp | before the Wall | 505 | 17 | b-30319 516496, b-30319 484719, b-30319 435949 |
+| 0.68 | gives up: ore at {X | before the Wall | 6600 | 97 | b-30324 76668, b-30324 76664, b-30324 76661 |
+| 0.61 | killed by Dynamite | after the Wall | 22 | 19 | b-30268 370613, b-30259 367477, b-30299 192495 |
+| 0.47 | stands still while wriggling free | before the Wall | 5 | 5 | b-30280 370276, b-30322 279801, b-30300 241524 |
+| 0.44 | stands still while going to the camp site | before the Wall | 15 | 10 | b-30265 258583, b-30256 427904, b-30267 269982 |
+| 0.37 | stands still while gathering dirt | before the Wall | 17 | 16 | b-30238 334102, b-30238 8732, b-30308 6530 |
+| 0.37 | stands still while looking for water, lava and obsidian | before the Wall | 16 | 15 | b-30311 150300, b-30223 116534, b-30313 158362 |
+| 0.37 | stands still while looking for Obsidian | after the Wall | 18 | 16 | b-30311 296976, b-30270 259612, b-30272 350094 |
 
 ## Reactions and footwork (practice)
 
 | minutes a game | what | when | times | games | worst places (game, tick) |
 |---|---|---|---|---|---|
-| 8.29 | killed by Armored Skeleton | after the Wall | 990 | 180 | g101059 494305, g101003 339251, g100997 539630 |
-| 5.16 | killed by Possessed Armor | after the Wall | 882 | 172 | g100968 587565, g100876 667838, g100876 518675 |
-| 4.12 | killed by Dune Splicer | after the Wall | 505 | 96 | g101003 388981, g100970 508377, g100970 329911 |
-| 3.55 | killed by Burning Sphere | after the Wall | 318 | 132 | g101036 282704, g100949 665521, g100884 294639 |
-| 3.43 | killed by Chaos Elemental | after the Wall | 399 | 82 | g101034 643760, g100908 614565, g100757 305116 |
-| 2.82 | killed by Flaming Arrow | after the Wall | 350 | 137 | g101002 419247, g100948 372734, g100791 522180 |
-| 2.62 | killed by Wraith | after the Wall | 397 | 135 | g100933 211036, g100922 309501, g100902 450348 |
-| 2.33 | killed by Floaty Gross | after the Wall | 236 | 54 | g101023 604272, g100873 664786, g100870 488104 |
-| 2.29 | killed by Illuminant Bat | after the Wall | 268 | 80 | g100861 529253, g100757 442374, g100968 524324 |
-| 2.19 | killed by Herpling | after the Wall | 258 | 65 | g101063 409466, g100999 390760, g100916 625907 |
-| 2.12 | killed by World Feeder | after the Wall | 239 | 75 | g100781 625275, g100761 366201, g100734 590632 |
-| 2.11 | killed by Desert Spirit's Curse | after the Wall | 223 | 53 | g101065 398420, g100908 675467, g100876 252608 |
-| 1.76 | killed by Illuminant Slime | after the Wall | 212 | 70 | g101020 563121, g101059 548937, g100861 592601 |
-| 1.71 | killed by Basilisk | after the Wall | 210 | 77 | g101064 338762, g100974 578727, g100967 654383 |
-| 1.61 | killed by Giant Bat | after the Wall | 172 | 97 | g100997 427338, g100966 288926, g100844 401209 |
-| 1.6 | killed by Skeleton Archer | after the Wall | 187 | 97 | g100999 640765, g100976 601258, g100936 303946 |
-| 1.21 | killed by Bone Serpent | after the Wall | 93 | 69 | g101055 531837, g100948 162286, g100888 428593 |
-| 1.2 | killed by Hellbat | before the Wall | 62 | 24 | g101030 170161, g100996 303975, g100904 172848 |
-| 1.14 | killed by Lamia | after the Wall | 133 | 63 | g101064 599573, g101057 619808, g101033 425540 |
-| 0.95 | killed by Digger | after the Wall | 124 | 86 | g100793 583793, g100971 360645, g100730 511953 |
+| 5.51 | killed by Armored Skeleton | after the Wall | 290 | 80 | b-30259 406422, b-30230 349663, b-30260 302578 |
+| 3.73 | killed by Dune Splicer | after the Wall | 212 | 42 | b-30271 396805, b-30259 325918, b-30229 196239 |
+| 2.95 | killed by Burning Sphere | after the Wall | 115 | 57 | b-30311 439307, b-30225 451182, b-30287 382021 |
+| 2.62 | killed by Possessed Armor | after the Wall | 256 | 66 | b-30224 504685, b-30316 344355, b-30229 421690 |
+| 1.99 | killed by Chaos Elemental | after the Wall | 91 | 33 | b-30281 245168, b-30268 458568, b-30303 432397 |
+| 1.75 | killed by Floaty Gross | after the Wall | 95 | 25 | b-30299 285975, b-30240 425996, b-30253 260092 |
+| 1.7 | killed by Flaming Arrow | after the Wall | 102 | 51 | b-30240 312926, b-30298 263822, b-30259 302802 |
+| 1.57 | killed by Burning Sphere | before the Wall | 48 | 17 | b-30323 212268, b-30322 224530, b-30319 185976 |
+| 1.39 | killed by Skeleton Archer | after the Wall | 69 | 46 | b-30275 470918, b-30261 294047, b-30307 347361 |
+| 1.23 | killed by Illuminant Bat | after the Wall | 65 | 31 | b-30278 269875, b-30224 285020, b-30282 511427 |
+| 1.18 | killed by Desert Spirit's Curse | after the Wall | 68 | 16 | b-30283 275539, b-30313 465434, b-30298 299724 |
+| 1.15 | killed by Illuminant Slime | after the Wall | 62 | 24 | b-30231 385120, b-30307 378523, b-30302 387646 |
+| 1.1 | killed by Basilisk | after the Wall | 68 | 28 | b-30250 415689, b-30260 490126, b-30250 258350 |
+| 1.07 | killed by World Feeder | after the Wall | 52 | 20 | b-30281 479887, b-30294 466615, b-30305 389777 |
+| 1.02 | killed by Wraith | after the Wall | 110 | 40 | b-30299 377148, b-30289 514981, b-30277 336170 |
+| 1.01 | killed by Lamia | after the Wall | 55 | 28 | b-30298 355508, b-30230 426233, b-30308 474607 |
+| 0.98 | killed by Giant Bat | after the Wall | 58 | 33 | b-30287 415779, b-30317 479682, b-30240 301032 |
+| 0.96 | killed by Hellbat | before the Wall | 19 | 13 | b-30319 284123, b-30302 214804, b-30259 187787 |
+| 0.9 | killed by Herpling | after the Wall | 59 | 25 | b-30223 294108, b-30257 312753, b-30249 318787 |
+| 0.83 | killed by Bone Serpent | before the Wall | 12 | 11 | b-30300 140413, b-30235 174829, b-30232 225406 |
