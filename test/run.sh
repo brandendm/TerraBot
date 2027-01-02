@@ -26,7 +26,8 @@ grep -v '^#' "$1" | grep . | tr -d '\r' | awk -F'|' -v n=$SHARDS '{ if (!($2 in 
 # one of those first puts a ref there: git lets only one of them through. If that fails for another reason the owner just plays it.
 awk -F'\t' '{ n[$1]++; l[NR] = $0; m[NR] = $1; i[NR] = $2 } END { for (k = 1; k <= NR; k++) print l[k] "\t" (i[k] >= n[m[k]] * 0.4 ? "open" : "own") }' $Q/all > $Q/list
 awk -F'\t' -v s=$SHARD '$1 == s' $Q/list > $Q/mine; echo 0 > $Q/at
-claim(){ local c=$(git -C $HERE commit-tree "HEAD^{tree}" -m "$SHARD $BASHPID $RANDOM $(date +%N)"); timeout 60 git -C $HERE push -q --force-with-lease="$CLAIMS/$1:" origin "$c:$CLAIMS/$1" 2> $Q/err.$me && return 0; grep -qE "stale info|rejected|already exists|cannot lock" $Q/err.$me && return 1; tail -1 $Q/err.$me; return 2; }
+# The commit is empty on purpose: with the repository's files in it GitHub refuses it ("workflows permission") once a workflow on main has changed, and every machine waits for ever (2 January, five hours lost).
+claim(){ local c=$(git -C $HERE commit-tree "$(git -C $HERE mktree < /dev/null)" -m "$SHARD $BASHPID $RANDOM $(date +%N)"); timeout 60 git -C $HERE push -q --force-with-lease="$CLAIMS/$1:" origin "$c:$CLAIMS/$1" 2> $Q/err.$me && return 0; grep -q "workflow" $Q/err.$me && { tail -1 $Q/err.$me; return 2; }; grep -qE "stale info|rejected|already exists|cannot lock" $Q/err.$me && return 1; tail -1 $Q/err.$me; return 2; }
 worker(){ export me=$BASHPID; local k line m i job kind r
   while :; do
     k=$( { flock 9; k=$(cat $Q/at); echo $((k+1)) > $Q/at; echo $k; } 9> $Q/lock ); line=$(sed -n "$((k+1))p" $Q/mine); [ -z "$line" ] && break

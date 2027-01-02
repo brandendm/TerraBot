@@ -9,7 +9,7 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 355
-    strategy: { fail-fast: false, matrix: { seed: [1] } }   # three until 2 January, see brain.yml
+    strategy: { fail-fast: false, matrix: { seed: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple

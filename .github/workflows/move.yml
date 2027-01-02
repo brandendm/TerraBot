@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:   # 1 to 3 practise one network together for the time after the Wall; 4 to 7 one for every trip
+        include:   # 1 to 3 practise one network together for the time after the Wall; 4 to 7 one for every trip; 8 the same alone, to see what the team is worth
           - { seed: 1, team: "1 2 3", h: "320", special: "1" }
           - { seed: 2, team: "1 2 3", h: "320", special: "1" }
           - { seed: 3, team: "1 2 3", h: "320", special: "1" }
@@ -21,6 +21,7 @@ jobs:
           - { seed: 5, team: "4 5", h: "320", special: "0", price: "1.5" }
           - { seed: 6, team: "6 7", h: "320", special: "0", price: "0.5" }
           - { seed: 7, team: "6 7", h: "320", special: "0", price: "0.5" }
+          - { seed: 8, team: "", h: "320", special: "0" }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple

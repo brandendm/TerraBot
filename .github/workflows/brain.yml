@@ -1,5 +1,4 @@
 name: brain
-# One machine since 2 January (three before): GitHub gives us 20, and practice kept whole-game tests waiting for hours.
 # A network teaches itself the Twins, round after round, without anybody. See brain/learn.py, results in brain/PROGRESS.md.
 on:
   schedule: [{ cron: "17 */6 * * *" }]
@@ -10,7 +9,7 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004", none: "0.5", weak: "0.4" }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ seed: 1, lr: "3e-4", ent: "0.004", none: "0.5", weak: "0.4" }, { seed: 2, lr: "3e-4", ent: "0.004", none: "0.85", weak: "0.5" }, { seed: 3, lr: "3e-4", ent: "0.01", none: "0.7", weak: "0.5" }] } }
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
