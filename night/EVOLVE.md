@@ -46,3 +46,11 @@ Today's numbers: score 44.0 on 45 worlds.
 - Pace=26: -2.7 +-3.4 on 45 worlds
 
 The first of these goes on to other worlds.
+
+## Round 6 (the best of them again, on other worlds)
+
+Today's numbers: score 49.4 on 45 worlds.
+
+- Patience=302;WayCost=0.086;MeatFirst=-200: +5.1 +-3.6 on 45 worlds
+
+Not better there: it had been luck. Numbers stay.
