@@ -4,6 +4,7 @@ How TerraBot got from "dies on the way down" to beating the Wall of Flesh in 98 
 
 ## Next version
 
+- **Obsidian:** it makes a gold or platinum pickaxe before it looks for obsidian (at most five minutes, else it doesn't look), and empties all its buckets over the same lava instead of one here and one there. 100 worlds: 65 games with the 20 pieces for the Molten Pickaxe against 48. Molten Pickaxes 46 against 44, so no gain there yet.
 - Cleaned up: 30 settings that had lost their tests are gone, with the code behind them. It plays exactly the same.
 
 ## 0.28.3 (1 January, evening): no more standing in corners

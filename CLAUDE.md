@@ -62,7 +62,7 @@ Facts worth knowing: the Merchant needs 50 silver, the Nurse an eaten life cryst
 ## Next
 
 1. **The bed in hell:** `Keep=120` uses it (348 of 2714 deaths instead of 46 of 2637), but brought no more pickaxes (44 against 43 of 120) and 4.6 +-1.5 more deaths. Off. Before trying again: find out what it dies of down there, right after waking up.
-2. **Obsidian** (`Glaze`): 65 of 120 games look for it up to ten minutes before the Wall and give up, 5.4 minutes a game.
+2. **Obsidian** (`Glaze`): since 2 January 65 of 100 games have the 20 pieces before the Wall (48 before; `Nugget`, `Drench`), yet no more Molten Pickaxes (46 against 44). Find out what stops the 31 games that have the obsidian and no pickaxe.
 3. **A better bow before the pickaxe:** it is the weapon that stops the dying, not the armor (27.6 deaths an hour, 11.2 with a Molten Fury, 25.5 with platinum armor).
 4. After the Destroyer: pick up the hallowed bars, a source of lenses for the planner, then Prime and the Twins (the network for the Twins is there).
 5. The other steps of `docs/ROUTE.md`.
