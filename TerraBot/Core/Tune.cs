@@ -162,6 +162,9 @@ namespace TerraBot.Core
         /// <summary>1: looks for corrupted land in the caves, where its stripes run through aslant, not just under the surface. Wary: routes keep away from what is on screen and takes this part of the life or more in one hit.</summary>
         public static float Deeper = 0f;
         public static float Wary = 0f;
+        /// <summary>Who is on the way, tallied up (Toll.cs): ticks of detour it is worth to stay clear of something that would cost all the life it has now. 0: off. Steel: heals first once what is near costs more life than it has, up to this part of the full life. 0: off.</summary>
+        public static float Tally = 0f;
+        public static float Steel = 0f;
         public static float WayCost = 0.12f;
         public static float Pace = 22f;
         public static float HuntDeep = 40f;

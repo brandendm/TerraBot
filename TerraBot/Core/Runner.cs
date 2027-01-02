@@ -263,6 +263,13 @@ namespace TerraBot.Core
             }
 
             if (!pilot.Busy) Advance(p, here);
+            // Somebody new stands on the way ahead: think again. Once for each time it gets worse, not for ever about the same one.
+            if (Tune.Tally > 0f && Main.hardMode && Current != null && planning == null && Grounded(p) && !zip.Busy && !jumping && Goal is not AirGoal and not RestockGoal && Main.GameUpdateCount % 30 == 0)
+            {
+                var foes = Toll.List(p); float t = 0f; if (foes.Count > 0) for (int k = Index; k < Math.Min(Steps.Count, Index + 30); k++) t += Toll.At(foes, Steps[k].To) * Math.Max(1, Math.Abs(Steps[k].To.X - Steps[k].From.X));
+                if (t > tolled + Tune.Tally * 0.3f && Main.GameUpdateCount > tollAt) { tollAt = Main.GameUpdateCount + 300; tolled = t; Detours++; if (Detours < 40 || Detours % 20 == 0) BotLog.Write($"toll {t:0} on the way ahead with {p.statLife} life, {foes.Count} about: thinks again"); Forget(); }
+                else tolled = Math.Min(tolled, t);
+            }
             if (Current == null)
             {
                 if (planning == null && (Grounded(p) || p.wet)) StartPlan(p, here, false);
@@ -358,7 +365,7 @@ namespace TerraBot.Core
                 MaxNodes = 14000 << (Want is BankGoal || Pacing > 0 ? 0 : Math.Min(emptyPlans, 2)),
                 Greed = Goal.Greed * (1 << Math.Min(emptyPlans, 4)),
                 Penalties = new Dictionary<(Spot, Spot), float>(penalties),
-                Unbreakable = new HashSet<Point>(unbreakable), Danger = Menace(p), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
+                Unbreakable = new HashSet<Point>(unbreakable), Danger = Menace(p), Foes = Main.hardMode ? Toll.List(p) : new(), Falls = Tune.Footing > 0f ? new List<Point>(Deathbed.Falls) : new List<Point>(),
                 Outside = Main.dayTime || !AvoidNights ? 0f : Main.bloodMoon ? Tune.BloodNight : Tune.Night
             };
             rejoin = null;
@@ -373,6 +380,7 @@ namespace TerraBot.Core
             else planning = Task.Run(() => new PathFinder(rq).Find());
         }
 
+        float tolled; uint tollAt; public static int Detours;
         /// <summary>Where it has died before, and what stands about on the screen and hits hard.</summary>
         static List<(Point, int)> Menace(Player p)
         {
