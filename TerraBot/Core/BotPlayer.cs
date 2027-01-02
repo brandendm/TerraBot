@@ -103,7 +103,8 @@ namespace TerraBot.Core
         readonly Snatch snatch = new(); readonly Crate crate = new();
         readonly Glass glass = new(); readonly Pail pail = new();
         readonly Tomb tomb = new();
-        public Runner Legs => tomb.Busy ? tomb.Legs : snatch.Busy ? snatch.Legs : crate.Busy ? crate.Legs : glass.Busy ? glass.Legs : pail.Busy ? pail.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
+        readonly Keeper keeper = new();
+        public Runner Legs => keeper.Busy ? keeper.Legs : tomb.Busy ? tomb.Legs : snatch.Busy ? snatch.Legs : crate.Busy ? crate.Legs : glass.Busy ? glass.Legs : pail.Busy ? pail.Legs : Gear?.Legs ?? Job?.Legs ?? Runner;
         bool wasInterrupted;
 
         /// <summary>
@@ -677,6 +678,7 @@ namespace TerraBot.Core
                 if (wasInterrupted) { legs.Rejoin(); wasInterrupted = false; }
                 if (Shelter.Active) Doing = "building a shelter";
                 else if (Player.velocity.Y == 0f && !Player.wet && Job is not Bosses.EyeFight && Bridge == null && Wall == null && Fighter.Engaged(Player)) { Doing = "fighting " + (Fighter.Nearest?.TypeName ?? ""); wasInterrupted = true; }
+                else if (Gear == null && keeper.Tick(Player, Job, seen, Runner.Synchronous, ref io)) Doing = keeper.Doing;
                 else if (Tombs(ref io)) Doing = tomb.Doing;
                 else if (Fetch(ref io)) Doing = crate.Doing;
                 else if (Grab(ref io)) Doing = snatch.Doing;

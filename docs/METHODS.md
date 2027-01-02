@@ -609,3 +609,11 @@ First look: world 30102 beat the Wall in minute 61 and then died 31 times up to 
 - **`Plug`, `Yoyo` in whole games** (53193719184, 110 worlds): won 103, 106 (Plug), 108 (both); deaths 2.80, 2.16, 1.95; all games counted -3.7 +-2.9 and -5.5 +-2.7 minutes. Both on.
 - **Corners, first test** (53205012018, 80 worlds, past the Wall, 150 minutes): the cornered-with-a-clear-shot case went from 197 to 1 over 80 games, deaths 29.8, 27.3 (Peer), 28.5 (Peer and Nook), the differences within luck (-2.5 +-2.0). Wall 74, 75, 74. But Molten Pickaxes 42, 34, 35 and worms 8, 5, 4: perhaps luck, perhaps the hands shooting instead of digging. Not switched on. Now only when the hands are free anyway (`q`), again on worlds 29971 to 30090. `Nook` adds nothing: off.
 - **Corners, second test** (53213077021, 120 worlds, arm `q`: `Peer=260` only with free hands): cornered with a clear shot 306 to 7. Wall 112:112, pickaxe 49:55, altar 29:40 (only one of the two reached it: 13 and 23 worlds), anvil 15:23, worm 10:14, Destroyer beaten 4:3, deaths -0.3 +-1.6. On in 0.28.3. Standing in corners was not what most of the 30 deaths come from: armor after the Wall is next.
+
+## The stretch between the Wall and the Molten Pickaxe (1 January, night)
+
+Branden said yes to armor first. Looked before building: armor is not it (52919840014: platinum -2.1 deaths an hour, molten -4.6, Molten Fury -16.5). Instead, from the 120 games of arm q (53213077021):
+
+- 2561 of 3294 deaths after the Wall, and 112 of 152 hours, lie **before the Molten Pickaxe**. A third of that time is "off to the any hell": back down through hardmode caves after waking up at home, and most deaths are there (caverns 1431, hell 487, above 665).
+- **Of 2443 deaths there 37 ended in the bed in hell**, though some 60 of 112 games had one that worked. The game lets one wake up only in a closed room; the bot woke up, dug out through the wall, and was home for good after the next death (`Roost` looks only once). Waking up in hell doubles the pickaxes (22 to 43 of 72, 52862168813).
+- `Keep=120` (`Keeper.cs`): out by the door (platforms), no path digs through the room, and it mends the room when it is in hell within so many tiles and the bed doesn't work. Replays of four of those worlds: one woke up in hell ten times in a row. Worlds 30103 to 30222, arms b and k.

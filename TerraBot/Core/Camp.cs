@@ -177,6 +177,11 @@ namespace TerraBot.Core
 
         /// <summary>Would dying lead here right now?</summary>
         public bool Works(Player p) { p.FindSpawn(); return p.SpawnX >= 0 && Player.CheckSpawn(p.SpawnX, p.SpawnY); }
+        /// <summary>No path digs through this: the bedroom, while <see cref="Keeper"/> looks after it.</summary>
+        public static Rectangle Kept;
+        public Rectangle Box => new(Math.Min(X(0), X(Wide - 1)), y - High - 1, Wide, High + 2);
+        /// <summary>It was slept in before this run of the game, or by another job: the bed works, so it is its bed.</summary>
+        public void Adopt() => Slept = true;
         public int Mends { get; private set; }
         /// <summary>From outside, with a platform or a block in the doorway: the hole is too low to walk in through.</summary>
         public void Mend() { Mends++; Finished = false; tries.Clear(); ticks = clicks = passes = opTicks = 0; }

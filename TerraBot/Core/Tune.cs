@@ -129,6 +129,8 @@ namespace TerraBot.Core
         public static float Arm = 900f;
         /// <summary>1: the planner finishes a trip to the shop even when the plan no longer needs it. 0: as before, it could stand there with nothing to do for the rest of the game.</summary>
         public static float Basket = 1f;
+        /// <summary>Within so many tiles of its bedroom in hell it mends it when the bed doesn't work, and it leaves it by the door. Until the Molten Pickaxe is made. 0: off.</summary>
+        public static float Keep = 0f;
         /// <summary>1: after the Destroyer on to Skeletron Prime and the Twins. 0: it stops there.</summary>
         public static float Mechs = 1f;
         /// <summary>Up to this far it also shoots what the game's line of sight does not see but an arrow would reach: in a corner it stood there and let itself be shot. 0: off.</summary>
